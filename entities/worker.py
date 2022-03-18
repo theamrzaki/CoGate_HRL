@@ -1,7 +1,7 @@
-from .device import device
+from .vehicle import vehicle
 from .type import type
 
-class worker(device):
+class worker(vehicle):
 
     #node pref
     cpuFreq = 0 #Ghz
@@ -10,8 +10,8 @@ class worker(device):
     #current vehicles
     vehicle_list = []
 
-    def __init__(self,id,cpuFreq,ram):
-        super().__init__(id, type.worker)
+    def __init__(self,id,cpuFreq,ram,upBw,downBw):
+        super().__init__(id, type.worker,upBw,downBw)
         self.cpuFreq = cpuFreq
         self.ram = ram
 

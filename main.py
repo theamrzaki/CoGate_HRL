@@ -1,4 +1,4 @@
-from entities.vehicle import vehicle
+from entities.user import vehicle
 from entities.worker    import worker
 from assets.services    import *
 

@@ -1,26 +1,32 @@
 import matplotlib.pyplot as plt
-from entities.vehicle import vehicle
+from entities.user import user
 from entities.worker    import worker
 from assets    import services
 from assets    import static_evenly_distributed
 from src import controller
 
-vehicles = [] 
-v_1 = vehicle(id=1)
-v_1.set_service(services.Intersection_Safety)
-v_1.set_input_file("input\\1702log.csv")
-vehicles.append(v_1)
+users = [] 
+u_1 = user(id=1,upBW=150,downBW=150)
+u_1.set_service(services.Intersection_Safety)
+u_1.set_input_file("input\\1702log.csv")
+users.append(u_1)
 
-v_2 = vehicle(id=2)
-v_2.set_service(services.Infotainmnet)
-v_2.set_input_file("input\\4654log.csv")
-vehicles.append(v_2)
+u_2 = user(id=2,upBW=150,downBW=150)
+u_2.set_service(services.Infotainmnet)
+u_2.set_input_file("input\\4654log.csv")
+users.append(u_2)
 
-workers = static_evenly_distributed.add_workers_evenly_distributed(MAX_X_Y = 16000, CLOUDLET_COVERAGE = 1000)
+
+u_3 = user(id=3,upBW=150,downBW=150)
+u_3.set_service(services.Parking)
+u_3.set_input_file("input\\1708log.csv")
+users.append(u_3)
+
+workers = static_evenly_distributed.add_workers_evenly_distributed(MAX_X_Y = 16000, CLOUDLET_COVERAGE = 500)
 
 #for w in workers:
 #    plt.scatter(w.x,w.y)
 #plt.show()
 
 
-controller.run_simulation(vehicles,workers,minutes = 10)
+controller.run_simulation(users,workers,minutes = 10)
