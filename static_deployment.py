@@ -3,7 +3,7 @@ from entities.user import user
 from entities.worker    import worker
 from assets    import services
 from assets    import static_evenly_distributed
-from src import controller
+from src.controller import simulation
 
 users = [] 
 u_1 = user(id=1,upBW=150,downBW=150)
@@ -22,11 +22,15 @@ u_3.set_service(services.Parking)
 u_3.set_input_file("input\\1708log.csv")
 users.append(u_3)
 
-workers = static_evenly_distributed.add_workers_evenly_distributed(MAX_X_Y = 16000, CLOUDLET_COVERAGE = 500)
-
-#for w in workers:
-#    plt.scatter(w.x,w.y)
-#plt.show()
+workers = static_evenly_distributed.add_workers_evenly_distributed(MAX_X_Y = 16000, CLOUDLET_COVERAGE = 1000)
 
 
-controller.run_simulation(users,workers,minutes = 10)
+sim = simulation(
+    users = users,
+    workers = workers,
+    minutes = 10,
+    sim_name = "static",
+    batch = "A[1]"
+)
+sim.run_simulation()
+sim.print_stats()

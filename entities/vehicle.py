@@ -24,6 +24,7 @@ class vehicle:
         self.y_visted = []
         self.time_step = 0
         
+        self.worker_associated = -1
 
     def update_x_y(self,x,y):
         self.x = x

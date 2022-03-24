@@ -1,24 +1,58 @@
 import matplotlib.pyplot as plt
 import matplotlib.cm as cm
 import numpy as np
+from tqdm.auto import tqdm
+import time
+import os 
+
 from entities.user import user
 from entities.worker import worker
 from src.decisions.lowest_latency import lowest_latency
+from src.migration import run_migration_if_needed
+from src.logger import logger
 
-def run_simulation(users:list[user],workers:list[worker],minutes = 10):
 
-    for sec in range(minutes*60): #each second
-        for u in users:
-            #move vehicle according to its file
-            u.update_x_y_dir_speed()
+class simulation:
+    def __init__(self,users,workers,minutes,sim_name,batch):
+        self.log = logger(self)
+        self.simulation_sec = 0 
+
+        self.users:list[user] = users
+        self.workers:list[worker] = workers
+        self.minutes = minutes
+        self.sim_name = sim_name
+        self.batch = batch
+        self.timestr = time.strftime("%d-%h-(%H#%M#%S)")
+
+        self.sim_folder = 'sims/'+self.sim_name + "-" + self.timestr
+        os.mkdir(self.sim_folder)
+        return
+
+    def run_simulation(self):
+        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
+            for u in self.users:
+                #move vehicle according to its file
+                u.update_x_y_dir_speed()
+
             #check if migration is needed run LL
-            lowest_latency(users,workers)
-            print()
-            #vehicle sends new batch of data (emiiter and reciever)
-    colors = cm.rainbow(np.linspace(0, 1, len(users)))
-    for i,v in enumerate(users):
-        plt.scatter(v.x_visted,v.y_visted, color=colors[i])
+            selected_workers = lowest_latency(self.users,self.workers)
 
-    for w in workers:
-        plt.scatter(w.x,w.y)
-    plt.show()
+            #run migration if needed
+            run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
+
+            #vehicle sends new batch of data (emiiter and reciever)
+            self.simulation_sec = sec
+
+
+    def print_trajectories(self):
+        colors = cm.rainbow(np.linspace(0, 1, len(self.users)))
+        for i,v in enumerate(self.users):
+            plt.scatter(v.x_visted,v.y_visted, color=colors[i])
+
+        for w in self.workers:
+            plt.scatter(w.x,w.y)
+        plt.show()
+
+    def print_stats(self):
+        self.log.migration_per_user()
+        self.log.out()

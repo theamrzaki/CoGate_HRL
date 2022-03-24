@@ -1,10 +1,10 @@
 from assets import delays
-from entities.user import vehicle
+from entities.user import user
 from entities.worker import worker
 from assets.helpers import sorters
 
 
-def lowest_latency(users:list[vehicle],workers:list[worker]):
+def lowest_latency(users:list[user],workers:list[worker]):
     selected_workers = [] 
     for u in users:
         total_delay_list = []
@@ -19,4 +19,4 @@ def lowest_latency(users:list[vehicle],workers:list[worker]):
             total_delay_list.append(total_delay)
         _ , selected_w = sorters.get_min(total_delay_list)
         selected_workers.append(selected_w)
-    print()
+    return selected_workers
