@@ -29,8 +29,9 @@ sim = simulation(
     users = users,
     workers = workers,
     minutes = 10,
-    sim_name = "static",
-    batch = "A[1]"
+    sim_name = "migrate",
+    batch = "A[1]",
+    migrate = True
 )
 sim.run_simulation()
 sim.print_stats()

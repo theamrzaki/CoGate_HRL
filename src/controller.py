@@ -13,7 +13,8 @@ from src.logger import logger
 from src.sender import users_send_data
 
 class simulation:
-    def __init__(self,users,workers,minutes,sim_name,batch):
+    def __init__(self,users,workers,minutes,sim_name,batch,
+                 migrate):
         self.log = logger(self)
         self.simulation_sec = 0 
 
@@ -25,6 +26,9 @@ class simulation:
         self.timestr = time.strftime("%d-%h-(%H#%M#%S)")
 
         self.sim_folder = 'sims/'+self.sim_name + "-" + self.timestr
+
+        self.migrate = migrate
+        
         os.mkdir(self.sim_folder)
         return
 
