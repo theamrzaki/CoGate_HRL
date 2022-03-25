@@ -1,11 +1,42 @@
+import os
 from entities.user import user
 from entities.worker import worker
+from assets.helpers import sorters
 
 class logger():
     def __init__(self,sim) -> None:
         self.sim = sim
         self.total_number_of_migs = 0
+        self.total_avg_delays = []
 
+    #region sending_data
+    def sending_data_per_user_per_second(self,user:user,selected_worker:int,
+                                             distance:float,
+                                             total_prop_delay:float, total_trans_delay:float, total_cpu_delay:float,
+                                             total_data_delay:float):
+        path = self.sim.sim_folder+'/'+str(user.id)+'-delay.csv'
+        if not os.path.exists(path):
+            with open(path, 'w') as fd:
+                fd.write("sec"+ " ,user"+ " ,freq"+ " ,worker"+ " ,distance(m)"+ " ,total_data_delay(ms)"+ " ,total_prop_delay(ms)" + " ,total_trans_delay(ms)" + " ,total_cpu_delay(ms)" + "\n")
+
+        with open(path, 'a') as fd:
+            fd.write(str(self.sim.simulation_sec)+
+                     " ,"+str(user.id)+
+                     " ,"+str(user.service.freq)+
+                     " ," + str(selected_worker)+ 
+
+                     " ," + str(distance)+ 
+
+                     " ," + str(total_data_delay)+
+
+                     " ," + str(total_prop_delay)+ 
+                     " ," + str(total_trans_delay)+ 
+                     " ," + str(total_cpu_delay)+ 
+                     
+                     "\n")
+    #endregion
+
+    #region migration
     def migration(self,user:user,selected_worker:int,mig_type):
         sec = self.sim.simulation_sec
         with open(self.sim.sim_folder+'/'+'migrate.csv', 'a') as fd:
@@ -16,21 +47,39 @@ class logger():
             with open(self.sim.sim_folder+'/'+str(u.id)+'-migrate.csv', 'a') as fd:
                 for v in u.visited_nodes:
                     fd.write("sec:"+str(v[0]) + " ,node:" +str(v[1]) + "\n")
+    #endregion
 
     def out(self):
         self._print_out_migrations()
+        self._print_out_avg_delays()
         self._print_results()
 
     def _print_out_migrations(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("---------------------------\n")
             fd.write("---------migrations---------"+ "\n")
-            total_number_of_migs = 0
+            fd.write("---------------------------\n")
             for u in self.sim.users:
                 fd.write("user:" + str(u.id) + " migrations:" + str(u.get_num_migrations())+ "\n")
                 self.total_number_of_migs += u.get_num_migrations()
-            fd.write("total number of migrations:"+str(total_number_of_migs) + "\n")
+            fd.write("\n")
+            fd.write("total number of migrations:"+str(self.total_number_of_migs) + "\n")
+            fd.write("\n")
 
+    def _print_out_avg_delays(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("---------------------------\n")
+            fd.write("---------delays---------"+ "\n")
+            fd.write("---------------------------\n")
+            for u in self.sim.users:
+                fd.write("user:" + str(u.id) + " avg_delay:" + str(u.get_avg_delay())+ "\n")
+                self.total_avg_delays.append(u.get_avg_delay())
+            fd.write("\n")
+            fd.write("total avg delay:"+str(sorters.get_avg(self.total_avg_delays)) + "\n")
+            fd.write("\n")
 
     def _print_results(self):
         with open(self.sim.sim_folder+'/'+'out.csv', 'a') as fd:
-            fd.write("user:"+str(len(self.sim.users))+","+" migrations:"+str(self.total_number_of_migs))
+            fd.write("user:"+str(len(self.sim.users)) + 
+                   " ,avg_delay:"+str(self.total_avg_delays)+
+                   " ,migrations:"+str(self.total_number_of_migs))

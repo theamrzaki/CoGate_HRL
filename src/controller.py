@@ -10,7 +10,7 @@ from entities.worker import worker
 from src.decisions.lowest_latency import lowest_latency
 from src.migration import run_migration_if_needed
 from src.logger import logger
-
+from src.sender import users_send_data
 
 class simulation:
     def __init__(self,users,workers,minutes,sim_name,batch):
@@ -41,6 +41,7 @@ class simulation:
             run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
 
             #vehicle sends new batch of data (emiiter and reciever)
+            users_send_data(self.users,self.workers,self.log)
             self.simulation_sec = sec
 
 

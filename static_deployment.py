@@ -12,7 +12,7 @@ u_1.set_input_file("input\\1702log.csv")
 users.append(u_1)
 
 u_2 = user(id=2,upBW=150,downBW=150)
-u_2.set_service(services.Infotainmnet)
+u_2.set_service(services.Platoon)
 u_2.set_input_file("input\\4654log.csv")
 users.append(u_2)
 

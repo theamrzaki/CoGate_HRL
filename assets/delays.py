@@ -28,13 +28,13 @@ def propagation_delay(dist_meters):
     (size/BW)
 - MobFogSim: Simulation of mobility and migration for fog computing 
     (upBw,downBw) inside simulator
-
+    output message size assumed to be very small --> neglected
 returns msec
 """
 def transmission_delay(user:user,worker:worker):
     trans_delay_1 = user.service.message_size/converters.Mbps_bps(user.upBW)
-    trans_delay_2 = user.service.message_size/converters.Mbps_bps(worker.downBW)
-    total_trans_delay = trans_delay_1 + trans_delay_2
+    #trans_delay_2 = user.service.message_size/converters.Mbps_bps(worker.downBW)
+    total_trans_delay = trans_delay_1 #+ trans_delay_2
     return converters.sec_msec(total_trans_delay)
 
 

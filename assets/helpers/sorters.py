@@ -8,3 +8,6 @@ def get_min(list):
       current_min_index = i 
     i += 1
   return current_min , current_min_index
+
+def get_avg(list):
+  return sum(list) / len(list)
