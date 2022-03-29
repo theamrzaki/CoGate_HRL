@@ -46,7 +46,7 @@ class logger():
         for u in self.sim.users:
             with open(self.sim.sim_folder+'/'+str(u.id)+'-migrate.csv', 'a') as fd:
                 for v in u.visited_nodes:
-                    fd.write("sec:"+str(v[0]) + " ,node:" +str(v[1]) + "\n")
+                    fd.write("sec:"+str(v[0]) + " ,node:" +str(v[1]) + " ,associated_users:"+str([v.id for v in self.sim.workers[u.worker_associated].vehicle_list])+ "\n")
     #endregion
 
     def out(self):
@@ -60,7 +60,7 @@ class logger():
             fd.write("---------migrations---------"+ "\n")
             fd.write("---------------------------\n")
             for u in self.sim.users:
-                fd.write("user:" + str(u.id) + " migrations:" + str(u.get_num_migrations())+ "\n")
+                fd.write("user:" + str(u.id) + " migrations:" + str(u.get_num_migrations())+ " visited_nodes:"+ str(u.visited_nodes) +"\n")
                 self.total_number_of_migs += u.get_num_migrations()
             fd.write("\n")
             fd.write("total number of migrations:"+str(self.total_number_of_migs) + "\n")

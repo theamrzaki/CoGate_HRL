@@ -10,7 +10,7 @@ def lowest_latency(users:list[user],workers:list[worker]):
         total_delay_list = []
         #TODO filter workers according to constraints 
         filtered_workers = workers
-        for w in filtered_workers:
+        for i,w in enumerate(filtered_workers):
             dist = delays.dist_between_2_devices(u,w)
             prop_delay = delays.propagation_delay(dist)
             trans_delay = delays.transmission_delay(u,w)

@@ -51,3 +51,29 @@ Infotainmnet              = service(
                                     weight=0.3
                             )
 """
+
+
+Image              = service(
+                                service_name = "Image",
+                                ram = 64,
+                                deadline = 0.6*1000,#ms
+                                message_size = 20*1024*8,#bit
+                                computation_intensity = 1e9,
+                                freq = 1,#1000.0/2, 
+                                mig_file_size =  4.8/8 ,#Mbit
+                                weight=0.6
+                            )
+
+
+
+PointCloud         = service(
+                                service_name = "PointCloud",
+                                ram = 64,
+                                deadline = 0.6*1000,#ms
+                                message_size = 400*1024*8,#bit
+                                computation_intensity = 2e8,
+                                freq = 1,#1000.0/2, 
+                                mig_file_size =  4.8/8 ,#Mbit
+                                weight=0.6
+                            )
+

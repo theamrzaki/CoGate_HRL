@@ -12,7 +12,7 @@ def users_send_data(users:list[user],workers:list[worker],log:logger):
         prop_delay = delays.propagation_delay(dist)
         trans_delay = delays.transmission_delay(u,w)
         cpu_delay = delays.computation_delay(u,w)
-        
+        total_data_delay = 0
         for message in range(u.service.freq):
             total_data_delay += prop_delay + trans_delay+ cpu_delay
         
