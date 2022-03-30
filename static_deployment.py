@@ -1,9 +1,6 @@
-from pickle import TRUE
 import matplotlib.pyplot as plt
 from os import listdir
 from os.path import isfile, join
-
-from numpy import True_
 
 from entities.user import user
 from entities.worker    import worker
