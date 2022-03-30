@@ -1,5 +1,6 @@
 import pandas as pd
 from .type import type
+from assets.helpers import directions
 
 class vehicle:
     def __init__(self,id,type,upBw,downBW):
@@ -46,6 +47,6 @@ class vehicle:
         data.columns = cols
         self.x_list=data["x"].to_list()
         self.y_list=data["y"].to_list()
-        self.dir_list=data["direction"].to_list()
+        self.dir_list=[directions.convertDirection(float(d)) for d in data["direction"].to_list()]
         self.speed_list=data["speed"].to_list()
         self.update_x_y_dir_speed()

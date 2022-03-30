@@ -47,7 +47,7 @@ sim = simulation(
     workers = workers,
     minutes = 10,
     comm_range = comm_range,
-    sim_name = "MOVING-mig",
+    sim_name = "WITH-filter",
     batch = "A[1]",
     migrate = True
 )

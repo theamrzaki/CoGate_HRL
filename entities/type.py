@@ -7,3 +7,18 @@ class type(Enum):
 class Worker_Type(Enum):
     static = 1
     Moving = 2
+
+
+"""
+https://github.com/diogomg/MobFogSim/blob/master/src/org/fog/vmmobile/constants/Directions.java
+"""
+class Directions(Enum):
+    NONE = 0
+    EAST = 1
+    NORTHEAST = 2
+    NORTH = 3
+    NORTHWEST = 4
+    WEST = 5
+    SOUTHWEST = 6
+    SOUTH = 7
+    SOUTHEAST = 8
