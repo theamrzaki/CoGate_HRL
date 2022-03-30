@@ -15,7 +15,7 @@ from src.sender import users_send_data
 from assets import delays
 
 class simulation:
-    def __init__(self,users,workers,minutes,comm_range,sim_name,batch,
+    def __init__(self,users,workers,minutes,comm_range,vel_thr,sim_name,batch,
                  migrate):
         self.log = logger(self)
         self.simulation_sec = 0 
@@ -24,6 +24,7 @@ class simulation:
         self.workers:list[worker] = workers
         self.minutes = minutes
         self.comm_range = comm_range
+        self.vel_thr = vel_thr
         self.sim_name = sim_name
         self.batch = batch
         self.timestr = time.strftime("%d-%h-(%H#%M#%S)")
@@ -50,7 +51,7 @@ class simulation:
             dist = delays.dist_between_2_devices(u,self.workers[u.worker_associated])
             if((dist>self.comm_range and self.migrate) or first_offlading == False):
                 #check if migration is needed run LL
-                selected_workers = lowest_latency(self.users,self.workers)
+                selected_workers = lowest_latency(self.users,self.workers,self)
 
                 #run migration if needed
                 run_migration_if_needed(self.users,self.workers,selected_workers,self.log)

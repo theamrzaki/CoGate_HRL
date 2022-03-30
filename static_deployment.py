@@ -12,6 +12,7 @@ from src.controller import simulation
 
 num_users = 40
 comm_range = 300 #meter
+vel_thr = 1.0
 moving_workers = True
 
 """
@@ -47,7 +48,8 @@ sim = simulation(
     workers = workers,
     minutes = 10,
     comm_range = comm_range,
-    sim_name = "WITH-filter",
+    vel_thr = vel_thr,
+    sim_name = "Vel-Dir-1.0",
     batch = "A[1]",
     migrate = True
 )
