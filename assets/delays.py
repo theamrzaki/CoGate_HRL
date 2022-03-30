@@ -44,12 +44,12 @@ def transmission_delay(user:user,worker:worker):
 
 returns msec
 """
-def computation_delay(user:user,worker:worker):
+def computation_delay(u:user,w:worker):
     # computation_intensity --> cycle/bit
     # cpu_delay = (user.service.computation_intensity * user.service.message_size) / converters.Ghz_cyclepersec(worker.cpuFreq)
     
     # computation_intensity --> cycle/sec
-    cpu_delay = (user.service.computation_intensity) / converters.Ghz_cyclepersec(worker.getcpuFreq())
+    cpu_delay = (u.service.computation_intensity) / converters.Ghz_cyclepersec(w.getcpuFreq())
     return converters.sec_msec(cpu_delay)
 
 

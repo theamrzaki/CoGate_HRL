@@ -14,7 +14,7 @@ from src.sender import users_send_data
 from assets import delays
 
 class simulation:
-    def __init__(self,users,workers,minutes,sim_name,batch,
+    def __init__(self,users,workers,minutes,comm_range,sim_name,batch,
                  migrate):
         self.log = logger(self)
         self.simulation_sec = 0 
@@ -22,6 +22,7 @@ class simulation:
         self.users:list[user] = users
         self.workers:list[worker] = workers
         self.minutes = minutes
+        self.comm_range = comm_range
         self.sim_name = sim_name
         self.batch = batch
         self.timestr = time.strftime("%d-%h-(%H#%M#%S)")
@@ -34,19 +35,21 @@ class simulation:
         return
 
     def run_simulation(self):
+        first_offlading = False
         for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
 
             dist = delays.dist_between_2_devices(u,self.workers[u.worker_associated])
-            if(dist>1000):
+            if((dist>self.comm_range and self.migrate) or first_offlading == False):
                 #check if migration is needed run LL
                 selected_workers = lowest_latency(self.users,self.workers)
 
                 #run migration if needed
                 run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
-
+                first_offlading = True #to just run first offloading (for case of no migration)
+                
             #vehicle sends new batch of data (emiiter and reciever)
             users_send_data(self.users,self.workers,self.log)
             self.simulation_sec = sec
