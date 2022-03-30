@@ -4,20 +4,25 @@ from os.path import isfile, join
 
 from entities.user import user
 from entities.worker    import worker
+from entities.type    import Worker_Type
 from assets    import services
 from assets    import static_evenly_distributed
 from src.controller import simulation
 
-directory = "input"
-trajectories = [join(directory, f) for f in listdir(directory) if isfile(join(directory, f))]
+
 num_users = 40
 comm_range = 300 #meter
+moving_workers = True
+
 """
 DSRC 27 Mb/s https://www.hindawi.com/journals/jat/2017/2750452/
      of up to 300 meters
 """
 
+workers = static_evenly_distributed.add_workers_evenly_distributed(MAX_X_Y = 16000, CLOUDLET_COVERAGE = comm_range)
 
+directory = "input"
+trajectories = [join(directory, f) for f in listdir(directory) if isfile(join(directory, f))]
 id = 0
 users = [] 
 for u in range(num_users):
@@ -32,17 +37,19 @@ for u in range(num_users):
     users.append(u_2)
     id+=2
 
-workers = static_evenly_distributed.add_workers_evenly_distributed(MAX_X_Y = 16000, CLOUDLET_COVERAGE = comm_range)
-
+    if moving_workers and u%2:
+        w = worker(id=len(workers)+1,cpuFreq=25,ram=64,upBw=150,downBw=150,Worker_Type_=Worker_Type.Moving)
+        w.set_input_file(trajectories[u])
+        workers.append(w)
 
 sim = simulation(
     users = users,
     workers = workers,
     minutes = 10,
     comm_range = comm_range,
-    sim_name = "NO-mig",
+    sim_name = "MOVING-mig",
     batch = "A[1]",
-    migrate = False
+    migrate = True
 )
 sim.run_simulation()
 sim.print_stats()

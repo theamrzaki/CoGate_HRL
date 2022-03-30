@@ -7,6 +7,7 @@ import os
 
 from entities.user import user
 from entities.worker import worker
+from entities.type import Worker_Type
 from src.decisions.lowest_latency import lowest_latency
 from src.migration import run_migration_if_needed
 from src.logger import logger
@@ -40,6 +41,11 @@ class simulation:
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
+
+            for w in self.workers:
+                if w.Worker_Type == Worker_Type.Moving:
+                    #move moving worker according to its file
+                    w.update_x_y_dir_speed()
 
             dist = delays.dist_between_2_devices(u,self.workers[u.worker_associated])
             if((dist>self.comm_range and self.migrate) or first_offlading == False):
