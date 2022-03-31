@@ -22,3 +22,8 @@ class Directions(Enum):
     SOUTHWEST = 6
     SOUTH = 7
     SOUTHEAST = 8
+
+
+class SolveMethod(Enum):
+    LL = 0
+    OPTIMIZE = 1

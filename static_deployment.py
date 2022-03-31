@@ -4,7 +4,7 @@ from os.path import isfile, join
 
 from entities.user import user
 from entities.worker    import worker
-from entities.type    import Worker_Type
+from entities.type    import Worker_Type,SolveMethod
 from assets    import services
 from assets    import static_evenly_distributed
 from src.controller import simulation
@@ -14,7 +14,7 @@ num_users = 40
 comm_range = 300 #meter
 vel_thr = 1.0
 moving_workers = True
-
+Solve_Method = SolveMethod.OPTIMIZE
 """
 DSRC 27 Mb/s https://www.hindawi.com/journals/jat/2017/2750452/
      of up to 300 meters
@@ -49,6 +49,7 @@ sim = simulation(
     minutes = 10,
     comm_range = comm_range,
     vel_thr = vel_thr,
+    Solve_Method = Solve_Method,
     sim_name = "Vel-Dir-1.0",
     batch = "A[1]",
     migrate = True

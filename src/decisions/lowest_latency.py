@@ -4,7 +4,7 @@ from entities.worker import worker
 from assets.helpers import sorters
 from src.decisions import filters
 
-def lowest_latency(users:list[user],workers:list[worker],sim):
+def solve(users:list[user],workers:list[worker],sim):
     selected_workers = [] 
     for u in users:
         total_delay_list = []

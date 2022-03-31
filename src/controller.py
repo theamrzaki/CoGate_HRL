@@ -7,15 +7,16 @@ import os
 
 from entities.user import user
 from entities.worker import worker
-from entities.type import Worker_Type
-from src.decisions.lowest_latency import lowest_latency
+from entities.type import Worker_Type,SolveMethod
+from src.decisions import lowest_latency,optimize
 from src.migration import run_migration_if_needed
 from src.logger import logger
 from src.sender import users_send_data
 from assets import delays
 
 class simulation:
-    def __init__(self,users,workers,minutes,comm_range,vel_thr,sim_name,batch,
+    def __init__(self,users,workers,minutes,comm_range,vel_thr,Solve_Method,
+                 sim_name,batch,
                  migrate):
         self.log = logger(self)
         self.simulation_sec = 0 
@@ -25,6 +26,8 @@ class simulation:
         self.minutes = minutes
         self.comm_range = comm_range
         self.vel_thr = vel_thr
+        self.Solve_Method = Solve_Method
+
         self.sim_name = sim_name
         self.batch = batch
         self.timestr = time.strftime("%d-%h-(%H#%M#%S)")
@@ -50,8 +53,11 @@ class simulation:
 
             dist = delays.dist_between_2_devices(u,self.workers[u.worker_associated])
             if((dist>self.comm_range and self.migrate) or first_offlading == False):
-                #check if migration is needed run LL
-                selected_workers = lowest_latency(self.users,self.workers,self)
+                if self.Solve_Method == SolveMethod.LL:
+                    #check if migration is needed run LL
+                    selected_workers = lowest_latency.solve(self.users,self.workers,self)
+                elif self.Solve_Method == SolveMethod.OPTIMIZE:
+                    selected_workers = optimize.solve(self.users,self.workers,self)
 
                 #run migration if needed
                 run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
