@@ -40,13 +40,15 @@ See the usage message for more details.
 import sys
 
 import cplex
-from cplex.exceptions import CplexSolverError
+#from cplex.exceptions import CplexSolverError
 from src.decisions.inputdata import read_dat_file
 
 from entities.user import user
 from entities.worker import worker
 from assets import delays
 import numpy as np
+from docplex.mp.model import Model
+from src.decisions import filters
 
 class ProbData():
     """A class to store problem data."""
@@ -212,7 +214,7 @@ def print_solution_stats(prob):
             print_multiobj_info(prob, i, info, what)
 
 
-def optimization_problem(total_delay):
+def __optimization_problem(total_delay):
     # Create CPLEX object.
     prob = cplex.Cplex()
 
@@ -269,7 +271,7 @@ def optimization_problem(total_delay):
         solution.get_status_string()))
 
     # Print the objective value(s).
-    if multiobj:
+    if False:
         for ind in range(prob.multiobj.get_num()):
             print("Objective value {0} ({1}) = {2}".format(
                 ind,
@@ -284,24 +286,75 @@ def optimization_problem(total_delay):
 
     # Print the solution values.
     x = solution.get_values(varind)
-    for j, val in enumerate(x):
-        print("Buy %d = %17.10g" % (j, val))
+    #for j, val in enumerate(x):
+    #    print("Buy %d = %17.10g" % (j, val))
+
+
+
+def optimization_problem(total_delay,first_offlading_done,delay_thr):
+    assignmnet_model = Model('Assignment')
+    if first_offlading_done:
+        aa=1
+    users = total_delay.shape[0]
+    nodes = total_delay.shape[1]
+
+    x = assignmnet_model.binary_var_matrix(users,
+                                           nodes,
+                                           name="x")
+
+    result = np.zeros(shape=(users,nodes))
+    selected_workers = np.zeros(shape=(users))
+    selected_workers = selected_workers.astype(int)
+
+    assignmnet_model.add_constraints((sum(x[i,j] for j in range(nodes)) == 1
+                                    for i in range(users)),
+                                    names = 'service_at_one_node')
+    
+    zero_vals = 0
+    if first_offlading_done:
+        for i in range(users):
+            for j in range(nodes):
+                if round(total_delay[i,j],2)!=0:
+                    assignmnet_model.add_constraint((round(total_delay[i,j],2)*x[i,j] >= delay_thr*x[i,j] ))
+    
+
+    obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users) for j in range(nodes))
+
+    assignmnet_model.set_objective('max',obj_fn)
+
+    if first_offlading_done:
+        #assignmnet_model.print_information()
+        output = assignmnet_model.export_as_lp_string()
+        f = open("demofile2.txt", "w")
+        f.write(output)
+        f.close()
+
+    solution = assignmnet_model.solve()
+    #print(solution)
+    for i in range(users):
+        for j in range(nodes):
+            result[i][j] = x[(i,j)].solution_value
+    
+    for i in range(users):
+        selected_workers[i] = np.where(result[i]==1)[0][0]
+
+    return selected_workers
 
 def diff_delay(users:list[user],workers:list[worker]):
     total_delay = [ [0.0]*len(workers) for i in users]
 
     for i,u in enumerate(users):
-        for j,w in enumerate(workers):
-            current_delay = 0
-            next_delay = 0
-            #------------current step------------------#
-            current_worker = workers[u.worker_associated]
-            dist = delays.dist_between_2_devices(u,current_worker)
-            prop_delay = delays.propagation_delay(dist)
-            trans_delay = delays.transmission_delay(u,current_worker)
-            cpu_delay = delays.computation_delay(u,current_worker)
-            current_delay = prop_delay + trans_delay+ cpu_delay
+        #------------current step------------------#
+        current_worker = workers[u.worker_associated]
+        dist = delays.dist_between_2_devices(u,current_worker)
+        prop_delay = delays.propagation_delay(dist)
+        trans_delay = delays.transmission_delay(u,current_worker)
+        cpu_delay = delays.computation_delay(u,current_worker)
+        current_delay = prop_delay + trans_delay+ cpu_delay
 
+        for j,w in enumerate(workers):
+            next_delay = 0
+            
             #------------next step-------------#
             dist = delays.dist_between_2_devices(u,w)
             prop_delay = delays.propagation_delay(dist)
@@ -312,9 +365,34 @@ def diff_delay(users:list[user],workers:list[worker]):
             #--------total delay---------------#
             total_delay[i][j] = current_delay - next_delay
     
-    return total_delay
+    return np.array(total_delay)
 
-def solve(users:list[user],workers:list[worker],sim):
-    total_delay = diff_delay(users,workers)
-    selected_workers = optimization_problem(total_delay)
+def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
+    need_to_optimize = False
+    selected_workers = []
+    for u in users:
+        if first_offlading_done:
+            out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
+            if out_of_range:
+                need_to_optimize = True
+                break
+            else:
+                a=1
+        else:
+            need_to_optimize = True
+            break
 
+    if need_to_optimize :
+        try:
+            total_delay = diff_delay(users,workers)
+            selected_workers = optimization_problem(total_delay,first_offlading_done,sim.delay_thr)
+        except:
+            for i,u in enumerate(users):
+                selected_workers.append(u.worker_associated)
+        #if first_offlading_done:
+        #    for i,u in enumerate(users):
+        #        selected_workers[i] = filters.check_delay_thr(total_delay[i][u.worker_associated],total_delay[i][selected_workers[i]],u.worker_associated,selected_workers[i],sim.delay_thr)
+    else:
+        for i,u in enumerate(users):
+            selected_workers.append(u.worker_associated)
+    return selected_workers

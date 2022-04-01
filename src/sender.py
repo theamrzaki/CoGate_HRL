@@ -1,4 +1,3 @@
-from turtle import distance
 from assets import delays
 
 from entities.user import user

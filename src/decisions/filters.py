@@ -1,6 +1,8 @@
+from dis import dis
 from entities.user import user
 from entities.worker import worker
 from entities import type
+from assets import delays
 
 
 
@@ -43,3 +45,38 @@ def check_relative_vel(u:user,w:worker,selected_w:int,thr:float):
 
     elif w.Worker_Type == type.Worker_Type.static:
         return selected_w
+
+
+
+def check_delay_thr(old_delay,new_delay,old_w,selected_w,thr):
+    """
+        if 
+            moving && within_thr --> migrate
+
+            moving && not_within_thr --> stay
+        else
+            not_moving --> migrate
+    """
+    if  (old_delay - new_delay > thr  or new_delay==old_delay):
+        return selected_w
+    else: #not_within_thr --> no migration, stay as it is 
+        return old_w
+
+
+def check_range(u:user,w:worker,sim):
+    """
+        if 
+            moving && within_thr --> migrate
+
+            moving && not_within_thr --> stay
+        else
+            not_moving --> migrate
+    """
+    dist = delays.dist_between_2_devices(u,w)
+    if  (w.Worker_Type == type.Worker_Type.static and dist>sim.comm_range_static):
+        return True
+    elif  (w.Worker_Type == type.Worker_Type.Moving and dist>sim.comm_range_moving):
+        return True
+    else: #not_within_thr --> no migration, stay as it is 
+        return False
+        

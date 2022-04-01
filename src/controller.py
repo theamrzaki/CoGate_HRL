@@ -1,5 +1,5 @@
-import matplotlib.pyplot as plt
-import matplotlib.cm as cm
+#import matplotlib.pyplot as plt
+#import matplotlib.cm as cm
 import numpy as np
 from tqdm.auto import tqdm
 import time
@@ -15,7 +15,10 @@ from src.sender import users_send_data
 from assets import delays
 
 class simulation:
-    def __init__(self,users,workers,minutes,comm_range,vel_thr,Solve_Method,
+    def __init__(self,users,workers,minutes,
+                comm_range_static,comm_range_moving,
+                vel_thr,delay_thr,
+                Solve_Method,
                  sim_name,batch,
                  migrate):
         self.log = logger(self)
@@ -24,8 +27,12 @@ class simulation:
         self.users:list[user] = users
         self.workers:list[worker] = workers
         self.minutes = minutes
-        self.comm_range = comm_range
+        self.comm_range_static = comm_range_static
+        self.comm_range_moving = comm_range_moving
+
         self.vel_thr = vel_thr
+        self.delay_thr = delay_thr
+
         self.Solve_Method = Solve_Method
 
         self.sim_name = sim_name
@@ -51,17 +58,16 @@ class simulation:
                     #move moving worker according to its file
                     w.update_x_y_dir_speed()
 
-            dist = delays.dist_between_2_devices(u,self.workers[u.worker_associated])
-            if((dist>self.comm_range and self.migrate) or first_offlading == False):
-                if self.Solve_Method == SolveMethod.LL:
-                    #check if migration is needed run LL
-                    selected_workers = lowest_latency.solve(self.users,self.workers,self)
-                elif self.Solve_Method == SolveMethod.OPTIMIZE:
-                    selected_workers = optimize.solve(self.users,self.workers,self)
+            
+            if self.Solve_Method == SolveMethod.LL:
+                #check if migration is needed run LL
+                selected_workers = lowest_latency.solve(self.users,self.workers,first_offlading,self)
+            elif self.Solve_Method == SolveMethod.OPTIMIZE:
+                selected_workers = optimize.solve(self.users,self.workers,first_offlading,self)
 
-                #run migration if needed
-                run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
-                first_offlading = True #to just run first offloading (for case of no migration)
+            #run migration if needed
+            run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
+            first_offlading = True #to just run first offloading (for case of no migration)
                 
             #vehicle sends new batch of data (emiiter and reciever)
             users_send_data(self.users,self.workers,self.log)
