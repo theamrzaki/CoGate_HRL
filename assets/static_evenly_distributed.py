@@ -28,8 +28,8 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE):
     saver_loader.save(points_2d,"points_2d_"+str(len(users))+"_users")
     saver_loader.save(alpha_shape,"alpha_shape_"+str(len(users))+"_users")
     """
-    alpha_shape = saver_loader.load("alpha_shape_"+str(len(users))+"_users")
-    points_2d = saver_loader.load("points_2d_"+str(len(users))+"_users")
+    alpha_shape = saver_loader.load("alpha_shape_"+str(100)+"_users")
+    points_2d = saver_loader.load("points_2d_"+str(100)+"_users")
 
     coordX = 0
     coordY= 0
@@ -47,11 +47,11 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE):
                 id+=1
         coordX += (2 * CLOUDLET_COVERAGE - (2 * CLOUDLET_COVERAGE / 3))
     
-    fig, ax = plt.subplots()
-    ax.scatter(*zip(*points_2d))
-    for w in workers:
-        ax.scatter(w.x,w.y)
-    ax.add_patch(PolygonPatch(alpha_shape, alpha=0.2))
-    plt.show()
+    #fig, ax = plt.subplots()
+    #ax.scatter(*zip(*points_2d))
+    #for w in workers:
+    #    ax.scatter(w.x,w.y)
+    #ax.add_patch(PolygonPatch(alpha_shape, alpha=0.2))
+    #plt.show()
 
     return workers

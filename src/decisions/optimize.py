@@ -322,12 +322,12 @@ def optimization_problem(total_delay,first_offlading_done,delay_thr):
 
     assignmnet_model.set_objective('max',obj_fn)
 
-    if first_offlading_done:
-        #assignmnet_model.print_information()
-        output = assignmnet_model.export_as_lp_string()
-        f = open("demofile2.txt", "w")
-        f.write(output)
-        f.close()
+    #if first_offlading_done:
+    #    #assignmnet_model.print_information()
+    #    output = assignmnet_model.export_as_lp_string()
+    #    f = open("demofile2.txt", "w")
+    #    f.write(output)
+    #    f.close()
 
     solution = assignmnet_model.solve()
     #print(solution)

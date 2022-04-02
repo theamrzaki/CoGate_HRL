@@ -16,8 +16,10 @@ def users_send_data(users:list[user],workers:list[worker],log:logger):
             total_data_delay += prop_delay + trans_delay+ cpu_delay
         
             u.add_delay(total_data_delay)
+            u.add_users_at_worker(len(w.vehicle_list))
             log.sending_data_per_user_per_second(
                 user=u,
+                workers=workers,
                 selected_worker=u.worker_associated,
                 distance = dist,
                 total_prop_delay = u.service.freq *prop_delay,

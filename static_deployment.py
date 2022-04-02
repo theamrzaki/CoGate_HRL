@@ -8,13 +8,13 @@ from entities.type    import Worker_Type,SolveMethod
 from assets    import services,static_evenly_distributed
 from src.controller import simulation
 
-num_users = 50
+num_users = 10
 comm_range_static = 1000 #meter
 comm_range_moving = 300 #meter
 vel_thr = 5.0
-delay_thr = 400
+delay_thr = 100
 moving_workers = True
-Solve_Method = SolveMethod.OPTIMIZE
+Solve_Method = SolveMethod.LL
 """
 DSRC 27 Mb/s https://www.hindawi.com/journals/jat/2017/2750452/
      of up to 300 meters
@@ -54,7 +54,7 @@ sim = simulation(
     vel_thr = vel_thr,
     delay_thr = delay_thr,
     Solve_Method = Solve_Method,
-    sim_name = "OPTIMIZE",
+    sim_name = "LL",
     batch = "A[1]",
     migrate = True
 )

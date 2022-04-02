@@ -8,21 +8,22 @@ class logger():
         self.sim = sim
         self.total_number_of_migs = 0
         self.total_avg_delays = []
+        self.total_avg_users_at_worker = []
 
     #region sending_data
-    def sending_data_per_user_per_second(self,user:user,selected_worker:int,
+    def sending_data_per_user_per_second(self,user:user,workers:list[worker],selected_worker:int,
                                              distance:float,
                                              total_prop_delay:float, total_trans_delay:float, total_cpu_delay:float,
                                              total_data_delay:float):
         path = self.sim.sim_folder+'/'+str(user.id)+'-delay.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("sec"+ " ,user"+ " ,freq"+ " ,worker"+ " ,distance(m)"+ " ,total_data_delay(ms)"+ " ,total_prop_delay(ms)" + " ,total_trans_delay(ms)" + " ,total_cpu_delay(ms)" + "\n")
+                fd.write("sec"+ " ,user"+ " ,users@worker"+ " ,worker"+ " ,distance(m)"+ " ,total_data_delay(ms)"+ " ,total_prop_delay(ms)" + " ,total_trans_delay(ms)" + " ,total_cpu_delay(ms)" + "\n")
 
         with open(path, 'a') as fd:
             fd.write(str(self.sim.simulation_sec)+
                      " ,"+str(user.id)+
-                     " ,"+str(user.service.freq)+
+                     " ,"+str(len(workers[selected_worker].vehicle_list))+
                      " ," + str(selected_worker)+ 
 
                      " ," + str(distance)+ 
@@ -51,6 +52,7 @@ class logger():
 
     def out(self):
         self._print_out_migrations()
+        self._print_out_avg_users_at_workers()
         self._print_out_avg_delays()
         self._print_results()
 
@@ -66,6 +68,19 @@ class logger():
             fd.write("total number of migrations:"+str(self.total_number_of_migs) + "\n")
             fd.write("\n")
 
+    def _print_out_avg_users_at_workers(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("----------------------------------\n")
+            fd.write("---------users_at_workers---------"+ "\n")
+            fd.write("----------------------------------\n")
+            for u in self.sim.users:
+                avg_users_at_worker = u.get_avg_users_at_worker()
+                fd.write("user:" + str(u.id) + " users_at_workers:" + str(avg_users_at_worker)+ "\n")
+                self.total_avg_users_at_worker.append(avg_users_at_worker)
+            fd.write("\n")
+            fd.write("total avg users at worker:"+str(sorters.get_avg(self.total_avg_users_at_worker)) + "\n")
+            fd.write("\n")
+
     def _print_out_avg_delays(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
             fd.write("---------------------------\n")
@@ -78,6 +93,7 @@ class logger():
             fd.write("total avg delay:"+str(sorters.get_avg(self.total_avg_delays)) + "\n")
             fd.write("\n")
 
+    #TODO need revising --> i think we need to write the avg number not the total 
     def _print_results(self):
         with open(self.sim.sim_folder+'/'+'out.csv', 'a') as fd:
             fd.write("user:"+str(len(self.sim.users)) + 
