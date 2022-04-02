@@ -291,35 +291,32 @@ def __optimization_problem(total_delay):
 
 
 
-def optimization_problem(total_delay,first_offlading_done,delay_thr):
+def optimization_problem(users_out_of_range:list[user],workers:list[worker],total_delay,first_offlading_done):
     assignmnet_model = Model('Assignment')
-    if first_offlading_done:
-        aa=1
-    users = total_delay.shape[0]
-    nodes = total_delay.shape[1]
 
-    x = assignmnet_model.binary_var_matrix(users,
-                                           nodes,
+    users_shape   = total_delay.shape[0]
+    workers_shape = total_delay.shape[1]
+
+    x = assignmnet_model.binary_var_matrix(users_shape,
+                                           workers_shape,
                                            name="x")
 
-    result = np.zeros(shape=(users,nodes))
-    selected_workers = np.zeros(shape=(users))
+    result = np.zeros(shape=(users_shape,workers_shape))
+    selected_workers = np.zeros(shape=(users_shape))
     selected_workers = selected_workers.astype(int)
 
-    assignmnet_model.add_constraints((sum(x[i,j] for j in range(nodes)) == 1
-                                    for i in range(users)),
+    assignmnet_model.add_constraints((sum(x[i,j] for j in range(workers_shape)) == 1
+                                    for i in range(users_shape)),
                                     names = 'service_at_one_node')
     
-    zero_vals = 0
-    if first_offlading_done:
-        for i in range(users):
-            for j in range(nodes):
-                if round(total_delay[i,j],2)!=0:
-                    assignmnet_model.add_constraint((round(total_delay[i,j],2)*x[i,j] >= delay_thr*x[i,j] ))
+    for i,u in enumerate(users_out_of_range):
+        for j,w in enumerate(workers):
+            if round(total_delay[i,j],2)!=0:
+                assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= w.comm_range )
     
 
-    obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users) for j in range(nodes))
-    Cooperative_Perception = sum(x[i,j] for i in range(users) for j in range(nodes))
+    obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users_shape) for j in range(workers_shape))
+    Cooperative_Perception = sum(x[i,j] for i in range(users_shape) for j in range(workers_shape))
 
     priorities=[2,1]
     weights=[1,1]
@@ -335,11 +332,11 @@ def optimization_problem(total_delay,first_offlading_done,delay_thr):
 
     solution = assignmnet_model.solve()
     #print(solution)
-    for i in range(users):
-        for j in range(nodes):
+    for i in range(users_shape):
+        for j in range(workers_shape):
             result[i][j] = x[(i,j)].solution_value
     
-    for i in range(users):
+    for i in range(users_shape):
         selected_workers[i] = np.where(result[i]==1)[0][0]
 
     return selected_workers
@@ -388,7 +385,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
 
     if need_to_optimize :
         total_delay = diff_delay(users_out_of_range,workers)
-        selected_workers = optimization_problem(total_delay,first_offlading_done,sim.delay_thr)
+        selected_workers = optimization_problem(users_out_of_range,workers,total_delay,first_offlading_done)
         
         for i,u in enumerate(users_out_of_range):
             selected_workers_dict[u] = selected_workers[i]

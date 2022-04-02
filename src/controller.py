@@ -17,7 +17,7 @@ from assets import delays
 class simulation:
     def __init__(self,users,workers,minutes,
                 comm_range_static,comm_range_moving,
-                vel_thr,delay_thr,
+                vel_thr,
                 Solve_Method,
                  sim_name,batch,
                  migrate):
@@ -31,7 +31,6 @@ class simulation:
         self.comm_range_moving = comm_range_moving
 
         self.vel_thr = vel_thr
-        self.delay_thr = delay_thr
 
         self.Solve_Method = Solve_Method
 

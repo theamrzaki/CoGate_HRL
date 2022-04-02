@@ -30,7 +30,8 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         if first_offlading_done:
             selected_w_checked = filters.check_direction(u,workers[selected_w],selected_w)
             selected_w_checked = filters.check_relative_vel(u,workers[selected_w],selected_w_checked,sim.vel_thr)
-            selected_w_checked = filters.check_delay_thr(total_delay_list[u.worker_associated],total_delay_list[selected_w_checked],u.worker_associated,selected_w_checked,sim.delay_thr)
+            #selected_w_checked = filters.check_delay_thr(total_delay_list[u.worker_associated],total_delay_list[selected_w_checked],u.worker_associated,selected_w_checked,sim.delay_thr)
+            selected_w_checked = filters.check_comm_range(u,workers[selected_w],u.worker_associated,selected_w_checked,sim)
 
         selected_workers[u] = selected_w_checked
     return selected_workers

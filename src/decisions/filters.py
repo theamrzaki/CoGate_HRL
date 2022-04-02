@@ -80,3 +80,19 @@ def check_range(u:user,w:worker,sim):
     else: #not_within_thr --> no migration, stay as it is 
         return False
         
+
+def check_comm_range(u:user,w:worker,old_w,selected_w,sim):
+    """
+        if 
+            moving && within_thr --> migrate
+
+            moving && not_within_thr --> stay
+        else
+            not_moving --> migrate
+    """
+    if  (check_range(u,w,sim)):
+        return selected_w
+    else: #not_within_thr --> no migration, stay as it is 
+        return old_w
+
+        

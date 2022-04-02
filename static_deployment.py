@@ -8,11 +8,10 @@ from entities.type    import Worker_Type,SolveMethod
 from assets    import services,static_evenly_distributed
 from src.controller import simulation
 
-num_users = 10
+num_users = 300
 comm_range_static = 1000 #meter
 comm_range_moving = 300 #meter
 vel_thr = 5.0
-delay_thr = 50
 moving_workers = True
 Solve_Method = SolveMethod.OPTIMIZE
 """
@@ -40,7 +39,7 @@ for u in range(num_users):
     id+=1
 
     if moving_workers and u%2:
-        w = worker(id=len(workers)+1,cpuFreq=20 ,ram=64,upBw=150,downBw=150,Worker_Type_=Worker_Type.Moving)
+        w = worker(id=len(workers)+1,cpuFreq=20 ,ram=64,upBw=150,downBw=150,comm_range = comm_range_moving,Worker_Type_=Worker_Type.Moving)
         w.set_input_file(trajectories[u])
         workers.append(w)
 
@@ -53,9 +52,8 @@ sim = simulation(
     comm_range_static = comm_range_static,
     comm_range_moving = comm_range_moving,
     vel_thr = vel_thr,
-    delay_thr = delay_thr,
     Solve_Method = Solve_Method,
-    sim_name = "OPTIMIZE",
+    sim_name = Solve_Method.name,
     batch = "A[1]",
     migrate = True
 )

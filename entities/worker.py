@@ -4,13 +4,14 @@ from .type import type,Worker_Type
 class worker(vehicle):
 
     
-    def __init__(self,id,cpuFreq,ram,upBw,downBw,Worker_Type_):
+    def __init__(self,id,cpuFreq,ram,upBw,downBw,comm_range,Worker_Type_):
         super().__init__(id, type.worker,upBw,downBw)
         self.cpuFreq = cpuFreq
         self.ram = ram
         self.vehicle_list = []
+        self.comm_range = comm_range
         self.Worker_Type:Worker_Type = Worker_Type_
-
+        
     def add_vehicle(self,vehicle):
         self.vehicle_list.append(vehicle)
 
