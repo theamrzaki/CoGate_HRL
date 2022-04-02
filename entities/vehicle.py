@@ -47,6 +47,7 @@ class vehicle:
         data.columns = cols
         self.x_list=data["x"].to_list()
         self.y_list=data["y"].to_list()
+        self.x_y  = zip(self.x_list,self.y_list)
         self.dir_list=[directions.convertDirection(float(d)) for d in data["direction"].to_list()]
         self.speed_list=data["speed"].to_list()
         self.update_x_y_dir_speed()

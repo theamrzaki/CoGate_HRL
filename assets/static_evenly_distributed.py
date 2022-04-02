@@ -1,22 +1,57 @@
 import random
+import alphashape
+from descartes import PolygonPatch
+from shapely.geometry import Point
+from shapely.geometry.polygon import Polygon
+import matplotlib.pyplot as plt
+import matplotlib.cm as cm
+import numpy as np
 
 from entities.worker    import worker
 from entities.type import Worker_Type
+from assets.helpers    import map,saver_loader
 
-def add_workers_evenly_distributed(MAX_X_Y = 16000, CLOUDLET_COVERAGE = 1000):
+def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE):
+    max_x,max_y = map.get_max_x_max_y(users,workers)
+    """
+    points_2d = []
+    for u in users:
+        for x,y in u.x_y:
+            points_2d.append((x,y))
+
+    for w in workers:
+        if w.Worker_Type == Worker_Type.Moving:
+            for x,y in w.x_y:
+                points_2d.append((x,y))
+    
+    alpha_shape = alphashape.alphashape(points_2d, 0.0005)
+    saver_loader.save(points_2d,"points_2d_"+str(len(users))+"_users")
+    saver_loader.save(alpha_shape,"alpha_shape_"+str(len(users))+"_users")
+    """
+    alpha_shape = saver_loader.load("alpha_shape_"+str(len(users))+"_users")
+    points_2d = saver_loader.load("points_2d_"+str(len(users))+"_users")
+
     coordX = 0
     coordY= 0
     workers = []
     id = 0
-    while coordX < MAX_X_Y:
+    while coordX < max_x:
         coordY = 0
-        while coordY < MAX_X_Y:
+        while coordY < max_y:
             coordY += (2 * CLOUDLET_COVERAGE - (2 * CLOUDLET_COVERAGE / 3))
         
-
-            w = worker(id=id,cpuFreq=20  ,ram=64,upBw=150,downBw=150,Worker_Type_=Worker_Type.static)
-            w.update_x_y(coordX,coordY)
-            workers.append(w)
-            id+=1
+            if(alpha_shape.contains(Point(coordX,coordY))):
+                w = worker(id=id,cpuFreq=20  ,ram=64,upBw=150,downBw=150,Worker_Type_=Worker_Type.static)
+                w.update_x_y(coordX,coordY)
+                workers.append(w)
+                id+=1
         coordX += (2 * CLOUDLET_COVERAGE - (2 * CLOUDLET_COVERAGE / 3))
+    
+    fig, ax = plt.subplots()
+    ax.scatter(*zip(*points_2d))
+    for w in workers:
+        ax.scatter(w.x,w.y)
+    ax.add_patch(PolygonPatch(alpha_shape, alpha=0.2))
+    plt.show()
+
     return workers

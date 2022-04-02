@@ -3,3 +3,5 @@ python-dateutil>=2.8.1
 matplotlib
 pandas
 tqdm
+Pillow
+descartes
