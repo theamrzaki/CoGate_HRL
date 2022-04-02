@@ -5,7 +5,7 @@ from assets.helpers import sorters
 from src.decisions import filters
 
 def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
-    selected_workers = [] 
+    selected_workers = {}
     users_out_of_range = [] 
     for u in users:
         if first_offlading_done:
@@ -32,5 +32,5 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
             selected_w_checked = filters.check_relative_vel(u,workers[selected_w],selected_w_checked,sim.vel_thr)
             selected_w_checked = filters.check_delay_thr(total_delay_list[u.worker_associated],total_delay_list[selected_w_checked],u.worker_associated,selected_w_checked,sim.delay_thr)
 
-        selected_workers.append(selected_w_checked)
+        selected_workers[u] = selected_w_checked
     return selected_workers

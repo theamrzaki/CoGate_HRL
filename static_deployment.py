@@ -12,9 +12,9 @@ num_users = 10
 comm_range_static = 1000 #meter
 comm_range_moving = 300 #meter
 vel_thr = 5.0
-delay_thr = 100
+delay_thr = 50
 moving_workers = True
-Solve_Method = SolveMethod.LL
+Solve_Method = SolveMethod.OPTIMIZE
 """
 DSRC 27 Mb/s https://www.hindawi.com/journals/jat/2017/2750452/
      of up to 300 meters
@@ -32,11 +32,12 @@ for u in range(num_users):
     u_1.set_input_file(trajectories[u])
     users.append(u_1)
 
-    u_2 = user(id=id+2,upBW=20,downBW=15)
-    u_2.set_service(services.PointCloud)
-    u_2.set_input_file(trajectories[u])
-    users.append(u_2)
-    id+=2
+    #u_2 = user(id=id+2,upBW=20,downBW=15)
+    #u_2.set_service(services.PointCloud)
+    #u_2.set_input_file(trajectories[u])
+    #users.append(u_2)
+    #id+=2
+    id+=1
 
     if moving_workers and u%2:
         w = worker(id=len(workers)+1,cpuFreq=20 ,ram=64,upBw=150,downBw=150,Worker_Type_=Worker_Type.Moving)
@@ -54,7 +55,7 @@ sim = simulation(
     vel_thr = vel_thr,
     delay_thr = delay_thr,
     Solve_Method = Solve_Method,
-    sim_name = "LL",
+    sim_name = "OPTIMIZE",
     batch = "A[1]",
     migrate = True
 )

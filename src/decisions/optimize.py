@@ -319,8 +319,12 @@ def optimization_problem(total_delay,first_offlading_done,delay_thr):
     
 
     obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users) for j in range(nodes))
+    Cooperative_Perception = sum(x[i,j] for i in range(users) for j in range(nodes))
 
-    assignmnet_model.set_objective('max',obj_fn)
+    priorities=[2,1]
+    weights=[1,1]
+    assignmnet_model.set_multi_objective('max',[obj_fn,Cooperative_Perception],priorities,weights)
+    #assignmnet_model.set_objective('max',obj_fn)
 
     #if first_offlading_done:
     #    #assignmnet_model.print_information()
@@ -370,29 +374,26 @@ def diff_delay(users:list[user],workers:list[worker]):
 def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     need_to_optimize = False
     selected_workers = []
+    users_out_of_range = [] 
+    selected_workers_dict = {}
     for u in users:
         if first_offlading_done:
             out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
             if out_of_range:
                 need_to_optimize = True
-                break
-            else:
-                a=1
+                users_out_of_range.append(u)
         else:
             need_to_optimize = True
-            break
+            users_out_of_range.append(u)
 
     if need_to_optimize :
-        try:
-            total_delay = diff_delay(users,workers)
-            selected_workers = optimization_problem(total_delay,first_offlading_done,sim.delay_thr)
-        except:
-            for i,u in enumerate(users):
-                selected_workers.append(u.worker_associated)
-        #if first_offlading_done:
-        #    for i,u in enumerate(users):
-        #        selected_workers[i] = filters.check_delay_thr(total_delay[i][u.worker_associated],total_delay[i][selected_workers[i]],u.worker_associated,selected_workers[i],sim.delay_thr)
+        total_delay = diff_delay(users_out_of_range,workers)
+        selected_workers = optimization_problem(total_delay,first_offlading_done,sim.delay_thr)
+        
+        for i,u in enumerate(users_out_of_range):
+            selected_workers_dict[u] = selected_workers[i]
+        
     else:
         for i,u in enumerate(users):
-            selected_workers.append(u.worker_associated)
-    return selected_workers
+            selected_workers_dict[u] = u.worker_associated
+    return selected_workers_dict
