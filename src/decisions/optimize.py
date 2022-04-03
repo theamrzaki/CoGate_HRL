@@ -292,7 +292,7 @@ def __optimization_problem(total_delay):
 
 
 
-def optimization_problem(users_out_of_range:list[user],workers:list[worker],total_delay,first_offlading_done):
+def optimization_problem(users_out_of_range:list[user],workers:list[worker],total_delay,sim):
     assignmnet_model = Model('Assignment')
 
     users_shape   = total_delay.shape[0]
@@ -318,6 +318,15 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                 if round(total_delay[i,j],2)!=0:
                     assignmnet_model.add_constraint(x[i,j]*(u.dir.value - w.dir.value) == 0 )
     
+    
+    #--------relative velocity constraint--------------#
+    for i,u in enumerate(users_out_of_range):
+        for j,w in enumerate(workers):
+            if w.Worker_Type == Worker_Type.Moving:
+                if round(total_delay[i,j],2)!=0:
+                    assignmnet_model.add_constraint(x[i,j]*(abs(u.speed - w.speed)) <= sim.vel_thr )
+    
+
     #-----communication range constraint-------#
     for i,u in enumerate(users_out_of_range):
         for j,w in enumerate(workers):
@@ -395,7 +404,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
 
     if need_to_optimize :
         total_delay = diff_delay(users_out_of_range,workers)
-        selected_workers = optimization_problem(users_out_of_range,workers,total_delay,first_offlading_done)
+        selected_workers = optimization_problem(users_out_of_range,workers,total_delay,sim)
         
         for i,u in enumerate(users_out_of_range):
             selected_workers_dict[u] = selected_workers[i]

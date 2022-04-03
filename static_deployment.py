@@ -8,12 +8,12 @@ from entities.type    import Worker_Type,SolveMethod
 from assets    import services,static_evenly_distributed
 from src.controller import simulation
 
-num_users = 80
+num_users = 300
 comm_range_static = 1000 #meter
 comm_range_moving = 300 #meter
 vel_thr = 5.0
 moving_workers = True
-Solve_Method = SolveMethod.OPTIMIZE
+Solve_Method = SolveMethod.LL
 """
 DSRC 27 Mb/s https://www.hindawi.com/journals/jat/2017/2750452/
      of up to 300 meters
