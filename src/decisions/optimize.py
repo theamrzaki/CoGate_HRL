@@ -306,18 +306,19 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     selected_workers = np.zeros(shape=(users_shape))
     selected_workers = selected_workers.astype(int)
 
+    #--------service_at_one_node--------------#
     assignmnet_model.add_constraints((sum(x[i,j] for j in range(workers_shape)) == 1
                                     for i in range(users_shape)),
                                     names = 'service_at_one_node')
     
-    
+    #--------direction constraint--------------#
     for i,u in enumerate(users_out_of_range):
         for j,w in enumerate(workers):
             if w.Worker_Type == Worker_Type.Moving:
                 if round(total_delay[i,j],2)!=0:
                     assignmnet_model.add_constraint(x[i,j]*(u.dir.value - w.dir.value) == 0 )
     
-    
+    #-----communication range constraint-------#
     for i,u in enumerate(users_out_of_range):
         for j,w in enumerate(workers):
             if round(total_delay[i,j],2)!=0:
