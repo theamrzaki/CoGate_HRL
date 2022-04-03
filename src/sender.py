@@ -17,6 +17,11 @@ def users_send_data(users:list[user],workers:list[worker],log:logger):
         
             u.add_delay(total_data_delay)
             u.add_users_at_worker(len(w.vehicle_list))
+            exceed_deadline = False
+            if total_data_delay > u.service.deadline:
+                exceed_deadline = True
+                u.add_exceed_deadline()
+
             log.sending_data_per_user_per_second(
                 user=u,
                 workers=workers,
@@ -26,4 +31,5 @@ def users_send_data(users:list[user],workers:list[worker],log:logger):
                 total_trans_delay = u.service.freq *trans_delay,
                 total_cpu_delay = u.service.freq *cpu_delay,
                 total_data_delay = total_data_delay,
+                exceed_deadline = exceed_deadline
             )

@@ -12,6 +12,7 @@ class user(vehicle):
         self._num_migrations = 0
         self._delays = []
         self._users_at_worker = []
+        self._exceed_deadline = 0
 
     def set_service(self,service:service):
         self.service = service
@@ -40,4 +41,13 @@ class user(vehicle):
 
     def get_avg_users_at_worker(self):
         return sorters.get_avg(self._users_at_worker)
+    #endregion
+
+
+    #region exceed_deadline
+    def add_exceed_deadline(self):
+        self._exceed_deadline += 1
+
+    def get_exceed_deadline(self):
+        return (self._exceed_deadline / len(self._delays))*100
     #endregion

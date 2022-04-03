@@ -50,7 +50,7 @@ from assets import delays
 import numpy as np
 from docplex.mp.model import Model
 from src.decisions import filters
-
+from assets.helpers import converters,vehicle_in_worker
 class ProbData():
     """A class to store problem data."""
 
@@ -333,6 +333,25 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
             if round(total_delay[i,j],2)!=0:
                 assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= w.comm_range )
     
+    #-----deadline constraint-----------------#
+    for i,u in enumerate(users_out_of_range):
+        for j,w in enumerate(workers):
+            if round(total_delay[i,j],2)!=0:
+                sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
+                vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
+
+                assignmnet_model.add_constraint(
+                            delays.transmission_delay(u,w)+
+                            ( 
+                                (users_out_of_range[i].service.computation_intensity * (sum_of_users_at_worker + vehicle_list_not_in_optimization)
+                                                    / 
+                                (converters.Ghz_cyclepersec(workers[j].cpuFreq)))
+                                *1000
+                            )
+                    <= u.service.deadline
+                )
+    
+
 
     obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users_shape) for j in range(workers_shape))
     Cooperative_Perception = sum(x[i,j] for i in range(users_shape) for j in range(workers_shape))

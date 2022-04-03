@@ -1,4 +1,5 @@
 import os
+from xmlrpc.client import Boolean
 from entities.user import user
 from entities.worker import worker
 from assets.helpers import sorters
@@ -6,19 +7,21 @@ from assets.helpers import sorters
 class logger():
     def __init__(self,sim) -> None:
         self.sim = sim
+        self.total_avg_number_of_migs = []
         self.total_number_of_migs = 0
         self.total_avg_delays = []
         self.total_avg_users_at_worker = []
+        self.total_exceed_deadlines = []
 
     #region sending_data
     def sending_data_per_user_per_second(self,user:user,workers:list[worker],selected_worker:int,
                                              distance:float,
                                              total_prop_delay:float, total_trans_delay:float, total_cpu_delay:float,
-                                             total_data_delay:float):
+                                             total_data_delay:float,exceed_deadline:bool):
         path = self.sim.sim_folder+'/'+str(user.id)+'-delay.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("sec"+ " ,user"+ " ,users@worker"+ " ,worker"+ " ,distance(m)"+ " ,total_data_delay(ms)"+ " ,total_prop_delay(ms)" + " ,total_trans_delay(ms)" + " ,total_cpu_delay(ms)" + "\n")
+                fd.write("sec"+ " ,user"+ " ,users@worker"+ " ,worker"+ " ,distance(m)"+ " ,total_data_delay(ms)"+ " ,total_prop_delay(ms)" + " ,total_trans_delay(ms)" + " ,total_cpu_delay(ms)" + " ,Exceed_Deadline"+ "\n")
 
         with open(path, 'a') as fd:
             fd.write(str(self.sim.simulation_sec)+
@@ -34,6 +37,7 @@ class logger():
                      " ," + str(total_trans_delay)+ 
                      " ," + str(total_cpu_delay)+ 
                      
+                     " ," + str(exceed_deadline)+ 
                      "\n")
     #endregion
 
@@ -53,6 +57,7 @@ class logger():
     def out(self):
         self._print_out_migrations()
         self._print_out_avg_users_at_workers()
+        self._print_exceed_deadline()
         self._print_out_avg_delays()
         self._print_results()
 
@@ -63,8 +68,10 @@ class logger():
             fd.write("---------------------------\n")
             for u in self.sim.users:
                 fd.write("user:" + str(u.id) + " migrations:" + str(u.get_num_migrations())+ " visited_nodes:"+ str(u.visited_nodes) +"\n")
+                self.total_avg_number_of_migs.append(u.get_num_migrations())
                 self.total_number_of_migs += u.get_num_migrations()
             fd.write("\n")
+            fd.write("total avg number of migrations:"+str(sorters.get_avg(self.total_avg_number_of_migs)) + "\n")
             fd.write("total number of migrations:"+str(self.total_number_of_migs) + "\n")
             fd.write("\n")
 
@@ -91,6 +98,18 @@ class logger():
                 self.total_avg_delays.append(u.get_avg_delay())
             fd.write("\n")
             fd.write("total avg delay:"+str(sorters.get_avg(self.total_avg_delays)) + "\n")
+            fd.write("\n")
+
+    def _print_exceed_deadline(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("----------------------------------\n")
+            fd.write("---------exceed deadlines---------"+ "\n")
+            fd.write("----------------------------------\n")
+            for u in self.sim.users:
+                fd.write("user:" + str(u.id) + " exceed_deadlines:" + str(u.get_exceed_deadline()) +"\n")
+                self.total_exceed_deadlines.append(u.get_exceed_deadline())
+            fd.write("\n")
+            fd.write("total avg exceed deadlines:"+str(sorters.get_avg(self.total_exceed_deadlines)) + "\n")
             fd.write("\n")
 
     #TODO need revising --> i think we need to write the avg number not the total 
