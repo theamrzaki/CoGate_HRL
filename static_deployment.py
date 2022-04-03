@@ -8,7 +8,7 @@ from entities.type    import Worker_Type,SolveMethod
 from assets    import services,static_evenly_distributed
 from src.controller import simulation
 
-num_users = 300
+num_users = 80
 comm_range_static = 1000 #meter
 comm_range_moving = 300 #meter
 vel_thr = 5.0

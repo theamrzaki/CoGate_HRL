@@ -40,6 +40,7 @@ See the usage message for more details.
 import sys
 
 import cplex
+from entities.type import Worker_Type
 #from cplex.exceptions import CplexSolverError
 from src.decisions.inputdata import read_dat_file
 
@@ -308,6 +309,14 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     assignmnet_model.add_constraints((sum(x[i,j] for j in range(workers_shape)) == 1
                                     for i in range(users_shape)),
                                     names = 'service_at_one_node')
+    
+    
+    for i,u in enumerate(users_out_of_range):
+        for j,w in enumerate(workers):
+            if w.Worker_Type == Worker_Type.Moving:
+                if round(total_delay[i,j],2)!=0:
+                    assignmnet_model.add_constraint(x[i,j]*(u.dir.value - w.dir.value) == 0 )
+    
     
     for i,u in enumerate(users_out_of_range):
         for j,w in enumerate(workers):
