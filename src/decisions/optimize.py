@@ -360,8 +360,8 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users_shape) for j in range(workers_shape))
     Cooperative_Perception = sum(x[i,j] for i in range(users_shape) for j in range(workers_shape))
 
-    priorities=[2,1]
-    weights=[1,1]
+    priorities=sim.priorities
+    weights=[sim.weights["alpha"],sim.weights["beta"]]
     assignmnet_model.set_multi_objective('max',[obj_fn,Cooperative_Perception],priorities,weights)
     #assignmnet_model.set_objective('max',obj_fn)
 

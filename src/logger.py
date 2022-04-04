@@ -116,11 +116,12 @@ class logger():
         path = self.sim.sim_primary_folder+'/'+'results.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("sim_name"+ " ,user" + " ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ "\n")
+                fd.write("sim_name"+" ,solve_method"+ " ,user" + " ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ "\n")
 
         with open(path, 'a') as fd:
             fd.write(
-                        self.sim.sim_name  +","+  
+                        self.sim.sim_name  +","+ 
+                        '(prior_'+ str(self.sim.priorities).replace(",","-") +')('+ str(self.sim.weights).replace(",","-") +"),"+  
                         str(len(self.sim.users)) +","+ 
                         str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
                         str(sorters.get_avg(self.total_avg_delays))  +","+  

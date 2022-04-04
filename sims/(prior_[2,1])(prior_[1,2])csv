@@ -1,0 +1,3 @@
+sim_name ,solve_method ,user ,avg_migrations ,avg_delay ,avg_exceed_deadline ,avg_cooperation
+OPTIMIZE-['range'- 'dir_vel'- 'deadline'],(prior_[1- 2])({'alpha': 1- 'beta': 1}),100,2.4,213.56615380166065,0.0,2.469033333333333
+OPTIMIZE-['range'- 'dir_vel'- 'deadline'],(prior_[2- 1])({'alpha': 1- 'beta': 1}),100,1.93,238.00230764562085,0.01833333333333334,2.7622666666666675

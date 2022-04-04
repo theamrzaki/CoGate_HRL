@@ -13,8 +13,11 @@ comm_range_static = 1000 #meter
 comm_range_moving = 300 #meter
 vel_thr = 5.0
 moving_workers = True
+
 Solve_Method = SolveMethod.OPTIMIZE
-constraints = [Constraints.range,Constraints.dir_vel]
+priorities = [2,1]
+weights = {"alpha":1,"beta":1} #didn't affect the system 
+constraints = [Constraints.range,Constraints.dir_vel,Constraints.deadline]
 """
 DSRC 27 Mb/s https://www.hindawi.com/journals/jat/2017/2750452/
      of up to 300 meters
@@ -54,6 +57,8 @@ sim = simulation(
     comm_range_moving = comm_range_moving,
     vel_thr = vel_thr,
     Solve_Method = Solve_Method,
+    priorities = priorities,
+    weights = weights,
     constraints = constraints,
     sim_name = Solve_Method.name + "-" +str([c.name for c in constraints]).replace(",","-"),
     batch = "A[1]",

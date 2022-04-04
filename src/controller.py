@@ -18,8 +18,7 @@ class simulation:
     def __init__(self,users,workers,minutes,
                 comm_range_static,comm_range_moving,
                 vel_thr,
-                Solve_Method,
-                constraints,
+                Solve_Method,priorities,weights,constraints,
                  sim_name,batch,
                  migrate):
         self.log = logger(self)
@@ -34,6 +33,8 @@ class simulation:
         self.vel_thr = vel_thr
 
         self.Solve_Method = Solve_Method
+        self.priorities = priorities
+        self.weights = weights
         self.constraints = constraints
 
         self.sim_name = sim_name
@@ -41,7 +42,11 @@ class simulation:
         self.timestr = time.strftime("%d-%h-(%H#%M#%S)")
 
         self.sim_primary_folder = 'sims/'
-        self.sim_folder = 'sims/'+self.sim_name + "-" + self.timestr
+        self.sim_folder = 'sims/'+\
+                          "/"+\
+                          '(prior_'+ str(self.priorities) +')'+\
+                          '('+ str(self.weights) +')'+\
+                           self.sim_name + "-" + self.timestr
 
         self.migrate = migrate
         
