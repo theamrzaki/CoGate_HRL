@@ -27,3 +27,9 @@ class Directions(Enum):
 class SolveMethod(Enum):
     LL = 0
     OPTIMIZE = 1
+
+
+class Constraints(Enum):
+    range = 0
+    dir_vel = 1
+    deadline = 2

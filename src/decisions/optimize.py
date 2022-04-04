@@ -40,7 +40,7 @@ See the usage message for more details.
 import sys
 
 import cplex
-from entities.type import Worker_Type
+from entities.type import Worker_Type,Constraints
 #from cplex.exceptions import CplexSolverError
 from src.decisions.inputdata import read_dat_file
 
@@ -312,44 +312,48 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     names = 'service_at_one_node')
     
     #--------direction constraint--------------#
-    for i,u in enumerate(users_out_of_range):
-        for j,w in enumerate(workers):
-            if w.Worker_Type == Worker_Type.Moving:
-                if round(total_delay[i,j],2)!=0:
-                    assignmnet_model.add_constraint(x[i,j]*(u.dir.value - w.dir.value) == 0 )
+    if Constraints.dir_vel in sim.constraints:
+        for i,u in enumerate(users_out_of_range):
+            for j,w in enumerate(workers):
+                if w.Worker_Type == Worker_Type.Moving:
+                    if round(total_delay[i,j],2)!=0:
+                        assignmnet_model.add_constraint(x[i,j]*(u.dir.value - w.dir.value) == 0 )
     
     
     #--------relative velocity constraint--------------#
-    for i,u in enumerate(users_out_of_range):
-        for j,w in enumerate(workers):
-            if w.Worker_Type == Worker_Type.Moving:
-                if round(total_delay[i,j],2)!=0:
-                    assignmnet_model.add_constraint(x[i,j]*(abs(u.speed - w.speed)) <= sim.vel_thr )
+    if Constraints.dir_vel in sim.constraints:
+        for i,u in enumerate(users_out_of_range):
+            for j,w in enumerate(workers):
+                if w.Worker_Type == Worker_Type.Moving:
+                    if round(total_delay[i,j],2)!=0:
+                        assignmnet_model.add_constraint(x[i,j]*(abs(u.speed - w.speed)) <= sim.vel_thr )
     
 
     #-----communication range constraint-------#
-    for i,u in enumerate(users_out_of_range):
-        for j,w in enumerate(workers):
-            if round(total_delay[i,j],2)!=0:
-                assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= w.comm_range )
+    if Constraints.range in sim.constraints:
+        for i,u in enumerate(users_out_of_range):
+            for j,w in enumerate(workers):
+                if round(total_delay[i,j],2)!=0:
+                    assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= w.comm_range )
     
     #-----deadline constraint-----------------#
-    for i,u in enumerate(users_out_of_range):
-        for j,w in enumerate(workers):
-            if round(total_delay[i,j],2)!=0:
-                sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
-                vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
+    if Constraints.deadline in sim.constraints:
+        for i,u in enumerate(users_out_of_range):
+            for j,w in enumerate(workers):
+                if round(total_delay[i,j],2)!=0:
+                    sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
+                    vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
 
-                assignmnet_model.add_constraint(
-                            delays.transmission_delay(u,w)+
-                            ( 
-                                (users_out_of_range[i].service.computation_intensity * (sum_of_users_at_worker + vehicle_list_not_in_optimization)
-                                                    / 
-                                (converters.Ghz_cyclepersec(workers[j].cpuFreq)))
-                                *1000
-                            )
-                    <= u.service.deadline
-                )
+                    assignmnet_model.add_constraint(
+                                delays.transmission_delay(u,w)+
+                                ( 
+                                    (users_out_of_range[i].service.computation_intensity * (sum_of_users_at_worker + vehicle_list_not_in_optimization)
+                                                        / 
+                                    (converters.Ghz_cyclepersec(workers[j].cpuFreq)))
+                                    *1000
+                                )
+                        <= u.service.deadline
+                    )
     
 
 

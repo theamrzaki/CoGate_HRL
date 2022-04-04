@@ -112,9 +112,18 @@ class logger():
             fd.write("total avg exceed deadlines:"+str(sorters.get_avg(self.total_exceed_deadlines)) + "\n")
             fd.write("\n")
 
-    #TODO need revising --> i think we need to write the avg number not the total 
     def _print_results(self):
-        with open(self.sim.sim_folder+'/'+'out.csv', 'a') as fd:
-            fd.write("user:"+str(len(self.sim.users)) + 
-                   " ,avg_delay:"+str(self.total_avg_delays)+
-                   " ,migrations:"+str(self.total_number_of_migs))
+        path = self.sim.sim_primary_folder+'/'+'results.csv'
+        if not os.path.exists(path):
+            with open(path, 'w') as fd:
+                fd.write("sim_name"+ " ,user" + " ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ "\n")
+
+        with open(path, 'a') as fd:
+            fd.write(
+                        self.sim.sim_name  +","+  
+                        str(len(self.sim.users)) +","+ 
+                        str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
+                        str(sorters.get_avg(self.total_avg_delays))  +","+  
+                        str(sorters.get_avg(self.total_exceed_deadlines))  +","+ 
+                        str(sorters.get_avg(self.total_avg_users_at_worker))+ "\n"
+                    )

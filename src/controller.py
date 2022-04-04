@@ -19,6 +19,7 @@ class simulation:
                 comm_range_static,comm_range_moving,
                 vel_thr,
                 Solve_Method,
+                constraints,
                  sim_name,batch,
                  migrate):
         self.log = logger(self)
@@ -33,11 +34,13 @@ class simulation:
         self.vel_thr = vel_thr
 
         self.Solve_Method = Solve_Method
+        self.constraints = constraints
 
         self.sim_name = sim_name
         self.batch = batch
         self.timestr = time.strftime("%d-%h-(%H#%M#%S)")
 
+        self.sim_primary_folder = 'sims/'
         self.sim_folder = 'sims/'+self.sim_name + "-" + self.timestr
 
         self.migrate = migrate
