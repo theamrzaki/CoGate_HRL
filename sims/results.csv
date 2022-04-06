@@ -11,3 +11,10 @@ OPTIMIZE-['range'- 'dir_vel'- 'deadline'],(prior_[1- 2])({'alpha': 1- 'beta': 1}
 OPTIMIZE-[],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,44.6,175.1162193386431,0.5133333333333332,2.1749333333333327,0.0
 OPTIMIZE-['range'],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,2.46,160.54841169291956,0.0,1.9646666666666663,0.0
 OPTIMIZE-['range'- 'dir_vel'],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,1.78,159.01856020452357,0.0,1.9435999999999998,0.0
+
+-----lower cpu [12/13] for all types of workers, run optimization when exceed preception range (300m)--------
+OPTIMIZE-['range'- 'dir_vel'- 'deadline'],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,2.72,164.39239639239076,0.0,2.014533333333333,24.666666666666668
+OPTIMIZE-['range'- 'dir_vel'- 'deadline'],(prior_[1- 2])({'alpha': 1- 'beta': 1}),50,3.58,147.1613522941807,0.0,1.7862666666666671,6.666666666666667
+OPTIMIZE-[],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,61.42,184.6341115929798,0.82,2.2986666666666666,0.0
+OPTIMIZE-['range'],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,3.0,159.6385722119134,0.0,1.9531999999999996,0.0
+OPTIMIZE-['range'- 'dir_vel'],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,2.08,158.97672654498163,0.0,1.9425333333333332,0.0

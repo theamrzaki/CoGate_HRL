@@ -73,7 +73,7 @@ def check_range(u:user,w:worker,sim):
             not_moving --> migrate
     """
     dist = delays.dist_between_2_devices(u,w)
-    if  (w.Worker_Type == type.Worker_Type.static and dist>sim.comm_range_static):
+    if  (w.Worker_Type == type.Worker_Type.static and dist>sim.comm_range_moving):
         return True
     elif  (w.Worker_Type == type.Worker_Type.Moving and dist>sim.comm_range_moving):
         return True
