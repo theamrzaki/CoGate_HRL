@@ -65,13 +65,16 @@ class simulation:
                     #move moving worker according to its file
                     w.update_x_y_dir_speed()
 
-            
-            if self.Solve_Method == SolveMethod.LL:
-                #check if migration is needed run LL
-                selected_workers = lowest_latency.solve(self.users,self.workers,first_offlading,self)
-            elif self.Solve_Method == SolveMethod.OPTIMIZE:
-                selected_workers = optimize.solve(self.users,self.workers,first_offlading,self)
-
+            try:
+                if self.Solve_Method == SolveMethod.LL:
+                    #check if migration is needed run LL
+                    selected_workers = lowest_latency.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.OPTIMIZE:
+                    selected_workers = optimize.solve(self.users,self.workers,first_offlading,self)
+            except:
+                print("failed")
+                self.log.add_failed_optimizations()
+                
             #run migration if needed
             run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
             first_offlading = True #to just run first offloading (for case of no migration)
@@ -83,11 +86,16 @@ class simulation:
 
     def print_trajectories(self):
         colors = cm.rainbow(np.linspace(0, 1, len(self.users)))
-        for i,v in enumerate(self.users):
-            plt.scatter(v.x_visted,v.y_visted, color=colors[i])
-
+        
         for w in self.workers:
-            plt.scatter(w.x,w.y)
+            if w.Worker_Type == Worker_Type.Moving:
+                plt.scatter(w.x_visted,w.y_visted,color='black',s=10)
+            else:
+                plt.scatter(w.x,w.y,color='black',s=10,marker="D")
+
+        for i,v in enumerate(self.users):
+            plt.scatter(v.x_visted,v.y_visted, color=colors[i],s=5)
+
         plt.show()
 
     def print_stats(self):

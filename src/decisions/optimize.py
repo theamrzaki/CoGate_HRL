@@ -334,7 +334,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
         for i,u in enumerate(users_out_of_range):
             for j,w in enumerate(workers):
                 if round(total_delay[i,j],2)!=0:
-                    assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= w.comm_range )
+                    assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
     
     #-----deadline constraint-----------------#
     if Constraints.deadline in sim.constraints:

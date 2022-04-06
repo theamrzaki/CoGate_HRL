@@ -25,25 +25,26 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE):
                 points_2d.append((x,y))
     
     alpha_shape = alphashape.alphashape(points_2d, 0.0005)
-    saver_loader.save(points_2d,"points_2d_"+str(len(users))+"_users")
-    saver_loader.save(alpha_shape,"alpha_shape_"+str(len(users))+"_users")
+    saver_loader.save(points_2d,"points_2d_sanfrancisco_"+str(len(users))+"_users")
+    saver_loader.save(alpha_shape,"alpha_shape_sanfrancisco_"+str(len(users))+"_users")
     """
     alpha_shape = saver_loader.load("alpha_shape_"+str(100)+"_users")
     points_2d = saver_loader.load("points_2d_"+str(100)+"_users")
 
     coordX = 0
     coordY= 0
-    workers = []
-    id = 0
+    new_workers = []
+    cpuFreq_limit = [13,14]
+    id = len(workers)
     while coordX < max_x:
         coordY = 0
         while coordY < max_y:
             coordY += (2 * CLOUDLET_COVERAGE - (2 * CLOUDLET_COVERAGE / 3))
         
             if(alpha_shape.contains(Point(coordX,coordY))):
-                w = worker(id=id,cpuFreq=12  ,ram=64,upBw=150,downBw=150,comm_range = CLOUDLET_COVERAGE,Worker_Type_=Worker_Type.static)
+                w = worker(id=id,cpuFreq=cpuFreq_limit[id%len(cpuFreq_limit)]  ,ram=64,upBw=150,downBw=150,comm_range = CLOUDLET_COVERAGE,Worker_Type_=Worker_Type.static)
                 w.update_x_y(coordX,coordY)
-                workers.append(w)
+                new_workers.append(w)
                 id+=1
         coordX += (2 * CLOUDLET_COVERAGE - (2 * CLOUDLET_COVERAGE / 3))
     
@@ -54,4 +55,4 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE):
     #ax.add_patch(PolygonPatch(alpha_shape, alpha=0.2))
     #plt.show()
 
-    return workers
+    return new_workers

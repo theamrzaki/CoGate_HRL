@@ -12,6 +12,7 @@ class logger():
         self.total_avg_delays = []
         self.total_avg_users_at_worker = []
         self.total_exceed_deadlines = []
+        self.failed_optimizations = 0 
 
     #region sending_data
     def sending_data_per_user_per_second(self,user:user,workers:list[worker],selected_worker:int,
@@ -54,10 +55,19 @@ class logger():
                     fd.write("sec:"+str(v[0]) + " ,node:" +str(v[1]) + " ,associated_users:"+str([v.id for v in self.sim.workers[u.worker_associated].vehicle_list])+ "\n")
     #endregion
 
+    #region failed_optimizations
+    def add_failed_optimizations(self):
+        self.failed_optimizations +=1
+
+    def get_percentage_of_failed_optimizations(self):
+        return self.failed_optimizations/(self.sim.minutes*60)
+    #endregion
+
     def out(self):
         self._print_out_migrations()
         self._print_out_avg_users_at_workers()
         self._print_exceed_deadline()
+        self._print_failed_optimizations()
         self._print_out_avg_delays()
         self._print_results()
 
@@ -112,11 +122,20 @@ class logger():
             fd.write("total avg exceed deadlines:"+str(sorters.get_avg(self.total_exceed_deadlines)) + "\n")
             fd.write("\n")
 
+    def _print_failed_optimizations(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("----------------------------------\n")
+            fd.write("---------failed optimizations-----"+ "\n")
+            fd.write("----------------------------------\n")
+            fd.write("\n")
+            fd.write("failed optimizations percentage:"+str(self.get_percentage_of_failed_optimizations()*100) + "% \n")
+            fd.write("\n")
+
     def _print_results(self):
         path = self.sim.sim_primary_folder+'/'+'results.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("sim_name"+" ,solve_method"+ " ,user" + " ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ "\n")
+                fd.write("sim_name"+" ,solve_method"+ " ,user" + " ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ " ,failed_optimizations"+ "\n")
 
         with open(path, 'a') as fd:
             fd.write(
@@ -126,5 +145,6 @@ class logger():
                         str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
                         str(sorters.get_avg(self.total_avg_delays))  +","+  
                         str(sorters.get_avg(self.total_exceed_deadlines))  +","+ 
-                        str(sorters.get_avg(self.total_avg_users_at_worker))+ "\n"
+                        str(sorters.get_avg(self.total_avg_users_at_worker))+","+
+                        str(self.get_percentage_of_failed_optimizations()*100)  + "\n"
                     )

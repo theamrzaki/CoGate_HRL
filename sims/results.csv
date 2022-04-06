@@ -1,0 +1,6 @@
+sim_name ,solve_method ,user ,avg_migrations ,avg_delay ,avg_exceed_deadline ,avg_cooperation ,failed_optimizations
+OPTIMIZE-[],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,62.7,173.04917545675949,0.82,2.478533333333333,0.0
+OPTIMIZE-['range'],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,2.16,140.63151090401814,0.0,1.9695999999999996,0.0
+OPTIMIZE-['range'- 'dir_vel'],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,1.46,141.2353666046988,0.0,1.9801333333333333,0.0
+OPTIMIZE-['range'- 'dir_vel'- 'deadline'],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,2.18,121.10799665289605,0.0,1.6768,0.6666666666666667
+OPTIMIZE-['range'- 'dir_vel'- 'deadline'],(prior_[1- 2])({'alpha': 1- 'beta': 1}),50,3.8,110.09030540627055,0.0,1.5089333333333332,2.666666666666667
