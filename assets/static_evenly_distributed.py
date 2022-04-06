@@ -34,7 +34,7 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE):
     coordX = 0
     coordY= 0
     new_workers = []
-    cpuFreq_limit = [13,14]
+    cpuFreq_limit = [12,13]
     id = len(workers)
     while coordX < max_x:
         coordY = 0

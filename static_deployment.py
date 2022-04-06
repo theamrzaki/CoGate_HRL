@@ -30,7 +30,7 @@ id = 0
 users = [] 
 workers = []
 i = 0
-cpuFreq_limit = [14,15]
+cpuFreq_limit = [12,13]
 #for u in range(num_users):
 while True:
     
