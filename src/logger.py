@@ -2,6 +2,7 @@ import os
 from xmlrpc.client import Boolean
 from entities.user import user
 from entities.worker import worker
+from entities.type import Worker_Type
 from assets.helpers import sorters
 
 class logger():
@@ -135,13 +136,15 @@ class logger():
         path = self.sim.sim_primary_folder+'/'+'results.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("sim_name"+" ,solve_method"+ " ,user" + " ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ " ,failed_optimizations"+ "\n")
+                fd.write("sim_name"+" ,solve_method"+ " ,user" + " ,moving_workers"+ " ,RSU" +" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ " ,failed_optimizations"+ "\n")
 
         with open(path, 'a') as fd:
             fd.write(
                         self.sim.sim_name  +","+ 
                         '(prior_'+ str(self.sim.priorities).replace(",","-") +')('+ str(self.sim.weights).replace(",","-") +"),"+  
                         str(len(self.sim.users)) +","+ 
+                        str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.Moving]) ) +","+ 
+                        str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.static]) ) +","+ 
                         str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
                         str(sorters.get_avg(self.total_avg_delays))  +","+  
                         str(sorters.get_avg(self.total_exceed_deadlines))  +","+ 

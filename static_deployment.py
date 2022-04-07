@@ -1,6 +1,7 @@
 from os import listdir
 from os.path import isfile, join
 import random
+import argparse
 
 from entities.user import user
 from entities.worker    import worker
@@ -17,11 +18,24 @@ moving_workers = True
 Solve_Method = SolveMethod.OPTIMIZE
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
-constraints = [Constraints.range,Constraints.dir_vel]
+constraints = [Constraints.range,Constraints.dir_vel,Constraints.deadline]
+
+arguments= True
+#region arguments
+if arguments:
+    parser = argparse.ArgumentParser(description='Description of your program')
+    parser.add_argument('--users', help='Number of Users', required=True)
+    args = vars(parser.parse_args())
+    num_users = int(args["users"])
+#endregion
+
 """
 DSRC 27 Mb/s https://www.hindawi.com/journals/jat/2017/2750452/
      of up to 300 meters
 """
+
+
+
 
 
 directory = "assets/paths/luxembourg"
@@ -75,4 +89,4 @@ sim = simulation(
 )
 sim.run_simulation()
 sim.print_stats()
-sim.print_trajectories()
+#sim.print_trajectories()

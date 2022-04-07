@@ -87,15 +87,22 @@ class simulation:
     def print_trajectories(self):
         colors = cm.rainbow(np.linspace(0, 1, len(self.users)))
         
+        plts = []
+        plts_names = []
         for w in self.workers:
             if w.Worker_Type == Worker_Type.Moving:
-                plt.scatter(w.x_visted,w.y_visted,color='black',s=10)
+                a = plt.scatter(w.x_list[:self.minutes*60],w.y_list[:self.minutes*60],color='black',s=10)
+                plts.append(a)
+                plts_names.append("moving-worker"+str(w.id))
             else:
-                plt.scatter(w.x,w.y,color='black',s=10,marker="D")
-
+                a = plt.scatter(w.x,w.y,color='black',s=10,marker="D")
+                plts.append(a)
+                plts_names.append("RSU"+str(w.id))
         for i,v in enumerate(self.users):
-            plt.scatter(v.x_visted,v.y_visted, color=colors[i],s=5)
-
+            a = plt.scatter(v.x_list[:self.minutes*60],v.y_list[:self.minutes*60], color=colors[i],s=3,alpha=0.2)
+            plts.append(a)
+            plts_names.append("user"+str(v.id))
+        plt.legend(plts,plts_names,ncol=5,fontsize=4)
         plt.show()
 
     def print_stats(self):
