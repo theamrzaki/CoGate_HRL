@@ -42,7 +42,7 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE):
             coordY += (2 * CLOUDLET_COVERAGE - (2 * CLOUDLET_COVERAGE / 3))
         
             if(alpha_shape.contains(Point(coordX,coordY))):
-                w = worker(id=id,cpuFreq=cpuFreq_limit[id%len(cpuFreq_limit)]  ,ram=64,upBw=150,downBw=150,comm_range = CLOUDLET_COVERAGE,Worker_Type_=Worker_Type.static)
+                w = worker(id=id,cpuFreq=random.randint(12,17)  ,ram=64,upBw=150,downBw=150,comm_range = CLOUDLET_COVERAGE,Worker_Type_=Worker_Type.static)
                 w.update_x_y(coordX,coordY)
                 new_workers.append(w)
                 id+=1

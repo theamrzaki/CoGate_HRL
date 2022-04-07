@@ -44,9 +44,9 @@ class simulation:
         self.sim_primary_folder = 'sims/'
         self.sim_folder = 'sims/'+\
                           "/"+\
-                          '(prior_'+ str(self.priorities) +')'+\
-                          '('+ str(self.weights) +')'+\
-                           self.sim_name + "-" + self.timestr
+                          '(users_'+ str(len(self.users)) +')'+\
+                          '(prior_'+ str(self.priorities).replace("'","") +')'+\
+                           self.sim_name + "_" + self.batch#self.timestr
 
         self.migrate = migrate
         
@@ -74,6 +74,8 @@ class simulation:
             except:
                 print("failed")
                 self.log.add_failed_optimizations()
+                if self.log.get_percentage_of_failed_optimizations()*100 >= 5:
+                    os._exit(1)
                 
             #run migration if needed
             run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
