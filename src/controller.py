@@ -4,6 +4,10 @@ import numpy as np
 from tqdm.auto import tqdm
 import time
 import os 
+import os
+from os import listdir
+from os.path import isfile, join
+import random
 
 from entities.user import user
 from entities.worker import worker
@@ -12,20 +16,22 @@ from src.decisions import lowest_latency,optimize
 from src.migration import run_migration_if_needed
 from src.logger import logger
 from src.sender import users_send_data
-from assets import delays
+from assets.helpers import random_folders
+from assets    import services,static_evenly_distributed
 
 class simulation:
-    def __init__(self,users,workers,minutes,
+    def __init__(self,trajectories,moving_workers,num_users,
+                cpuFreq_limit,upBW_limit,
+                minutes,
                 comm_range_static,comm_range_moving,
                 vel_thr,
                 Solve_Method,priorities,weights,constraints,
                  sim_name,batch,
                  migrate):
+
         self.log = logger(self)
         self.simulation_sec = 0 
 
-        self.users:list[user] = users
-        self.workers:list[worker] = workers
         self.minutes = minutes
         self.comm_range_static = comm_range_static
         self.comm_range_moving = comm_range_moving
@@ -41,17 +47,85 @@ class simulation:
         self.batch = batch
         self.timestr = time.strftime("%d-%h-(%H#%M#%S)")
 
-        self.sim_primary_folder = 'sims/'
-        self.sim_folder = 'sims/'+\
-                          "/"+\
-                          '(users_'+ str(len(self.users)) +')'+\
+        self.migrate = migrate
+
+        #region paths
+        self.sim_primary_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/" +'sims'
+        self.sim_folder = '(users_'+ str(num_users) +')'+\
                           '(prior_'+ str(self.priorities).replace("'","") +')'+\
                            self.sim_name + "_" + self.batch#self.timestr
+        self.sim_folder = self.sim_folder.replace("[","(").replace("]",")")
 
-        self.migrate = migrate
+        self.simulation_type = ""
+        if self.priorities == [2,1]:
+            self.simulation_type = "coop"
+        elif self.priorities == [1,2]:
+            self.simulation_type = "delay"
         
+        if not os.path.exists(os.path.join("/home/zaki/Desktop/Projects/PlatoonMigrate/" ,self.sim_primary_folder, str(num_users) + '_users')):
+            os.mkdir(os.path.join("/home/zaki/Desktop/Projects/PlatoonMigrate/" ,self.sim_primary_folder, str(num_users) + '_users'))
+        
+        if not os.path.exists(os.path.join("/home/zaki/Desktop/Projects/PlatoonMigrate/" ,self.sim_primary_folder, str(num_users) + '_users',self.simulation_type)):
+            os.mkdir(os.path.join("/home/zaki/Desktop/Projects/PlatoonMigrate/" ,self.sim_primary_folder, str(num_users) + '_users',self.simulation_type))
+        
+        self.sim_folder = self.sim_primary_folder + "/"+\
+                          str(num_users) + '_users' + "/" + self.simulation_type+ "/"+\
+                          self.sim_folder
+        self.sim_folder_results = self.sim_primary_folder + "/"+\
+                          str(num_users) + '_users' + "/" + self.simulation_type
+
         os.mkdir(self.sim_folder)
+        #endregion
+
+        if self.simulation_type == "coop":
+            rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+        elif self.simulation_type == "coop":
+            #TODO --> read same rand file
+            pass
+
+        users,workers = self.initalize_users_workers(trajectories,moving_workers,num_users,
+                                                    comm_range_static,comm_range_moving,
+                                                    cpuFreq_limit,upBW_limit,
+                                                    rands)
+
+        self.users:list[user] = users
+        self.workers:list[worker] = workers
+
         return
+
+
+    def initalize_users_workers(self,trajectories,moving_workers,num_users,
+                                    comm_range_static,comm_range_moving,
+                                    cpuFreq_limit,upBW_limit,
+                                    rands):
+        trajectories = [join(trajectories, f) for f in listdir(trajectories) if isfile(join(trajectories, f))]
+        id = 0
+        users = [] 
+        workers = []
+        i = 0
+        
+        while True:
+            
+            u_1 = user(id=id, upBW=upBW_limit[rands[i]%len(upBW_limit)],  downBW=15)
+            u_1.set_service(services.Image)
+            u_1.set_input_file(trajectories[i])
+            users.append(u_1)
+            id+=1
+            
+            if moving_workers:
+                for inner_i in range(1,4):
+                    w = worker(id=len(workers)+1,cpuFreq=cpuFreq_limit[rands[i+inner_i]%len(cpuFreq_limit)] ,ram=64,upBw=150,downBw=150,comm_range = comm_range_moving,Worker_Type_=Worker_Type.Moving)
+                    w.set_input_file(trajectories[i+inner_i])
+                    workers.append(w)
+            i+=4
+
+            if id == num_users:
+                break
+
+        workers.extend(static_evenly_distributed.add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE = comm_range_static,cpuFreq_limit=cpuFreq_limit,rands=rands))
+
+        return users,workers
+
 
     def run_simulation(self):
         first_offlading = False

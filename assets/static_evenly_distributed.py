@@ -11,7 +11,7 @@ from entities.worker    import worker
 from entities.type import Worker_Type
 from assets.helpers    import map,saver_loader
 
-def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE):
+def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limit,rands):
     max_x,max_y = map.get_max_x_max_y(users,workers)
     """
     points_2d = []
@@ -34,7 +34,7 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE):
     coordX = 0
     coordY= 0
     new_workers = []
-    cpuFreq_limit = [12,13]
+
     id = len(workers)
     while coordX < max_x:
         coordY = 0
@@ -42,7 +42,7 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE):
             coordY += (2 * CLOUDLET_COVERAGE - (2 * CLOUDLET_COVERAGE / 3))
         
             if(alpha_shape.contains(Point(coordX,coordY))):
-                w = worker(id=id,cpuFreq=random.randint(12,17)  ,ram=64,upBw=150,downBw=150,comm_range = CLOUDLET_COVERAGE,Worker_Type_=Worker_Type.static)
+                w = worker(id=id,cpuFreq=cpuFreq_limit[rands[id]%len(cpuFreq_limit)]  ,ram=64,upBw=150,downBw=150,comm_range = CLOUDLET_COVERAGE,Worker_Type_=Worker_Type.static)
                 w.update_x_y(coordX,coordY)
                 new_workers.append(w)
                 id+=1

@@ -133,7 +133,7 @@ class logger():
             fd.write("\n")
 
     def _print_results(self):
-        path = self.sim.sim_primary_folder+'/'+'results.csv'
+        path = self.sim.sim_folder_results+'/'+'results.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
                 fd.write("sim_name"+" ,solve_method"+ " ,user" + " ,moving_workers"+ " ,RSU" +" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ " ,failed_optimizations"+ "\n")
