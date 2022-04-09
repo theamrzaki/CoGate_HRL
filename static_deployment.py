@@ -11,7 +11,7 @@ from src.controller import simulation
 
 num_users = 100
 comm_range_static = 1000 #meter
-comm_range_moving = 100 #meter
+comm_range_moving = 50 #meter
 vel_thr = 5.0
 moving_workers = True
 batch = "[A_1]"
