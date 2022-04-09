@@ -68,6 +68,13 @@ class simulation:
         if not os.path.exists(os.path.join("/home/zaki/Desktop/Projects/PlatoonMigrate/" ,self.sim_primary_folder, str(num_users) + '_users',self.simulation_type)):
             os.mkdir(os.path.join("/home/zaki/Desktop/Projects/PlatoonMigrate/" ,self.sim_primary_folder, str(num_users) + '_users',self.simulation_type))
         
+        self.rand_folder = self.sim_primary_folder + "/"+\
+                          str(num_users) + '_users' + "/coop/"+\
+                          '(users_'+ str(num_users) +')'+\
+                           '(prior_(2, 1))'+\
+                           self.sim_name + "_" + self.batch
+        self.rand_folder = self.rand_folder.replace("[","(").replace("]",")")
+
         self.sim_folder = self.sim_primary_folder + "/"+\
                           str(num_users) + '_users' + "/" + self.simulation_type+ "/"+\
                           self.sim_folder
@@ -79,9 +86,8 @@ class simulation:
 
         if self.simulation_type == "coop":
             rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        elif self.simulation_type == "coop":
-            #TODO --> read same rand file
-            pass
+        elif self.simulation_type == "delay":
+            rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
 
         users,workers = self.initalize_users_workers(trajectories,moving_workers,num_users,
                                                     comm_range_static,comm_range_moving,
@@ -148,7 +154,7 @@ class simulation:
             except:
                 print("failed")
                 self.log.add_failed_optimizations()
-                if self.log.get_percentage_of_failed_optimizations()*100 >= 5:
+                if self.log.get_percentage_of_failed_optimizations()*100 >= 10:
                     os._exit(1)
                 
             #run migration if needed

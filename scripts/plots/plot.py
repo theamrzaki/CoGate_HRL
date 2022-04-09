@@ -25,6 +25,12 @@ delays_coop_list = []
 exceed_deadline_coop_list = []
 cooperation_coop_list = []
 
+
+migs_delay_list = []
+delays_delay_list = []
+exceed_deadline_delay_list = []
+cooperation_delay_list = []
+
 for u in users:
     folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/" + str(u) + "_users" + "/" + "coop" +"/"
 
@@ -33,6 +39,15 @@ for u in users:
     delays_coop_list.append(df["avg_delay "].mean())
     exceed_deadline_coop_list.append(df["avg_exceed_deadline "].mean())
     cooperation_coop_list.append(df["avg_cooperation "].mean())
+
+
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/" + str(u) + "_users" + "/" + "delay" +"/"
+
+    df = pd.read_csv(folder+ 'results.csv')
+    migs_delay_list.append(df["avg_migrations "].mean())
+    delays_delay_list.append(df["avg_delay "].mean())
+    exceed_deadline_delay_list.append(df["avg_exceed_deadline "].mean())
+    cooperation_delay_list.append(df["avg_cooperation "].mean())
 
     moving_workers.append(df["moving_workers "].mean())#no need for mean
 
@@ -46,7 +61,8 @@ ax[0,0].set_xlabel('Users - Moving Workers')
 #--0loc---#
 ax[0,0].plot(users_with_moving_workers,migs_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
-#ax[0,0].plot(batch_sizes,_20_users_cpu_5,marker='o',color="tab:orange",label="cpu 5 threshold" )
+#
+ax[0,0].plot(users_with_moving_workers,migs_delay_list,marker='o',color="tab:orange",label="Delay First" )
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 9})
 
@@ -58,7 +74,7 @@ ax[0,1].set_xlabel('Users - Moving Workers')
 #--0loc---#
 ax[0,1].plot(users_with_moving_workers,delays_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
-#ax[0,0].plot(batch_sizes,_20_users_cpu_5,marker='o',color="tab:orange",label="cpu 5 threshold" )
+ax[0,1].plot(users_with_moving_workers,delays_delay_list,marker='o',color="tab:orange",label="Delay First" )
 ax[0,1].grid(True)
 ax[0,1].legend(loc="upper left", prop={'size': 9})
 
@@ -71,7 +87,7 @@ ax[1,0].set_xlabel('Users - Moving Workers')
 #--0loc---#
 ax[1,0].plot(users_with_moving_workers,exceed_deadline_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
-#ax[1,0].plot(batch_sizes,_20_users_cpu_5,marker='o',color="tab:orange",label="cpu 5 threshold" )
+ax[1,0].plot(users_with_moving_workers,exceed_deadline_delay_list,marker='o',color="tab:orange",label="Delay First" )
 ax[1,0].grid(True)
 ax[1,0].legend(loc="upper left", prop={'size': 9})
 
@@ -85,7 +101,7 @@ ax[1,1].set_xlabel('Users - Moving Workers')
 #--0loc---#
 ax[1,1].plot(users_with_moving_workers,cooperation_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
-#ax[1,1].plot(batch_sizes,_20_users_cpu_5,marker='o',color="tab:orange",label="cpu 5 threshold" )
+ax[1,1].plot(users_with_moving_workers,cooperation_delay_list,marker='o',color="tab:orange",label="Delay First" )
 ax[1,1].grid(True)
 ax[1,1].legend(loc="upper left", prop={'size': 9})
 
@@ -93,6 +109,6 @@ ax[1,1].legend(loc="upper left", prop={'size': 9})
 
 
 
-#plt.savefig('output_pdfs/Delay_20_Users(vs)batchsize.pdf')
+plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out" + '/50-100-users-coop-delay.pdf')
 plt.show()
 

@@ -12,7 +12,7 @@ moving_workers = True
 batch = "[A_1]"
 
 Solve_Method = SolveMethod.OPTIMIZE
-priorities = [2,1]
+priorities = [1,2]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.dir_vel,Constraints.deadline]
 
