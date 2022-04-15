@@ -14,6 +14,7 @@ class logger():
         self.total_avg_users_at_worker = []
         self.total_exceed_deadlines = []
         self.failed_optimizations = 0 
+        self.total_worker_not_found = 0
 
     #region sending_data
     def sending_data_per_user_per_second(self,user:user,workers:list[worker],selected_worker:int,
@@ -56,6 +57,18 @@ class logger():
                     fd.write("sec:"+str(v[0]) + " ,node:" +str(v[1]) + " ,associated_users:"+str([v.id for v in self.sim.workers[u.worker_associated].vehicle_list])+ "\n")
     #endregion
 
+
+    #region worker_not_found
+    def worker_not_found(self,user:user):
+        sec = self.sim.simulation_sec
+        with open(self.sim.sim_folder+'/'+'worker_not_found.csv', 'a') as fd:
+            fd.write('sec:'+str(sec)+' ,user:'+str(user.id)+ "\n")
+
+    def get_percentage_total_worker_not_found(self):
+        return (self.total_worker_not_found) / ((len(self.sim.users))*(self.sim.minutes*60))
+    #endregion
+
+
     #region failed_optimizations
     def add_failed_optimizations(self):
         self.failed_optimizations +=1
@@ -70,7 +83,21 @@ class logger():
         self._print_exceed_deadline()
         self._print_failed_optimizations()
         self._print_out_avg_delays()
+        self._print_worker_not_found()
         self._print_results()
+
+    def _print_worker_not_found(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("------------------------------------"+"\n")
+            fd.write("---------worker_not_found---------"+ "\n")
+            fd.write("-----------------------------------"+"\n")
+            for u in self.sim.users:
+                fd.write("user:" + str(u.id) + " worker_not_found:" + str(u.get_num_worker_not_found())+"\n")
+                self.total_worker_not_found += u.get_num_worker_not_found()
+            fd.write("\n")
+            fd.write("worker_not_found percentage:"+str(self.get_percentage_total_worker_not_found()*100) + "\n")
+            fd.write("\n")
+        return
 
     def _print_out_migrations(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
@@ -136,7 +163,7 @@ class logger():
         path = self.sim.sim_folder_results+'/'+'results.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("sim_name"+" ,solve_method"+ " ,user" + " ,moving_workers"+ " ,RSU" +" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ " ,failed_optimizations"+ "\n")
+                fd.write("sim_name"+" ,solve_method"+ " ,user" + " ,moving_workers"+ " ,RSU" +" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ " ,worker_not_found"+ " ,failed_optimizations"+ "\n")
 
         with open(path, 'a') as fd:
             fd.write(
@@ -149,5 +176,6 @@ class logger():
                         str(sorters.get_avg(self.total_avg_delays))  +","+  
                         str(sorters.get_avg(self.total_exceed_deadlines))  +","+ 
                         str(sorters.get_avg(self.total_avg_users_at_worker))+","+
+                        str(self.get_percentage_total_worker_not_found()*100)+","+
                         str(self.get_percentage_of_failed_optimizations()*100)  + "\n"
                     )

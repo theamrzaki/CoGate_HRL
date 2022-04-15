@@ -13,6 +13,7 @@ class user(vehicle):
         self._delays = []
         self._users_at_worker = []
         self._exceed_deadline = 0
+        self._num_worker_not_found = 0
 
     def set_service(self,service:service):
         self.service = service
@@ -23,6 +24,15 @@ class user(vehicle):
 
     def get_num_migrations(self):
         return self._num_migrations
+    #endregion
+
+
+    #region worker_not_found
+    def add_worker_not_found(self):
+        self._num_worker_not_found += 1
+
+    def get_num_worker_not_found(self):
+        return self._num_worker_not_found
     #endregion
 
 

@@ -9,14 +9,14 @@ comm_range_static = 1000 #meter #range of RSU
 comm_range_moving = 300 #meter  #precpetion range
 vel_thr = 5.0
 moving_workers = True
-batch = "[A_1]"
+batch = "[A_10]"
 
 Solve_Method = SolveMethod.OPTIMIZE
-priorities = [1,2]
+priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
-constraints = [Constraints.range,Constraints.dir_vel,Constraints.deadline]
+constraints = [Constraints.range,Constraints.deadline]
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')

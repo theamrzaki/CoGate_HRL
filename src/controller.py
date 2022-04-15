@@ -89,7 +89,7 @@ class simulation:
         elif self.simulation_type == "delay":
             rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
 
-        users,workers = self.initalize_users_workers(trajectories,moving_workers,num_users,
+        users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,
                                                     comm_range_static,comm_range_moving,
                                                     cpuFreq_limit,upBW_limit,
                                                     rands)
@@ -100,7 +100,7 @@ class simulation:
         return
 
 
-    def initalize_users_workers(self,trajectories,moving_workers,num_users,
+    def _initalize_users_workers(self,trajectories,moving_workers,num_users,
                                     comm_range_static,comm_range_moving,
                                     cpuFreq_limit,upBW_limit,
                                     rands):
@@ -151,11 +151,11 @@ class simulation:
                     selected_workers = lowest_latency.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.OPTIMIZE:
                     selected_workers = optimize.solve(self.users,self.workers,first_offlading,self)
-            except:
+            except Exception as e:
                 print("failed")
                 self.log.add_failed_optimizations()
-                if self.log.get_percentage_of_failed_optimizations()*100 >= 10:
-                    os._exit(1)
+                #if self.log.get_percentage_of_failed_optimizations()*100 >= 10:
+                #    os._exit(1)
                 
             #run migration if needed
             run_migration_if_needed(self.users,self.workers,selected_workers,self.log)

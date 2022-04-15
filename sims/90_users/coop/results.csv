@@ -1,4 +1,0 @@
-sim_name ,solve_method ,user ,moving_workers ,RSU ,avg_migrations ,avg_delay ,avg_exceed_deadline ,avg_cooperation ,failed_optimizations
-[range_ dir_vel_ deadline],(prior_[2- 1])({'alpha': 1- 'beta': 1}),90,270,30,1.3666666666666667,173.32749712348303,0.0,2.1382222222222227,0.0
-[range_ dir_vel_ deadline],(prior_[2- 1])({'alpha': 1- 'beta': 1}),90,270,30,1.4777777777777779,176.74349294629266,0.0,2.1902962962962955,1.3333333333333335
-[range_ dir_vel_ deadline],(prior_[2- 1])({'alpha': 1- 'beta': 1}),90,270,30,1.4,181.56556495003116,0.0,2.2366666666666664,1.3333333333333335
