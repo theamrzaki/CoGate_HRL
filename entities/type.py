@@ -26,7 +26,7 @@ class Directions(Enum):
 
 class SolveMethod(Enum):
     LL = 0
-    OPTIMIZE = 1
+    DELAY_PERCEPTION = 1
     DELAY_ONLY = 2
 
 

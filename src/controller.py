@@ -12,7 +12,7 @@ import random
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod
-from src.decisions import lowest_latency,optimize,delay_only
+from src.decisions import lowest_latency,Delay_Perception,Delay_Only
 from src.migration import run_migration_if_needed
 from src.logger import logger
 from src.sender import users_send_data
@@ -20,18 +20,22 @@ from assets.helpers import random_folders
 from assets    import services,static_evenly_distributed
 
 class simulation:
-    def __init__(self,trajectories,moving_workers,num_users,
+    def __init__(self,trajectories,moving_workers,num_users,num_moving_workers,
                 cpuFreq_limit,upBW_limit,
                 minutes,
                 comm_range_static,comm_range_moving,
                 vel_thr,
                 Solve_Method,priorities,weights,constraints,
-                 sim_name,batch,
+                batch,
                  migrate):
+
+        self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/"
 
         self.log = logger(self)
         self.simulation_sec = 0 
 
+        self.num_users = num_users
+        self.num_moving_workers = num_moving_workers
         self.minutes = minutes
         self.comm_range_static = comm_range_static
         self.comm_range_moving = comm_range_moving
@@ -43,53 +47,19 @@ class simulation:
         self.weights = weights
         self.constraints = constraints
 
-        self.sim_name = sim_name
         self.batch = batch
         self.timestr = time.strftime("%d-%h-(%H#%M#%S)")
 
         self.migrate = migrate
 
-        #region paths
-        self.sim_primary_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/" +'sims'
-        self.sim_folder = '(users_'+ str(num_users) +')'+\
-                          '(prior_'+ str(self.priorities).replace("'","") +')'+\
-                           self.sim_name + "_" + self.batch#self.timestr
-        self.sim_folder = self.sim_folder.replace("[","(").replace("]",")")
+        self._paths_create()
 
-        self.simulation_type = ""
-        if self.priorities == [2,1]:
-            self.simulation_type = "coop"
-        elif self.priorities == [1,2]:
-            self.simulation_type = "delay"
-        
-        if not os.path.exists(os.path.join("/home/zaki/Desktop/Projects/PlatoonMigrate/" ,self.sim_primary_folder, str(num_users) + '_users')):
-            os.mkdir(os.path.join("/home/zaki/Desktop/Projects/PlatoonMigrate/" ,self.sim_primary_folder, str(num_users) + '_users'))
-        
-        if not os.path.exists(os.path.join("/home/zaki/Desktop/Projects/PlatoonMigrate/" ,self.sim_primary_folder, str(num_users) + '_users',self.simulation_type)):
-            os.mkdir(os.path.join("/home/zaki/Desktop/Projects/PlatoonMigrate/" ,self.sim_primary_folder, str(num_users) + '_users',self.simulation_type))
-        
-        self.rand_folder = self.sim_primary_folder + "/"+\
-                          str(num_users) + '_users' + "/coop/"+\
-                          '(users_'+ str(num_users) +')'+\
-                           '(prior_(2, 1))'+\
-                           self.sim_name + "_" + self.batch
-        self.rand_folder = self.rand_folder.replace("[","(").replace("]",")")
-
-        self.sim_folder = self.sim_primary_folder + "/"+\
-                          str(num_users) + '_users' + "/" + self.simulation_type+ "/"+\
-                          self.sim_folder
-        self.sim_folder_results = self.sim_primary_folder + "/"+\
-                          str(num_users) + '_users' + "/" + self.simulation_type
-
-        os.mkdir(self.sim_folder)
-        #endregion
-
-        if self.simulation_type == "coop":
+        if self.priority == "perception_first":
             rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        elif self.simulation_type == "delay":
+        else: #for (DelayOnly) and for (Delay_first)
             rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
 
-        users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,
+        users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
                                                     cpuFreq_limit,upBW_limit,
                                                     rands)
@@ -100,33 +70,67 @@ class simulation:
         return
 
 
-    def _initalize_users_workers(self,trajectories,moving_workers,num_users,
+    def _paths_create(self):       
+        self.priority = ""
+        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
+            if self.priorities == [2,1]:
+                self.priority = "perception_first"
+            elif self.priorities == [1,2]:
+                self.priority = "delay_first"
+        
+        self.sim_folder = "("+self.Solve_Method.name+")"+"("+self.priority+")"
+
+        #users_movingworkers  folder
+        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", "(U_"+str(self.num_users)+")"+"(W_"+str(self.num_moving_workers)+")")
+        if not os.path.exists(folder_with_users_movingworkers):
+            os.mkdir(folder_with_users_movingworkers)
+        
+        #users_movingworkers_batch  folder
+        folder_with_users_movingworkers_batch = os.path.join(folder_with_users_movingworkers , self.batch)
+        if not os.path.exists(folder_with_users_movingworkers_batch):
+            os.mkdir(folder_with_users_movingworkers_batch)
+        
+        self.rand_folder = os.path.join(folder_with_users_movingworkers , self.batch,"(DELAY_PERCEPTION)(perception_first)")
+
+        self.sim_folder =  os.path.join(folder_with_users_movingworkers , self.batch,self.sim_folder)
+        self.sim_folder_results = os.path.join(folder_with_users_movingworkers)
+
+        os.mkdir(self.sim_folder)
+
+
+
+
+    def _initalize_users_workers(self,trajectories,moving_workers,num_users,num_moving_workers,
                                     comm_range_static,comm_range_moving,
                                     cpuFreq_limit,upBW_limit,
                                     rands):
         trajectories = [join(trajectories, f) for f in listdir(trajectories) if isfile(join(trajectories, f))]
-        id = 0
         users = [] 
         workers = []
         i = 0
-        
-        while True:
-            
-            u_1 = user(id=id, upBW=upBW_limit[rands[i]%len(upBW_limit)],  downBW=15)
-            u_1.set_service(services.Image)
-            u_1.set_input_file(trajectories[i])
-            users.append(u_1)
-            id+=1
-            
-            if moving_workers:
-                for inner_i in range(1,4):
-                    w = worker(id=len(workers)+1,cpuFreq=cpuFreq_limit[rands[i+inner_i]%len(cpuFreq_limit)] ,ram=64,upBw=150,downBw=150,comm_range = comm_range_moving,Worker_Type_=Worker_Type.Moving)
-                    w.set_input_file(trajectories[i+inner_i])
-                    workers.append(w)
-            i+=4
 
-            if id == num_users:
+        u_id = 0
+        w_id = 0
+        while True:
+            if u_id < num_users:
+                u = user(id=u_id, upBW=upBW_limit[rands[i]%len(upBW_limit)],  downBW=15)
+                u.set_service(services.Image)
+                u.set_input_file(trajectories[i])
+                users.append(u)
+                u_id+=1
+                i +=1
+
+            if moving_workers:
+                if w_id < num_moving_workers:
+                    w = worker(id=w_id,cpuFreq=cpuFreq_limit[rands[i]%len(cpuFreq_limit)] ,ram=64,upBw=150,downBw=150,comm_range = comm_range_moving,Worker_Type_=Worker_Type.Moving)
+                    w.set_input_file(trajectories[i])
+                    workers.append(w)
+                    w_id +=1
+                    i +=1
+
+            if i == num_users + num_moving_workers:
                 break
+            
 
         workers.extend(static_evenly_distributed.add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE = comm_range_static,cpuFreq_limit=cpuFreq_limit,rands=rands))
 
@@ -146,13 +150,10 @@ class simulation:
                     w.update_x_y_dir_speed()
 
             try:
-                if self.Solve_Method == SolveMethod.LL:
-                    #check if migration is needed run LL
-                    selected_workers = lowest_latency.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.OPTIMIZE:
-                    selected_workers = optimize.solve(self.users,self.workers,first_offlading,self)
+                if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
+                    selected_workers = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_ONLY:
-                    selected_workers = delay_only.solve(self.users,self.workers,first_offlading,self)
+                    selected_workers = Delay_Only.solve(self.users,self.workers,first_offlading,self)
             except Exception as e:
                 print("failed")
                 self.log.add_failed_optimizations()

@@ -5,26 +5,44 @@ from entities.type    import SolveMethod,Constraints
 from src.controller import simulation
 
 num_users = 50
+num_moving_workers = 150
+
 comm_range_static = 1000 #meter #range of RSU
 comm_range_moving = 300 #meter  #precpetion range
 vel_thr = 5.0
 moving_workers = True
 batch = "[A_10]"
 
-Solve_Method = SolveMethod.DELAY_ONLY
+Solve_Method = SolveMethod.DELAY_PERCEPTION
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
     parser.add_argument('--users',default=50, help='Number of Users', required=True)
+    parser.add_argument('--moving_workers',default=50, help='Number of Moving workers', required=True)
     parser.add_argument('--batch',default="[A_1]", help='batch NAME', required=True)
+    parser.add_argument('--Solve_Method',default="DELAY_PERCEPTION", help='Solving method either (Delay_Perception or DELAY_ONLY)', required=True)
+    parser.add_argument('--priorities',default="perception_first", help='Priority of solving the Delay_Perception either ([2,1] or [1,2])', required=True)
+    
     args = vars(parser.parse_args())
+    
     num_users = int(args["users"])
+    num_moving_workers = int(args["moving_workers"])
     batch = args["batch"]
+
+    if str(args["Solve_Method"]) == "DELAY_PERCEPTION":
+        Solve_Method = SolveMethod.DELAY_PERCEPTION
+    elif  str(args["Solve_Method"]) == "DELAY_ONLY":
+        Solve_Method = SolveMethod.DELAY_ONLY
+
+    if str(args["priorities"]) == "perception_first":
+        priorities = [2,1]
+    elif  str(args["priorities"]) == "delay_first":
+        priorities = [1,2]
 #endregion
 
 
@@ -38,6 +56,7 @@ sim = simulation(
     trajectories = trajectories,
     moving_workers = moving_workers,
     num_users = num_users,
+    num_moving_workers = num_moving_workers,
     cpuFreq_limit = cpuFreq_limit,
     upBW_limit = upBW_limit,
 
@@ -53,7 +72,6 @@ sim = simulation(
     weights = weights,
     constraints = constraints,
 
-    sim_name = str([c.name for c in constraints]).replace(",","_").replace("'",""),
     batch = batch,
     migrate = True
 )

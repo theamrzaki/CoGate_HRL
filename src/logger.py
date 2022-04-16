@@ -163,12 +163,12 @@ class logger():
         path = self.sim.sim_folder_results+'/'+'results.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("sim_name"+" ,solve_method"+ " ,user" + " ,moving_workers"+ " ,RSU" +" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ " ,worker_not_found"+ " ,failed_optimizations"+ "\n")
+                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+ " ,RSU" +" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ " ,worker_not_found"+ " ,failed_optimizations"+ "\n")
 
         with open(path, 'a') as fd:
             fd.write(
-                        self.sim.sim_name  +","+ 
-                        '(prior_'+ str(self.sim.priorities).replace(",","-") +')('+ str(self.sim.weights).replace(",","-") +"),"+  
+                        self.sim.batch  +","+ 
+                        "("+self.sim.Solve_Method.name+")"+"("+self.sim.priority+"),"+  
                         str(len(self.sim.users)) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.Moving]) ) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.static]) ) +","+ 

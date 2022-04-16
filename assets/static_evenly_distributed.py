@@ -12,7 +12,8 @@ from entities.type import Worker_Type
 from assets.helpers    import map,saver_loader
 
 def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limit,rands):
-    max_x,max_y = map.get_max_x_max_y(users,workers)
+    #to work with the max (of 150 user with 150 worker)
+    max_x,max_y = 12508.4,9909.64#map.get_max_x_max_y(users,workers)
     """
     points_2d = []
     for u in users:

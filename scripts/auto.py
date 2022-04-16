@@ -5,11 +5,13 @@ import glob
 import shutil
 
 command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
-args_names = ["users","batch"]
+args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
-users = [50,60,70]
-#simulation_type = "coop"
-simulation_type = "delay"
+users = 50
+Moving_Workers = [150]
+Solve_Method_List = ["DELAY_PERCEPTION","DELAY_ONLY"]
+priorities_List  = ["perception_first","delay_first"]
+
 batch_size = 1
 inner_size = 3
 
@@ -25,31 +27,34 @@ def delete_folder_except_for_random(folder_path):
             os.remove(cleanupFile)
 
 
-def prepare_command(command,args_names,user,i):
-    command += " --" + args_names[0] + " " + str(user)
-    command += " --" + args_names[1] + " [A_" + str(i)+"]"
-    return command
+def prepare_command_foldername(command,user,w,solve_method,priority,i):
+    command += " --" + "users" + " " + str(user)
+    command += " --" + "moving_workers"+ " " + str(w)
+    command += " --" + "Solve_Method"+ " "  + str(solve_method)
+    command += " --" + "priorities" + " " + str(priority)
+    command += " --" + "batch" + " " + " [A_" + str(i)+"]"
+
+    folder_name = "("+str(solve_method)+")"+"("+str(priority)+")"
+    return command, folder_name
 
 
-if simulation_type == "coop":
-    simulation_type_folder = "(prior_(2, 1))"
-elif simulation_type == "delay":
-    simulation_type_folder = "(prior_(1, 2))"
-
-for u in tqdm(users):
+for w in tqdm(Moving_Workers):
+    print("---------------" + "user:"+str(users), "moving_workers:"+str(w) +"---------------")
     for i in range(1,inner_size+1):
-        successful = False
-        while not successful:
-            print("user:"+str(u))
-            commadnd_str =  prepare_command(command,args_names,u,i)      
-            process = subprocess.run(commadnd_str, shell=True)
-            folder_name = "(users_"+str(u)+")"+simulation_type_folder+"(range_ dir_vel_ deadline)"+"_(A_"+str(i)+")"
-            if process.returncode == 0:
-                #shutil.rmtree("/home/zaki/Desktop/Projects/PlatoonMigrate/" +"/sims/" + str(u) + '_users' + "/" + simulation_type + "/" + folder_name)
-                delete_folder_except_for_random(str(u) + '_users' + "/" + simulation_type + "/" + folder_name)
-                successful = True
-            elif process.returncode ==1:
-                shutil.rmtree("/home/zaki/Desktop/Projects/PlatoonMigrate/" +"/sims/" + str(u) + '_users' + "/" + simulation_type + "/" + folder_name)
-                successful = False
-
-
+        print("---------------" + "[A_" + str(i)+"]"+"---------------")
+        for solve_method in Solve_Method_List:
+            if solve_method == "DELAY_PERCEPTION":
+                for priority in priorities_List:
+                    commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,priority,i)      
+                    print(folder_name)
+                    process = subprocess.run(commadnd_str, shell=True)
+                    delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                                  + "/" + "[A_"+str(i)+"]"\
+                                                  + "/" + folder_name)
+            else:
+                commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"None",i)      
+                print(folder_name)
+                process = subprocess.run(commadnd_str, shell=True)
+                delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                                + "/" + "[A_"+str(i)+"]"\
+                                                + "/" + folder_name)
