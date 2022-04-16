@@ -72,7 +72,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                                         / 
                                     (converters.Ghz_cyclepersec(workers[j].cpuFreq)))
                                     *1000
-                                ) - ((1-x[i,j]) *1000)
+                                ) - ((1-x[i,j]) *2*u.service.deadline)
                         <= u.service.deadline,
                          ctname = 'deadline'
                     )

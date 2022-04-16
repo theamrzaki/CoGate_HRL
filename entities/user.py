@@ -59,5 +59,8 @@ class user(vehicle):
         self._exceed_deadline += 1
 
     def get_exceed_deadline(self):
-        return (self._exceed_deadline / len(self._delays))*100
+        if len(self._delays)>0:
+            return (self._exceed_deadline / len(self._delays))*100
+        else:
+            return 0
     #endregion

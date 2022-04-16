@@ -10,4 +10,7 @@ def get_min(list):
   return current_min , current_min_index
 
 def get_avg(list):
-  return sum(list) / len(list)
+  if len(list)>1:
+    return sum(list) / len(list)
+  else:
+    return 0.0

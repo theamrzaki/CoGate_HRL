@@ -27,6 +27,7 @@ class Directions(Enum):
 class SolveMethod(Enum):
     LL = 0
     OPTIMIZE = 1
+    DELAY_ONLY = 2
 
 
 class Constraints(Enum):

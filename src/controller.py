@@ -12,7 +12,7 @@ import random
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod
-from src.decisions import lowest_latency,optimize
+from src.decisions import lowest_latency,optimize,delay_only
 from src.migration import run_migration_if_needed
 from src.logger import logger
 from src.sender import users_send_data
@@ -151,6 +151,8 @@ class simulation:
                     selected_workers = lowest_latency.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.OPTIMIZE:
                     selected_workers = optimize.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.DELAY_ONLY:
+                    selected_workers = delay_only.solve(self.users,self.workers,first_offlading,self)
             except Exception as e:
                 print("failed")
                 self.log.add_failed_optimizations()

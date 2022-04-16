@@ -1,0 +1,8 @@
+sim_name ,solve_method ,user ,moving_workers ,RSU ,avg_migrations ,avg_delay ,avg_exceed_deadline ,avg_cooperation ,worker_not_found ,failed_optimizations
+[range_ deadline],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,150,30,2.8,148.32343171156847,0.0,1.7982666666666665,0.0,0.0
+[range_ deadline],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,150,30,0.76,153.8376448626769,0.0,1.8974411843943355,27.860000000000003,0.0
+[range_ deadline],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,100,30,0.42,139.55259302574453,0.0,1.7233539896457362,41.913333333333334,0.0
+[range_ deadline],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,100,30,0.0,0.0,0.0,0.0,100.0,0.0, min next delay
+[range_ deadline],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,100,30,0.42,139.55259302574453,0.0,1.7233539896457362,41.913333333333334,0.0, weight 1 and 0
+[range_ deadline],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,100,30,0.42,139.55259302574453,0.0,1.7233539896457362,41.913333333333334,0.0, only one objective
+[range_ deadline],(prior_[2- 1])({'alpha': 1- 'beta': 1}),50,100,30,0.42,139.55259302574453,0.0,1.7233539896457362,41.913333333333334,0.0

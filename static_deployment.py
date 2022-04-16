@@ -11,7 +11,7 @@ vel_thr = 5.0
 moving_workers = True
 batch = "[A_10]"
 
-Solve_Method = SolveMethod.OPTIMIZE
+Solve_Method = SolveMethod.DELAY_ONLY
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
