@@ -6,7 +6,7 @@ import numpy as np, scipy.stats as st
 
 
 
-users = 70
+users = 90
 num_moving_workers = [30,50,70,90,110,130]
 
 fig,ax = plt.subplots(2,2,squeeze=False)
@@ -89,6 +89,7 @@ for w in num_moving_workers:
 ax[0,0].set_title('Avg Worker Not Found')
 ax[0,0].set_ylabel('%')
 ax[0,0].set_xlabel('Moving Workers')
+ax[0,0].set_xticks(num_moving_workers)
 #--0loc---#
 ax[0,0].plot(num_moving_workers,worker_not_found_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
@@ -103,13 +104,14 @@ ax[0,0].legend(loc="upper right", prop={'size': 9})
 ax[0,1].set_title('Avg Delay')
 ax[0,1].set_ylabel('(ms)')
 ax[0,1].set_xlabel('Moving Workers')
+ax[0,1].set_xticks(num_moving_workers)
 #--0loc---#
 ax[0,1].plot(num_moving_workers,delays_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
 ax[0,1].plot(num_moving_workers,delays_delay_list,marker='o',color="tab:orange",label="Delay First" )
 ax[0,1].plot(num_moving_workers,delays_1obj_list,marker='o',color="tab:red",label="Delay Only" )
 ax[0,1].grid(True)
-ax[0,1].legend(loc="upper left", prop={'size': 9})
+ax[0,1].legend(loc="upper right", prop={'size': 9})
 
 
 
@@ -117,13 +119,14 @@ ax[0,1].legend(loc="upper left", prop={'size': 9})
 ax[1,0].set_title('Avg exceed_deadline')
 ax[1,0].set_ylabel('%')
 ax[1,0].set_xlabel('Moving Workers')
+ax[1,0].set_xticks(num_moving_workers)
 #--0loc---#
 ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
 ax[1,0].plot(num_moving_workers,exceed_deadline_delay_list,marker='o',color="tab:orange",label="Delay First" )
 ax[1,0].plot(num_moving_workers,exceed_deadline_1obj_list,marker='o',color="tab:red",label="Delay Only" )
 ax[1,0].grid(True)
-ax[1,0].legend(loc="upper left", prop={'size': 9})
+ax[1,0].legend(loc="upper right", prop={'size': 9})
 
 
 
@@ -132,13 +135,14 @@ ax[1,0].legend(loc="upper left", prop={'size': 9})
 ax[1,1].set_title('Avg. perception intensity')
 ax[1,1].set_ylabel('Average number of users at worker')
 ax[1,1].set_xlabel('Moving Workers')
+ax[1,1].set_xticks(num_moving_workers)
 #--0loc---#
 ax[1,1].plot(num_moving_workers,cooperation_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
 ax[1,1].plot(num_moving_workers,cooperation_delay_list,marker='o',color="tab:orange",label="Delay First" )
 ax[1,1].plot(num_moving_workers,cooperation_1obj_list,marker='o',color="tab:red",label="Delay Only" )
 ax[1,1].grid(True)
-ax[1,1].legend(loc="upper left", prop={'size': 9})
+ax[1,1].legend(loc="upper right", prop={'size': 9})
 
 
 

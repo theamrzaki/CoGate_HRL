@@ -7,13 +7,13 @@ import shutil
 command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
-users = 70
-Moving_Workers = [110,130]
+users = 90
+Moving_Workers = [70]
 Solve_Method_List = ["DELAY_PERCEPTION","DELAY_ONLY"]
 priorities_List  = ["perception_first","delay_first"]
 
 batch_size = 1
-inner_size = 13
+inner_size = 10
 
 
 
@@ -40,7 +40,7 @@ def prepare_command_foldername(command,user,w,solve_method,priority,i):
 
 for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "moving_workers:"+str(w) +"---------------")
-    for i in range(3,inner_size+1):
+    for i in range(1,inner_size+1):
         print("---------------" + "[A_" + str(i)+"]"+"---------------")
         for solve_method in Solve_Method_List:
             if solve_method == "DELAY_PERCEPTION":
