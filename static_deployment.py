@@ -4,8 +4,8 @@ import argparse
 from entities.type    import SolveMethod,Constraints
 from src.controller import simulation
 
-num_users = 50
-num_moving_workers = 150
+num_users = 90
+num_moving_workers = 70
 
 comm_range_static = 1000 #meter #range of RSU
 comm_range_moving = 300 #meter  #precpetion range
@@ -14,7 +14,7 @@ moving_workers = True
 batch = "[A_10]"
 
 Solve_Method = SolveMethod.DELAY_PERCEPTION
-priorities = [2,1]
+priorities = [1,2]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
 
@@ -50,7 +50,8 @@ if arguments:
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/luxembourg"
 cpuFreq_limit = [12,13]
-upBW_limit = [20,25]
+upBW_limit = [20,21,22,23,24,25]
+perception_limit = [2,3,4]
 
 sim = simulation(
     trajectories = trajectories,
@@ -59,6 +60,7 @@ sim = simulation(
     num_moving_workers = num_moving_workers,
     cpuFreq_limit = cpuFreq_limit,
     upBW_limit = upBW_limit,
+    perception_limit=perception_limit,
 
     minutes = 5,
 

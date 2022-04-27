@@ -5,7 +5,7 @@ from assets.helpers import sorters
 
 class user(vehicle):
 
-    def __init__(self,id,upBW=150,downBW=150):
+    def __init__(self,id,upBW=150,downBW=150,perception_required=2):
         super().__init__(id, type.user,upBW,downBW)
         self.service = ""
         self.visited_nodes = []
@@ -14,6 +14,8 @@ class user(vehicle):
         self._users_at_worker = []
         self._exceed_deadline = 0
         self._num_worker_not_found = 0
+        self.perception_required = perception_required
+        self.perception_required_optimized = False
 
     def set_service(self,service:service):
         self.service = service

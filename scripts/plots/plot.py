@@ -7,9 +7,18 @@ import numpy as np, scipy.stats as st
 
 
 users = 90
-num_moving_workers = [30,50,70,90,110,130]
+num_moving_workers = [70,90,110,130]
 
-
+fig,ax = plt.subplots(2,2,squeeze=False)
+fig.subplots_adjust(
+    top=0.911,
+    bottom=0.099,
+    left=0.102,
+    right=0.981,
+    hspace=0.5,
+    wspace=0.2
+)
+fig.tight_layout() 
 moving_workers = []
 
 migs_coop_list = []
@@ -43,7 +52,7 @@ for w in num_moving_workers:
     keys = []
     df_groups = df.groupby("batch ")
     for key,elems in df_groups:
-        if elems["failed_optimizations"].mean() < 30: 
+        if True : 
             keys.append(key)
     df_filtered = df.loc[df["batch "].isin(keys)]
 
@@ -75,16 +84,7 @@ for w in num_moving_workers:
     print()
 
 
-fig,ax = plt.subplots(1,1,squeeze=False)
-fig.subplots_adjust(
-    top=0.911,
-    bottom=0.099,
-    left=0.102,
-    right=0.981,
-    hspace=0.5,
-    wspace=0.2
-)
-fig.tight_layout() 
+
 #---------Worker Not Found---------------
 ax[0,0].set_title('Avg Worker Not Found')
 ax[0,0].set_ylabel('%')
@@ -98,89 +98,56 @@ ax[0,0].plot(num_moving_workers,worker_not_found_delay_list,marker='o',color="ta
 ax[0,0].plot(num_moving_workers,worker_not_found_1obj_list,marker='o',color="tab:red",label="SingleObj (Delay Only)" )
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 9})
-plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out" + '/'+str(users)+'-avg-worker-not-found.pdf')
-plt.show()
 
-fig,ax = plt.subplots(1,1,squeeze=False)
-fig.subplots_adjust(
-    top=0.911,
-    bottom=0.099,
-    left=0.102,
-    right=0.981,
-    hspace=0.5,
-    wspace=0.2
-)
-fig.tight_layout() 
+
 #---------Avg Delay---------------
-ax[0,0].set_title('Avg Delay')
-ax[0,0].set_ylabel('(ms)')
-ax[0,0].set_xlabel('Moving Workers')
-ax[0,0].set_xticks(num_moving_workers)
+ax[0,1].set_title('Avg Delay')
+ax[0,1].set_ylabel('(ms)')
+ax[0,1].set_xlabel('Moving Workers')
+ax[0,1].set_xticks(num_moving_workers)
 #--0loc---#
-#ax[0,0].plot(num_moving_workers,delays_coop_list,marker='o',color="tab:blue",label="Cooperation First")
+#ax[0,1].plot(num_moving_workers,delays_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
-ax[0,0].plot(num_moving_workers,delays_delay_list,marker='o',color="tab:blue",label="MultiObj" )
-ax[0,0].plot(num_moving_workers,delays_1obj_list,marker='o',color="tab:red",label="SingleObj (Delay Only)" )
-ax[0,0].grid(True)
-ax[0,0].legend(loc="upper right", prop={'size': 9})
-plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out" + '/'+str(users)+'-avg-delay.pdf')
-plt.show()
+ax[0,1].plot(num_moving_workers,delays_delay_list,marker='o',color="tab:blue",label="MultiObj" )
+ax[0,1].plot(num_moving_workers,delays_1obj_list,marker='o',color="tab:red",label="SingleObj (Delay Only)" )
+ax[0,1].grid(True)
+ax[0,1].legend(loc="upper right", prop={'size': 9})
 
 
-fig,ax = plt.subplots(1,1,squeeze=False)
-fig.subplots_adjust(
-    top=0.911,
-    bottom=0.099,
-    left=0.102,
-    right=0.981,
-    hspace=0.5,
-    wspace=0.2
-)
-fig.tight_layout() 
+
 #---------Avg exceed_deadline---------------
-ax[0,0].set_title('Avg exceed_deadline')
-ax[0,0].set_ylabel('%')
-ax[0,0].set_xlabel('Moving Workers')
-ax[0,0].set_xticks(num_moving_workers)
+ax[1,0].set_title('Avg exceed_deadline')
+ax[1,0].set_ylabel('%')
+ax[1,0].set_xlabel('Moving Workers')
+ax[1,0].set_xticks(num_moving_workers)
 #--0loc---#
-#ax[0,0].plot(num_moving_workers,exceed_deadline_coop_list,marker='o',color="tab:blue",label="Cooperation First")
+#ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
-ax[0,0].plot(num_moving_workers,exceed_deadline_delay_list,marker='o',color="tab:blue",label="MultiObj" )
-ax[0,0].plot(num_moving_workers,exceed_deadline_1obj_list,marker='o',color="tab:red",label="SingleObj (Delay Only)" )
-ax[0,0].grid(True)
-ax[0,0].legend(loc="upper right", prop={'size': 9})
-plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out" + '/'+str(users)+'-avg-exceed-deadline.pdf')
-plt.show()
+ax[1,0].plot(num_moving_workers,exceed_deadline_delay_list,marker='o',color="tab:blue",label="MultiObj" )
+ax[1,0].plot(num_moving_workers,exceed_deadline_1obj_list,marker='o',color="tab:red",label="SingleObj (Delay Only)" )
+ax[1,0].grid(True)
+ax[1,0].legend(loc="upper right", prop={'size': 9})
 
 
 
-fig,ax = plt.subplots(1,1,squeeze=False)
-fig.subplots_adjust(
-    top=0.911,
-    bottom=0.099,
-    left=0.102,
-    right=0.981,
-    hspace=0.5,
-    wspace=0.2
-)
-fig.tight_layout() 
+
 #---------Avg exceed_deadline---------------
-ax[0,0].set_title('Avg. perception intensity')
-ax[0,0].set_ylabel('Average number of users at worker')
-ax[0,0].set_xlabel('Moving Workers')
-ax[0,0].set_xticks(num_moving_workers)
+ax[1,1].set_title('Avg. perception intensity')
+ax[1,1].set_ylabel('Average number of users at worker')
+ax[1,1].set_xlabel('Moving Workers')
+ax[1,1].set_xticks(num_moving_workers)
 #--0loc---#
-#ax[0,0].plot(num_moving_workers,cooperation_coop_list,marker='o',color="tab:blue",label="Cooperation First")
+#ax[1,1].plot(num_moving_workers,cooperation_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
-ax[0,0].plot(num_moving_workers,cooperation_delay_list,marker='o',color="tab:blue",label="MultiObj" )
-ax[0,0].plot(num_moving_workers,cooperation_1obj_list,marker='o',color="tab:red",label="SingleObj (Delay Only)" )
-ax[0,0].grid(True)
-ax[0,0].legend(loc="upper right", prop={'size': 9})
-plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out" + '/'+str(users)+'-avg-perception.pdf')
+ax[1,1].plot(num_moving_workers,cooperation_delay_list,marker='o',color="tab:blue",label="MultiObj" )
+ax[1,1].plot(num_moving_workers,cooperation_1obj_list,marker='o',color="tab:red",label="SingleObj (Delay Only)" )
+ax[1,1].grid(True)
+ax[1,1].legend(loc="upper right", prop={'size': 9})
+
+
+
+
+fig.suptitle(str(users)+" Users", fontsize=14)
+plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out" + '/'+str(users)+'-users-coop-delay-delayonly.pdf')
 plt.show()
-
-
-
-#fig.suptitle(str(users)+" Users", fontsize=14)
-
 

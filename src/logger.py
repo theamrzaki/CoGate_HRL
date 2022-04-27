@@ -24,12 +24,15 @@ class logger():
         path = self.sim.sim_folder+'/'+str(user.id)+'-delay.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("sec"+ " ,user"+ " ,users@worker"+ " ,worker"+ " ,distance(m)"+ " ,total_data_delay(ms)"+ " ,total_prop_delay(ms)" + " ,total_trans_delay(ms)" + " ,total_cpu_delay(ms)" + " ,Exceed_Deadline"+ "\n")
+                fd.write("sec"+ " ,user"+ " ,users@worker"+ " ,perception_required"+ " ,perception_required_optimized"+ " ,worker"+ " ,distance(m)"+ " ,total_data_delay(ms)"+ " ,total_prop_delay(ms)" + " ,total_trans_delay(ms)" + " ,total_cpu_delay(ms)" + " ,Exceed_Deadline"+ "\n")
 
         with open(path, 'a') as fd:
             fd.write(str(self.sim.simulation_sec)+
                      " ,"+str(user.id)+
                      " ,"+str(len(workers[selected_worker].vehicle_list))+
+                     " ,"+str(user.perception_required)+
+                     " ,"+str(user.perception_required_optimized)+
+                     
                      " ," + str(selected_worker)+ 
 
                      " ," + str(distance)+ 

@@ -21,7 +21,7 @@ from assets    import services,static_evenly_distributed
 
 class simulation:
     def __init__(self,trajectories,moving_workers,num_users,num_moving_workers,
-                cpuFreq_limit,upBW_limit,
+                cpuFreq_limit,upBW_limit,perception_limit,
                 minutes,
                 comm_range_static,comm_range_moving,
                 vel_thr,
@@ -54,14 +54,14 @@ class simulation:
 
         self._paths_create()
 
-        if self.priority == "perception_first":
+        if self.priority == "delay_first":
             rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        else: #for (DelayOnly) and for (Delay_first)
+        else: #for (DelayOnly)
             rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
-                                                    cpuFreq_limit,upBW_limit,
+                                                    cpuFreq_limit,upBW_limit,perception_limit,
                                                     rands)
 
         self.users:list[user] = users
@@ -90,7 +90,7 @@ class simulation:
         if not os.path.exists(folder_with_users_movingworkers_batch):
             os.mkdir(folder_with_users_movingworkers_batch)
         
-        self.rand_folder = os.path.join(folder_with_users_movingworkers , self.batch,"(DELAY_PERCEPTION)(perception_first)")
+        self.rand_folder = os.path.join(folder_with_users_movingworkers , self.batch,"(DELAY_PERCEPTION)(delay_first)")
 
         self.sim_folder =  os.path.join(folder_with_users_movingworkers , self.batch,self.sim_folder)
         self.sim_folder_results = os.path.join(folder_with_users_movingworkers)
@@ -102,7 +102,7 @@ class simulation:
 
     def _initalize_users_workers(self,trajectories,moving_workers,num_users,num_moving_workers,
                                     comm_range_static,comm_range_moving,
-                                    cpuFreq_limit,upBW_limit,
+                                    cpuFreq_limit,upBW_limit,perception_limit,
                                     rands):
         trajectories = [join(trajectories, f) for f in listdir(trajectories) if isfile(join(trajectories, f))]
         users = [] 
@@ -113,7 +113,8 @@ class simulation:
         w_id = 0
         while True:
             if u_id < num_users:
-                u = user(id=u_id, upBW=upBW_limit[rands[i]%len(upBW_limit)],  downBW=15)
+                u = user(id=u_id, upBW=upBW_limit[rands[i]%len(upBW_limit)],  downBW=15,
+                         perception_required=perception_limit[rands[i]%len(perception_limit)] )
                 u.set_service(services.Image)
                 u.set_input_file(trajectories[i])
                 users.append(u)
@@ -154,16 +155,17 @@ class simulation:
                     selected_workers = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_ONLY:
                     selected_workers = Delay_Only.solve(self.users,self.workers,first_offlading,self)
+            
+                #run migration if needed
+                run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
+                first_offlading = True #to just run first offloading (for case of no migration)
             except Exception as e:
                 print("failed")
                 self.log.add_failed_optimizations()
                 #if self.log.get_percentage_of_failed_optimizations()*100 >= 10:
                 #    os._exit(1)
                 
-            #run migration if needed
-            run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
-            first_offlading = True #to just run first offloading (for case of no migration)
-                
+             
             #vehicle sends new batch of data (emiiter and reciever)
             users_send_data(self.users,self.workers,self.log)
             self.simulation_sec = sec
