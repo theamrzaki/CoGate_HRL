@@ -43,7 +43,7 @@ cooperation_1obj_list = []
 
 cpuFreq = "cpu_freq[18,19,20]"
 for w in num_moving_workers:
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/cpuFreq[18,19,20]-more workers/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+\
              "(U_"+str(users)+")"+"(W_"+str(w)+")/"
 
     df = pd.read_csv(folder+ 'results.csv')

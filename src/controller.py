@@ -21,7 +21,7 @@ from assets    import services,static_evenly_distributed
 
 class simulation:
     def __init__(self,trajectories,moving_workers,num_users,num_moving_workers,
-                cpuFreq_limit,upBW_limit,
+                cpuFreq_limit,upBW_limit,perception_limit,
                 minutes,
                 comm_range_static,comm_range_moving,
                 vel_thr,
@@ -61,7 +61,7 @@ class simulation:
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
-                                                    cpuFreq_limit,upBW_limit,
+                                                    cpuFreq_limit,upBW_limit,perception_limit,
                                                     minutes,
                                                     rands)
 
@@ -103,7 +103,7 @@ class simulation:
 
     def _initalize_users_workers(self,trajectories,moving_workers,num_users,num_moving_workers,
                                     comm_range_static,comm_range_moving,
-                                    cpuFreq_limit,upBW_limit,
+                                    cpuFreq_limit,upBW_limit,perception_limit,
                                     minutes,
                                     rands):
         trajectories = [join(trajectories, f) for f in listdir(trajectories) if isfile(join(trajectories, f))]
@@ -115,7 +115,8 @@ class simulation:
         w_id = 0
         while True:
             if u_id < num_users:
-                u = user(id=u_id, upBW=upBW_limit[rands[i]%len(upBW_limit)], downBW=15, minutes=minutes)
+                u = user(id=u_id, upBW=upBW_limit[rands[i]%len(upBW_limit)], downBW=15, minutes=minutes,
+                         perception_required=perception_limit[rands[i]%len(perception_limit)])
                 u.set_service(services.Image)
                 u.set_input_file(trajectories[i])
                 users.append(u)
