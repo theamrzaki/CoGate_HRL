@@ -8,7 +8,7 @@ command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deploymen
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
 users = 90
-Moving_Workers = [50]
+Moving_Workers = [170]
 Solve_Method_List = ["DELAY_PERCEPTION","DELAY_ONLY"]
 priorities_List  = ["delay_first"]
 

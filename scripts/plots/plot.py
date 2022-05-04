@@ -7,7 +7,7 @@ import numpy as np, scipy.stats as st
 
 
 users = 90
-num_moving_workers = [30,50,70,90,110,130]
+num_moving_workers = [70,90,110,130,150,170,190,210]
 
 fig,ax = plt.subplots(2,2,squeeze=False)
 fig.subplots_adjust(
@@ -41,9 +41,9 @@ exceed_deadline_1obj_list = []
 worker_not_found_1obj_list = []
 cooperation_1obj_list = []
 
-cpuFreq = "cpu_freq[20,21]"
+cpuFreq = "cpu_freq[18,19,20]"
 for w in num_moving_workers:
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+cpuFreq+"/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/cpuFreq[18,19,20]-more workers/"+\
              "(U_"+str(users)+")"+"(W_"+str(w)+")/"
 
     df = pd.read_csv(folder+ 'results.csv')

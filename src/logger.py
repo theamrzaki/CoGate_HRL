@@ -12,7 +12,7 @@ class logger():
         self.total_number_of_migs = 0
         self.total_avg_delays = []
         self.total_avg_users_at_worker = []
-        self.total_exceed_deadlines = []
+        self.total_exceed_deadlines = 0
         self.failed_optimizations = 0 
         self.total_worker_not_found = 0
 
@@ -66,6 +66,11 @@ class logger():
 
     def get_percentage_total_worker_not_found(self):
         return (self.total_worker_not_found) / ((len(self.sim.users))*(self.sim.minutes*60))
+    #endregion
+
+    #region exceed_deadline
+    def get_percentage_exceed_deadline(self):
+        return (self.total_exceed_deadlines) / ((len(self.sim.users))*(self.sim.minutes*60))
     #endregion
 
 
@@ -145,9 +150,9 @@ class logger():
             fd.write("----------------------------------\n")
             for u in self.sim.users:
                 fd.write("user:" + str(u.id) + " exceed_deadlines:" + str(u.get_exceed_deadline()) +"\n")
-                self.total_exceed_deadlines.append(u.get_exceed_deadline())
+                self.total_exceed_deadlines += u.get_exceed_deadline()
             fd.write("\n")
-            fd.write("total avg exceed deadlines:"+str(sorters.get_avg(self.total_exceed_deadlines)) + "\n")
+            fd.write("total avg exceed deadlines:"+str(self.get_percentage_exceed_deadline()*100)  + "\n")
             fd.write("\n")
 
     def _print_failed_optimizations(self):
@@ -174,7 +179,7 @@ class logger():
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.static]) ) +","+ 
                         str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
                         str(sorters.get_avg(self.total_avg_delays))  +","+  
-                        str(sorters.get_avg(self.total_exceed_deadlines))  +","+ 
+                        str(self.get_percentage_exceed_deadline()*100)  +","+ 
                         str(sorters.get_avg(self.total_avg_users_at_worker))+","+
                         str(self.get_percentage_total_worker_not_found()*100)+","+
                         str(self.get_percentage_of_failed_optimizations()*100)  + "\n"

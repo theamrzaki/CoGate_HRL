@@ -49,8 +49,8 @@ if arguments:
 
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/luxembourg"
-cpuFreq_limit = [20,21]
-upBW_limit = [20,25]
+cpuFreq_limit = [18,19,20]
+upBW_limit = [23,24,25]
 
 sim = simulation(
     trajectories = trajectories,

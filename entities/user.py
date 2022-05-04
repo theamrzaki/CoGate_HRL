@@ -5,7 +5,7 @@ from assets.helpers import sorters
 
 class user(vehicle):
 
-    def __init__(self,id,upBW=150,downBW=150):
+    def __init__(self,id,upBW=150,downBW=150,minutes=5):
         super().__init__(id, type.user,upBW,downBW)
         self.service = ""
         self.visited_nodes = []
@@ -14,6 +14,7 @@ class user(vehicle):
         self._users_at_worker = []
         self._exceed_deadline = 0
         self._num_worker_not_found = 0
+        self.minutes = minutes
 
     def set_service(self,service:service):
         self.service = service
@@ -60,7 +61,7 @@ class user(vehicle):
 
     def get_exceed_deadline(self):
         if len(self._delays)>0:
-            return (self._exceed_deadline / len(self._delays))*100
+            return self._exceed_deadline
         else:
             return 0
     #endregion

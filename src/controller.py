@@ -62,6 +62,7 @@ class simulation:
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
                                                     cpuFreq_limit,upBW_limit,
+                                                    minutes,
                                                     rands)
 
         self.users:list[user] = users
@@ -103,6 +104,7 @@ class simulation:
     def _initalize_users_workers(self,trajectories,moving_workers,num_users,num_moving_workers,
                                     comm_range_static,comm_range_moving,
                                     cpuFreq_limit,upBW_limit,
+                                    minutes,
                                     rands):
         trajectories = [join(trajectories, f) for f in listdir(trajectories) if isfile(join(trajectories, f))]
         users = [] 
@@ -113,7 +115,7 @@ class simulation:
         w_id = 0
         while True:
             if u_id < num_users:
-                u = user(id=u_id, upBW=upBW_limit[rands[i]%len(upBW_limit)],  downBW=15)
+                u = user(id=u_id, upBW=upBW_limit[rands[i]%len(upBW_limit)], downBW=15, minutes=minutes)
                 u.set_service(services.Image)
                 u.set_input_file(trajectories[i])
                 users.append(u)

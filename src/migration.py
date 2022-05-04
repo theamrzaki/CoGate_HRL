@@ -33,6 +33,7 @@ def run_migration_if_needed(users:list[user],workers:list[worker],selected_worke
                 (optimization returns 0 for p_uw)
             """
             u.add_worker_not_found()
+            u.add_exceed_deadline()
             u.worker_associated = -1
             log.worker_not_found(u)
 
