@@ -8,7 +8,7 @@ num_users = 50
 num_moving_workers = 150
 
 comm_range_static = 1000 #meter #range of RSU
-comm_range_moving = 300 #meter  #precpetion range
+comm_range_moving = 200 #meter  #precpetion range
 vel_thr = 5.0
 moving_workers = True
 batch = "[A_10]"
