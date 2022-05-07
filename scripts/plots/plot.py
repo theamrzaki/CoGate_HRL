@@ -7,7 +7,7 @@ import numpy as np, scipy.stats as st
 
 
 users = 90
-num_moving_workers = [70,90,110,130,150,170,190,210]
+num_moving_workers = [90,110,130,150,170,190,210]
 
 fig,ax = plt.subplots(2,2,squeeze=False)
 fig.subplots_adjust(
@@ -43,7 +43,7 @@ cooperation_1obj_list = []
 
 cpuFreq = "cpu_freq[18,19,20]"
 for w in num_moving_workers:
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/cpuFreq[18,19,20]-perception-constraint[2,3]-200m/"+\
              "(U_"+str(users)+")"+"(W_"+str(w)+")/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -89,29 +89,29 @@ num_moving_workers = [n+30 for n in num_moving_workers]
 
 #---------Worker Not Found---------------
 ax[0,0].set_title('Service Capacity (Worker Found)')
-ax[0,0].set_ylabel('%')
+ax[0,0].set_ylabel('Service Capacity (%)')
 ax[0,0].set_xlabel('Workers')
 ax[0,0].set_xticks(num_moving_workers)
 #--0loc---#
 #ax[0,0].plot(num_moving_workers,worker_not_found_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
 #
-ax[0,0].plot(num_moving_workers,worker_not_found_delay_list,marker='o',color="tab:blue",label="MultiObj" )
-ax[0,0].plot(num_moving_workers,worker_not_found_1obj_list,marker='o',color="tab:red",label="SingleObj (Delay Only)" )
+ax[0,0].plot(num_moving_workers,worker_not_found_delay_list,marker='o',color="tab:blue",label="CoPTO-M" )
+ax[0,0].plot(num_moving_workers,worker_not_found_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 9})
 
 
 #---------Avg Delay---------------
 ax[0,1].set_title('Avg Delay')
-ax[0,1].set_ylabel('(ms)')
+ax[0,1].set_ylabel('Avg Delay (ms)')
 ax[0,1].set_xlabel('Workers')
 ax[0,1].set_xticks(num_moving_workers)
 #--0loc---#
 #ax[0,1].plot(num_moving_workers,delays_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
-ax[0,1].plot(num_moving_workers,delays_delay_list,marker='o',color="tab:blue",label="MultiObj" )
-ax[0,1].plot(num_moving_workers,delays_1obj_list,marker='o',color="tab:red",label="SingleObj (Delay Only)" )
+ax[0,1].plot(num_moving_workers,delays_delay_list,marker='o',color="tab:blue",label="CoPTO-M" )
+ax[0,1].plot(num_moving_workers,delays_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
 ax[0,1].grid(True)
 ax[0,1].legend(loc="upper right", prop={'size': 9})
 
@@ -119,14 +119,14 @@ ax[0,1].legend(loc="upper right", prop={'size': 9})
 
 #---------Avg within_deadline---------------
 ax[1,0].set_title('Satisfaction Ratio (within_deadline)')
-ax[1,0].set_ylabel('%')
+ax[1,0].set_ylabel('Satisfaction Ratio (%)')
 ax[1,0].set_xlabel('Workers')
 ax[1,0].set_xticks(num_moving_workers)
 #--0loc---#
 #ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
-ax[1,0].plot(num_moving_workers,exceed_deadline_delay_list,marker='o',color="tab:blue",label="MultiObj" )
-ax[1,0].plot(num_moving_workers,exceed_deadline_1obj_list,marker='o',color="tab:red",label="SingleObj (Delay Only)" )
+ax[1,0].plot(num_moving_workers,exceed_deadline_delay_list,marker='o',color="tab:blue",label="CoPTO-M" )
+ax[1,0].plot(num_moving_workers,exceed_deadline_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
 ax[1,0].grid(True)
 ax[1,0].legend(loc="lower right", prop={'size': 9})
 
@@ -135,14 +135,14 @@ ax[1,0].legend(loc="lower right", prop={'size': 9})
 
 #---------Avg exceed_deadline---------------
 ax[1,1].set_title('Avg. perception intensity')
-ax[1,1].set_ylabel('Average number of users at worker')
+ax[1,1].set_ylabel('Average perception intensity')
 ax[1,1].set_xlabel('Workers')
 ax[1,1].set_xticks(num_moving_workers)
 #--0loc---#
 #ax[1,1].plot(num_moving_workers,cooperation_coop_list,marker='o',color="tab:blue",label="Cooperation First")
 #--0cpu---#
-ax[1,1].plot(num_moving_workers,cooperation_delay_list,marker='o',color="tab:blue",label="MultiObj" )
-ax[1,1].plot(num_moving_workers,cooperation_1obj_list,marker='o',color="tab:red",label="SingleObj (Delay Only)" )
+ax[1,1].plot(num_moving_workers,cooperation_delay_list,marker='o',color="tab:blue",label="CoPTO-M" )
+ax[1,1].plot(num_moving_workers,cooperation_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
 ax[1,1].grid(True)
 ax[1,1].legend(loc="upper right", prop={'size': 9})
 
