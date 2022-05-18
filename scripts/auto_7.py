@@ -13,7 +13,7 @@ Solve_Method_List = ["DELAY_PERCEPTION","DELAY_ONLY"]
 priorities_List  = ["delay_first"]
 
 batch_size = 1
-inner_size = 20
+inner_size = 20+10
 
 
 
@@ -40,7 +40,7 @@ def prepare_command_foldername(command,user,w,solve_method,priority,i):
 
 for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "moving_workers:"+str(w) +"---------------")
-    for i in range(1,inner_size+1):
+    for i in range(20,inner_size+1):
         print("---------------" + "[A_" + str(i)+"]"+"---------------")
         for solve_method in Solve_Method_List:
             if solve_method == "DELAY_PERCEPTION":
