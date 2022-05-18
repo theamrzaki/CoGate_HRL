@@ -51,9 +51,10 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limi
     
     #fig, ax = plt.subplots()
     #ax.scatter(*zip(*points_2d))
-    #for w in workers:
-    #    ax.scatter(w.x,w.y)
+    #for w in new_workers:
+    #    ax.scatter(w.x,w.y,color='red')
     #ax.add_patch(PolygonPatch(alpha_shape, alpha=0.2))
+    #plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out" + '/workers_evenly_distributed.pdf')
     #plt.show()
 
     return new_workers
