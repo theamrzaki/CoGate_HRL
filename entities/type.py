@@ -28,7 +28,8 @@ class SolveMethod(Enum):
     LL = 0
     DELAY_PERCEPTION = 1
     DELAY_ONLY = 2
-
+    DELAY_PERCEPTION_HEURISTIC  = 3
+    DELAY_ONLY_HEURISTIC  = 4
 
 class Constraints(Enum):
     range = 0

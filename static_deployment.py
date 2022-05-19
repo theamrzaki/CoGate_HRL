@@ -4,8 +4,8 @@ import argparse
 from entities.type    import SolveMethod,Constraints
 from src.controller import simulation
 
-num_users = 50
-num_moving_workers = 150
+num_users = 90
+num_moving_workers = 210
 
 comm_range_static = 1000 #meter #range of RSU
 comm_range_moving = 200 #meter  #precpetion range
@@ -13,8 +13,8 @@ vel_thr = 5.0
 moving_workers = True
 batch = "[A_10]"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION
-priorities = [2,1]
+Solve_Method = SolveMethod.DELAY_ONLY_HEURISTIC
+priorities = [1,2]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
 

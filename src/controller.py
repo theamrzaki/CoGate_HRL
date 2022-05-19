@@ -12,7 +12,7 @@ import random
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod
-from src.decisions import lowest_latency,Delay_Perception,Delay_Only
+from src.decisions import lowest_latency,Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic
 from src.migration import run_migration_if_needed
 from src.logger import logger
 from src.sender import users_send_data
@@ -54,10 +54,11 @@ class simulation:
 
         self._paths_create()
 
-        if self.priority == "delay_first":
-            rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        else: #for (DelayOnly)
-            rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+        #TODO  case of heursitic
+        #if self.priority == "delay_first":
+        #    rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+        #else: #for (DelayOnly)
+        rands = random_folders.read_random_file("_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
@@ -157,6 +158,10 @@ class simulation:
                     selected_workers = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_ONLY:
                     selected_workers = Delay_Only.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_HEURISTIC:
+                    selected_workers = Delay_Perception_heuristic.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.DELAY_ONLY_HEURISTIC:
+                    selected_workers = Delay_Only_heuristic.solve(self.users,self.workers,first_offlading,self)
             except Exception as e:
                 print("failed")
                 self.log.add_failed_optimizations()
