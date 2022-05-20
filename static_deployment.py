@@ -38,6 +38,10 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION
     elif  str(args["Solve_Method"]) == "DELAY_ONLY":
         Solve_Method = SolveMethod.DELAY_ONLY
+    elif  str(args["Solve_Method"]) == "DELAY_ONLY_HEURISTIC":
+        Solve_Method = SolveMethod.DELAY_ONLY_HEURISTIC
+    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_HEURISTIC":
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC
 
     if str(args["priorities"]) == "perception_first":
         priorities = [2,1]

@@ -28,11 +28,12 @@ worker_not_found_coop_list = []
 cooperation_coop_list = []
 
 
-migs_delay_list = []
-delays_delay_list = []
-exceed_deadline_delay_list = []
-worker_not_found_delay_list = []
-cooperation_delay_list = []
+migs_coop_list_heuristic = []
+delays_coop_list_heuristic = []
+exceed_deadline_coop_list_heuristic = []
+worker_not_found_coop_list_heuristic = []
+cooperation_coop_list_heuristic = []
+
 
 
 migs_1obj_list = []
@@ -40,6 +41,14 @@ delays_1obj_list = []
 exceed_deadline_1obj_list = []
 worker_not_found_1obj_list = []
 cooperation_1obj_list = []
+
+
+migs_1obj_list_heuristic = []
+delays_1obj_list_heuristic = []
+exceed_deadline_1obj_list_heuristic = []
+worker_not_found_1obj_list_heuristic = []
+cooperation_1obj_list_heuristic = []
+
 
 import numpy as np
 import scipy.stats as st
@@ -73,14 +82,15 @@ for w in num_moving_workers:
     cooperation_coop_list.append(confidence_level(df_coop["avg_cooperation "]).mean())
     df_coop = None #just to be sure that it is not used in the next sections
 
-    df_delay = df_filtered.loc[df_filtered["solve_method "]=="(DELAY_PERCEPTION)(delay_first)"]
-    migs_delay_list.append(confidence_level(df_delay["avg_migrations "]).mean())
-    delays_delay_list.append(confidence_level(df_delay["avg_delay "]).mean())
-    exceed_deadline_delay_list.append(confidence_level(100-df_delay["avg_exceed_deadline "]).mean())
-    worker_not_found_delay_list.append(confidence_level(100-df_delay["worker_not_found "]).mean())
-    cooperation_delay_list.append(confidence_level(df_delay["avg_cooperation "]).mean())
-    df_delay = None #just to be sure that it is not used in the next sections
+    df_coop_ = df_filtered.loc[df_filtered["solve_method "]=="(DELAY_PERCEPTION)(perception_first)"]
+    migs_coop_list.append(confidence_level(df_coop["avg_migrations "]).mean())
+    delays_coop_list.append(confidence_level(df_coop["avg_delay "]).mean())
+    exceed_deadline_coop_list.append(confidence_level(100-df_coop["avg_exceed_deadline "]).mean())
+    worker_not_found_coop_list.append(confidence_level(100-df_coop["worker_not_found "]).mean())
+    cooperation_coop_list.append(confidence_level(df_coop["avg_cooperation "]).mean())
+    df_coop = None #just to be sure that it is not used in the next sections
 
+    
     df_1obj = df_filtered.loc[df_filtered["solve_method "]=="(DELAY_ONLY)()"]
     migs_1obj_list.append(confidence_level(df_1obj["avg_migrations "]).mean())
     delays_1obj_list.append(confidence_level(df_1obj["avg_delay "]).mean())
@@ -101,10 +111,9 @@ ax[0,0].set_ylabel('Service Capacity (%)')
 ax[0,0].set_xlabel('Workers')
 ax[0,0].set_xticks(num_moving_workers)
 #--0loc---#
-#ax[0,0].plot(num_moving_workers,worker_not_found_coop_list,marker='o',color="tab:blue",label="Cooperation First")
-#--0cpu---#
+ax[0,0].plot(num_moving_workers,worker_not_found_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
+#--1obj---#
 #
-ax[0,0].plot(num_moving_workers,worker_not_found_delay_list,marker='o',color="tab:blue",label="CoPTO-M" )
 ax[0,0].plot(num_moving_workers,worker_not_found_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 9})
@@ -116,9 +125,8 @@ ax[0,1].set_ylabel('Avg Delay (ms)')
 ax[0,1].set_xlabel('Workers')
 ax[0,1].set_xticks(num_moving_workers)
 #--0loc---#
-#ax[0,1].plot(num_moving_workers,delays_coop_list,marker='o',color="tab:blue",label="Cooperation First")
-#--0cpu---#
-ax[0,1].plot(num_moving_workers,delays_delay_list,marker='o',color="tab:blue",label="CoPTO-M" )
+ax[0,1].plot(num_moving_workers,delays_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
+#--1obj---#
 ax[0,1].plot(num_moving_workers,delays_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
 ax[0,1].grid(True)
 ax[0,1].legend(loc="upper right", prop={'size': 9})
@@ -131,9 +139,8 @@ ax[1,0].set_ylabel('Satisfaction Ratio (%)')
 ax[1,0].set_xlabel('Workers')
 ax[1,0].set_xticks(num_moving_workers)
 #--0loc---#
-#ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list,marker='o',color="tab:blue",label="Cooperation First")
-#--0cpu---#
-ax[1,0].plot(num_moving_workers,exceed_deadline_delay_list,marker='o',color="tab:blue",label="CoPTO-M" )
+ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
+#--1obj---#
 ax[1,0].plot(num_moving_workers,exceed_deadline_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
 ax[1,0].grid(True)
 ax[1,0].legend(loc="lower right", prop={'size': 9})
@@ -147,9 +154,8 @@ ax[1,1].set_ylabel('Average perception intensity')
 ax[1,1].set_xlabel('Workers')
 ax[1,1].set_xticks(num_moving_workers)
 #--0loc---#
-#ax[1,1].plot(num_moving_workers,cooperation_coop_list,marker='o',color="tab:blue",label="Cooperation First")
-#--0cpu---#
-ax[1,1].plot(num_moving_workers,cooperation_delay_list,marker='o',color="tab:blue",label="CoPTO-M" )
+ax[1,1].plot(num_moving_workers,cooperation_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
+#--1obj---#
 ax[1,1].plot(num_moving_workers,cooperation_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
 ax[1,1].grid(True)
 ax[1,1].legend(loc="upper right", prop={'size': 9})

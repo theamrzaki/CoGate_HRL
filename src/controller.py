@@ -55,10 +55,10 @@ class simulation:
         self._paths_create()
 
         #TODO  case of heursitic
-        #if self.priority == "delay_first":
-        #    rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        #else: #for (DelayOnly)
-        rands = random_folders.read_random_file("_Random_integers_1_10.txt")
+        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
+            rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+        else: #for (DelayOnly)
+            rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
@@ -92,7 +92,7 @@ class simulation:
         if not os.path.exists(folder_with_users_movingworkers_batch):
             os.mkdir(folder_with_users_movingworkers_batch)
         
-        self.rand_folder = os.path.join(folder_with_users_movingworkers , self.batch,"(DELAY_PERCEPTION)(delay_first)")
+        self.rand_folder = os.path.join(folder_with_users_movingworkers , self.batch,"(DELAY_PERCEPTION)(perception_first)")
 
         self.sim_folder =  os.path.join(folder_with_users_movingworkers , self.batch,self.sim_folder)
         self.sim_folder_results = os.path.join(folder_with_users_movingworkers)
