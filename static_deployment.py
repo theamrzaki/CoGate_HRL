@@ -11,9 +11,9 @@ comm_range_static = 1000 #meter #range of RSU
 comm_range_moving = 200 #meter  #precpetion range
 vel_thr = 5.0
 moving_workers = True
-batch = "[A_10]"
+batch = "[A_20]"
 
-Solve_Method = SolveMethod.DELAY_ONLY_MTHG
+Solve_Method = SolveMethod.DELAY_PERCEPTION_MTHG
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]

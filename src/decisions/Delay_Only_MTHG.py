@@ -44,7 +44,7 @@ def _convert_delays_to_str(users_out_of_range:list[user],workers:list[worker],to
         line_delays = ""
         for i,u in enumerate(users_out_of_range):
             value = 0
-            if(delays.dist_between_2_devices(u,w) <= sim.comm_range_moving):
+            if(delays.dist_between_2_devices(u,w) <= sim.comm_range_moving) and round(total_delay[i,j],2)!=0:
                 value = (int) (total_delay[i][j]*-1)
             else:
                 value = 10000
