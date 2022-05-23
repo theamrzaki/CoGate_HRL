@@ -14,7 +14,7 @@ def _chosen_workers_for_user(i:int,u:user,users_out_of_range:list[user],workers:
     workers_in_range_delay_perception_dict = {}
 
     for j,w in enumerate(workers):
-        if round(total_delay[i,j],2)!=0:
+        #if round(total_delay[i,j],2)!=0:
             if delays.dist_between_2_devices(u,w) <= sim.comm_range_moving:
                 new_workers = dict(Counter(selected_workers_list))
                 new_workers_count = 0
