@@ -8,6 +8,7 @@ import os
 from os import listdir
 from os.path import isfile, join
 import random
+from timeit import default_timer as timer
 
 from entities.user import user
 from entities.worker import worker
@@ -152,7 +153,8 @@ class simulation:
                 if w.Worker_Type == Worker_Type.Moving:
                     #move moving worker according to its file
                     w.update_x_y_dir_speed()
-
+            
+            start = timer()
             try:
                 if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
                     selected_workers = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
@@ -172,7 +174,9 @@ class simulation:
                 self.log.add_failed_optimizations()
                 #if self.log.get_percentage_of_failed_optimizations()*100 >= 10:
                 #    os._exit(1)
-                
+            end = timer()
+            self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
+
             #run migration if needed
             run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
             first_offlading = True #to just run first offloading (for case of no migration)

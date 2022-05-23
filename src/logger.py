@@ -15,6 +15,7 @@ class logger():
         self.total_exceed_deadlines = 0
         self.failed_optimizations = 0 
         self.total_worker_not_found = 0
+        self.execution_times = []
 
     #region sending_data
     def sending_data_per_user_per_second(self,user:user,workers:list[worker],selected_worker:int,
@@ -82,6 +83,14 @@ class logger():
         return self.failed_optimizations/(self.sim.minutes*60)
     #endregion
 
+
+    #region execution_time
+    def add_execution_time(self,execution_time):
+        self.execution_times.append(execution_time)
+    #endregion
+
+
+
     def out(self):
         self._print_out_migrations()
         self._print_out_avg_users_at_workers()
@@ -89,6 +98,7 @@ class logger():
         self._print_failed_optimizations()
         self._print_out_avg_delays()
         self._print_worker_not_found()
+        self._print_execution_times()
         self._print_results()
 
     def _print_worker_not_found(self):
@@ -164,11 +174,20 @@ class logger():
             fd.write("failed optimizations percentage:"+str(self.get_percentage_of_failed_optimizations()*100) + "% \n")
             fd.write("\n")
 
+    def _print_execution_times(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("----------------------------------\n")
+            fd.write("---------execution times----------"+ "\n")
+            fd.write("----------------------------------\n")
+            fd.write("\n")
+            fd.write("avg execution times:"+str(sorters.get_avg(self.execution_times))  + " sec \n")
+            fd.write("\n")   
+
     def _print_results(self):
         path = self.sim.sim_folder_results+'/'+'results.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+ " ,RSU" +" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ " ,worker_not_found"+ " ,failed_optimizations"+ "\n")
+                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+ " ,RSU" +" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+ "\n")
 
         with open(path, 'a') as fd:
             fd.write(
@@ -182,5 +201,6 @@ class logger():
                         str(self.get_percentage_exceed_deadline()*100)  +","+ 
                         str(sorters.get_avg(self.total_avg_users_at_worker))+","+
                         str(self.get_percentage_total_worker_not_found()*100)+","+
-                        str(self.get_percentage_of_failed_optimizations()*100)  + "\n"
+                        str(self.get_percentage_of_failed_optimizations()*100) +"," +
+                        str(sorters.get_avg(self.execution_times)) +"\n"
                     )

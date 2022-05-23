@@ -13,12 +13,12 @@ vel_thr = 5.0
 moving_workers = True
 batch = "[A_20]"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_MTHG
+Solve_Method = SolveMethod.DELAY_ONLY_HEURISTIC
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -42,6 +42,10 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_ONLY_HEURISTIC
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_HEURISTIC":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC
+    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_MTHG":
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_MTHG
+    elif  str(args["Solve_Method"]) == "DELAY_ONLY_MTHG":
+        Solve_Method = SolveMethod.DELAY_ONLY_MTHG
 
     if str(args["priorities"]) == "perception_first":
         priorities = [2,1]
