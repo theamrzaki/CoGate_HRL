@@ -14,22 +14,23 @@ def _chosen_workers_for_user(i:int,u:user,users_out_of_range:list[user],workers:
     workers_in_range_delay_dict = {}
 
     for j,w in enumerate(workers):
-        if delays.dist_between_2_devices(u,w) <= sim.comm_range_moving:
-            #if delays.transmission_delay(u,w)+\
-            #            ( 
-            #                (u.service.computation_intensity * (users_at_worker)
-            #                                    / 
-            #                (converters.Ghz_cyclepersec(workers[j].cpuFreq)))
-            #                *1000
-            #            ) <= u.service.deadline:
-            #    if first_offlading_done:
-            #        if users_at_worker >= u.perception_required :
-            #            pass
-            #        else:
-            #            continue
-            workers_in_range[j]= w
-            workers_in_range_delay.append(total_delay[i,j])
-            workers_in_range_delay_dict[total_delay[i,j]] = j
+        if round(total_delay[i,j],2)!=0:
+            if delays.dist_between_2_devices(u,w) <= sim.comm_range_moving:
+                #if delays.transmission_delay(u,w)+\
+                #            ( 
+                #                (u.service.computation_intensity * (users_at_worker)
+                #                                    / 
+                #                (converters.Ghz_cyclepersec(workers[j].cpuFreq)))
+                #                *1000
+                #            ) <= u.service.deadline:
+                #    if first_offlading_done:
+                #        if users_at_worker >= u.perception_required :
+                #            pass
+                #        else:
+                #            continue
+                workers_in_range[j]= w
+                workers_in_range_delay.append(total_delay[i,j])
+                workers_in_range_delay_dict[total_delay[i,j]] = j
     return workers_in_range_delay, workers_in_range_delay_dict 
 
 def _heuristic(users_out_of_range:list[user],workers:list[worker],total_delay,sim,first_offlading_done):

@@ -14,30 +14,31 @@ def _chosen_workers_for_user(i:int,u:user,users_out_of_range:list[user],workers:
     workers_in_range_delay_perception_dict = {}
 
     for j,w in enumerate(workers):
-        if delays.dist_between_2_devices(u,w) <= sim.comm_range_moving:
-            new_workers = dict(Counter(selected_workers_list))
-            new_workers_count = 0
-            if w.id in new_workers.keys():
-                new_workers_count = dict(Counter(selected_workers_list))[w.id]
+        if round(total_delay[i,j],2)!=0:
+            if delays.dist_between_2_devices(u,w) <= sim.comm_range_moving:
+                new_workers = dict(Counter(selected_workers_list))
+                new_workers_count = 0
+                if w.id in new_workers.keys():
+                    new_workers_count = dict(Counter(selected_workers_list))[w.id]
 
-            users_at_worker = new_workers_count + len(w.vehicle_list)+\
-                    vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
+                users_at_worker = new_workers_count + len(w.vehicle_list)+\
+                        vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
 
-            #if delays.transmission_delay(u,w)+\
-            #            ( 
-            #                (u.service.computation_intensity * (users_at_worker)
-            #                                    / 
-            #                (converters.Ghz_cyclepersec(workers[j].cpuFreq)))
-            #                *1000
-            #            ) <= u.service.deadline:
-            #    if first_offlading_done:
-            #        if users_at_worker >= u.perception_required :
-            #            pass
-            #        else:
-            #            continue
-            workers_in_range[j]= w
-            workers_in_range_delay_perception.append((total_delay[i,j],users_at_worker))
-            workers_in_range_delay_perception_dict[(total_delay[i,j],users_at_worker)] = j
+                #if delays.transmission_delay(u,w)+\
+                #            ( 
+                #                (u.service.computation_intensity * (users_at_worker)
+                #                                    / 
+                #                (converters.Ghz_cyclepersec(workers[j].cpuFreq)))
+                #                *1000
+                #            ) <= u.service.deadline:
+                #    if first_offlading_done:
+                #        if users_at_worker >= u.perception_required :
+                #            pass
+                #        else:
+                #            continue
+                workers_in_range[j]= w
+                workers_in_range_delay_perception.append((total_delay[i,j],users_at_worker))
+                workers_in_range_delay_perception_dict[(total_delay[i,j],users_at_worker)] = j
     return workers_in_range_delay_perception, workers_in_range_delay_perception_dict 
 
 def _heuristic(users_out_of_range:list[user],workers:list[worker],total_delay,sim,first_offlading_done):

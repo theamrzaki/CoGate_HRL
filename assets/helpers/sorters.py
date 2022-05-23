@@ -31,6 +31,12 @@ def sort_desc(list:list):
   return result
 
 
+
+def sort_list_by_dict(list:list,dict:dict):
+  #https://stackoverflow.com/a/12987229
+  result = sorted(list, key=dict.get,reverse=True)
+  return result
+
 def get_avg(list):
   if len(list)>1:
     return sum(list) / len(list)
