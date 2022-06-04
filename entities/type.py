@@ -32,7 +32,8 @@ class SolveMethod(Enum):
     DELAY_ONLY_HEURISTIC  = 4
     DELAY_ONLY_MTHG = 5
     DELAY_PERCEPTION_MTHG = 6
-
+    DELAY_PERCEPTION_QUEUE = 7
+    DELAY_PERCEPTION_GA = 8
 class Constraints(Enum):
     range = 0
     dir_vel = 1

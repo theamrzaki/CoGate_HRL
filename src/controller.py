@@ -13,7 +13,7 @@ from timeit import default_timer as timer
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_GA
 from src.migration import run_migration_if_needed
 from src.logger import logger
 from src.sender import users_send_data
@@ -97,8 +97,10 @@ class simulation:
 
         self.sim_folder =  os.path.join(folder_with_users_movingworkers , self.batch,self.sim_folder)
         self.sim_folder_results = os.path.join(folder_with_users_movingworkers)
-
-        os.mkdir(self.sim_folder)
+        try:
+            os.mkdir(self.sim_folder)
+        except:
+            pass
 
 
 
@@ -166,11 +168,11 @@ class simulation:
                     selected_workers = Delay_Only_heuristic.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_ONLY_MTHG:
                     selected_workers = Delay_Only_MTHG.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MTHG:
-                    selected_workers = Delay_Perception_MTHG.solve(self.users,self.workers,first_offlading,self)
-
+                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_GA:
+                    selected_workers = Delay_Perception_GA.solve(self.users,self.workers,first_offlading,self)
+            
             except Exception as e:
-                print("failed")
+                print("failed: "+str(e) )
                 self.log.add_failed_optimizations()
                 #if self.log.get_percentage_of_failed_optimizations()*100 >= 10:
                 #    os._exit(1)

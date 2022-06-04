@@ -116,17 +116,17 @@ def _MTHG(workers:list[worker],users_out_of_range:list[user],total_delay,sim,fir
                 total_delay+
                 resoucesNeeded+
                 agentsCapacity,
-                "sims/"+instance_name+".txt")
+                "/home/zaki/Desktop/Projects/PlatoonMigrate/"+instance_name+".txt")
     
     #build empty file for solution (i think better to be removed)
-    _printResults("" ,"sims/"+instance_name+"_solution.txt");
+    _printResults("" ,"/home/zaki/Desktop/Projects/PlatoonMigrate/"+instance_name+"_solution.txt");
 
 
     #run command
     command = "/home/zaki/Desktop/Projects/Heursitics/generalizedassignmentsolver/bazel-bin/generalizedassignmentsolver/main -v "\
                 + "-a 'mthgregret' "\
-                + "-i /home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+instance_name+".txt "\
-                + "-c /home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+instance_name+"_solution.txt"
+                + "-i /home/zaki/Desktop/Projects/PlatoonMigrate/"+instance_name+".txt "\
+                + "-c /home/zaki/Desktop/Projects/PlatoonMigrate/"+instance_name+"_solution.txt"
     
     result = subprocess.run(command, shell=True, capture_output=True, text=True)#https://stackoverflow.com/questions/41171791/how-to-suppress-or-capture-the-output-of-subprocess-run
     output_lines = result.stdout.split("\n")#https://stackoverflow.com/questions/4760215/running-shell-command-and-capturing-the-output
@@ -138,9 +138,9 @@ def _MTHG(workers:list[worker],users_out_of_range:list[user],total_delay,sim,fir
 
 
     #return output
-    output = _readOutput("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+instance_name+"_solution.txt",devices)
-    os.remove("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+instance_name+".txt")
-    os.remove("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+instance_name+"_solution.txt")
+    output = _readOutput("/home/zaki/Desktop/Projects/PlatoonMigrate/"+instance_name+"_solution.txt",devices)
+    os.remove("/home/zaki/Desktop/Projects/PlatoonMigrate/"+instance_name+".txt")
+    os.remove("/home/zaki/Desktop/Projects/PlatoonMigrate/"+instance_name+"_solution.txt")
 
     repeated = dict(Counter(output))
     final_ouput = []

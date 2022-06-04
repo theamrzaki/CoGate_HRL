@@ -31,12 +31,13 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #--------perception_constraint-----------#
     for i,u in enumerate(users_out_of_range):
         for j,w in enumerate(workers):
-            sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
-            vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
+            if round(total_delay[i,j],2)!=0:
+                sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
+                vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
 
-            assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
-                                            + ((1-x[i,j]) *2*u.perception_required)
-                                            >= u.perception_required)
+                assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
+                                                + ((1-x[i,j]) *2*u.perception_required)
+                                                >= u.perception_required)
 
     #--------direction constraint--------------#
     #if Constraints.dir_vel in sim.constraints:
@@ -60,7 +61,6 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     if Constraints.range in sim.constraints:
         for i,u in enumerate(users_out_of_range):
             for j,w in enumerate(workers):
-                if round(total_delay[i,j],2)!=0:
                     assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
     
     #-----deadline constraint-----------------#
