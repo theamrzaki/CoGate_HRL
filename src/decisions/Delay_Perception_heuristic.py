@@ -36,6 +36,7 @@ def _chosen_workers_for_user(i:int,u:user,users_out_of_range:list[user],workers:
                 #            pass
                 #        else:
                 #            continue
+                total_delay[i,j] = round(total_delay[i,j],-1)
                 workers_in_range[j]= w
                 workers_in_range_delay_perception.append((total_delay[i,j],users_at_worker))
                 workers_in_range_delay_perception_dict[(total_delay[i,j],users_at_worker)] = j
@@ -50,7 +51,7 @@ def _heuristic(users_out_of_range:list[user],workers:list[worker],total_delay,si
     for i,u in enumerate(users_out_of_range):
         workers_in_range_delay_perception, workers_in_range_delay_perception_dict = _chosen_workers_for_user(i,u,users_out_of_range,workers,total_delay,sim,first_offlading_done,selected_workers_list)
         if len(workers_in_range_delay_perception) != 0:
-            s = sorters.sort_multiple_params_desc(workers_in_range_delay_perception,2)
+            s = sorters.sort_multiple_params_desc(workers_in_range_delay_perception,1)
             selected_worker = workers_in_range_delay_perception_dict[s[0]]
         else:
             selected_worker = -1
