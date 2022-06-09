@@ -128,7 +128,7 @@ plt.show()
 #---------Avg Delay---------------
 fig,ax = plt.subplots(1,1,squeeze=False)
 fig.set_tight_layout(True)
-ax[0,0].set_ylabel('Avg Delay (ms)')
+ax[0,0].set_ylabel('Avg. Latency (ms)')
 ax[0,0].set_xlabel('Workers')
 ax[0,0].set_xticks(num_moving_workers)
 #--0loc---#
@@ -164,7 +164,7 @@ plt.show()
 #---------Avg exceed_deadline---------------
 fig,ax = plt.subplots(1,1,squeeze=False)
 fig.set_tight_layout(True)
-ax[0,0].set_ylabel('Average perception intensity')
+ax[0,0].set_ylabel('Avg. Perception Intensity')
 ax[0,0].set_xlabel('Workers')
 ax[0,0].set_xticks(num_moving_workers)
 #--0loc---#
@@ -181,7 +181,7 @@ plt.show()
 
 fig,ax = plt.subplots(1,1,squeeze=False)
 fig.set_tight_layout(True)
-ax[0,0].set_ylabel('Avg Execution Time (sec)')
+ax[0,0].set_ylabel('Avg. Offloading Decision Latency (sec)')
 ax[0,0].set_xlabel('Workers')
 ax[0,0].set_xticks(num_moving_workers)
 #--0loc---#
