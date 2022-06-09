@@ -190,7 +190,6 @@ ax[0,0].plot(num_moving_workers,execution_times_coop_list_heuristic,linestyle='-
 #--1obj---#
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 9})
-fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
 plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out/multiple-pdfs" + '/'+str(users)+'-execution-time.pdf')
 plt.show()
 
@@ -246,7 +245,7 @@ for val in execution_times_coop_list_heuristic:
 avg_execution_times = statistics.mean(confidence_level(percent_execution_times))
 
 
-with open("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out/multiple-pdfs" + '/'+str(users)+'-gaps.txt',"a") as f:
+with open("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out/multiple-pdfs" + '/'+str(users)+'-gaps.txt',"w") as f:
     f.write("gap_worker_not_found: " + str(avg_worker_not_found)+"\n")
     f.write("gap_delays: " + str(avg_delays)+"\n")
     f.write("gap_exceed_deadline: " + str(avg_exceed_deadline)+"\n")

@@ -1,9 +1,3 @@
-Now the file has more content!
-gap_worker_not_found: 3.713375025312444
-gap_delays: 4.592140342580103
-gap_exceed_deadline: 2.373445160885111
-gap_cooperation: 4.445026860963359
-gap_execution_times: 97.53564869750804
 gap_worker_not_found: 3.713375025312444
 gap_delays: 4.592140342580103
 gap_exceed_deadline: 2.373445160885111
