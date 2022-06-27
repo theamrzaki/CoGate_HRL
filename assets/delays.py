@@ -60,3 +60,23 @@ def dist_between_2_devices(dev1:vehicle,dev2:vehicle):
     #dist = sqrt( (x2 - x1)**2 + (y2 - y1)**2 )
     dist = sqrt( (dev2.x - dev1.x)**2 + (dev2.y - dev1.y)**2 )
     return dist
+
+
+"""
+Redundancy Mitigation in Cooperative Perception for Connected and Automated Vehicles
+(adobted in ETSI)
+    dist 4m since the last time
+    vel has changed by more than 0.5m/s 
+"""
+def dist_diff(dev1:vehicle,dev2:vehicle):
+    dist_prev = sqrt( (dev2.x_prev - dev1.x_prev)**2 + (dev2.y_prev - dev1.y_prev)**2 )
+    dist_now = sqrt( (dev2.x - dev1.x)**2 + (dev2.y - dev1.y)**2 )
+    dist_diff = dist_now - dist_prev
+    return dist_diff
+
+
+def vel_diff(dev1:vehicle,dev2:vehicle):
+    vel_diff_prev = dev2.speed_prev- dev1.speed_prev
+    vel_diff_now = dev2.speed- dev1.speed
+    vel_diff = vel_diff_now - vel_diff_prev
+    return vel_diff

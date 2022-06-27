@@ -9,6 +9,8 @@ def users_send_data(users:list[user],workers:list[worker],log:logger):
         if u.worker_associated != -1:
             w = workers[u.worker_associated]
             dist = delays.dist_between_2_devices(u,w)
+            dist_diff = delays.dist_diff(u,w)
+            vel_diff = delays.vel_diff(u,w)
             prop_delay = delays.propagation_delay(dist)
             trans_delay = delays.transmission_delay(u,w)
             cpu_delay = delays.computation_delay(u,w)
@@ -28,6 +30,8 @@ def users_send_data(users:list[user],workers:list[worker],log:logger):
                     workers=workers,
                     selected_worker=u.worker_associated,
                     distance = dist,
+                    dist_diff = dist_diff,
+                    vel_diff =vel_diff,
                     total_prop_delay = u.service.freq *prop_delay,
                     total_trans_delay = u.service.freq *trans_delay,
                     total_cpu_delay = u.service.freq *cpu_delay,

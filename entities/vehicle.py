@@ -19,8 +19,11 @@ class vehicle:
         self.speed_list=[]
         self.x=0  #meters
         self.y=0  #meters
+        self.x_prev = 0  #meters
+        self.y_prev = 0  #meters
         self.dir=0
         self.speed=0  #m/s
+        self.speed_prev=0  #m/s
         self.x_visted = []
         self.y_visted = []
         self.time_step = 0
@@ -35,8 +38,11 @@ class vehicle:
         if self.time_step < len(self.x_list):
             self.x = self.x_list[self.time_step]
             self.y = self.y_list[self.time_step]
+            self.x_prev = self.x_list[self.time_step-1 if self.time_step!=0 else 0]
+            self.y_prev = self.y_list[self.time_step-1 if self.time_step!=0 else 0]
             self.dir = self.dir_list[self.time_step]
             self.speed = self.speed_list[self.time_step]
+            self.speed_prev = self.speed_list[self.time_step-1 if self.time_step!=0 else 0]
             self.x_visted.append(self.x)
             self.y_visted.append(self.y)
             self.time_step += 1
