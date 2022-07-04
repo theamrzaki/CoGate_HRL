@@ -9,7 +9,10 @@ class worker(vehicle):
         self.cpuFreq = cpuFreq
         self.ram = ram
         self.vehicle_list = []
+        self.worker_second_offloading_list = []
         self.comm_range = comm_range
+        self._computation_intensity_fusion = 0.3e9
+        self._message_size_fusion = 6*1024*8#bit
         self.Worker_Type:Worker_Type = Worker_Type_
         
     def add_vehicle(self,vehicle):
@@ -23,3 +26,6 @@ class worker(vehicle):
             return self.cpuFreq/len(self.vehicle_list)
         else:
             return self.cpuFreq
+
+    def getcpuFreq_second_offloading(self):
+        return self.cpuFreq/(len(self.worker_second_offloading_list)+1) #include self

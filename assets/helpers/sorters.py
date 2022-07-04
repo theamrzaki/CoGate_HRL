@@ -26,6 +26,16 @@ def sort_multiple_params_desc(list:list,sorter_param_order = 1):
   return result
 
 
+def sort_dict_by_value(inout:dict):
+  """
+  https://stackoverflow.com/a/2258273
+  """
+  sorted_list = sorted(inout.items(), key=lambda x: x[1])
+  return sorted_list
+
+
+
+
 def sort_desc(list:list):
   result = sorted(list,reverse=True)
   return result

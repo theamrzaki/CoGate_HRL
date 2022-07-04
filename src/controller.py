@@ -12,11 +12,11 @@ from timeit import default_timer as timer
 
 from entities.user import user
 from entities.worker import worker
-from entities.type import Worker_Type,SolveMethod
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG
-from src.migration import run_migration_if_needed
+from entities.type import Worker_Type,SolveMethod,SystemModel
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_heuristic_multi_tier
+from src.migration import run_first_step_offloading,run_migration_if_needed
 from src.logger import logger
-from src.sender import users_send_data
+from src.sender import users_send_data,workers_send_data,users_send_data_third_step
 from assets.helpers import random_folders
 from assets    import services,static_evenly_distributed
 
@@ -26,7 +26,7 @@ class simulation:
                 minutes,
                 comm_range_static,comm_range_moving,
                 vel_thr,
-                Solve_Method,priorities,weights,constraints,
+                System_Model,Solve_Method,priorities,weights,constraints,
                 batch,
                  migrate):
 
@@ -43,6 +43,7 @@ class simulation:
 
         self.vel_thr = vel_thr
 
+        self.System_Model = System_Model
         self.Solve_Method = Solve_Method
         self.priorities = priorities
         self.weights = weights
@@ -57,9 +58,9 @@ class simulation:
 
         #TODO  case of heursitic
         if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
-            rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+            rands = random_folders.create_random_folder("_Random_integers_1_10.txt")
         else: #for (DelayOnly)
-            rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+            rands = random_folders.read_random_file("_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
@@ -143,6 +144,12 @@ class simulation:
 
 
     def run_simulation(self):
+        if self.System_Model == SystemModel.ONE_LEVEL_OFFLOADING:
+            self._one_level_offloading()
+        elif self.System_Model == SystemModel.MULTI_LEVEL_OFFLOADING:
+            self._multi_level_offloading()
+
+    def _one_level_offloading(self):
         first_offlading = False
         for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
             for u in self.users:
@@ -184,6 +191,51 @@ class simulation:
             #vehicle sends new batch of data (emiiter and reciever)
             users_send_data(self.users,self.workers,self.log)
             self.simulation_sec = sec
+
+    def _multi_level_offloading(self):
+        first_offlading = False
+        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
+            for u in self.users:
+                #move vehicle according to its file
+                u.update_x_y_dir_speed()
+
+            for w in self.workers:
+                if w.Worker_Type == Worker_Type.Moving:
+                    #move moving worker according to its file
+                    w.update_x_y_dir_speed()
+            
+            #------------first offloading----------------#
+            start = timer()
+            try:
+                if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MULTI_TIER:
+                    selected_workers = Delay_Perception_multi_tier.solve_first_offloading(self.users,self.workers,first_offlading,self)
+
+            except Exception as e:
+                print("failed")
+                self.log.add_failed_optimizations()
+
+            run_first_step_offloading(self.users,self.workers,selected_workers,self.log)
+            first_offlading = True #to just run first offloading (for case of no migration)
+
+            #------------second offloading----------------#
+            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MULTI_TIER:
+                selected_workers = Delay_Perception_multi_tier.solve_second_offloading(self.workers,self)
+                
+            workers_send_data(self.workers,selected_workers,self.log)
+
+            #-----------look for close workers for each user-----------#
+            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MULTI_TIER:
+                selected_workers = Delay_Perception_multi_tier.solve_third_choose_worker(self.users,self.workers,selected_workers,self)
+
+            #TODO needs to be called here
+            #users_send_data_third_step(self.users,self.workers,self.log)
+
+            run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
+                
+            self.simulation_sec = sec
+
+            end = timer()
+            self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
 
 
     def print_trajectories(self):

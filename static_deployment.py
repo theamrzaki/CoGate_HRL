@@ -1,7 +1,7 @@
 
 import argparse
 
-from entities.type    import SolveMethod,Constraints
+from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
 num_users = 90
@@ -13,12 +13,13 @@ vel_thr = 5.0
 moving_workers = True
 batch = "[A_20]"
 
-Solve_Method = SolveMethod.DELAY_ONLY_HEURISTIC
+Solve_Method = SolveMethod.DELAY_PERCEPTION_MULTI_TIER
+System_Model = SystemModel.MULTI_LEVEL_OFFLOADING
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -77,6 +78,7 @@ sim = simulation(
 
     vel_thr = vel_thr,
 
+    System_Model = System_Model,
     Solve_Method = Solve_Method,
     priorities = priorities,
     weights = weights,

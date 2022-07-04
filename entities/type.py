@@ -32,6 +32,13 @@ class SolveMethod(Enum):
     DELAY_ONLY_HEURISTIC  = 4
     DELAY_ONLY_MTHG = 5
     DELAY_PERCEPTION_MTHG = 6
+    DELAY_PERCEPTION_MULTI_TIER = 7
+    DELAY_PERCEPTION_HEURISTIC_MULTI_TIER = 8
+
+
+class SystemModel(Enum):
+    ONE_LEVEL_OFFLOADING = 0
+    MULTI_LEVEL_OFFLOADING = 1
 
 class Constraints(Enum):
     range = 0

@@ -34,3 +34,42 @@ def users_send_data(users:list[user],workers:list[worker],log:logger):
                     total_data_delay = total_data_delay,
                     exceed_deadline = exceed_deadline
                 )
+
+
+def users_send_data_third_step(u:user,w:worker,first_offloading_cpu_delay,second_offloading_cpu_delay,log:logger):
+    dist = delays.dist_between_2_devices(u,w)
+    total_delay = first_offloading_cpu_delay + second_offloading_cpu_delay
+    u.add_delay(total_delay)
+    u.add_users_at_worker(len(w.vehicle_list))
+    exceed_deadline = False
+    if total_delay > u.service.deadline:
+        exceed_deadline = True
+        u.add_exceed_deadline()
+
+    log.sending_data_per_user_per_second(
+        user=u,
+        workers=[w],
+        selected_worker=0,
+        distance = dist,
+        total_prop_delay = first_offloading_cpu_delay,
+        total_trans_delay = second_offloading_cpu_delay,
+        total_cpu_delay = total_delay,
+        total_data_delay = total_delay,
+        exceed_deadline = exceed_deadline
+    )
+
+
+def workers_send_data(workers:list[worker],workers_collectors:list[int],log:logger):
+    workers_collectors_objs = {}
+    for i,w in enumerate(workers):
+        if w.id in workers_collectors:
+            workers_collectors_objs[i] = w
+
+    #TODO need to be somewhere else 
+    #reset before reassiging
+    for w in workers:
+        w.worker_second_offloading_list = []
+
+    for i,w in enumerate(workers):
+        if i in workers_collectors_objs.keys():#TODO --> check the coindition again
+            workers_collectors_objs[i].worker_second_offloading_list.append(w)

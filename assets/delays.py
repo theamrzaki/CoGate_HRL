@@ -37,6 +37,11 @@ def transmission_delay(user:user,worker:worker):
     total_trans_delay = trans_delay_1 #+ trans_delay_2
     return converters.sec_msec(total_trans_delay)
 
+def transmission_delay_second_offloading(w:worker):
+    trans_delay_1 = w._message_size_fusion/converters.Mbps_bps(w.upBW)
+    #trans_delay_2 = user.service.message_size/converters.Mbps_bps(worker.downBW)
+    total_trans_delay = trans_delay_1 #+ trans_delay_2
+    return converters.sec_msec(total_trans_delay)
 
 """
 - Pre-Migration of Vehicle to Network Services Based on Priority in Mobile Edge Computing (eq2 p.3) 
@@ -50,6 +55,14 @@ def computation_delay(u:user,w:worker):
     
     # computation_intensity --> cycle/sec
     cpu_delay = (u.service.computation_intensity) / converters.Ghz_cyclepersec(w.getcpuFreq())
+    return converters.sec_msec(cpu_delay)
+
+def computation_delay_second_offloading(w:worker):
+    # computation_intensity --> cycle/bit
+    # cpu_delay = (user.service.computation_intensity * user.service.message_size) / converters.Ghz_cyclepersec(worker.cpuFreq)
+    
+    # computation_intensity --> cycle/sec
+    cpu_delay = (w._computation_intensity_fusion) / converters.Ghz_cyclepersec(w.getcpuFreq_second_offloading())
     return converters.sec_msec(cpu_delay)
 
 
