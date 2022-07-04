@@ -5,7 +5,7 @@ from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
 num_users = 90
-num_moving_workers = 90
+num_moving_workers = 210
 
 comm_range_static = 1000 #meter #range of RSU
 comm_range_moving = 200 #meter  #precpetion range

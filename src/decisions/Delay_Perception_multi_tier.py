@@ -119,56 +119,6 @@ def first_optimization_problem(users_out_of_range:list[user],workers:list[worker
 
     return selected_workers
 
-def second_optimization_problem(workers:list[worker],total_delay,sim):
-    assignmnet_model = Model('Assignment')
-    perception_intensity = [len(w.vehicle_list)  for w in workers]
-    workers_shape = len(workers)
-
-    x = assignmnet_model.binary_var_matrix(workers_shape,
-                                           workers_shape,
-                                           name="x")
-
-    result = np.full(shape=(workers_shape,workers_shape),fill_value=-1)
-    selected_workers = np.full(shape=(workers_shape),fill_value=-1)
-    selected_workers = selected_workers.astype(int)
-
-    #--------service_at_one_node--------------#
-    assignmnet_model.add_constraints((sum(x[i,j] for j in range(workers_shape)) <= 1
-                                    for i in range(workers_shape)),
-                                    names = 'send_to_one_node')
-    
-    
-    #-----communication range constraint-------#
-    if Constraints.range in sim.constraints:
-        for i,w1 in enumerate(workers):
-            for j,w2 in enumerate(workers):
-                    assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(w1,w2) <= sim.comm_range_moving )
-    
-    obj_fn   = sum(round(perception_intensity[j],2)*x[i,j] for i in range(workers_shape) for j in range(workers_shape))
-    #delay_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(workers_shape) for j in range(workers_shape))
-
-    #priorities=[1,2]
-    #weights=[1,-1]
-    #assignmnet_model.set_multi_objective('max',[obj_fn,delay_fn],priorities,weights)
-    assignmnet_model.set_objective('max',obj_fn)
-
-  
-    solution = assignmnet_model.solve()
-    for i in range(workers_shape):
-        for j in range(workers_shape):
-            result[i][j] = x[(i,j)].solution_value
-    
-    for i in range(workers_shape):
-        try:
-            selected_workers[i] = np.where(result[i]==1)[0][0]
-        except: #if not found #TODO we can find a better condition
-            selected_workers[i] = -1
-
-    return selected_workers
-
-
-
-
 def diff_delay(users:list[user],workers:list[worker]):
     total_delay = [ [0.0]*len(workers) for i in users]
 
@@ -195,27 +145,6 @@ def diff_delay(users:list[user],workers:list[worker]):
             total_delay[i][j] = current_delay - next_delay
     
     return np.array(total_delay)
-
-
-def diff_delay_worker(users:list[worker],workers:list[worker]):
-    total_delay = [ [0.0]*len(workers) for i in users]
-
-    for i,u in enumerate(users):
-        for j,w in enumerate(workers):
-            next_delay = 0
-            
-            #------------next step-------------#
-            dist = delays.dist_between_2_devices(u,w)
-            prop_delay = delays.propagation_delay(dist)
-            trans_delay = delays.transmission_delay_second_offloading(w)
-            cpu_delay = delays.computation_delay_second_offloading(w)
-            next_delay = prop_delay + trans_delay+ cpu_delay
-            
-            #--------total delay---------------#
-            total_delay[i][j] = next_delay
-    
-    return np.array(total_delay)
-
 
 def solve_first_offloading(users:list[user],workers:list[worker],first_offlading_done,sim):
     need_to_optimize = False
@@ -244,37 +173,25 @@ def solve_first_offloading(users:list[user],workers:list[worker],first_offlading
             selected_workers_dict[u] = u.worker_associated
     return selected_workers_dict
 
-def solve_second_offloading(workers:list[worker],sim):
-    selected_workers = []
-    total_delay = diff_delay_worker(workers,workers)
-    selected_workers = second_optimization_problem(workers,total_delay,sim)
-    return selected_workers
+"""
+def solve_second_offloading(workers:list[worker],selected_workers:dict,sim):
+    for w in selected_workers.values():
+        worker_sink = workers[w]
+        for surrounding_worker in workers:
+            if delays.dist_between_2_devices(worker_sink,surrounding_worker) <= sim.comm_range_moving and\
+                len(surrounding_worker.vehicle_list) <  len(worker_sink.vehicle_list) and \
+                    surrounding_worker != worker_sink:
+                    worker_sink.worker_second_offloading_list.append(surrounding_worker)
 
-def solve_third_choose_worker(users:list[user],workers:list[worker],workers_collectors:list[int],sim):
-    selected_workers = {}
+
+def solve_third_choose_worker(users:list[user],workers:list[worker],selected_workers:list[int],sim):
     for u in users:
-        selected_workers[u] = -1
-
-    workers_collectors_objs = []
-    for w in workers:
-        if w.id in workers_collectors:
-            workers_collectors_objs.append(w)
-    
-    #TODO needs to be called from controller
-    for u in users:
-        for w in workers_collectors_objs:
-            workers_collecters_selected_dict = {}
-            if delays.dist_between_2_devices(u,w) <= sim.comm_range_moving:
-                if len(w.vehicle_list) > 0 :
-                    selected_workers[u] = w.id  
-                    workers_collecters_selected_dict[w] = len(w.vehicle_list)
-
-        if len(list(workers_collecters_selected_dict.keys()))>0:
-            #select sink worker in vicinity with the biggest perception intensity
-            worker_to_associate_to = sorters.sort_dict_by_value(workers_collecters_selected_dict)[0][0]
-            first_offloading_cpu_delay  = delays.computation_delay(worker_to_associate_to.vehicle_list[0],worker_to_associate_to) #all curent users same sercie
-            second_offloading_cpu_delay = 0#delays.computation_delay_second_offloading(w)
-            users_send_data_third_step(u,w,first_offloading_cpu_delay,second_offloading_cpu_delay,sim.log)
-            
-
-    return selected_workers
+        w = workers[u.worker_associated]
+        dist = delays.dist_between_2_devices(u,w)
+        prop_delay = delays.propagation_delay(dist)
+        trans_delay = delays.transmission_delay(u,w)
+        cpu_delay = delays.computation_delay(u,w)
+        first_offloading_cpu_delay  = prop_delay + trans_delay + cpu_delay
+        second_offloading_cpu_delay = 0#delays.computation_delay_second_offloading(w)
+        users_send_data_third_step(u,w,first_offloading_cpu_delay,second_offloading_cpu_delay,sim.log)
+"""

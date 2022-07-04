@@ -3,8 +3,9 @@ from assets import delays
 from entities.user import user
 from entities.worker import worker
 from src.logger import logger
+from entities.type import SystemModel
 
-def users_send_data(users:list[user],workers:list[worker],log:logger):
+def users_send_data(users:list[user],workers:list[worker],log:logger,sim):
     for u in users:
         if u.worker_associated != -1:
             w = workers[u.worker_associated]
@@ -16,8 +17,16 @@ def users_send_data(users:list[user],workers:list[worker],log:logger):
             for message in range(u.service.freq):
                 total_data_delay += prop_delay + trans_delay+ cpu_delay
             
+                
+                total_users_at_worker = len(w.vehicle_list)
+                if sim.System_Model == SystemModel.MULTI_LEVEL_OFFLOADING:
+                    for workers_associated in w.worker_second_offloading_list:
+                        total_users_at_worker += len(workers_associated.vehicle_list)
+                    cpu_delay_second = delays.computation_delay_second_offloading(w)
+                    total_data_delay += cpu_delay_second
+                    
                 u.add_delay(total_data_delay)
-                u.add_users_at_worker(len(w.vehicle_list))
+                u.add_users_at_worker(total_users_at_worker)
                 exceed_deadline = False
                 if total_data_delay > u.service.deadline:
                     exceed_deadline = True
@@ -40,7 +49,10 @@ def users_send_data_third_step(u:user,w:worker,first_offloading_cpu_delay,second
     dist = delays.dist_between_2_devices(u,w)
     total_delay = first_offloading_cpu_delay + second_offloading_cpu_delay
     u.add_delay(total_delay)
-    u.add_users_at_worker(len(w.vehicle_list))
+    total_users_at_worker = len(w.vehicle_list)
+    for workers_associated in w.worker_second_offloading_list:
+        total_users_at_worker += len(workers_associated.vehicle_list)
+    u.add_users_at_worker(total_users_at_worker)
     exceed_deadline = False
     if total_delay > u.service.deadline:
         exceed_deadline = True
@@ -58,18 +70,33 @@ def users_send_data_third_step(u:user,w:worker,first_offloading_cpu_delay,second
         exceed_deadline = exceed_deadline
     )
 
-
-def workers_send_data(workers:list[worker],workers_collectors:list[int],log:logger):
-    workers_collectors_objs = {}
-    for i,w in enumerate(workers):
-        if w.id in workers_collectors:
-            workers_collectors_objs[i] = w
-
+"""
+def workers_send_data(workers:list[worker],selected_workers:dict,sim):
+    #surrounding workers to worker
     #TODO need to be somewhere else 
     #reset before reassiging
     for w in workers:
         w.worker_second_offloading_list = []
 
-    for i,w in enumerate(workers):
-        if i in workers_collectors_objs.keys():#TODO --> check the coindition again
-            workers_collectors_objs[i].worker_second_offloading_list.append(w)
+    for w in list(set(selected_workers.values())):
+        worker_sink = workers[w]
+        for surrounding_worker in workers:
+            if delays.dist_between_2_devices(worker_sink,surrounding_worker) <= sim.comm_range_moving and\
+                    surrounding_worker != worker_sink:
+                    worker_sink.worker_second_offloading_list.append(surrounding_worker)
+"""
+
+
+def workers_send_data(workers:list[worker],selected_workers:dict,sim):
+    #surrounding workers to users
+    #TODO need to be somewhere else 
+    #reset before reassiging
+    for w in workers:
+        w.worker_second_offloading_list = []
+
+    for u in selected_workers.keys():
+        if u.worker_associated != -1:
+            worker_sink = workers[u.worker_associated]
+            for surrounding_worker in workers:
+                if delays.dist_between_2_devices(u,surrounding_worker) <= sim.comm_range_moving:
+                        worker_sink.worker_second_offloading_list.append(surrounding_worker)

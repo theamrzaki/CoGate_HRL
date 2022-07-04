@@ -189,7 +189,7 @@ class simulation:
             first_offlading = True #to just run first offloading (for case of no migration)
                 
             #vehicle sends new batch of data (emiiter and reciever)
-            users_send_data(self.users,self.workers,self.log)
+            users_send_data(self.users,self.workers,self.log,self)
             self.simulation_sec = sec
 
     def _multi_level_offloading(self):
@@ -214,23 +214,17 @@ class simulation:
                 print("failed")
                 self.log.add_failed_optimizations()
 
-            run_first_step_offloading(self.users,self.workers,selected_workers,self.log)
+            run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
             first_offlading = True #to just run first offloading (for case of no migration)
 
             #------------second offloading----------------#
-            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MULTI_TIER:
-                selected_workers = Delay_Perception_multi_tier.solve_second_offloading(self.workers,self)
-                
-            workers_send_data(self.workers,selected_workers,self.log)
+            workers_send_data(self.workers,selected_workers,self)
 
-            #-----------look for close workers for each user-----------#
-            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MULTI_TIER:
-                selected_workers = Delay_Perception_multi_tier.solve_third_choose_worker(self.users,self.workers,selected_workers,self)
-
+        
             #TODO needs to be called here
             #users_send_data_third_step(self.users,self.workers,self.log)
-
-            run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
+            users_send_data(self.users,self.workers,self.log,self)
+            
                 
             self.simulation_sec = sec
 
