@@ -87,16 +87,18 @@ def workers_send_data(workers:list[worker],selected_workers:dict,sim):
 """
 
 
-def workers_send_data(workers:list[worker],selected_workers:dict,sim):
+def workers_send_data(users:list[user],workers:list[worker],selected_workers:dict,sim):
     #surrounding workers to users
     #TODO need to be somewhere else 
     #reset before reassiging
     for w in workers:
         w.worker_second_offloading_list = []
 
-    for u in selected_workers.keys():
+    #for u in selected_workers.keys():#TODO needs to be all users
+    for u in users:#to get all users (even those not invloved in optimization)
         if u.worker_associated != -1:
             worker_sink = workers[u.worker_associated]
             for surrounding_worker in workers:
-                if delays.dist_between_2_devices(u,surrounding_worker) <= sim.comm_range_moving:
+                if delays.dist_between_2_devices(u,surrounding_worker) <= sim.comm_range_moving and\
+                    worker_sink != surrounding_worker:
                         worker_sink.worker_second_offloading_list.append(surrounding_worker)

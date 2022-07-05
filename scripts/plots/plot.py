@@ -50,6 +50,13 @@ exceed_deadline_1obj_list_heuristic = []
 worker_not_found_1obj_list_heuristic = []
 cooperation_1obj_list_heuristic = []
 
+migs_multitier_list = []
+delays_multitier_list = []
+exceed_deadline_multitier_list = []
+worker_not_found_multitier_list = []
+cooperation_multitier_list = []
+execution_times_multitier_list = []
+
 
 import numpy as np
 import scipy.stats as st
@@ -112,6 +119,15 @@ for w in num_moving_workers:
     cooperation_1obj_list_heuristic.append(confidence_level(df_1obj_heuristic["avg_cooperation "]).mean())
     df_1obj_heuristic = None #just to be sure that it is not used in the next sections
 
+    df_multitier = df_filtered.loc[df_filtered["solve_method "]=="(DELAY_PERCEPTION_MULTI_TIER)()"]
+    migs_multitier_list.append(confidence_level(df_multitier["avg_migrations "]).mean())
+    delays_multitier_list.append(confidence_level(df_multitier["avg_delay "]).mean())
+    exceed_deadline_multitier_list.append(confidence_level(100-df_multitier["avg_exceed_deadline "]).mean())
+    worker_not_found_multitier_list.append(confidence_level(100-df_multitier["worker_not_found "]).mean())
+    cooperation_multitier_list.append(confidence_level(df_multitier["avg_cooperation "]).mean())
+    df_multitier = None #just to be sure that it is not used in the next sections
+
+
     moving_workers.append(confidence_level(df_filtered["moving_workers "]).mean())#no need for mean
     print()
 
@@ -126,6 +142,7 @@ ax[0,0].set_xticks(num_moving_workers)
 #--0loc---#
 ax[0,0].plot(num_moving_workers,worker_not_found_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
 ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_heuristic,linestyle='--',marker='o',color="tab:blue",label="CoPTO-M-heuristic")
+ax[0,0].plot(num_moving_workers,worker_not_found_multitier_list,linestyle='--',marker='o',color="tab:purple",label="CoPTO-M-multitier")
 #--1obj---#
 #
 ax[0,0].plot(num_moving_workers,worker_not_found_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
@@ -142,6 +159,7 @@ ax[0,1].set_xticks(num_moving_workers)
 #--0loc---#
 ax[0,1].plot(num_moving_workers,delays_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
 ax[0,1].plot(num_moving_workers,delays_coop_list_heuristic,linestyle='dashed',color="tab:blue",label="CoPTO-M-heuristic")
+ax[0,1].plot(num_moving_workers,delays_multitier_list,linestyle='--',marker='o',color="tab:purple",label="CoPTO-M-multitier")
 #--1obj---#
 ax[0,1].plot(num_moving_workers,delays_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
 #ax[0,1].plot(num_moving_workers,delays_1obj_list_heuristic,linestyle='dashed',color="tab:red",label="CoPTO-1-heuristic" )
@@ -158,6 +176,7 @@ ax[1,0].set_xticks(num_moving_workers)
 #--0loc---#
 ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
 ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_heuristic,linestyle='dashed',color="tab:blue",label="CoPTO-M-heuristic")
+ax[1,0].plot(num_moving_workers,exceed_deadline_multitier_list,linestyle='--',marker='o',color="tab:purple",label="CoPTO-M-multitier")
 #--1obj---#
 ax[1,0].plot(num_moving_workers,exceed_deadline_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
 #ax[1,0].plot(num_moving_workers,exceed_deadline_1obj_list_heuristic,linestyle='dashed',color="tab:red",label="CoPTO-1-heuristic" )
@@ -175,6 +194,7 @@ ax[1,1].set_xticks(num_moving_workers)
 #--0loc---#
 ax[1,1].plot(num_moving_workers,cooperation_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
 ax[1,1].plot(num_moving_workers,cooperation_coop_list_heuristic,linestyle='dashed',color="tab:blue",label="CoPTO-M-heuristic")
+ax[1,1].plot(num_moving_workers,cooperation_multitier_list,linestyle='--',marker='o',color="tab:purple",label="CoPTO-M-multitier")
 #--1obj---#
 ax[1,1].plot(num_moving_workers,cooperation_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
 #ax[1,1].plot(num_moving_workers,cooperation_1obj_list_heuristic,linestyle='dashed',color="tab:red",label="CoPTO-1-heuristic" )
@@ -206,6 +226,7 @@ ax[0,0].set_xticks(num_moving_workers)
 #--0loc---#
 ax[0,0].plot(num_moving_workers,execution_times_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
 ax[0,0].plot(num_moving_workers,execution_times_coop_list_heuristic,linestyle='--',marker='o',color="tab:blue",label="CoPTO-M-heuristic")
+ax[0,0].plot(num_moving_workers,execution_times_multitier_list,linestyle='--',marker='o',color="tab:purple",label="CoPTO-M-multitier")
 #--1obj---#
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 9})

@@ -9,11 +9,11 @@ args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
 users = 90
 Moving_Workers = [110]
-Solve_Method_List = ["DELAY_PERCEPTION","DELAY_ONLY","DELAY_PERCEPTION_HEURISTIC","DELAY_ONLY_HEURISTIC"]
+Solve_Method_List = ["DELAY_PERCEPTION","DELAY_ONLY","DELAY_PERCEPTION_MULTI_TIER"]
 priorities_List  = ["perception_first"]
 
 batch_size = 1
-inner_size = 40
+inner_size = 5
 
 
 
@@ -27,10 +27,11 @@ def delete_folder_except_for_random(folder_path):
             os.remove(cleanupFile)
 
 
-def prepare_command_foldername(command,user,w,solve_method,priority,i):
+def prepare_command_foldername(command,user,w,solve_method,system_model,priority,i):
     command += " --" + "users" + " " + str(user)
     command += " --" + "moving_workers"+ " " + str(w)
     command += " --" + "Solve_Method"+ " "  + str(solve_method)
+    command += " --" + "System_Model"+ " "  + str(system_model)
     command += " --" + "priorities" + " " + str(priority)
     command += " --" + "batch" + " " + " [A_" + str(i)+"]"
 
@@ -40,19 +41,29 @@ def prepare_command_foldername(command,user,w,solve_method,priority,i):
 
 for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "moving_workers:"+str(w) +"---------------")
-    for i in range(1+39,inner_size+39+1):
+    for i in range(1,inner_size+1):
         print("---------------" + "[A_" + str(i)+"]"+"---------------")
         for solve_method in Solve_Method_List:
             if solve_method == "DELAY_PERCEPTION":
                 for priority in priorities_List:
-                    commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,priority,i)      
+                    commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"ONE_LEVEL_OFFLOADING",priority,i)      
                     print(folder_name)
                     process = subprocess.run(commadnd_str, shell=True)
                     delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
                                                   + "/" + "[[]A_"+str(i)+"[]]"\
                                                   + "/" + folder_name)
+            
+            elif solve_method == "DELAY_PERCEPTION_MULTI_TIER":
+                commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"MULTI_LEVEL_OFFLOADING",priority,i)      
+                print(folder_name)
+                process = subprocess.run(commadnd_str, shell=True)
+                delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                                + "/" + "[[]A_"+str(i)+"[]]"\
+                                                + "/" + folder_name)
+            
+            
             else:
-                commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"None",i)      
+                commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"ONE_LEVEL_OFFLOADING","None",i)      
                 print(folder_name)
                 process = subprocess.run(commadnd_str, shell=True)
                 delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\

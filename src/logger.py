@@ -16,6 +16,8 @@ class logger():
         self.failed_optimizations = 0 
         self.total_worker_not_found = 0
         self.execution_times = []
+        self.total_avg_adjacent_workers = []
+        self.total_avg_adjacent_workers_perception_intensity = []
 
     #region sending_data
     def sending_data_per_user_per_second(self,user:user,workers:list[worker],selected_worker:int,
@@ -99,6 +101,8 @@ class logger():
         self._print_out_avg_delays()
         self._print_worker_not_found()
         self._print_execution_times()
+        self._print_out_avg_adjacent_workers()
+        self._print_out_avg_adjacent_workers_perception_intensity()
         self._print_results()
 
     def _print_worker_not_found(self):
@@ -183,11 +187,38 @@ class logger():
             fd.write("avg execution times:"+str(sorters.get_avg(self.execution_times))  + " sec \n")
             fd.write("\n")   
 
+    def _print_out_avg_adjacent_workers(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("----------------------------------\n")
+            fd.write("---------adjacent_workers---------"+ "\n")
+            fd.write("----------------------------------\n")
+            for u in self.sim.users:
+                avg_adjacent_workers = u.get_number_adjacent_workers()
+                fd.write("user:" + str(u.id) + " adjacent_workers:" + str(avg_adjacent_workers)+ "\n")
+                self.total_avg_adjacent_workers.append(avg_adjacent_workers)
+            fd.write("\n")
+            fd.write("total avg adjacent_workers:"+str(sorters.get_avg(self.total_avg_adjacent_workers)) + "\n")
+            fd.write("\n")
+
+
+    def _print_out_avg_adjacent_workers_perception_intensity(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("----------------------------------\n")
+            fd.write("---------adjacent_workers_perception_intensity---------"+ "\n")
+            fd.write("----------------------------------\n")
+            for u in self.sim.users:
+                avg_adjacent_workers_perception_intensity = u.get_adjacent_workers_perception_intensity()
+                fd.write("user:" + str(u.id) + " adjacent_workers_perception_intensity:" + str(avg_adjacent_workers_perception_intensity)+ "\n")
+                self.total_avg_adjacent_workers_perception_intensity.append(avg_adjacent_workers_perception_intensity)
+            fd.write("\n")
+            fd.write("total avg adjacent_workers_perception_intensity:"+str(sorters.get_avg(self.total_avg_adjacent_workers_perception_intensity)) + "\n")
+            fd.write("\n")
+
     def _print_results(self):
         path = self.sim.sim_folder_results+'/'+'results.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+ " ,RSU" +" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+ "\n")
+                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
             fd.write(
@@ -196,6 +227,8 @@ class logger():
                         str(len(self.sim.users)) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.Moving]) ) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.static]) ) +","+ 
+                        str(sorters.get_avg(self.total_avg_adjacent_workers))  +","+
+                        str(sorters.get_avg(self.total_avg_adjacent_workers_perception_intensity))  +","+
                         str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
                         str(sorters.get_avg(self.total_avg_delays))  +","+  
                         str(self.get_percentage_exceed_deadline()*100)  +","+ 

@@ -14,7 +14,7 @@ from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
 from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_heuristic_multi_tier
-from src.migration import run_first_step_offloading,run_migration_if_needed
+from src.migration import run_first_step_offloading,run_migration_if_needed,log_adjacent_workers
 from src.logger import logger
 from src.sender import users_send_data,workers_send_data,users_send_data_third_step
 from assets.helpers import random_folders
@@ -192,6 +192,8 @@ class simulation:
             users_send_data(self.users,self.workers,self.log,self)
             self.simulation_sec = sec
 
+            log_adjacent_workers(self.users,self.workers,self)
+
     def _multi_level_offloading(self):
         first_offlading = False
         for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
@@ -218,7 +220,7 @@ class simulation:
             first_offlading = True #to just run first offloading (for case of no migration)
 
             #------------second offloading----------------#
-            workers_send_data(self.workers,selected_workers,self)
+            workers_send_data(self.users,self.workers,selected_workers,self)
 
         
             #TODO needs to be called here
@@ -231,6 +233,7 @@ class simulation:
             end = timer()
             self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
 
+            log_adjacent_workers(self.users,self.workers,self)
 
     def print_trajectories(self):
         colors = cm.rainbow(np.linspace(0, 1, len(self.users)))

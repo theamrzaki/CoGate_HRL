@@ -16,6 +16,8 @@ class user(vehicle):
         self._num_worker_not_found = 0
         self.minutes = minutes
         self.perception_required = perception_required
+        self.number_adjacent_workers = []
+        self.adjacent_workers_perception_intensity = []
 
     def set_service(self,service:service):
         self.service = service
@@ -66,3 +68,23 @@ class user(vehicle):
         else:
             return 0
     #endregion
+
+
+    #region adjacent_workers
+    def add_number_adjacent_workers(self,adjacent_workers):
+        self.number_adjacent_workers.append(adjacent_workers)
+
+    def get_number_adjacent_workers(self):
+        return sorters.get_avg(self.number_adjacent_workers)
+    #endregion
+
+
+    #region adjacent_workers_perception_intensity
+    def add_adjacent_workers_perception_intensity(self,perception_intensity):
+        self.adjacent_workers_perception_intensity.append(perception_intensity)
+
+    def get_adjacent_workers_perception_intensity(self):
+        return sorters.get_avg(self.adjacent_workers_perception_intensity)
+    #endregion
+
+    
