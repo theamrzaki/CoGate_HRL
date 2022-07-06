@@ -13,7 +13,7 @@ Solve_Method_List = ["DELAY_PERCEPTION","DELAY_ONLY","DELAY_PERCEPTION_MULTI_TIE
 priorities_List  = ["perception_first"]
 
 batch_size = 1
-inner_size = 5
+inner_size = 15
 
 
 

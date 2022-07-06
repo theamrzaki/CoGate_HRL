@@ -58,6 +58,10 @@ cooperation_multitier_list = []
 execution_times_multitier_list = []
 
 
+
+adjacent_workers_list = []
+theoretical_perception_intensity_list = []
+
 import numpy as np
 import scipy.stats as st
 def confidence_level(a):
@@ -69,7 +73,7 @@ def confidence_level(a):
 
 cpuFreq = "cpu_freq[22,23]"
 for w in num_moving_workers:
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/multitier/"+\
              "(U_"+str(users)+")"+"(W_"+str(w)+")/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -90,6 +94,8 @@ for w in num_moving_workers:
     worker_not_found_coop_list.append(confidence_level(100-df_coop["worker_not_found "]).mean())
     cooperation_coop_list.append(confidence_level(df_coop["avg_cooperation "]).mean())
     execution_times_coop_list.append(confidence_level(df_coop["execution_times"]).mean())
+    adjacent_workers_list.append(confidence_level(df_coop["adjacent_workers "]).mean())
+    theoretical_perception_intensity_list.append(confidence_level(df_coop["adjacent_workers_pi (theoratical max pi) "]).mean())
     df_coop = None #just to be sure that it is not used in the next sections
 
     df_coop_heuristic = df_filtered.loc[df_filtered["solve_method "]=="(DELAY_PERCEPTION_HEURISTIC)()"]
@@ -141,7 +147,6 @@ ax[0,0].set_xlabel('Workers')
 ax[0,0].set_xticks(num_moving_workers)
 #--0loc---#
 ax[0,0].plot(num_moving_workers,worker_not_found_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
-ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_heuristic,linestyle='--',marker='o',color="tab:blue",label="CoPTO-M-heuristic")
 ax[0,0].plot(num_moving_workers,worker_not_found_multitier_list,linestyle='--',marker='o',color="tab:purple",label="CoPTO-M-multitier")
 #--1obj---#
 #
@@ -158,13 +163,12 @@ ax[0,1].set_xlabel('Workers')
 ax[0,1].set_xticks(num_moving_workers)
 #--0loc---#
 ax[0,1].plot(num_moving_workers,delays_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
-ax[0,1].plot(num_moving_workers,delays_coop_list_heuristic,linestyle='dashed',color="tab:blue",label="CoPTO-M-heuristic")
 ax[0,1].plot(num_moving_workers,delays_multitier_list,linestyle='--',marker='o',color="tab:purple",label="CoPTO-M-multitier")
 #--1obj---#
 ax[0,1].plot(num_moving_workers,delays_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
 #ax[0,1].plot(num_moving_workers,delays_1obj_list_heuristic,linestyle='dashed',color="tab:red",label="CoPTO-1-heuristic" )
 ax[0,1].grid(True)
-ax[0,1].legend(loc="upper right", prop={'size': 9})
+ax[0,1].legend(loc="center right", prop={'size': 9})
 
 
 
@@ -175,7 +179,6 @@ ax[1,0].set_xlabel('Workers')
 ax[1,0].set_xticks(num_moving_workers)
 #--0loc---#
 ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
-ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_heuristic,linestyle='dashed',color="tab:blue",label="CoPTO-M-heuristic")
 ax[1,0].plot(num_moving_workers,exceed_deadline_multitier_list,linestyle='--',marker='o',color="tab:purple",label="CoPTO-M-multitier")
 #--1obj---#
 ax[1,0].plot(num_moving_workers,exceed_deadline_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
@@ -193,13 +196,13 @@ ax[1,1].set_xlabel('Workers')
 ax[1,1].set_xticks(num_moving_workers)
 #--0loc---#
 ax[1,1].plot(num_moving_workers,cooperation_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
-ax[1,1].plot(num_moving_workers,cooperation_coop_list_heuristic,linestyle='dashed',color="tab:blue",label="CoPTO-M-heuristic")
 ax[1,1].plot(num_moving_workers,cooperation_multitier_list,linestyle='--',marker='o',color="tab:purple",label="CoPTO-M-multitier")
+ax[1,1].plot(num_moving_workers,theoretical_perception_intensity_list,linestyle='--',marker='o',color="tab:green",label="theoretical_PI")
 #--1obj---#
 ax[1,1].plot(num_moving_workers,cooperation_1obj_list,marker='o',color="tab:red",label="CoPTO-1" )
 #ax[1,1].plot(num_moving_workers,cooperation_1obj_list_heuristic,linestyle='dashed',color="tab:red",label="CoPTO-1-heuristic" )
 ax[1,1].grid(True)
-ax[1,1].legend(loc="upper right", prop={'size': 9})
+ax[1,1].legend(loc="center right", prop={'size': 7})
 
 
 
@@ -207,6 +210,52 @@ ax[1,1].legend(loc="upper right", prop={'size': 9})
 fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
 plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out" + '/'+str(users)+'-users-coop-delay-delayonly.pdf')
 plt.show()
+
+
+
+
+fig,ax = plt.subplots(2,2,squeeze=False)
+fig.subplots_adjust(
+    top=4,
+    bottom=0.099,
+    left=0.102,
+    right=0.981,
+    hspace=1,
+    wspace=0.2
+)
+fig.tight_layout() 
+
+
+#---------Adjacent Workers---------------
+ax[0,0].set_title('Avg. adjacent workers to users')
+ax[0,0].set_ylabel('Average adjacent workers')
+ax[0,0].set_xlabel('Workers')
+ax[0,0].set_xticks(num_moving_workers)
+#--loc---#
+ax[0,0].plot(num_moving_workers,adjacent_workers_list,marker='o',color="tab:green")
+ax[0,0].grid(True)
+ax[0,0].legend(loc="upper right", prop={'size': 9})
+
+
+
+#---------Theoretical Perception Intensity---------------
+ax[0,1].set_title('Theoretical Perception Intensity')
+ax[0,1].set_ylabel('Theoretical Perception Intensity')
+ax[0,1].set_xlabel('Workers')
+ax[0,1].set_xticks(num_moving_workers)
+#--loc---#
+ax[0,1].plot(num_moving_workers,theoretical_perception_intensity_list,marker='o',color="tab:green")
+ax[0,1].grid(True)
+ax[0,1].legend(loc="upper right", prop={'size': 9})
+
+fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
+plt.show()
+
+
+
+
+
+
 
 
 fig,ax = plt.subplots(2,2,squeeze=False)
