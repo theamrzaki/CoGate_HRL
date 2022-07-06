@@ -16,8 +16,9 @@ class user(vehicle):
         self._num_worker_not_found = 0
         self.minutes = minutes
         self.perception_required = perception_required
-        self.number_adjacent_workers = []
-        self.adjacent_workers_perception_intensity = []
+        self.number_adjacent_workers = [0]
+        self.adjacent_workers_perception_intensity = [0]
+        self.worker_sink_surrounding_workers_count = [0]
 
     def set_service(self,service:service):
         self.service = service

@@ -100,5 +100,7 @@ def workers_send_data(users:list[user],workers:list[worker],selected_workers:dic
             worker_sink = workers[u.worker_associated]
             for surrounding_worker in workers:
                 if delays.dist_between_2_devices(u,surrounding_worker) <= sim.comm_range_moving and\
-                    worker_sink != surrounding_worker:
+                    worker_sink != surrounding_worker and\
+                    surrounding_worker not in worker_sink.worker_second_offloading_list:
                         worker_sink.worker_second_offloading_list.append(surrounding_worker)
+            u.worker_sink_surrounding_workers_count.append(len(worker_sink.worker_second_offloading_list) + 1)

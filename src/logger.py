@@ -27,7 +27,7 @@ class logger():
         path = self.sim.sim_folder+'/'+str(user.id)+'-delay.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("sec"+ " ,user"+ " ,users@worker"+ " ,worker"+ " ,distance(m)"+ " ,total_data_delay(ms)"+ " ,total_prop_delay(ms)" + " ,total_trans_delay(ms)" + " ,total_cpu_delay(ms)" + " ,Exceed_Deadline"+ "\n")
+                fd.write("sec"+ " ,user"+ " ,users@worker"+ " ,worker"+ " ,distance(m)"+ " ,total_data_delay(ms)"+ " ,total_prop_delay(ms)" + " ,total_trans_delay(ms)" + " ,total_cpu_delay(ms)" + " ,Exceed_Deadline"+" ,theoratical_Surrounding_workers"+ " ,theoratical_pi" +" ,actual_surrounding_workers" + "\n")
 
         with open(path, 'a') as fd:
             fd.write(str(self.sim.simulation_sec)+
@@ -44,6 +44,9 @@ class logger():
                      " ," + str(total_cpu_delay)+ 
                      
                      " ," + str(exceed_deadline)+ 
+                     " ," + str(user.number_adjacent_workers[-1])+ 
+                     " ," + str(user.adjacent_workers_perception_intensity[-1])+ 
+                     " ," + str(user.worker_sink_surrounding_workers_count[-1])+ 
                      "\n")
     #endregion
 
