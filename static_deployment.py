@@ -19,7 +19,7 @@ priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -50,6 +50,8 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_ONLY_MTHG
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_MULTI_TIER":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_MULTI_TIER
+    elif  str(args["Solve_Method"]) == "PERCEPTION_ONLY":
+        Solve_Method = SolveMethod.PERCEPTION_ONLY
 
     #-------------System Model-----------------#
     if str(args["System_Model"]) == "ONE_LEVEL_OFFLOADING":

@@ -34,6 +34,7 @@ class SolveMethod(Enum):
     DELAY_PERCEPTION_MTHG = 6
     DELAY_PERCEPTION_MULTI_TIER = 7
     DELAY_PERCEPTION_HEURISTIC_MULTI_TIER = 8
+    PERCEPTION_ONLY = 9
 
 
 class SystemModel(Enum):

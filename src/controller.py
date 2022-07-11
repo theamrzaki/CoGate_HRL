@@ -13,7 +13,7 @@ from timeit import default_timer as timer
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_heuristic_multi_tier
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_heuristic_multi_tier,Perception_only
 from src.migration import run_first_step_offloading,run_migration_if_needed,log_adjacent_workers
 from src.logger import logger
 from src.sender import users_send_data,workers_send_data,users_send_data_third_step
@@ -57,10 +57,11 @@ class simulation:
         self._paths_create()
 
         #TODO  case of heursitic
-        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
-            rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        else: #for (DelayOnly)
-            rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+        #if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
+        #    rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+        #else: #for (DelayOnly)
+        #    rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+        rands = random_folders.read_random_file("_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
@@ -175,6 +176,8 @@ class simulation:
                     selected_workers = Delay_Only_MTHG.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MTHG:
                     selected_workers = Delay_Perception_MTHG.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
+                    selected_workers = Perception_only.solve(self.users,self.workers,first_offlading,self)
 
             except Exception as e:
                 print("failed")
