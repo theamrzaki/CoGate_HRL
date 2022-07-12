@@ -1,3 +1,5 @@
+import numpy as np
+
 from assets import delays
 
 from entities.user import user
@@ -87,7 +89,7 @@ def workers_send_data(workers:list[worker],selected_workers:dict,sim):
 """
 
 
-def workers_send_data(users:list[user],workers:list[worker],selected_workers:dict,sim):
+def workers_send_data(users:list[user],workers:list[worker],selected_workers:dict,nearby_workers,sim):
     #surrounding workers to users
     #TODO need to be somewhere else 
     #reset before reassiging
@@ -95,6 +97,7 @@ def workers_send_data(users:list[user],workers:list[worker],selected_workers:dic
         w.worker_second_offloading_list = []
 
     #for u in selected_workers.keys():#TODO needs to be all users
+    """
     for u in users:#to get all users (even those not invloved in optimization)
         if u.worker_associated != -1:
             worker_sink = workers[u.worker_associated]
@@ -104,3 +107,15 @@ def workers_send_data(users:list[user],workers:list[worker],selected_workers:dic
                     surrounding_worker not in worker_sink.worker_second_offloading_list:
                         worker_sink.worker_second_offloading_list.append(surrounding_worker)
             u.worker_sink_surrounding_workers_count.append(len(worker_sink.worker_second_offloading_list) + 1)
+    """
+    
+    for i,u in enumerate(users):#to get all users (even those not invloved in optimization)
+        if u.worker_associated != -1:
+            worker_sink = workers[u.worker_associated]
+            nearby_workers_for_user = np.where(nearby_workers[i]==1)[0]
+            nearby_workers_for_user = nearby_workers_for_user[nearby_workers_for_user != worker_sink.id]
+            for w in nearby_workers_for_user:
+                worker_sink.worker_second_offloading_list.append(workers[w])
+            u.worker_sink_surrounding_workers_count.append(len(worker_sink.worker_second_offloading_list) + 1)
+
+    return

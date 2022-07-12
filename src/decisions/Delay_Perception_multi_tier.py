@@ -16,11 +16,18 @@ def first_optimization_problem(users_out_of_range:list[user],workers:list[worker
     users_shape   = total_delay.shape[0]
     workers_shape = total_delay.shape[1]
 
+    #offloading decision var
     x = assignmnet_model.binary_var_matrix(users_shape,
                                            workers_shape,
                                            name="x")
 
+    #nearby workers
+    y = assignmnet_model.binary_var_matrix(users_shape,
+                                           workers_shape,
+                                           name="y")
+
     result = np.full(shape=(users_shape,workers_shape),fill_value=-1)
+    nearby_workers = np.full(shape=(users_shape,workers_shape),fill_value=-1)
     selected_workers = np.full(shape=(users_shape),fill_value=-1)
     selected_workers = selected_workers.astype(int)
 
@@ -34,9 +41,8 @@ def first_optimization_problem(users_out_of_range:list[user],workers:list[worker
         for j,w in enumerate(workers):
             if round(total_delay[i,j],2)!=0:
                 sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
-                vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
     
-                assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
+                assignmnet_model.add_constraint((sum_of_users_at_worker)
                                                 + ((1-x[i,j]) *2*u.perception_required)
                                                 >= u.perception_required)
 
@@ -64,6 +70,15 @@ def first_optimization_problem(users_out_of_range:list[user],workers:list[worker
             for j,w in enumerate(workers):
                     assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
     
+    #-----nearby workers-------#
+    for i,u in enumerate(users_out_of_range):
+        for j,w in enumerate(workers):
+                    assignmnet_model.add_constraint(y[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
+
+    #--------run for all nearby workers--------------#
+    assignmnet_model.add_constraint(sum(sum(y[i,j] for j in range(workers_shape))
+                                    for i in range(users_shape)) == workers_shape)
+
     #-----deadline constraint-----------------#
     #TODO --> 
     #         then sum all for users
@@ -110,14 +125,15 @@ def first_optimization_problem(users_out_of_range:list[user],workers:list[worker
     for i in range(users_shape):
         for j in range(workers_shape):
             result[i][j] = x[(i,j)].solution_value
-    
+            nearby_workers[i][j] = y[(i,j)].solution_value
+
     for i in range(users_shape):
         try:
             selected_workers[i] = np.where(result[i]==1)[0][0]
         except: #if not found #TODO we can find a better condition
             selected_workers[i] = -1
 
-    return selected_workers
+    return selected_workers,nearby_workers
 
 def diff_delay(users:list[user],workers:list[worker]):
     total_delay = [ [0.0]*len(workers) for i in users]
@@ -147,23 +163,23 @@ def diff_delay(users:list[user],workers:list[worker]):
     return np.array(total_delay)
 
 def solve_first_offloading(users:list[user],workers:list[worker],first_offlading_done,sim):
-    need_to_optimize = False
+    need_to_optimize = True
     selected_workers = []
     users_out_of_range = [] 
     selected_workers_dict = {}
-    for u in users:
-        if first_offlading_done:
-            out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
-            if out_of_range:
-                need_to_optimize = True
-                users_out_of_range.append(u)
-        else:
-            need_to_optimize = True
-            users_out_of_range.append(u)
-
+    #for u in users:
+    #    if first_offlading_done:
+    #        out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
+    #        if out_of_range:
+    #            need_to_optimize = True
+    #            users_out_of_range.append(u)
+    #    else:
+    #        need_to_optimize = True
+    #        users_out_of_range.append(u)
+    users_out_of_range = users
     if need_to_optimize :
         total_delay = diff_delay(users_out_of_range,workers)
-        selected_workers = first_optimization_problem(users_out_of_range,workers,total_delay,sim)
+        selected_workers,y = first_optimization_problem(users_out_of_range,workers,total_delay,sim)
         
         for i,u in enumerate(users_out_of_range):
             selected_workers_dict[u] = selected_workers[i]
@@ -171,7 +187,7 @@ def solve_first_offloading(users:list[user],workers:list[worker],first_offlading
     else:
         for i,u in enumerate(users):
             selected_workers_dict[u] = u.worker_associated
-    return selected_workers_dict
+    return selected_workers_dict,y
 
 """
 def solve_second_offloading(workers:list[worker],selected_workers:dict,sim):

@@ -57,11 +57,11 @@ class simulation:
         self._paths_create()
 
         #TODO  case of heursitic
-        #if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
-        #    rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        #else: #for (DelayOnly)
-        #    rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
-        rands = random_folders.read_random_file("_Random_integers_1_10.txt")
+        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
+            rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+        else: #for (DelayOnly)
+            rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+        #rands = random_folders.read_random_file("_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
@@ -213,7 +213,7 @@ class simulation:
             start = timer()
             try:
                 if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MULTI_TIER:
-                    selected_workers = Delay_Perception_multi_tier.solve_first_offloading(self.users,self.workers,first_offlading,self)
+                    selected_workers,nearby_workers = Delay_Perception_multi_tier.solve_first_offloading(self.users,self.workers,first_offlading,self)
 
             except Exception as e:
                 print("failed")
@@ -223,7 +223,7 @@ class simulation:
             first_offlading = True #to just run first offloading (for case of no migration)
 
             #------------second offloading----------------#
-            workers_send_data(self.users,self.workers,selected_workers,self)
+            workers_send_data(self.users,self.workers,selected_workers,nearby_workers,self)
 
         
             #TODO needs to be called here
