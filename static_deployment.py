@@ -5,16 +5,16 @@ from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
 num_users = 90
-num_moving_workers = 90
+num_moving_workers = 150
 
 comm_range_static = 1000 #meter #range of RSU
 comm_range_moving = 200 #meter  #precpetion range
 vel_thr = 5.0
 moving_workers = True
-batch = "[A_20]"
+batch = "[A_1]"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC
-System_Model = SystemModel.ONE_LEVEL_OFFLOADING
+Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC
+System_Model = SystemModel.MULTI_LEVEL_OFFLOADING
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
@@ -52,6 +52,8 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_MULTI_TIER
     elif  str(args["Solve_Method"]) == "PERCEPTION_ONLY":
         Solve_Method = SolveMethod.PERCEPTION_ONLY
+    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC":
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC
 
     #-------------System Model-----------------#
     if str(args["System_Model"]) == "ONE_LEVEL_OFFLOADING":

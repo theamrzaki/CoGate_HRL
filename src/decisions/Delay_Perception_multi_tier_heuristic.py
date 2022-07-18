@@ -1,11 +1,13 @@
 import numpy as np
 from collections import Counter
 
+from entities.type import Worker_Type,Constraints
 from entities.user import user
 from entities.worker import worker
 from assets import delays
 from src.decisions import filters
 from assets.helpers import converters,vehicle_in_worker,sorters
+from src.sender import users_send_data_third_step
 
 
 def _chosen_workers_for_user(i:int,u:user,users_out_of_range:list[user],workers:list[worker],total_delay,sim,first_offlading_done,selected_workers_list):
@@ -52,14 +54,14 @@ def _heuristic(users_out_of_range:list[user],workers:list[worker],total_delay,si
         workers_in_range_delay_perception, workers_in_range_delay_perception_dict = _chosen_workers_for_user(i,u,users_out_of_range,workers,total_delay,sim,first_offlading_done,selected_workers_list)
         if len(workers_in_range_delay_perception) != 0:
             s = sorters.sort_multiple_params_desc(workers_in_range_delay_perception,1)
-            selected_worker = workers_in_range_delay_perception_dict[s[-1]]
+            selected_worker = workers_in_range_delay_perception_dict[s[0]]
         else:
             selected_worker = -1
         selected_workers_list.append(selected_worker)
 
     return selected_workers_list
 
-def _diff_delay(users:list[user],workers:list[worker]):
+def diff_delay(users:list[user],workers:list[worker]):
     total_delay = [ [0.0]*len(workers) for i in users]
 
     for i,u in enumerate(users):
@@ -86,7 +88,7 @@ def _diff_delay(users:list[user],workers:list[worker]):
     
     return np.array(total_delay)
 
-def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
+def solve_first_offloading(users:list[user],workers:list[worker],first_offlading_done,sim):
     need_to_optimize = False
     selected_workers = []
     users_out_of_range = [] 
@@ -102,9 +104,10 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
             users_out_of_range.append(u)
 
     if need_to_optimize :
-        total_delay = _diff_delay(users_out_of_range,workers)
+        total_delay = diff_delay(users_out_of_range,workers)
+        #selected_workers = first_optimization_problem(users_out_of_range,workers,total_delay,sim)
         selected_workers = _heuristic(users_out_of_range,workers,total_delay,sim,first_offlading_done)
-        
+
         for i,u in enumerate(users_out_of_range):
             selected_workers_dict[u] = selected_workers[i]
         
@@ -113,4 +116,25 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
             selected_workers_dict[u] = u.worker_associated
     return selected_workers_dict
 
+"""
+def solve_second_offloading(workers:list[worker],selected_workers:dict,sim):
+    for w in selected_workers.values():
+        worker_sink = workers[w]
+        for surrounding_worker in workers:
+            if delays.dist_between_2_devices(worker_sink,surrounding_worker) <= sim.comm_range_moving and\
+                len(surrounding_worker.vehicle_list) <  len(worker_sink.vehicle_list) and \
+                    surrounding_worker != worker_sink:
+                    worker_sink.worker_second_offloading_list.append(surrounding_worker)
 
+
+def solve_third_choose_worker(users:list[user],workers:list[worker],selected_workers:list[int],sim):
+    for u in users:
+        w = workers[u.worker_associated]
+        dist = delays.dist_between_2_devices(u,w)
+        prop_delay = delays.propagation_delay(dist)
+        trans_delay = delays.transmission_delay(u,w)
+        cpu_delay = delays.computation_delay(u,w)
+        first_offloading_cpu_delay  = prop_delay + trans_delay + cpu_delay
+        second_offloading_cpu_delay = 0#delays.computation_delay_second_offloading(w)
+        users_send_data_third_step(u,w,first_offloading_cpu_delay,second_offloading_cpu_delay,sim.log)
+"""

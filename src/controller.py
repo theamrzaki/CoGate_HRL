@@ -13,7 +13,7 @@ from timeit import default_timer as timer
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_heuristic_multi_tier,Perception_only
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_heuristic,Perception_only
 from src.migration import run_first_step_offloading,run_migration_if_needed,log_adjacent_workers,log_redundancy_with_perception_intensity
 from src.logger import logger
 from src.sender import users_send_data,workers_send_data,users_send_data_third_step
@@ -215,6 +215,8 @@ class simulation:
             try:
                 if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MULTI_TIER:
                     selected_workers = Delay_Perception_multi_tier.solve_first_offloading(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC:
+                    selected_workers = Delay_Perception_multi_tier_heuristic.solve_first_offloading(self.users,self.workers,first_offlading,self)
 
             except Exception as e:
                 print("failed")
