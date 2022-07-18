@@ -19,7 +19,7 @@ priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
