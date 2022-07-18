@@ -14,7 +14,7 @@ from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
 from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_heuristic_multi_tier,Perception_only
-from src.migration import run_first_step_offloading,run_migration_if_needed,log_adjacent_workers
+from src.migration import run_first_step_offloading,run_migration_if_needed,log_adjacent_workers,log_redundancy_with_perception_intensity
 from src.logger import logger
 from src.sender import users_send_data,workers_send_data,users_send_data_third_step
 from assets.helpers import random_folders
@@ -57,11 +57,11 @@ class simulation:
         self._paths_create()
 
         #TODO  case of heursitic
-        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
-            rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        else: #for (DelayOnly)
-            rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
-        #rands = random_folders.read_random_file("_Random_integers_1_10.txt")
+        #if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
+        #    rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+        #else: #for (DelayOnly)
+        #    rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+        rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
@@ -196,6 +196,7 @@ class simulation:
             self.simulation_sec = sec
 
             log_adjacent_workers(self.users,self.workers,self)
+            log_redundancy_with_perception_intensity(self.users,self.workers,self)
 
     def _multi_level_offloading(self):
         first_offlading = False

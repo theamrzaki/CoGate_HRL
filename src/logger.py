@@ -18,6 +18,7 @@ class logger():
         self.execution_times = []
         self.total_avg_adjacent_workers = []
         self.total_avg_adjacent_workers_perception_intensity = []
+        self.total_avg_number_cars_over_redundancy = []
 
     #region sending_data
     def sending_data_per_user_per_second(self,user:user,workers:list[worker],selected_worker:int,
@@ -106,6 +107,7 @@ class logger():
         self._print_execution_times()
         self._print_out_avg_adjacent_workers()
         self._print_out_avg_adjacent_workers_perception_intensity()
+        self._print_out_number_cars_over_redundancy_list()
         self._print_results()
 
     def _print_worker_not_found(self):
@@ -217,11 +219,26 @@ class logger():
             fd.write("total avg adjacent_workers_perception_intensity:"+str(sorters.get_avg(self.total_avg_adjacent_workers_perception_intensity)) + "\n")
             fd.write("\n")
 
+
+    def _print_out_number_cars_over_redundancy_list(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("----------------------------------\n")
+            fd.write("---------number_cars_over_redundancy_list---------"+ "\n")
+            fd.write("----------------------------------\n")
+            for u in self.sim.users:
+                avg_number_cars_over_redundancy = u.get_number_cars_over_redundancy()
+                fd.write("user:" + str(u.id) + " number_cars_over_redundancy:" + str(avg_number_cars_over_redundancy)+ "\n")
+                self.total_avg_number_cars_over_redundancy.append(avg_number_cars_over_redundancy)
+            fd.write("\n")
+            fd.write("total avg_number_cars_over_redundancy:"+str(sorters.get_avg(self.total_avg_number_cars_over_redundancy)) + "\n")
+            fd.write("\n")
+
+
     def _print_results(self):
         path = self.sim.sim_folder_results+'/'+'results.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,avg_number_cars_over_redundancy"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
             fd.write(
@@ -236,6 +253,7 @@ class logger():
                         str(sorters.get_avg(self.total_avg_delays))  +","+  
                         str(self.get_percentage_exceed_deadline()*100)  +","+ 
                         str(sorters.get_avg(self.total_avg_users_at_worker))+","+
+                        str(sorters.get_avg(self.total_avg_number_cars_over_redundancy))+","+
                         str(self.get_percentage_total_worker_not_found()*100)+","+
                         str(self.get_percentage_of_failed_optimizations()*100) +"," +
                         str(sorters.get_avg(self.execution_times)) +"\n"

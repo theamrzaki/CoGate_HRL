@@ -5,7 +5,7 @@ from entities.vehicle import vehicle
 from entities.worker import worker
 from entities.user import user
 
-from .helpers import converters
+from .helpers import converters,intersections,sorters
 
 """
 Energy Efficient and Delay Aware Vehicular Edge Cloud (eq1 p.6)
@@ -73,3 +73,57 @@ def dist_between_2_devices(dev1:vehicle,dev2:vehicle):
     #dist = sqrt( (x2 - x1)**2 + (y2 - y1)**2 )
     dist = sqrt( (dev2.x - dev1.x)**2 + (dev2.y - dev1.y)**2 )
     return dist
+
+
+
+"""
+for triangle calcualtions
+    https://www.omnicalculator.com/math/right-triangle-side-angle
+
+for intersections
+    https://rosettacode.org/wiki/Determine_if_two_triangles_overlap#Python
+"""
+def cars_within_sensor(users:list[user]):
+    #first get all triangle ranges
+    for u in users:
+        p_orign  = [u.x,u.y]
+        #----hyp=200----angle=30degrees
+        p_middle  = [p_orign[0] , p_orign[1] + 200]
+        p_left    = [p_orign[0] -115.47 , p_orign[1] + 200]
+        p_right   = [p_orign[0] +115.47 , p_orign[1] + 200]
+
+        u.triangular_sensor_range =  [p_orign , p_left , p_right]
+
+        #empty the sensor rnage
+        u.users_in_sensor_range = []
+        u.users_in_sensor_range_with_location = []
+
+    #get triangular intersections between them
+    for u in users:
+        for u_check_if_seen_by_sensor in users:
+            if u != u_check_if_seen_by_sensor:
+                intersect = intersections.TriTri2D(
+                                                    t1 = u.triangular_sensor_range, 
+                                                    t2 = u_check_if_seen_by_sensor.triangular_sensor_range, allowReversed = True
+                                                )
+                if intersect:
+                    u.users_in_sensor_range.append(u_check_if_seen_by_sensor.id)
+                    u.users_in_sensor_range_with_location.append(
+                                                                    (u_check_if_seen_by_sensor.id,
+                                                                    (u_check_if_seen_by_sensor.x,u_check_if_seen_by_sensor.y))
+                                                                )
+
+    return
+
+def redundency_in_sensing(users_in_worker:list[user]):
+    cars_sensed = [u.users_in_sensor_range for u in users_in_worker]
+    cars_sensed = sorters.flatten(cars_sensed)
+    cars_sensed_with_repeations_counted = sorters.count_repeations(cars_sensed)
+
+    count_of_sensed_more_than_one_sensed = 1
+    for c,sensed in cars_sensed_with_repeations_counted.items():
+        if sensed > 1:
+            count_of_sensed_more_than_one_sensed +=1
+
+    num_cars_over_repeations = (len(cars_sensed))/count_of_sensed_more_than_one_sensed
+    return num_cars_over_repeations

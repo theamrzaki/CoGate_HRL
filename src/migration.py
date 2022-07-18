@@ -80,3 +80,18 @@ def log_adjacent_workers(users:list[user],workers:list[worker],sim):
                     adjacent_workers_perception_intensity += len(surrounding_worker.vehicle_list)
             u.add_number_adjacent_workers(adjacent_workers)
             u.add_adjacent_workers_perception_intensity(adjacent_workers_perception_intensity)
+
+
+
+
+
+def log_redundancy_with_perception_intensity(users:list[user],workers:list[worker],sim):
+    delays.cars_within_sensor(users)
+    for u in users:
+        w = workers[u.worker_associated]
+        if len(w.vehicle_list)>0:
+            w.num_cars_over_redundancy = delays.redundency_in_sensing(w.vehicle_list)
+        u.add_number_cars_over_redundancy(w.num_cars_over_redundancy)
+    return
+        
+        

@@ -52,3 +52,13 @@ def get_avg(list):
     return sum(list) / len(list)
   else:
     return 0.0
+
+
+def flatten(list_of_lists):
+  #https://stackabuse.com/python-how-to-flatten-list-of-lists/
+  flat_list = [item for sublist in list_of_lists for item in sublist]
+  return flat_list
+
+def count_repeations(list):
+  counted_list = {i:list.count(i) for i in list}
+  return counted_list

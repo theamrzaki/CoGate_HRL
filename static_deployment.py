@@ -13,8 +13,8 @@ vel_thr = 5.0
 moving_workers = True
 batch = "[A_20]"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_MULTI_TIER
-System_Model = SystemModel.MULTI_LEVEL_OFFLOADING
+Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC
+System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]

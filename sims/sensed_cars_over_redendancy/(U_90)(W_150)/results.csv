@@ -1,0 +1,2 @@
+batch ,solve_method ,user ,moving_workers ,RSU ,adjacent_workers ,adjacent_workers_pi (theoratical max pi) ,avg_migrations ,avg_delay ,avg_exceed_deadline ,avg_cooperation ,avg_number_cars_over_redundancy ,worker_not_found ,failed_optimizations ,execution_times
+[A_1],(DELAY_PERCEPTION_HEURISTIC)(),90,150,30,3.468317519093777,3.6643197818007587,1.1555555555555554,139.6112420862,14.237037037037037,2.993974397207411,1.806431951125007,14.237037037037037,0.0,0.04264451385786136

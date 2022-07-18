@@ -13,6 +13,7 @@ class worker(vehicle):
         self.comm_range = comm_range
         self._computation_intensity_fusion = 0.3e9
         self._message_size_fusion = 6*1024*8#bit
+        self.num_cars_over_redundancy = 0
         self.Worker_Type:Worker_Type = Worker_Type_
         
     def add_vehicle(self,vehicle):
