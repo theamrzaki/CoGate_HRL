@@ -127,3 +127,24 @@ def redundency_in_sensing(users_in_worker:list[user]):
 
     num_cars_over_repeations = (len(cars_sensed))/count_of_sensed_more_than_one_sensed
     return num_cars_over_repeations
+
+
+def redundency_in_sensing_multi_tier(associated_worker,second_offloaded_workers:list[worker]):
+    #first append all workers (primary associate worker) with the 2nd offloaded workers
+    primary_secondary_workers = [associated_worker]
+    primary_secondary_workers.extend(second_offloaded_workers)
+
+    cars_sensed = []
+    for w in primary_secondary_workers:
+        cars_sensed.extend([u.users_in_sensor_range for u in w.vehicle_list])
+
+    cars_sensed = sorters.flatten(cars_sensed)
+    cars_sensed_with_repeations_counted = sorters.count_repeations(cars_sensed)
+
+    count_of_sensed_more_than_one_sensed = 1
+    for c,sensed in cars_sensed_with_repeations_counted.items():
+        if sensed > 1:
+            count_of_sensed_more_than_one_sensed +=1
+
+    num_cars_over_repeations = (len(cars_sensed))/count_of_sensed_more_than_one_sensed
+    return num_cars_over_repeations

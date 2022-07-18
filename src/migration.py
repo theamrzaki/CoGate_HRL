@@ -95,3 +95,11 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
     return
         
         
+
+def log_redundancy_with_perception_intensity_multi_tier(users:list[user],workers:list[worker],sim):
+    delays.cars_within_sensor(users)
+    for u in users:
+        w = workers[u.worker_associated]
+        w.num_cars_over_redundancy = delays.redundency_in_sensing_multi_tier(w,w.worker_second_offloading_list)
+        u.add_number_cars_over_redundancy(w.num_cars_over_redundancy)
+    return
