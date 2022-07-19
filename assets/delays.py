@@ -136,3 +136,27 @@ def unique_cars_sensed_multi_tier(associated_worker,second_offloaded_workers:lis
     cars_sensed_with_repeations_counted = sorters.count_repeations(cars_sensed)
 
     return len(cars_sensed_with_repeations_counted)
+
+
+
+
+
+def new_sensed_cars(sensed_by_ego:list[user],users_in_worker:list[user]):
+    cars_sensed = [u.users_in_sensor_range for u in users_in_worker]
+    cars_sensed = sorters.flatten(cars_sensed)
+    new_sensed_cars = set(cars_sensed) - set(sensed_by_ego)    
+    return len(new_sensed_cars)
+
+
+def new_sensed_cars_multi_tier(sensed_by_ego:list[user],associated_worker,second_offloaded_workers:list[worker]):
+    #first append all workers (primary associate worker) with the 2nd offloaded workers
+    primary_secondary_workers = [associated_worker]
+    primary_secondary_workers.extend(second_offloaded_workers)
+
+    cars_sensed = []
+    for w in primary_secondary_workers:
+        cars_sensed.extend([u.users_in_sensor_range for u in w.vehicle_list])
+
+    cars_sensed = sorters.flatten(cars_sensed)
+    new_sensed_cars = set(cars_sensed) - set(sensed_by_ego)    
+    return len(new_sensed_cars)

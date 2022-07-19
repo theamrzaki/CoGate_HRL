@@ -24,7 +24,8 @@ class user(vehicle):
         self.users_in_sensor_range_with_location = []
         self.unique_cars_sensed_list = []
         self.unique_cars_sensed_ego_list = []
-
+        self.new_sensed_cars_list = []
+        
     def set_service(self,service:service):
         self.service = service
 
@@ -104,11 +105,25 @@ class user(vehicle):
     #endregion
 
 
-    #region unique_cars_sensed_list
+    #region unique_cars_sensed_ego_list
     def add_unique_cars_sensed_by_ego(self,unique_cars_sensed):
         self.unique_cars_sensed_ego_list.append(unique_cars_sensed)
 
     def get_unique_cars_sensed_by_ego(self):
         return sorters.get_avg(self.unique_cars_sensed_ego_list)
+    #endregion
+
+
+
+    #region new_sensed_cars
+    """
+        cars that were sensed bec of offloading
+        and were not found by ego before (before offloading)
+    """
+    def add_new_sensed_cars(self,new_sensed_cars):
+        self.new_sensed_cars_list.append(new_sensed_cars)
+
+    def get_new_sensed_cars(self):
+        return sorters.get_avg(self.new_sensed_cars_list)
     #endregion
     

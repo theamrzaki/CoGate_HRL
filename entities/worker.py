@@ -14,6 +14,7 @@ class worker(vehicle):
         self._computation_intensity_fusion = 0.3e9
         self._message_size_fusion = 6*1024*8#bit
         self.unique_cars_sensed = 0
+        self.new_sensed_cars    = 0
         self.Worker_Type:Worker_Type = Worker_Type_
         
     def add_vehicle(self,vehicle):
