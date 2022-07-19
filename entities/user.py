@@ -22,7 +22,7 @@ class user(vehicle):
         self.triangular_sensor_range = []
         self.users_in_sensor_range = []
         self.users_in_sensor_range_with_location = []
-        self.number_cars_over_redundancy_list = []
+        self.unique_cars_sensed_list = []
 
     def set_service(self,service:service):
         self.service = service
@@ -94,11 +94,11 @@ class user(vehicle):
 
     
 
-    #region number_cars_over_redundancy_list
-    def add_number_cars_over_redundancy(self,number_cars_over_redundancy):
-        self.number_cars_over_redundancy_list.append(number_cars_over_redundancy)
+    #region unique_cars_sensed_list
+    def add_unique_cars_sensed(self,unique_cars_sensed):
+        self.unique_cars_sensed_list.append(unique_cars_sensed)
 
-    def get_number_cars_over_redundancy(self):
-        return sorters.get_avg(self.number_cars_over_redundancy_list)
+    def get_unique_cars_sensed(self):
+        return sorters.get_avg(self.unique_cars_sensed_list)
     #endregion
     

@@ -90,8 +90,8 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
     for u in users:
         w = workers[u.worker_associated]
         if len(w.vehicle_list)>0:
-            w.num_cars_over_redundancy = delays.redundency_in_sensing(w.vehicle_list)
-        u.add_number_cars_over_redundancy(w.num_cars_over_redundancy)
+            w.unique_cars_sensed = delays.unique_cars_sensed(w.vehicle_list)
+        u.add_unique_cars_sensed(w.unique_cars_sensed)
     return
         
         
@@ -100,6 +100,6 @@ def log_redundancy_with_perception_intensity_multi_tier(users:list[user],workers
     delays.cars_within_sensor(users)
     for u in users:
         w = workers[u.worker_associated]
-        w.num_cars_over_redundancy = delays.redundency_in_sensing_multi_tier(w,w.worker_second_offloading_list)
-        u.add_number_cars_over_redundancy(w.num_cars_over_redundancy)
+        w.unique_cars_sensed = delays.unique_cars_sensed_multi_tier(w,w.worker_second_offloading_list)
+        u.add_unique_cars_sensed(w.unique_cars_sensed)
     return
