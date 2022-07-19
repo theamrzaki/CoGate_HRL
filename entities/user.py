@@ -19,7 +19,8 @@ class user(vehicle):
         self.number_adjacent_workers = [0]
         self.adjacent_workers_perception_intensity = [0]
         self.worker_sink_surrounding_workers_count = [0]
-        self.triangular_sensor_range = []
+        self.triangular_sensor_range = None
+        self.rectangualr_car_size = None
         self.users_in_sensor_range = []
         self.users_in_sensor_range_with_location = []
         self.unique_cars_sensed_list = []

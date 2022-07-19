@@ -1,5 +1,6 @@
 
 from math import sqrt
+from shapely.geometry import Polygon
 
 from entities.vehicle import vehicle
 from entities.worker import worker
@@ -79,9 +80,13 @@ def dist_between_2_devices(dev1:vehicle,dev2:vehicle):
 """
 for triangle calcualtions
     https://www.omnicalculator.com/math/right-triangle-side-angle
+    https://evnoiagroup.com/three-sensor-types-drive-autonomous-vehicles/#:~:text=Forward%2DFacing%20Camera%20Systems,determine%20the%20distance%20from%20them.
 
 for intersections
     https://rosettacode.org/wiki/Determine_if_two_triangles_overlap#Python
+
+for car dimentions
+    https://www.smartmotorist.com/average-car-length#:~:text=The%20dimension%20is%20as%20follows,and%20width%201.7%2D1.9%20meters.
 """
 def cars_within_sensor(users:list[user]):
     #first get all triangle ranges
@@ -91,8 +96,21 @@ def cars_within_sensor(users:list[user]):
         p_middle  = [p_orign[0] , p_orign[1] + 200]
         p_left    = [p_orign[0] -115.47 , p_orign[1] + 200]
         p_right   = [p_orign[0] +115.47 , p_orign[1] + 200]
-
-        u.triangular_sensor_range =  [p_orign , p_left , p_right]
+        u.triangular_sensor_range =  Polygon([p_orign , p_left , p_right])
+        
+        #lenght=4m , width=1.7
+        """
+            a-----b
+            |     |
+            |  .  |
+            |     |
+            c-----d
+        """
+        p_a = (p_orign[0] -0.85, p_orign[1] + 2)
+        p_b = (p_orign[0] +0.85, p_orign[1] + 2)
+        p_c = (p_orign[0] -0.85, p_orign[1] - 2)
+        p_d = (p_orign[0] +0.85, p_orign[1] - 2)
+        u.rectangualr_car_size    =  Polygon([p_a , p_b ,p_d, p_c])
 
         #empty the sensor rnage
         u.users_in_sensor_range = []
@@ -102,10 +120,7 @@ def cars_within_sensor(users:list[user]):
     for u in users:
         for u_check_if_seen_by_sensor in users:
             if u != u_check_if_seen_by_sensor:
-                intersect = intersections.TriTri2D(
-                                                    t1 = u.triangular_sensor_range, 
-                                                    t2 = u_check_if_seen_by_sensor.triangular_sensor_range, allowReversed = True
-                                                )
+                intersect = u.triangular_sensor_range.intersects(u_check_if_seen_by_sensor.rectangualr_car_size)
                 if intersect:
                     u.users_in_sensor_range.append(u_check_if_seen_by_sensor.id)
                     u.users_in_sensor_range_with_location.append(
