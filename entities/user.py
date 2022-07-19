@@ -23,6 +23,7 @@ class user(vehicle):
         self.users_in_sensor_range = []
         self.users_in_sensor_range_with_location = []
         self.unique_cars_sensed_list = []
+        self.unique_cars_sensed_ego_list = []
 
     def set_service(self,service:service):
         self.service = service
@@ -100,5 +101,14 @@ class user(vehicle):
 
     def get_unique_cars_sensed(self):
         return sorters.get_avg(self.unique_cars_sensed_list)
+    #endregion
+
+
+    #region unique_cars_sensed_list
+    def add_unique_cars_sensed_by_ego(self,unique_cars_sensed):
+        self.unique_cars_sensed_ego_list.append(unique_cars_sensed)
+
+    def get_unique_cars_sensed_by_ego(self):
+        return sorters.get_avg(self.unique_cars_sensed_ego_list)
     #endregion
     
