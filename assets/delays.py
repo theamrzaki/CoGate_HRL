@@ -6,7 +6,7 @@ from entities.vehicle import vehicle
 from entities.worker import worker
 from entities.user import user
 
-from .helpers import converters,intersections,sorters
+from .helpers import converters,sorters
 
 """
 Energy Efficient and Delay Aware Vehicular Edge Cloud (eq1 p.6)
