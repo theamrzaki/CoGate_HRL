@@ -57,11 +57,11 @@ class simulation:
         self._paths_create()
 
         #TODO  case of heursitic
-        #if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
-        #    rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        #else: #for (DelayOnly)
-        #    rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
-        rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
+        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
+            rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+        else: #for (DelayOnly)
+            rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+        ####rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
