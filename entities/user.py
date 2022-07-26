@@ -129,7 +129,10 @@ class user(vehicle):
         self.new_sensed_cars_list.append(new_sensed_cars)
 
     def get_new_sensed_cars_counter(self):
-        return Counter(self.new_sensed_cars_list)
+        #https://stackoverflow.com/a/24273934
+        detected_cars_counter = Counter(self.new_sensed_cars_list)
+        detected_cars_counter_percentage = [(i, detected_cars_counter[i] / len(self.new_sensed_cars_list) * 100.0) for i in detected_cars_counter]
+        return detected_cars_counter_percentage
 
     def get_new_sensed_cars(self):
         return sorters.get_avg(self.new_sensed_cars_list)

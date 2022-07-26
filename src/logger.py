@@ -1,4 +1,5 @@
 import os
+import copy
 from collections import Counter
 
 from xmlrpc.client import Boolean
@@ -259,11 +260,34 @@ class logger():
             fd.write("\n")
     
 
-    def sum_counters(self,counter_list):
-        summ =  counter_list[0]
-        for n in counter_list[1:]:
-            summ += n
-        return summ
+    def sum_counters_percentage_agg(self,counter_list):
+        """
+        count 
+            0  --> to see how much offloading can be enhcnaed by hybrid
+            1+ --> the amount of gain from offloading
+
+            1st- get percente of 0 & 1+ for each user & add to separate array
+            2nd- get avg of all 0 & 1+ for all users
+        """
+        counter_list_for_all_users_zero = []
+        counter_list_for_all_users_one_plus = []
+        for c in counter_list:
+            c_dict_output = {}
+            c_dict_output["0"] = 0
+            c_dict_output["1+"]= 0
+            c_dict = dict(c)
+            if 0 in c_dict.keys():
+                c_dict_output["0"] = c_dict[0]
+            
+            for k,v in c_dict.items():
+                if k!=0:
+                    c_dict_output["1+"] += v
+            counter_list_for_all_users_zero.append(c_dict_output["0"])
+            counter_list_for_all_users_one_plus.append(c_dict_output["1+"])
+        
+        zero_avg_all_users     = sorters.get_avg(counter_list_for_all_users_zero)
+        one_plus_avg_all_users = sorters.get_avg(counter_list_for_all_users_one_plus)
+        return zero_avg_all_users, one_plus_avg_all_users
 
 
     def _print_out_new_sensed_cars_list(self):
@@ -315,9 +339,10 @@ class logger():
         path = self.sim.sim_folder_results+'/'+'results.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,avg_unique_cars_sensed (without ego)"+" ,avg_unique_cars_sensed_by_ego"+" ,new_unique_sensed_cars_new_to_ego"+ " ,sum_counters" + " ,transmitters_within_interferance_range"+" ,packet_success_prob"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,avg_unique_cars_sensed (without ego)"+" ,avg_unique_cars_sensed_by_ego"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+" ,transmitters_within_interferance_range"+" ,packet_success_prob"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
+            zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)
             fd.write(
                         self.sim.batch  +","+ 
                         "("+self.sim.System_Model.name+")"+"("+self.sim.Solve_Method.name+")"+"("+self.sim.priority+"),"+  
@@ -333,7 +358,9 @@ class logger():
                         str(sorters.get_avg(self.total_avg_unique_cars_sensed))+","+
                         str(sorters.get_avg(self.total_avg_unique_cars_sensed_by_ego))+","+
                         str(sorters.get_avg(self.total_avg_new_sensed_cars))+","+
-                        str(str(self.sum_counters(self.counters)))+","+
+                        #str(self.sum_counters(self.counters))+","+
+                        str(zero_cars_detected)+","+
+                        str(oneplus_cars_detected)+","+
                         str(sorters.get_avg(self.total_avg_transmitters_within_interferance_range))+","+
                         str(sorters.get_avg(self.total_avg_packet_success_prob))+","+
                         str(self.get_percentage_total_worker_not_found()*100)+","+

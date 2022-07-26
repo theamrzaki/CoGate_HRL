@@ -9,11 +9,11 @@ args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
 users = 90
 Moving_Workers = [90]
-Solve_Method_List = ["DELAY_PERCEPTION","DELAY_ONLY","DELAY_PERCEPTION_MULTI_TIER","DELAY_PERCEPTION_HEURISTIC","DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC"]
+Solve_Method_List = ["DELAY_PERCEPTION_HEURISTIC","DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC"]
 priorities_List  = ["perception_first"]
 
 batch_size = 1
-inner_size = 20
+inner_size = 5
 
 
 
