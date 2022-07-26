@@ -41,6 +41,8 @@ class SolveMethod(Enum):
 class SystemModel(Enum):
     ONE_LEVEL_OFFLOADING = 0
     MULTI_LEVEL_OFFLOADING = 1
+    HYBRID = 2
+
 
 class Constraints(Enum):
     range = 0

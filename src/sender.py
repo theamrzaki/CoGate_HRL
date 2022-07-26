@@ -1,13 +1,20 @@
-from assets import delays
+from assets import delays, congestion_packet_success
+from assets.helpers import converters
 
 from entities.user import user
 from entities.worker import worker
 from src.logger import logger
 from entities.type import SystemModel
 
+
+"""
+    1- get transmitters_within_interferance_range
+    2- get prob. of droping --> add new param for dropping as simple as this
+"""
 def users_send_data(users:list[user],workers:list[worker],log:logger,sim):
     for u in users:
         if u.worker_associated != -1:
+            users_within_interferance , workers_within_interferance = congestion_packet_success.congestion(u,users,workers,sim)
             w = workers[u.worker_associated]
             dist = delays.dist_between_2_devices(u,w)
             prop_delay = delays.propagation_delay(dist)
@@ -24,9 +31,21 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim):
                         total_users_at_worker += len(workers_associated.vehicle_list)
                     cpu_delay_second = delays.computation_delay_second_offloading(w)
                     total_data_delay += cpu_delay_second
-                    
+                    workers_within_interferance += congestion_packet_success.congestion_second_offloading(u,w.worker_second_offloading_list,sim)
+
+
+                freq_message_sending = int(1000/total_data_delay)
+
+                packet_success_prob = congestion_packet_success.packet_success_prob(
+                                        users_within_interferance, u.service.message_size,
+                                        workers_within_interferance, u.service.message_size_fusion,
+                                        converters.Mbps_bps(7) , 1)
+
+                
                 u.add_delay(total_data_delay)
                 u.add_users_at_worker(total_users_at_worker)
+                u.add_transmitters_interferance(users_within_interferance + workers_within_interferance)
+                u.add_packet_success_prob(packet_success_prob)
                 exceed_deadline = False
                 if total_data_delay > u.service.deadline:
                     exceed_deadline = True
@@ -42,6 +61,7 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim):
                     total_cpu_delay = u.service.freq *cpu_delay,
                     total_data_delay = total_data_delay,
                     exceed_deadline = exceed_deadline
+                    #is dropped or not ?
                 )
 
 

@@ -1,3 +1,5 @@
+from collections import Counter
+
 from .vehicle import vehicle
 from .type import type
 from .service import service
@@ -26,6 +28,8 @@ class user(vehicle):
         self.unique_cars_sensed_list = []
         self.unique_cars_sensed_ego_list = []
         self.new_sensed_cars_list = []
+        self.transmitters_interferance_list = []
+        self.packet_success_prob_list = []
         
     def set_service(self,service:service):
         self.service = service
@@ -124,7 +128,43 @@ class user(vehicle):
     def add_new_sensed_cars(self,new_sensed_cars):
         self.new_sensed_cars_list.append(new_sensed_cars)
 
+    def get_new_sensed_cars_counter(self):
+        return Counter(self.new_sensed_cars_list)
+
     def get_new_sensed_cars(self):
         return sorters.get_avg(self.new_sensed_cars_list)
+    #endregion
+    
+
+
+
+    #region transmitters_interferance_congestion
+    """
+        transmitters within the interferance range
+            - offloading --> users, workers(moving,RSUs) within 500m
+            - 2nd offloading --> add second workers
+    """
+    def add_transmitters_interferance(self,transmitters_within_interferance_range):
+        self.transmitters_interferance_list.append(transmitters_within_interferance_range)
+
+    def get_transmitters_interferance(self):
+        return sorters.get_avg(self.transmitters_interferance_list)
+    #endregion
+    
+
+
+
+    #region packet_success_prob
+    """
+    packet_success_prob as function of 
+        - number of transmitters (congestion level)
+        - freq of sending
+        - data rate
+    """
+    def add_packet_success_prob(self,packet_success_prob):
+        self.packet_success_prob_list.append(packet_success_prob)
+
+    def get_packet_success_prob(self):
+        return sorters.get_avg(self.packet_success_prob_list)
     #endregion
     

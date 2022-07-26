@@ -5,21 +5,23 @@ from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
 num_users = 90
-num_moving_workers = 90
+num_moving_workers = 210
 
 comm_range_static = 1000 #meter #range of RSU
 comm_range_moving = 200 #meter  #precpetion range
+interferance_range = 500
+
 vel_thr = 5.0
 moving_workers = True
 batch = "[A_1]"
 
 Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC
-System_Model = SystemModel.MULTI_LEVEL_OFFLOADING
+System_Model = SystemModel.HYBRID
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -72,7 +74,7 @@ if arguments:
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/luxembourg"
 cpuFreq_limit = [22,23]
-upBW_limit = [23,24,25]
+upBW_limit = [7]
 perception_limit = [1,2]
 
 sim = simulation(
@@ -88,6 +90,7 @@ sim = simulation(
 
     comm_range_static = comm_range_static,
     comm_range_moving = comm_range_moving,
+    interferance_range = interferance_range,
 
     vel_thr = vel_thr,
 

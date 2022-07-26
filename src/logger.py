@@ -1,4 +1,6 @@
 import os
+from collections import Counter
+
 from xmlrpc.client import Boolean
 from entities.user import user
 from entities.worker import worker
@@ -21,7 +23,10 @@ class logger():
         self.total_avg_unique_cars_sensed = []
         self.total_avg_unique_cars_sensed_by_ego = []
         self.total_avg_new_sensed_cars = []
-        
+        self.total_avg_transmitters_within_interferance_range = []
+        self.total_avg_packet_success_prob = []
+        self.counters = []
+ 
     #region sending_data
     def sending_data_per_user_per_second(self,user:user,workers:list[worker],selected_worker:int,
                                              distance:float,
@@ -112,6 +117,8 @@ class logger():
         self._print_out_unique_cars_sensed_list()
         self._print_out_unique_cars_sensed_by_ego_list()
         self._print_out_new_sensed_cars_list()
+        self._print_out_transmitters_interferance_list()
+        self._print_out_packet_success_prob_list()
         self._print_results()
 
     def _print_worker_not_found(self):
@@ -252,6 +259,13 @@ class logger():
             fd.write("\n")
     
 
+    def sum_counters(self,counter_list):
+        summ =  counter_list[0]
+        for n in counter_list[1:]:
+            summ += n
+        return summ
+
+
     def _print_out_new_sensed_cars_list(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
             fd.write("----------------------------------\n")
@@ -259,23 +273,54 @@ class logger():
             fd.write("----------------------------------\n")
             for u in self.sim.users:
                 avg_new_sensed_cars = u.get_new_sensed_cars()
+                self.counters.append(u.get_new_sensed_cars_counter())
                 fd.write("user:" + str(u.id) + " avg_new_sensed_cars:" + str(avg_new_sensed_cars)+ "\n")
                 self.total_avg_new_sensed_cars.append(avg_new_sensed_cars)
             fd.write("\n")
             fd.write("total avg_new_sensed_cars:"+str(sorters.get_avg(self.total_avg_new_sensed_cars)) + "\n")
             fd.write("\n")
 
+    
+
+    def _print_out_transmitters_interferance_list(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("----------------------------------\n")
+            fd.write("---------transmitters_within_interferance_range---------"+ "\n")
+            fd.write("----------------------------------\n")
+            for u in self.sim.users:
+                avg_transmitters_within_interferance_range = u.get_transmitters_interferance()
+                fd.write("user:" + str(u.id) + " avg_transmitters_within_interferance_range:" + str(avg_transmitters_within_interferance_range)+ "\n")
+                self.total_avg_transmitters_within_interferance_range.append(avg_transmitters_within_interferance_range)
+            fd.write("\n")
+            fd.write("total avg_transmitters_within_interferance_range:"+str(sorters.get_avg(self.total_avg_transmitters_within_interferance_range)) + "\n")
+            fd.write("\n")
+
+
+    def _print_out_packet_success_prob_list(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("----------------------------------\n")
+            fd.write("---------packet_success_prob---------"+ "\n")
+            fd.write("----------------------------------\n")
+            for u in self.sim.users:
+                avg_packet_success_prob = u.get_packet_success_prob()
+                fd.write("user:" + str(u.id) + " avg_packet_success_prob:" + str(avg_packet_success_prob)+ "\n")
+                self.total_avg_packet_success_prob.append(avg_packet_success_prob)
+            fd.write("\n")
+            fd.write("total avg_packet_success_prob:"+str(sorters.get_avg(self.total_avg_packet_success_prob)) + "\n")
+            fd.write("\n")
+
+
 
     def _print_results(self):
         path = self.sim.sim_folder_results+'/'+'results.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,avg_unique_cars_sensed (without ego)"+" ,avg_unique_cars_sensed_by_ego"+" ,new_unique_sensed_cars_new_to_ego"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,avg_unique_cars_sensed (without ego)"+" ,avg_unique_cars_sensed_by_ego"+" ,new_unique_sensed_cars_new_to_ego"+ " ,sum_counters" + " ,transmitters_within_interferance_range"+" ,packet_success_prob"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
             fd.write(
                         self.sim.batch  +","+ 
-                        "("+self.sim.Solve_Method.name+")"+"("+self.sim.priority+"),"+  
+                        "("+self.sim.System_Model.name+")"+"("+self.sim.Solve_Method.name+")"+"("+self.sim.priority+"),"+  
                         str(len(self.sim.users)) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.Moving]) ) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.static]) ) +","+ 
@@ -288,6 +333,9 @@ class logger():
                         str(sorters.get_avg(self.total_avg_unique_cars_sensed))+","+
                         str(sorters.get_avg(self.total_avg_unique_cars_sensed_by_ego))+","+
                         str(sorters.get_avg(self.total_avg_new_sensed_cars))+","+
+                        str(str(self.sum_counters(self.counters)))+","+
+                        str(sorters.get_avg(self.total_avg_transmitters_within_interferance_range))+","+
+                        str(sorters.get_avg(self.total_avg_packet_success_prob))+","+
                         str(self.get_percentage_total_worker_not_found()*100)+","+
                         str(self.get_percentage_of_failed_optimizations()*100) +"," +
                         str(sorters.get_avg(self.execution_times)) +"\n"
