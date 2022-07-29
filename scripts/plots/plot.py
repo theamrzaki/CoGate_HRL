@@ -98,7 +98,7 @@ def confidence_level(a):
 
 cpuFreq = "cpu_freq[22,23]"
 for w in num_moving_workers:
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/zero-one-sensed-cars/"+\
              "(U_"+str(users)+")"+"(W_"+str(w)+")/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -290,7 +290,7 @@ fig.tight_layout()
 
 #---------Adjacent Workers---------------
 ax[0].set_title('Zero new cars detected bec of offloading')
-ax[0].set_ylabel('cars detected')
+ax[0].set_ylabel('percentage of offloading messages (%)')
 ax[0].set_xlabel('Workers')
 ax[0].set_xticks(num_moving_workers)
 #--loc---#
@@ -304,7 +304,7 @@ ax[0].legend(loc="lower left", prop={'size': 9})
 
 #---------Theoretical Perception Intensity---------------
 ax[1].set_title('One or more new cars detected bec of offloading')
-ax[1].set_ylabel('cars detected')
+ax[1].set_ylabel('percentage of offloading messages (%)')
 ax[1].set_xlabel('Workers')
 ax[1].set_xticks(num_moving_workers)
 #--loc---#

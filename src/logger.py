@@ -57,6 +57,40 @@ class logger():
                      " ," + str(user.adjacent_workers_perception_intensity[-1])+ 
                      " ," + str(user.worker_sink_surrounding_workers_count[-1])+ 
                      "\n")
+
+
+
+    def simulation_state(self,state,reward):
+        path = self.sim.sim_folder+'/'+'simulation-state.csv'
+        if not os.path.exists(path):
+            with open(path, 'w') as fd:
+                fd.write("sec"+" ,pi_onetier_avg"+ " ,pi_multitier_avg"+ " ,adjacent_workers_avg"+ " ,new_cars"+ " ,delay"+ " ,reward"  "\n")
+
+        with open(path, 'a') as fd:
+            fd.write(str(self.sim.simulation_sec)+
+
+                     " ,"+str(state[0])+
+                     " ,"+str(state[1])+
+                     " ," + str(state[2])+ 
+
+                     " ," + str(reward[0])+ 
+                     " ," + str(reward[1])+ 
+                     " ," + str(reward[2])+ 
+                     "\n")
+
+    def simulation_state_DQN(self,action,reward):
+        path = self.sim.sim_folder+'/'+'simulation-state-DQN.csv'
+        if not os.path.exists(path):
+            with open(path, 'w') as fd:
+                fd.write("sec"+" ,action" + " ,reward"  "\n")
+
+        with open(path, 'a') as fd:
+            fd.write(str(self.sim.simulation_sec)+
+
+                     " ,"+str(action)+
+
+                     " ," + str(reward)+ 
+                     "\n")
     #endregion
 
     #region migration

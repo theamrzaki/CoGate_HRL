@@ -42,6 +42,7 @@ class SystemModel(Enum):
     ONE_LEVEL_OFFLOADING = 0
     MULTI_LEVEL_OFFLOADING = 1
     HYBRID = 2
+    HYBRID_DQN = 3
 
 
 class Constraints(Enum):

@@ -9,11 +9,16 @@ from os import listdir
 from os.path import isfile, join
 import random
 from timeit import default_timer as timer
+import torch
+import torch.nn as nn
+import torch.optim as optim
+import torch.nn.functional as F
+import torchvision.transforms as T
 
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_heuristic,Perception_only
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_heuristic,Perception_only,DQN
 from src.migration import run_first_step_offloading,run_migration_if_needed,log_adjacent_workers,log_redundancy_with_perception_intensity,log_redundancy_with_perception_intensity_multi_tier
 from src.logger import logger
 from src.sender import users_send_data,workers_send_data,users_send_data_third_step
@@ -152,6 +157,8 @@ class simulation:
             self._multi_level_offloading()
         elif self.System_Model == SystemModel.HYBRID:
             self._hybrid_offloading()
+        elif self.System_Model == SystemModel.HYBRID_DQN:
+            self._hybrid_DQN_offloading()
 
     def _one_level_offloading(self):
         first_offlading = False
@@ -200,6 +207,7 @@ class simulation:
 
             log_adjacent_workers(self.users,self.workers,self)
             log_redundancy_with_perception_intensity(self.users,self.workers,self)
+            self.log.simulation_state(DQN.get_state(self.users,self.workers),DQN.get_reward(self.users))
 
     def _multi_level_offloading(self):
         first_offlading = False
@@ -244,6 +252,7 @@ class simulation:
 
             log_adjacent_workers(self.users,self.workers,self)
             log_redundancy_with_perception_intensity_multi_tier(self.users,self.workers,self)
+            self.log.simulation_state(DQN.get_state(self.users,self.workers),DQN.get_reward(self.users))
 
     def _hybrid_offloading(self):
         first_offlading = False
@@ -328,7 +337,7 @@ class simulation:
             
                 #TODO needs to be called here
                 #users_send_data_third_step(self.users,self.workers,self.log)
-                users_send_data(self.users,self.workers,self.log,self)
+                users_send_data(self.users,self.workers,self.log,self,hybrid_action_multi=True)
                 
                     
                 self.simulation_sec = sec
@@ -338,6 +347,77 @@ class simulation:
 
                 log_adjacent_workers(self.users,self.workers,self)
                 log_redundancy_with_perception_intensity_multi_tier(self.users,self.workers,self)
+
+
+    def _hybrid_DQN_offloading(self):
+        self._init_DQN()
+        self.first_offlading = False
+        last_screen = DQN.get_state_image(self.users,self.workers)
+        current_screen = DQN.get_state_image(self.users,self.workers)
+        state = current_screen - last_screen
+        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
+            
+            for u in self.users:
+                u.update_x_y_dir_speed()
+            for w in self.workers:
+                if w.Worker_Type == Worker_Type.Moving:
+                    w.update_x_y_dir_speed()
+
+            # Select and perform an action
+            action = DQN.select_action(state,self)
+            reward_float = DQN.env_step(action,self)[2]
+            reward = torch.tensor([reward_float], device=self.device)
+
+            # Observe new state
+            last_screen = current_screen
+            current_screen = DQN.get_state_image(self.users,self.workers)
+            next_state = current_screen - last_screen
+
+            # Store the transition in memory
+            self.memory.push(state, action, next_state, reward)
+
+            # Move to the next state
+            state = next_state
+            self.simulation_sec = sec
+
+            # Perform one step of the optimization (on the policy network)
+            DQN.optimize_model(self)
+
+            self.log.simulation_state_DQN(action,reward_float)
+
+        # Update the target network, copying all weights and biases in DQN
+        self.target_net.load_state_dict(self.policy_net.state_dict())
+
+
+    def _init_DQN(self):
+        self.BATCH_SIZE = 10
+        self.GAMMA = 0.999
+        self.EPS_START = 0.9
+        self.EPS_END = 0.05
+        self.EPS_DECAY = 200
+        self.TARGET_UPDATE = 10
+
+        # Get screen size so that we can initialize layers correctly based on shape
+        # returned from AI gym. Typical dimensions at this point are close to 3x40x90
+        # which is the result of a clamped and down-scaled render buffer in get_screen()
+        screen_height, screen_width = self.num_users,3
+
+        # Get number of actions from gym action space
+        self.n_actions = 2
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+        self.policy_net = DQN.DQN_network(screen_height, screen_width, self.n_actions).to(self.device)
+        self.target_net = DQN.DQN_network(screen_height, screen_width, self.n_actions).to(self.device)
+        self.target_net.load_state_dict(self.policy_net.state_dict())
+        self.target_net.eval()
+
+        self.optimizer = optim.RMSprop(self.policy_net.parameters())
+        self.memory = DQN.ReplayMemory(10000)
+
+        self.steps_done = 0
+
+
+
 
 
     def print_trajectories(self):
