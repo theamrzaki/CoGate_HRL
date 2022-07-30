@@ -75,6 +75,7 @@ def get_reward(users):
 def env_step(action,sim):
     if action[0][0].item() == 0:#one-tier
         selected_workers = Delay_Perception_heuristic.solve(sim.users,sim.workers,sim.first_offlading,sim)
+        sim.log.add_one_tier()
 
         #run migration if needed
         run_migration_if_needed(sim.users,sim.workers,selected_workers,sim.log)
@@ -88,6 +89,7 @@ def env_step(action,sim):
         
     elif action[0][0].item() == 1:#multi-tier
         selected_workers = Delay_Perception_multi_tier_heuristic.solve_first_offloading(sim.users,sim.workers,sim.first_offlading,sim)
+        sim.log.add_multi_tier()
 
         run_migration_if_needed(sim.users,sim.workers,selected_workers,sim.log)
         sim.first_offlading = True #to just run first offloading (for case of no migration)
@@ -184,6 +186,21 @@ class DQN_network(nn.Module):
         x = F.relu(self.bn2(self.conv2(x)))
         x = F.relu(self.bn3(self.conv3(x)))
         return self.head(x.view(x.size(0), -1))
+
+
+def save(sim):
+    save_path = (
+        sim.sim_folder + f"DQN_.chkpt"
+    )
+    torch.save(
+        dict(model=sim.target_net),
+        save_path,
+    )
+    print(f"DQN saved to {save_path}")
+
+def load(sim):
+    return torch.load(sim.sim_folder + f"DQN_.chkpt")
+
 
 def optimize_model(sim):
     if len(sim.memory) < sim.BATCH_SIZE:

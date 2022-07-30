@@ -197,6 +197,8 @@ class simulation:
             end = timer()
             self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
 
+            self.log.add_one_tier()
+
             #run migration if needed
             run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
             first_offlading = True #to just run first offloading (for case of no migration)
@@ -233,6 +235,8 @@ class simulation:
                 print("failed")
                 self.log.add_failed_optimizations()
 
+            self.log.add_multi_tier()
+
             run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
             first_offlading = True #to just run first offloading (for case of no migration)
 
@@ -257,7 +261,7 @@ class simulation:
     def _hybrid_offloading(self):
         first_offlading = False
         for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
-            if sec%2 == 1:#one-tier
+            if sec%3 == 1:#one-tier
                 print("one")
                 self.Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC
                 for u in self.users:
@@ -294,6 +298,8 @@ class simulation:
                 end = timer()
                 self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
 
+                self.log.add_one_tier()
+
                 #run migration if needed
                 run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
                 first_offlading = True #to just run first offloading (for case of no migration)
@@ -327,6 +333,8 @@ class simulation:
                 except Exception as e:
                     print("failed")
                     self.log.add_failed_optimizations()
+
+                self.log.add_multi_tier()
 
                 run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
                 first_offlading = True #to just run first offloading (for case of no migration)
@@ -380,14 +388,16 @@ class simulation:
             state = next_state
             self.simulation_sec = sec
 
-            # Perform one step of the optimization (on the policy network)
-            DQN.optimize_model(self)
+            if not self.test:
+                # Perform one step of the optimization (on the policy network)
+                DQN.optimize_model(self)
 
             self.log.simulation_state_DQN(action,reward_float)
 
         # Update the target network, copying all weights and biases in DQN
         self.target_net.load_state_dict(self.policy_net.state_dict())
-
+        if not self.test:
+            DQN.save(self)
 
     def _init_DQN(self):
         self.BATCH_SIZE = 10
@@ -396,6 +406,7 @@ class simulation:
         self.EPS_END = 0.05
         self.EPS_DECAY = 200
         self.TARGET_UPDATE = 10
+        self.test = True
 
         # Get screen size so that we can initialize layers correctly based on shape
         # returned from AI gym. Typical dimensions at this point are close to 3x40x90
@@ -408,8 +419,13 @@ class simulation:
 
         self.policy_net = DQN.DQN_network(screen_height, screen_width, self.n_actions).to(self.device)
         self.target_net = DQN.DQN_network(screen_height, screen_width, self.n_actions).to(self.device)
-        self.target_net.load_state_dict(self.policy_net.state_dict())
-        self.target_net.eval()
+        if not self.test:
+            self.target_net.load_state_dict(self.policy_net.state_dict())
+            self.target_net.eval()
+        else:
+            self.target_net = DQN.load(self)['model']
+            self.target_net.eval()
+            self.policy_net.load_state_dict(self.target_net.state_dict())
 
         self.optimizer = optim.RMSprop(self.policy_net.parameters())
         self.memory = DQN.ReplayMemory(10000)
