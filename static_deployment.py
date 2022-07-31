@@ -16,7 +16,8 @@ moving_workers = True
 batch = "[A_1]"
 
 Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC
-System_Model = SystemModel.HYBRID
+System_Model = SystemModel.HYBRID_DQN
+DQN_Train = False
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
@@ -96,6 +97,7 @@ sim = simulation(
 
     System_Model = System_Model,
     Solve_Method = Solve_Method,
+    DQN_Train = DQN_Train,
     priorities = priorities,
     weights = weights,
     constraints = constraints,

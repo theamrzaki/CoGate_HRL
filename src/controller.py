@@ -31,7 +31,7 @@ class simulation:
                 minutes,
                 comm_range_static,comm_range_moving,interferance_range,
                 vel_thr,
-                System_Model,Solve_Method,priorities,weights,constraints,
+                System_Model,Solve_Method,DQN_Train,priorities,weights,constraints,
                 batch,
                  migrate):
 
@@ -43,6 +43,7 @@ class simulation:
         self.num_users = num_users
         self.num_moving_workers = num_moving_workers
         self.minutes = minutes
+        self.train_minutes = 10 #when training --> train on 10 minutes instead of just 5
         self.comm_range_static = comm_range_static
         self.comm_range_moving = comm_range_moving
         self.interferance_range = interferance_range
@@ -51,6 +52,7 @@ class simulation:
 
         self.System_Model = System_Model
         self.Solve_Method = Solve_Method
+        self.DQN_Train = DQN_Train
         self.priorities = priorities
         self.weights = weights
         self.constraints = constraints
@@ -128,7 +130,15 @@ class simulation:
                 u = user(id=u_id, upBW=upBW_limit[rands[i]%len(upBW_limit)], downBW=15, minutes=minutes,
                          perception_required=perception_limit[rands[i]%len(perception_limit)])
                 u.set_service(services.Image)
-                u.set_input_file(trajectories[i])
+                if self.DQN_Train:#when file is too short for training
+                    while True:
+                        try:
+                            u.set_input_file(trajectories[i],self.DQN_Train,self.minutes)
+                            break
+                        except:
+                            i +=1
+                else:
+                    u.set_input_file(trajectories[i],self.DQN_Train,self.minutes)
                 users.append(u)
                 u_id+=1
                 i +=1
@@ -136,12 +146,22 @@ class simulation:
             if moving_workers:
                 if w_id < num_moving_workers:
                     w = worker(id=w_id,cpuFreq=cpuFreq_limit[rands[i]%len(cpuFreq_limit)] ,ram=64,upBw=150,downBw=150,comm_range = comm_range_moving,Worker_Type_=Worker_Type.Moving)
-                    w.set_input_file(trajectories[i])
+                    
+                    if self.DQN_Train:#when file is too short for training
+                        while True:
+                            try:
+                                w.set_input_file(trajectories[i],self.DQN_Train,self.minutes)
+                                break
+                            except:
+                                i +=1
+                    else:
+                        w.set_input_file(trajectories[i],self.DQN_Train,self.minutes)
+                    
                     workers.append(w)
                     w_id +=1
                     i +=1
 
-            if i == num_users + num_moving_workers:
+            if u_id+w_id == num_users + num_moving_workers:
                 break
             
 
@@ -363,7 +383,12 @@ class simulation:
         last_screen = DQN.get_state_image(self.users,self.workers)
         current_screen = DQN.get_state_image(self.users,self.workers)
         state = current_screen - last_screen
-        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
+        
+        minutes = self.minutes 
+        if self.DQN_Train:
+            minutes = self.train_minutes
+
+        for sec in tqdm(range(minutes*60), position=0, leave=True): #each second
             
             for u in self.users:
                 u.update_x_y_dir_speed()
@@ -388,7 +413,7 @@ class simulation:
             state = next_state
             self.simulation_sec = sec
 
-            if not self.test:
+            if self.DQN_Train:
                 # Perform one step of the optimization (on the policy network)
                 DQN.optimize_model(self)
 
@@ -396,7 +421,7 @@ class simulation:
 
         # Update the target network, copying all weights and biases in DQN
         self.target_net.load_state_dict(self.policy_net.state_dict())
-        if not self.test:
+        if self.DQN_Train:
             DQN.save(self)
 
     def _init_DQN(self):
@@ -406,7 +431,6 @@ class simulation:
         self.EPS_END = 0.05
         self.EPS_DECAY = 200
         self.TARGET_UPDATE = 10
-        self.test = True
 
         # Get screen size so that we can initialize layers correctly based on shape
         # returned from AI gym. Typical dimensions at this point are close to 3x40x90
@@ -419,7 +443,7 @@ class simulation:
 
         self.policy_net = DQN.DQN_network(screen_height, screen_width, self.n_actions).to(self.device)
         self.target_net = DQN.DQN_network(screen_height, screen_width, self.n_actions).to(self.device)
-        if not self.test:
+        if self.DQN_Train:
             self.target_net.load_state_dict(self.policy_net.state_dict())
             self.target_net.eval()
         else:

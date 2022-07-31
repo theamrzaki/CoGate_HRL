@@ -41,8 +41,14 @@ class vehicle:
             self.y_visted.append(self.y)
             self.time_step += 1
 
-    def set_input_file(self,input_file):
+    def set_input_file(self,input_file,DQN_Train,minutes):
         data = pd.read_csv(input_file,header=None,delimiter="\t")
+        if DQN_Train:
+            #if for case of DQN train 
+            #   --> skip the first 5 minutes + 30 seconds and then use the rest for training
+            data = data[(minutes*60)+30:]
+            if len(data)==0:
+                raise
         cols = ["time","direction","x","y","speed"]
         data.columns = cols
         self.x_list=data["x"].to_list()
