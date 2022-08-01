@@ -27,6 +27,7 @@ class logger():
         self.total_avg_transmitters_within_interferance_range = []
         self.total_avg_packet_success_prob = []
         self.counters = []
+        self.no_offloading_counter = 0
         self.one_tier_counter = 0
         self.multi_tier_counter = 0
 
@@ -141,11 +142,17 @@ class logger():
 
 
     #region one_tier_multi_tier counter
+    def add_no_offloading(self):
+        self.no_offloading_counter += 1
+
     def add_one_tier(self):
         self.one_tier_counter += 1
     
     def add_multi_tier(self):
         self.multi_tier_counter += 1
+
+    def get_no_offloading_percentage(self):
+        return self.no_offloading_counter/(self.sim.minutes*60)
 
     def get_one_tier_percentage(self):
         return self.one_tier_counter/(self.sim.minutes*60)
@@ -398,7 +405,7 @@ class logger():
 
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,avg_unique_cars_sensed (without ego)"+" ,avg_unique_cars_sensed_by_ego"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+" ,one_tier(%)"+" ,multi_tier(%)"+" ,transmitters_within_interferance_range"+" ,packet_success_prob"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,avg_unique_cars_sensed (without ego)"+" ,avg_unique_cars_sensed_by_ego"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+" ,no_offloading(%)"+" ,one_tier(%)"+" ,multi_tier(%)"+" ,transmitters_within_interferance_range"+" ,packet_success_prob"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
             zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)
@@ -420,6 +427,7 @@ class logger():
                         #str(self.sum_counters(self.counters))+","+
                         str(zero_cars_detected)+","+
                         str(oneplus_cars_detected)+","+
+                         str(self.get_no_offloading_percentage()*100)+"%,"+
                         str(self.get_one_tier_percentage()*100)+"%,"+
                         str(self.get_multi_tier_percentage()*100)+"%,"+
                         str(sorters.get_avg(self.total_avg_transmitters_within_interferance_range))+","+

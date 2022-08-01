@@ -85,7 +85,25 @@ def get_reward(users):
 
 
 def env_step(action,sim):
-    if action[0][0].item() == 0:#one-tier
+    if action[0][0].item() == 0:#no-offloading
+        #selected_workers = {}
+        #for u in sim.users:
+        #    selected_workers[u] = -1
+        selected_workers = Delay_Perception_heuristic.solve(sim.users,sim.workers,sim.first_offlading,sim)
+
+        sim.log.add_no_offloading()
+
+        #run migration if needed
+        run_migration_if_needed(sim.users,sim.workers,selected_workers,sim.log,no_offloading=True)
+
+        #to identify the 2nd offloading list
+        workers_send_data(sim.users,sim.workers,selected_workers,sim)
+
+        #vehicle sends new batch of data (emiiter and reciever)
+        users_send_data(sim.users,sim.workers,sim.log,sim,no_offloading=True)
+
+        log_redundancy_with_perception_intensity(sim.users,sim.workers,sim,no_offloading=True)
+    if action[0][0].item() == 1:#one-tier
         selected_workers = Delay_Perception_heuristic.solve(sim.users,sim.workers,sim.first_offlading,sim)
         sim.log.add_one_tier()
 
@@ -93,13 +111,16 @@ def env_step(action,sim):
         run_migration_if_needed(sim.users,sim.workers,selected_workers,sim.log)
         sim.first_offlading = True #to just run first offloading (for case of no migration)
 
+        #to identify the 2nd offloading list
+        workers_send_data(sim.users,sim.workers,selected_workers,sim)
+
         #vehicle sends new batch of data (emiiter and reciever)
         users_send_data(sim.users,sim.workers,sim.log,sim)
 
         log_adjacent_workers(sim.users,sim.workers,sim)
         log_redundancy_with_perception_intensity(sim.users,sim.workers,sim)
         
-    elif action[0][0].item() == 1:#multi-tier
+    elif action[0][0].item() == 2:#multi-tier
         selected_workers = Delay_Perception_multi_tier_heuristic.solve_first_offloading(sim.users,sim.workers,sim.first_offlading,sim)
         sim.log.add_multi_tier()
 

@@ -32,7 +32,7 @@ def run_first_step_offloading(users:list[user],workers:list[worker],selected_wor
 
 
 
-def run_migration_if_needed(users:list[user],workers:list[worker],selected_workers:dict,log:logger):
+def run_migration_if_needed(users:list[user],workers:list[worker],selected_workers:dict,log:logger,no_offloading=False):
     for u in selected_workers.keys():
         if selected_workers[u] != -1:
             # first offloading 
@@ -56,16 +56,33 @@ def run_migration_if_needed(users:list[user],workers:list[worker],selected_worke
                 pass
             
         else:
-            """
-                when exceeding system resources, 
-                and no worker can be found to satisfy
-                the user's constraints 
-                (optimization returns 0 for p_uw)
-            """
-            u.add_worker_not_found()
-            u.add_exceed_deadline()
-            u.worker_associated = -1
-            log.worker_not_found(u)
+            if no_offloading:
+                """
+                    when no offloading 
+                    set 
+                        -worker not found
+                        -worker_associated =-1
+                        but don't add exceed deadline 
+                """
+                try:
+                    workers[u.worker_associated].remove_vehicle(u)
+                except:
+                    pass
+                u.worker_associated = -1
+
+                u.add_worker_not_found()
+                log.worker_not_found(u)
+            else:
+                """
+                    when exceeding system resources, 
+                    and no worker can be found to satisfy
+                    the user's constraints 
+                    (optimization returns 0 for p_uw)
+                """
+                u.add_worker_not_found()
+                u.add_exceed_deadline()
+                u.worker_associated = -1
+                log.worker_not_found(u)
 
 
 
@@ -85,16 +102,22 @@ def log_adjacent_workers(users:list[user],workers:list[worker],sim):
 
 
 
-def log_redundancy_with_perception_intensity(users:list[user],workers:list[worker],sim):
+def log_redundancy_with_perception_intensity(users:list[user],workers:list[worker],sim,no_offloading=False):
     delays.cars_within_sensor(users)
-    for u in users:
-        w = workers[u.worker_associated]
-        if len(w.vehicle_list)>0:
-            w.unique_cars_sensed = delays.unique_cars_sensed(w.vehicle_list)
-            w.new_sensed_cars    = delays.new_sensed_cars(u.users_in_sensor_range,w.vehicle_list)
-        u.add_unique_cars_sensed(w.unique_cars_sensed)
-        u.add_unique_cars_sensed_by_ego(len(set(u.users_in_sensor_range)))
-        u.add_new_sensed_cars(w.new_sensed_cars)
+    if not no_offloading:
+        for u in users:
+            w = workers[u.worker_associated]
+            if len(w.vehicle_list)>0:
+                w.unique_cars_sensed = delays.unique_cars_sensed(w.vehicle_list)
+                w.new_sensed_cars    = delays.new_sensed_cars(u.users_in_sensor_range,w.vehicle_list)
+            u.add_unique_cars_sensed(w.unique_cars_sensed)
+            u.add_unique_cars_sensed_by_ego(len(set(u.users_in_sensor_range)))
+            u.add_new_sensed_cars(w.new_sensed_cars)
+    elif no_offloading:
+        for u in users:
+            #u.add_unique_cars_sensed(0)
+            u.add_unique_cars_sensed_by_ego(len(set(u.users_in_sensor_range)))
+            u.add_new_sensed_cars(-1)
     return
         
         

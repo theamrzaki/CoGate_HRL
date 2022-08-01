@@ -116,7 +116,7 @@ class user(vehicle):
         self.unique_cars_sensed_ego_list.append(unique_cars_sensed)
 
     def get_unique_cars_sensed_by_ego(self):
-        return sorters.get_avg(self.unique_cars_sensed_ego_list)
+        return sorters.get_avg([item for item in self.unique_cars_sensed_ego_list if item >= 0])
     #endregion
 
 

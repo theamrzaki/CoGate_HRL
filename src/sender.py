@@ -11,7 +11,7 @@ from entities.type import SystemModel
     1- get transmitters_within_interferance_range
     2- get prob. of droping --> add new param for dropping as simple as this
 """
-def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_action_multi=False):
+def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_action_multi=False,no_offloading=True):
     for u in users:
         if u.worker_associated != -1:
             users_within_interferance , workers_within_interferance = congestion_packet_success.congestion(u,users,workers,sim)
@@ -63,6 +63,21 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_
                     exceed_deadline = exceed_deadline
                     #is dropped or not ?
                 )
+        else:
+            if no_offloading:
+                u.add_delay(0)
+                log.sending_data_per_user_per_second(
+                        user=u,
+                        workers=workers,
+                        selected_worker=-1,
+                        distance = 0,
+                        total_prop_delay = 0,
+                        total_trans_delay = 0,
+                        total_cpu_delay = 0,
+                        total_data_delay = 0,
+                        exceed_deadline = 0
+                        #is dropped or not ?
+                    )
 
 
 def users_send_data_third_step(u:user,w:worker,first_offloading_cpu_delay,second_offloading_cpu_delay,log:logger):

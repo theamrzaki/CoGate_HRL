@@ -228,7 +228,7 @@ class simulation:
             #run migration if needed
             run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
             first_offlading = True #to just run first offloading (for case of no migration)
-                
+
             #vehicle sends new batch of data (emiiter and reciever)
             users_send_data(self.users,self.workers,self.log,self)
             self.simulation_sec = sec
@@ -444,7 +444,7 @@ class simulation:
         screen_height, screen_width = self.num_users,6
 
         # Get number of actions from gym action space
-        self.n_actions = 2
+        self.n_actions = 3
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
         self.policy_net = DQN.DQN_network(screen_height, screen_width, self.n_actions).to(self.device)
