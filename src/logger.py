@@ -5,7 +5,7 @@ from collections import Counter
 from xmlrpc.client import Boolean
 from entities.user import user
 from entities.worker import worker
-from entities.type import Worker_Type
+from entities.type import Worker_Type,SystemModel
 from assets.helpers import sorters
 
 class logger():
@@ -387,6 +387,15 @@ class logger():
 
     def _print_results(self):
         path = self.sim.sim_folder_results+'/'+'results.csv'
+
+        solve_method = "("+self.sim.System_Model.name+")"+"("+self.sim.Solve_Method.name+")"+"("+self.sim.priority+")"
+        if self.sim.System_Model == SystemModel.HYBRID_DQN:
+            solve_method = "(HYBRID_DQN)"
+            if self.sim.DQN_Train:
+                solve_method += "(train)"
+        elif self.sim.System_Model == SystemModel.HYBRID:
+            solve_method = "(HYBRID_RANDOM)"
+
         if not os.path.exists(path):
             with open(path, 'w') as fd:
                 fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,avg_unique_cars_sensed (without ego)"+" ,avg_unique_cars_sensed_by_ego"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+" ,one_tier(%)"+" ,multi_tier(%)"+" ,transmitters_within_interferance_range"+" ,packet_success_prob"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
@@ -395,7 +404,7 @@ class logger():
             zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)
             fd.write(
                         self.sim.batch  +","+ 
-                        "("+self.sim.System_Model.name+")"+"("+self.sim.Solve_Method.name+")"+"("+self.sim.priority+"),"+  
+                        solve_method+","+  
                         str(len(self.sim.users)) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.Moving]) ) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.static]) ) +","+ 

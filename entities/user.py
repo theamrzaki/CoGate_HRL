@@ -28,6 +28,7 @@ class user(vehicle):
         self.unique_cars_sensed_list = []
         self.unique_cars_sensed_ego_list = []
         self.new_sensed_cars_list = []
+        self.old_cars_sensed_again_list = []
         self.transmitters_interferance_list = []
         self.packet_success_prob_list = []
         
@@ -127,6 +128,11 @@ class user(vehicle):
     """
     def add_new_sensed_cars(self,new_sensed_cars):
         self.new_sensed_cars_list.append(new_sensed_cars)
+
+    def add_old_cars_sensed_again(self,old_cars_sensed_again):
+        #get amount of cars sensed by both ego and new workers
+        #this is to get minimized
+        self.old_cars_sensed_again_list.append(old_cars_sensed_again)
 
     def get_new_sensed_cars_counter(self):
         #https://stackoverflow.com/a/24273934

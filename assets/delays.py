@@ -160,6 +160,7 @@ def new_sensed_cars(sensed_by_ego:list[user],users_in_worker:list[user]):
     cars_sensed = [u.users_in_sensor_range for u in users_in_worker]
     cars_sensed = sorters.flatten(cars_sensed)
     new_sensed_cars = set(cars_sensed) - set(sensed_by_ego)    
+    #old_cars_sensed_again = set(cars_sensed).intersection(set(sensed_by_ego) ) 
     return len(new_sensed_cars)
 
 
@@ -174,4 +175,5 @@ def new_sensed_cars_multi_tier(sensed_by_ego:list[user],associated_worker,second
 
     cars_sensed = sorters.flatten(cars_sensed)
     new_sensed_cars = set(cars_sensed) - set(sensed_by_ego)    
+    old_cars_sensed_again = set(cars_sensed).intersection(set(sensed_by_ego) ) 
     return len(new_sensed_cars)

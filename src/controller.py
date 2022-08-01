@@ -43,7 +43,7 @@ class simulation:
         self.num_users = num_users
         self.num_moving_workers = num_moving_workers
         self.minutes = minutes
-        self.train_minutes = 10 #when training --> train on 10 minutes instead of just 5
+        self.train_minutes = 15 #when training --> train on 15 minutes instead of just 5
         self.comm_range_static = comm_range_static
         self.comm_range_moving = comm_range_moving
         self.interferance_range = interferance_range
@@ -92,6 +92,12 @@ class simulation:
                 self.priority = "delay_first"
         
         self.sim_folder = "("+self.Solve_Method.name+")"+"("+self.priority+")"
+        if self.System_Model == SystemModel.HYBRID_DQN:
+            self.sim_folder = "(HYBRID_DQN)"
+            if self.DQN_Train:
+                self.sim_folder += "(train)"
+        elif self.System_Model == SystemModel.HYBRID:
+            self.sim_folder = "(HYBRID_RANDOM)"
 
         #users_movingworkers  folder
         folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", "(U_"+str(self.num_users)+")"+"(W_"+str(self.num_moving_workers)+")")
@@ -435,7 +441,7 @@ class simulation:
         # Get screen size so that we can initialize layers correctly based on shape
         # returned from AI gym. Typical dimensions at this point are close to 3x40x90
         # which is the result of a clamped and down-scaled render buffer in get_screen()
-        screen_height, screen_width = self.num_users,3
+        screen_height, screen_width = self.num_users,6
 
         # Get number of actions from gym action space
         self.n_actions = 2
@@ -443,10 +449,18 @@ class simulation:
 
         self.policy_net = DQN.DQN_network(screen_height, screen_width, self.n_actions).to(self.device)
         self.target_net = DQN.DQN_network(screen_height, screen_width, self.n_actions).to(self.device)
-        if self.DQN_Train:
+        
+        continue_training = False
+        if self.DQN_Train and DQN.load_exists(self):
+            continue_training = True
+
+        if self.DQN_Train and not continue_training:
             self.target_net.load_state_dict(self.policy_net.state_dict())
             self.target_net.eval()
         else:
+            if continue_training:
+                print("continue_training")
+
             self.target_net = DQN.load(self)['model']
             self.target_net.eval()
             self.policy_net.load_state_dict(self.target_net.state_dict())

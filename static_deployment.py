@@ -5,7 +5,7 @@ from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
 num_users = 90
-num_moving_workers = 210
+num_moving_workers = 90
 
 comm_range_static = 1000 #meter #range of RSU
 comm_range_moving = 200 #meter  #precpetion range
@@ -32,7 +32,8 @@ if arguments:
     parser.add_argument('--Solve_Method',default="DELAY_PERCEPTION", help='Solving method either (Delay_Perception or DELAY_ONLY)', required=True)
     parser.add_argument('--System_Model',default="ONE_LEVEL_OFFLOADING", help='System Model Chosen either (ONE_LEVEL_OFFLOADING or MULTI_LEVEL_OFFLOADING)', required=True)
     parser.add_argument('--priorities',default="perception_first", help='Priority of solving the Delay_Perception either ([2,1] or [1,2])', required=True)
-    
+    parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
+
     args = vars(parser.parse_args())
     
     num_users = int(args["users"])
@@ -63,18 +64,28 @@ if arguments:
         System_Model = SystemModel.ONE_LEVEL_OFFLOADING
     elif  str(args["System_Model"]) == "MULTI_LEVEL_OFFLOADING":
         System_Model = SystemModel.MULTI_LEVEL_OFFLOADING
+    elif  str(args["System_Model"]) == "HYBRID":
+        System_Model = SystemModel.HYBRID
+    elif  str(args["System_Model"]) == "HYBRID_DQN":
+        System_Model = SystemModel.HYBRID_DQN
 
     if str(args["priorities"]) == "perception_first":
         priorities = [2,1]
     elif  str(args["priorities"]) == "delay_first":
         priorities = [1,2]
+
+
+    if str(args["DQN_Train"]) == "True":
+        DQN_Train = True
+    elif  str(args["DQN_Train"]) == "False":
+        DQN_Train = False
 #endregion
 
 
 
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/luxembourg"
-cpuFreq_limit = [22,23]
+cpuFreq_limit = [15,16,17,18,19,20,21,22,23]
 upBW_limit = [7]
 perception_limit = [1,2]
 

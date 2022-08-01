@@ -1,6 +1,9 @@
+import os
 import numpy as np
+from sklearn.preprocessing import normalize
 
 from assets.helpers import sorters
+from assets import delays
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
@@ -34,6 +37,7 @@ def get_state(users,workers):
 
 
 def get_state_image(users,workers):
+    #for normalization --> https://stackoverflow.com/a/44257532
     image = []
     for u in users:
         w = workers[u.worker_associated]
@@ -41,12 +45,20 @@ def get_state_image(users,workers):
         pi_onetier = len(w.vehicle_list)
         pi_multitier = workers_2nd_list+ len(w.vehicle_list)
         adjacent_workers = u.adjacent_workers_perception_intensity[-1]
-        image.append((pi_onetier,pi_multitier,adjacent_workers))
+        if u.worker_associated != -1:
+            dist_worker_associated_to_ego = delays.dist_between_2_devices(u,w)
+            dist_avg_2nd_worker_list_associated_to_ego = [delays.dist_between_2_devices(u,ww) for ww in w.worker_second_offloading_list]
+            dist_avg_2nd_worker_list_associated_to_ego = sorters.get_avg(dist_avg_2nd_worker_list_associated_to_ego)
+        else:
+            dist_worker_associated_to_ego = 0
+            dist_avg_2nd_worker_list_associated_to_ego = 0
+        w_cpu = w.cpuFreq
+        image.append((w_cpu,pi_onetier,pi_multitier,adjacent_workers,dist_worker_associated_to_ego,dist_avg_2nd_worker_list_associated_to_ego))
     image = np.array(image)
+    image = normalize(image, axis=0, norm='max')  
     image = torch.Tensor(image)
-    image = torch.reshape(image, (1,1,len(users), 3))
+    image = torch.reshape(image, (1,1,len(users), 6))
     return image
-
 
 def get_reward(users):
     avg_delay_list = []
@@ -65,7 +77,7 @@ def get_reward(users):
             new_sensed_cars_list.append(0)
     new_sensed_cars_list_avg = sorters.get_avg(new_sensed_cars_list)
 
-    reward = new_sensed_cars_list_avg - 0.0025*delay_list_avg
+    reward = new_sensed_cars_list_avg - 0.05*delay_list_avg
     return new_sensed_cars_list_avg,delay_list_avg, reward
 #endregion
 
@@ -162,11 +174,11 @@ class DQN_network(nn.Module):
     def __init__(self, h, w, outputs):
         super(DQN_network, self).__init__()
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        self.conv1 = nn.Conv2d(1, 16, kernel_size=1, stride=2)
-        self.bn1 = nn.BatchNorm2d(16)
-        self.conv2 = nn.Conv2d(16, 32, kernel_size=1, stride=2)
-        self.bn2 = nn.BatchNorm2d(32)
-        self.conv3 = nn.Conv2d(32, 32, kernel_size=1, stride=2)
+        self.conv1 = nn.Conv2d(1, 8, kernel_size=1, stride=2)
+        self.bn1 = nn.BatchNorm2d(8)
+        self.conv2 = nn.Conv2d(8, 16, kernel_size=1, stride=2)
+        self.bn2 = nn.BatchNorm2d(16)
+        self.conv3 = nn.Conv2d(16, 32, kernel_size=1, stride=2)
         self.bn3 = nn.BatchNorm2d(32)
 
         # Number of Linear input connections depends on output of conv2d layers
@@ -190,7 +202,7 @@ class DQN_network(nn.Module):
 
 def save(sim):
     save_path = (
-        sim.sim_folder + f"DQN_.chkpt"
+        sim.sim_folder_results+'/' + f"DQN.chkpt"
     )
     torch.save(
         dict(model=sim.target_net),
@@ -199,8 +211,10 @@ def save(sim):
     print(f"DQN saved to {save_path}")
 
 def load(sim):
-    return torch.load(sim.sim_folder + f"DQN_.chkpt")
+    return torch.load(sim.sim_folder_results+'/' f"DQN.chkpt")
 
+def load_exists(sim):
+    return os.path.isfile(sim.sim_folder_results+'/' f"DQN.chkpt")
 
 def optimize_model(sim):
     if len(sim.memory) < sim.BATCH_SIZE:
