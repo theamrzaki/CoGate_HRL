@@ -11,7 +11,7 @@ from entities.type import SystemModel
     1- get transmitters_within_interferance_range
     2- get prob. of droping --> add new param for dropping as simple as this
 """
-def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_action_multi=False,no_offloading=True):
+def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_action_multi=False,no_offloading=False):
     for u in users:
         if u.worker_associated != -1:
             users_within_interferance , workers_within_interferance = congestion_packet_success.congestion(u,users,workers,sim)
@@ -63,8 +63,11 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_
                     exceed_deadline = exceed_deadline
                     #is dropped or not ?
                 )
-        else:
-            if no_offloading:
+
+
+
+def users_send_data_no_offloading(users:list[user],workers:list[worker],log:logger):
+        for u in users:
                 u.add_delay(0)
                 log.sending_data_per_user_per_second(
                         user=u,
@@ -122,7 +125,7 @@ def workers_send_data(workers:list[worker],selected_workers:dict,sim):
 """
 
 
-def workers_send_data(users:list[user],workers:list[worker],selected_workers:dict,sim):
+def workers_send_data(users:list[user],workers:list[worker],selected_workers:dict,sim,no_offloading=False):
     #surrounding workers to users
     #TODO need to be somewhere else 
     #reset before reassiging
@@ -133,6 +136,27 @@ def workers_send_data(users:list[user],workers:list[worker],selected_workers:dic
     for u in users:#to get all users (even those not invloved in optimization)
         if u.worker_associated != -1:
             worker_sink = workers[u.worker_associated]
+            for surrounding_worker in workers:
+                if delays.dist_between_2_devices(u,surrounding_worker) <= sim.comm_range_moving and\
+                    worker_sink != surrounding_worker and\
+                    surrounding_worker not in worker_sink.worker_second_offloading_list:
+                        worker_sink.worker_second_offloading_list.append(surrounding_worker)
+            u.worker_sink_surrounding_workers_count.append(len(worker_sink.worker_second_offloading_list) + 1)
+
+
+
+
+def workers_send_data_no_offloading(users:list[user],workers:list[worker],selected_workers:dict,sim,no_offloading=False):
+    #surrounding workers to users
+    #TODO need to be somewhere else 
+    #reset before reassiging
+    for w in workers:
+        w.worker_second_offloading_list = []
+
+    #for u in selected_workers.keys():#TODO needs to be all users
+    for u in users:#to get all users (even those not invloved in optimization)
+        if u.worker_associated_no_offloading != -1:
+            worker_sink = workers[u.worker_associated_no_offloading]
             for surrounding_worker in workers:
                 if delays.dist_between_2_devices(u,surrounding_worker) <= sim.comm_range_moving and\
                     worker_sink != surrounding_worker and\

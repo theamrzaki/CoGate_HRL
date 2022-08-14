@@ -9,8 +9,8 @@ from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
 
 from src.decisions import Delay_Perception_heuristic,Delay_Perception_multi_tier_heuristic
-from src.migration import run_migration_if_needed,log_adjacent_workers,log_redundancy_with_perception_intensity,log_redundancy_with_perception_intensity_multi_tier
-from src.sender import users_send_data,workers_send_data
+from src.migration import run_migration_if_needed,run_migration_if_needed_no_offloading,log_adjacent_workers,log_redundancy_with_perception_intensity,log_redundancy_with_perception_intensity_multi_tier
+from src.sender import users_send_data,users_send_data_no_offloading,workers_send_data,workers_send_data_no_offloading
 
 
 #region state and reward
@@ -40,19 +40,26 @@ def get_state_image(users,workers):
     #for normalization --> https://stackoverflow.com/a/44257532
     image = []
     for u in users:
-        w = workers[u.worker_associated]
-        workers_2nd_list = sum([len(ww.vehicle_list) for ww in w.worker_second_offloading_list])
-        pi_onetier = len(w.vehicle_list)
-        pi_multitier = workers_2nd_list+ len(w.vehicle_list)
-        adjacent_workers = u.adjacent_workers_perception_intensity[-1]
         if u.worker_associated != -1:
+            w = workers[u.worker_associated]
+        if u.worker_associated_no_offloading != -1:
+            w = workers[u.worker_associated_no_offloading]
+        if u.worker_associated != -1 or u.worker_associated_no_offloading != -1:
+            workers_2nd_list = sum([len(ww.vehicle_list) for ww in w.worker_second_offloading_list])
+            pi_onetier = len(w.vehicle_list)
+            pi_multitier = workers_2nd_list+ len(w.vehicle_list)
+            adjacent_workers = u.adjacent_workers_perception_intensity[-1]
             dist_worker_associated_to_ego = delays.dist_between_2_devices(u,w)
             dist_avg_2nd_worker_list_associated_to_ego = [delays.dist_between_2_devices(u,ww) for ww in w.worker_second_offloading_list]
             dist_avg_2nd_worker_list_associated_to_ego = sorters.get_avg(dist_avg_2nd_worker_list_associated_to_ego)
+            w_cpu = w.cpuFreq
         else:
+            pi_onetier = 0
+            pi_multitier = 0
+            adjacent_workers = 0
             dist_worker_associated_to_ego = 0
             dist_avg_2nd_worker_list_associated_to_ego = 0
-        w_cpu = w.cpuFreq
+            w_cpu = 0        
         image.append((w_cpu,pi_onetier,pi_multitier,adjacent_workers,dist_worker_associated_to_ego,dist_avg_2nd_worker_list_associated_to_ego))
     image = np.array(image)
     image = normalize(image, axis=0, norm='max')  
@@ -94,13 +101,13 @@ def env_step(action,sim):
         sim.log.add_no_offloading()
 
         #run migration if needed
-        run_migration_if_needed(sim.users,sim.workers,selected_workers,sim.log,no_offloading=True)
+        run_migration_if_needed_no_offloading(sim.users,sim.workers,selected_workers,sim.log)
 
         #to identify the 2nd offloading list
-        workers_send_data(sim.users,sim.workers,selected_workers,sim)
+        workers_send_data_no_offloading(sim.users,sim.workers,selected_workers,sim)
 
         #vehicle sends new batch of data (emiiter and reciever)
-        users_send_data(sim.users,sim.workers,sim.log,sim,no_offloading=True)
+        users_send_data_no_offloading(sim.users,sim.workers,sim.log)
 
         log_redundancy_with_perception_intensity(sim.users,sim.workers,sim,no_offloading=True)
     if action[0][0].item() == 1:#one-tier

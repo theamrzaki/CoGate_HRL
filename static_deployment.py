@@ -15,8 +15,8 @@ vel_thr = 5.0
 moving_workers = True
 batch = "[A_1]"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC
-System_Model = SystemModel.ONE_LEVEL_OFFLOADING
+Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC
+System_Model = SystemModel.HYBRID_DQN
 DQN_Train = False
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 

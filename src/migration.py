@@ -34,6 +34,7 @@ def run_first_step_offloading(users:list[user],workers:list[worker],selected_wor
 
 def run_migration_if_needed(users:list[user],workers:list[worker],selected_workers:dict,log:logger,no_offloading=False):
     for u in selected_workers.keys():
+        u.worker_associated_no_offloading = -1 #reset the worker assocaition when offloading
         if selected_workers[u] != -1:
             # first offloading 
             if u.worker_associated == -1:
@@ -68,7 +69,7 @@ def run_migration_if_needed(users:list[user],workers:list[worker],selected_worke
                     workers[u.worker_associated].remove_vehicle(u)
                 except:
                     pass
-                u.worker_associated = -1
+                u.worker_associated = selected_workers[u]
 
                 u.add_worker_not_found()
                 log.worker_not_found(u)
@@ -84,6 +85,17 @@ def run_migration_if_needed(users:list[user],workers:list[worker],selected_worke
                 u.worker_associated = -1
                 log.worker_not_found(u)
 
+def run_migration_if_needed_no_offloading(users:list[user],workers:list[worker],selected_workers:dict,log:logger):
+    for u in users:
+        if u.worker_associated != -1:
+            workers[u.worker_associated].remove_vehicle(u)
+
+        u.worker_associated = -1 #reset worker association when no offloading
+        u.add_worker_not_found()
+        log.worker_not_found(u)
+        if u in selected_workers.keys():
+            u.worker_associated_no_offloading = selected_workers[u]
+            
 
 
 def log_adjacent_workers(users:list[user],workers:list[worker],sim):
