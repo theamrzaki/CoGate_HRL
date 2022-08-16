@@ -137,12 +137,34 @@ def workers_send_data(users:list[user],workers:list[worker],selected_workers:dic
         if u.worker_associated != -1:
             worker_sink = workers[u.worker_associated]
             for surrounding_worker in workers:
-                if delays.dist_between_2_devices(u,surrounding_worker) <= sim.comm_range_moving and\
+                if delays.dist_between_2_devices(worker_sink,surrounding_worker) <= sim.comm_range_moving and\
                     worker_sink != surrounding_worker and\
                     surrounding_worker not in worker_sink.worker_second_offloading_list:
                         worker_sink.worker_second_offloading_list.append(surrounding_worker)
             u.worker_sink_surrounding_workers_count.append(len(worker_sink.worker_second_offloading_list) + 1)
 
+def workers_send_data_optimized(users:list[user],workers:list[worker],selected_workers:dict,workers_near_workers:list,sim,no_offloading=False):
+    #surrounding workers to users
+    #TODO need to be somewhere else 
+    #reset before reassiging
+    for w in workers:
+        w.worker_second_offloading_list = []
+
+    #for u in selected_workers.keys():#TODO needs to be all users
+    for u in users:#to get all users (even those not invloved in optimization)
+        if u.worker_associated != -1:
+            worker_sink = workers[u.worker_associated]
+            #temp_surrouding = []
+            #for surrounding_worker in workers:
+            #    if delays.dist_between_2_devices(worker_sink,surrounding_worker) <= sim.comm_range_moving and\
+            #        worker_sink != surrounding_worker and\
+            #        surrounding_worker not in temp_surrouding:
+            #            temp_surrouding.append(surrounding_worker)
+
+            for item in workers_near_workers[u.worker_associated]:
+                w = workers[item]
+                worker_sink.worker_second_offloading_list.append(w)
+            u.worker_sink_surrounding_workers_count.append(len(worker_sink.worker_second_offloading_list) + 1)
 
 
 
@@ -158,7 +180,7 @@ def workers_send_data_no_offloading(users:list[user],workers:list[worker],select
         if u.worker_associated_no_offloading != -1:
             worker_sink = workers[u.worker_associated_no_offloading]
             for surrounding_worker in workers:
-                if delays.dist_between_2_devices(u,surrounding_worker) <= sim.comm_range_moving and\
+                if delays.dist_between_2_devices(worker_sink,surrounding_worker) <= sim.comm_range_moving and\
                     worker_sink != surrounding_worker and\
                     surrounding_worker not in worker_sink.worker_second_offloading_list:
                         worker_sink.worker_second_offloading_list.append(surrounding_worker)

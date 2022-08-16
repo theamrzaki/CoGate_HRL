@@ -92,10 +92,10 @@ def cars_within_sensor(users:list[user]):
     #first get all triangle ranges
     for u in users:
         p_orign  = [u.x,u.y]
-        #----hyp=200----angle=30degrees
-        p_middle  = [p_orign[0] , p_orign[1] + 200]
-        p_left    = [p_orign[0] -115.47 , p_orign[1] + 200]
-        p_right   = [p_orign[0] +115.47 , p_orign[1] + 200]
+        #----hyp=35----angle=45degrees
+        p_middle  = [p_orign[0] , p_orign[1] + 35]
+        p_left    = [p_orign[0] -35 , p_orign[1] + 35]
+        p_right   = [p_orign[0] +35 , p_orign[1] + 35]
         u.triangular_sensor_range =  Polygon([p_orign , p_left , p_right])
         
         #lenght=4m , width=1.7
