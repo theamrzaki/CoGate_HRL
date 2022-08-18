@@ -40,7 +40,13 @@ exceed_deadline_coop_list_heuristic = []
 worker_not_found_coop_list_heuristic = []
 cooperation_coop_list_heuristic = []
 execution_times_coop_list_heuristic = []
-
+avg_unique_cars_sensed_by_offloading_list_heuristic = []
+new_unique_sensed_cars_new_to_ego_list_heuristic = []
+zero_sensed_cars_new_to_ego_list_heuristic = []
+one_plus_sensed_cars_new_to_ego_list_heuristic = []
+adjacent_workers_list_heuristic = []
+avg_unique_cars_sensed_by_ego_list_heuristic = []
+theoretical_perception_intensity_list_heuristic = []
 
 migs_1obj_list = []
 delays_1obj_list = []
@@ -121,8 +127,8 @@ for w in num_moving_workers:
         if True : 
             keys.append(key)
     df_filtered = df.loc[df["batch "].isin(keys)]
-
-    df_coop = df_filtered.loc[df_filtered["solve_method "]=="(ONE_LEVEL_OFFLOADING)(DELAY_PERCEPTION_HEURISTIC)()"]
+    
+    df_coop = df_filtered.loc[df_filtered["solve_method "]=="(ONE_LEVEL_OFFLOADING)(DELAY_PERCEPTION)(perception_first)"]
     migs_coop_list.append(confidence_level(df_coop["avg_migrations "]).mean())
     delays_coop_list.append(confidence_level(df_coop["avg_delay "]).mean())
     exceed_deadline_coop_list.append(confidence_level(100-df_coop["avg_exceed_deadline "]).mean())
@@ -138,14 +144,21 @@ for w in num_moving_workers:
     one_plus_sensed_cars_new_to_ego_list.append(confidence_level(df_coop["counter_aggregated(1+) "]).mean())
     df_coop = None #just to be sure that it is not used in the next sections
 
-    #df_coop_heuristic = df_filtered.loc[df_filtered["solve_method "]=="(DELAY_PERCEPTION_HEURISTIC)()"]
-    #migs_coop_list_heuristic.append(confidence_level(df_coop_heuristic["avg_migrations "]).mean())
-    #delays_coop_list_heuristic.append(confidence_level(df_coop_heuristic["avg_delay "]).mean())
-    #exceed_deadline_coop_list_heuristic.append(confidence_level(100-df_coop_heuristic["avg_exceed_deadline "]).mean())
-    #worker_not_found_coop_list_heuristic.append(confidence_level(100-df_coop_heuristic["worker_not_found "]).mean())
-    #cooperation_coop_list_heuristic.append(confidence_level(df_coop_heuristic["avg_cooperation "]).mean())
-    #execution_times_coop_list_heuristic.append(confidence_level(df_coop_heuristic["execution_times"]).mean())
-    #df_coop_heuristic = None #just to be sure that it is not used in the next sections
+    df_coop_heuristic = df_filtered.loc[df_filtered["solve_method "]=="(ONE_LEVEL_OFFLOADING)(DELAY_PERCEPTION_HEURISTIC)()"]
+    migs_coop_list_heuristic.append(confidence_level(df_coop_heuristic["avg_migrations "]).mean())
+    delays_coop_list_heuristic.append(confidence_level(df_coop_heuristic["avg_delay "]).mean())
+    exceed_deadline_coop_list_heuristic.append(confidence_level(100-df_coop_heuristic["avg_exceed_deadline "]).mean())
+    worker_not_found_coop_list_heuristic.append(confidence_level(100-df_coop_heuristic["worker_not_found "]).mean())
+    cooperation_coop_list_heuristic.append(confidence_level(df_coop_heuristic["avg_cooperation "]).mean())
+    execution_times_coop_list_heuristic.append(confidence_level(df_coop_heuristic["execution_times"]).mean())
+    adjacent_workers_list_heuristic.append(confidence_level(df_coop_heuristic["adjacent_workers "]).mean())
+    theoretical_perception_intensity_list_heuristic.append(confidence_level(df_coop_heuristic["adjacent_workers_pi (theoratical max pi) "]).mean())
+    avg_unique_cars_sensed_by_offloading_list_heuristic.append(confidence_level(df_coop_heuristic["avg_unique_cars_sensed (without ego) "]).mean())
+    avg_unique_cars_sensed_by_ego_list_heuristic.append(confidence_level(df_coop_heuristic["avg_unique_cars_sensed_by_ego "]).mean()) #same for all methods
+    new_unique_sensed_cars_new_to_ego_list_heuristic.append(confidence_level(df_coop_heuristic["new_unique_sensed_cars_new_to_ego "]).mean())
+    zero_sensed_cars_new_to_ego_list_heuristic.append(confidence_level(df_coop_heuristic["counter_aggregated(0) "]).mean())
+    one_plus_sensed_cars_new_to_ego_list_heuristic.append(confidence_level(df_coop_heuristic["counter_aggregated(1+) "]).mean())
+    df_coop_heuristic = None #just to be sure that it is not used in the next sections
 
     df_multitier = df_filtered.loc[df_filtered["solve_method "]=="(MULTI_LEVEL_OFFLOADING)(DELAY_PERCEPTION_MULTI_TIER_NEW_OPTIMIZATION)()"]
     migs_multitier_list.append(confidence_level(df_multitier["avg_migrations "]).mean())
@@ -186,7 +199,8 @@ ax[0,0].set_ylabel('Service Capacity (%)')
 ax[0,0].set_xlabel('Workers')
 ax[0,0].set_xticks(num_moving_workers)
 #--0loc---#
-ax[0,0].plot(num_moving_workers,worker_not_found_coop_list,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
+ax[0,0].plot(num_moving_workers,worker_not_found_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
+ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_heuristic,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
 ax[0,0].plot(num_moving_workers,worker_not_found_multitier_list,marker='o',color="tab:purple",label="CoPTO-M-multitier")
 ax[0,0].plot(num_moving_workers,worker_not_found_multitier_list_heuristic,marker='o',linestyle='dashed',color="tab:purple",label="CoPTO-M-multitier-heu")
 #--1obj---#
@@ -202,7 +216,8 @@ ax[0,1].set_ylabel('Avg Delay (ms)')
 ax[0,1].set_xlabel('Workers')
 ax[0,1].set_xticks(num_moving_workers)
 #--0loc---#
-ax[0,1].plot(num_moving_workers,delays_coop_list,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
+ax[0,1].plot(num_moving_workers,delays_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
+ax[0,1].plot(num_moving_workers,delays_coop_list_heuristic,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
 ax[0,1].plot(num_moving_workers,delays_multitier_list,marker='o',color="tab:purple",label="CoPTO-M-multitier")
 ax[0,1].plot(num_moving_workers,delays_multitier_list_heuristic,linestyle='--',marker='o',color="tab:purple",label="CoPTO-M-multitier-heu")
 #--1obj---#
@@ -218,7 +233,8 @@ ax[1,0].set_ylabel('Satisfaction Ratio (%)')
 ax[1,0].set_xlabel('Workers')
 ax[1,0].set_xticks(num_moving_workers)
 #--0loc---#
-ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
+ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
+ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_heuristic,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
 ax[1,0].plot(num_moving_workers,exceed_deadline_multitier_list,marker='o',color="tab:purple",label="CoPTO-M-multitier")
 ax[1,0].plot(num_moving_workers,exceed_deadline_multitier_list_heuristic,linestyle='--',marker='o',color="tab:purple",label="CoPTO-M-multitier-heu")
 #--1obj---#
@@ -235,7 +251,8 @@ ax[1,1].set_ylabel('Average perception intensity')
 ax[1,1].set_xlabel('Workers')
 ax[1,1].set_xticks(num_moving_workers)
 #--0loc---#
-ax[1,1].plot(num_moving_workers,cooperation_coop_list,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
+ax[1,1].plot(num_moving_workers,cooperation_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
+ax[1,1].plot(num_moving_workers,cooperation_coop_list_heuristic,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
 ax[1,1].plot(num_moving_workers,cooperation_multitier_list,marker='o',color="tab:purple",label="CoPTO-M-multitier")
 ax[1,1].plot(num_moving_workers,cooperation_multitier_list_heuristic,linestyle='--',marker='o',color="tab:purple",label="CoPTO-M-multitier-heu")
 #--1obj---#
@@ -271,8 +288,9 @@ ax[0].set_ylabel('unique cars')
 ax[0].set_xlabel('Workers')
 ax[0].set_xticks(num_moving_workers)
 #--loc---#
-ax[0].plot(num_moving_workers,avg_unique_cars_sensed_by_ego_list,marker='o',color="tab:green",label="Ego")
-ax[0].plot(num_moving_workers,avg_unique_cars_sensed_by_offloading_list,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
+#ax[0].plot(num_moving_workers,avg_unique_cars_sensed_by_ego_list,marker='o',color="tab:green",label="Ego")
+ax[0].plot(num_moving_workers,avg_unique_cars_sensed_by_offloading_list,marker='o',color="tab:blue",label="CoPTO-M")
+ax[0].plot(num_moving_workers,avg_unique_cars_sensed_by_offloading_list_heuristic,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
 ax[0].plot(num_moving_workers,avg_unique_cars_sensed_by_offloading_multitier_list,marker='o',color="tab:purple",label="CoPTO-M-multitier")
 ax[0].plot(num_moving_workers,avg_unique_cars_sensed_by_offloading_multitier_list_heuristic,linestyle="dashed",marker='o',color="tab:purple",label="CoPTO-M-multitier-heu")
 ax[0].grid(True)
@@ -287,7 +305,8 @@ ax[1].set_ylabel('New cars')
 ax[1].set_xlabel('Workers')
 ax[1].set_xticks(num_moving_workers)
 #--loc---#
-ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
+ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list,marker='o',color="tab:blue",label="CoPTO-M")
+ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list_heuristic,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
 ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_multitier_list,marker='o',color="tab:purple",label="CoPTO-M-multitier")
 ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_multitier_list_heuristic,marker='o',linestyle="dashed",color="tab:purple",label="CoPTO-M-multitier-heu")
 ax[1].grid(True)
@@ -322,7 +341,8 @@ ax[0].set_ylabel('percentage of offloading messages (%)')
 ax[0].set_xlabel('Workers')
 ax[0].set_xticks(num_moving_workers)
 #--loc---#
-ax[0].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
+ax[0].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list,marker='o',color="tab:blue",label="CoPTO-M")
+ax[0].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_heuristic,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
 ax[0].plot(num_moving_workers,zero_sensed_cars_new_to_ego_multitier_list,marker='o',color="tab:purple",label="CoPTO-M-multitier")
 ax[0].plot(num_moving_workers,zero_sensed_cars_new_to_ego_multitier_list_heuristic,marker='o',linestyle="dashed",color="tab:purple",label="CoPTO-M-multitier-heu")
 ax[0].grid(True)
@@ -337,7 +357,8 @@ ax[1].set_ylabel('percentage of offloading messages (%)')
 ax[1].set_xlabel('Workers')
 ax[1].set_xticks(num_moving_workers)
 #--loc---#
-ax[1].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
+ax[1].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list,marker='o',color="tab:blue",label="CoPTO-M")
+ax[1].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_heuristic,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
 ax[1].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_multitier_list,marker='o',color="tab:purple",label="CoPTO-M-multitier")
 ax[1].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_multitier_list_heuristic,marker='o',linestyle="dashed",color="tab:purple",label="CoPTO-M-multitier-heu")
 ax[1].grid(True)
@@ -424,7 +445,8 @@ ax[0,0].set_ylabel('(sec)')
 ax[0,0].set_xlabel('Workers')
 ax[0,0].set_xticks(num_moving_workers)
 #--0loc---#
-ax[0,0].plot(num_moving_workers,execution_times_coop_list,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
+ax[0,0].plot(num_moving_workers,execution_times_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
+ax[0,0].plot(num_moving_workers,execution_times_coop_list_heuristic,marker='o',linestyle='--',color="tab:blue",label="CoPTO-M-heu")
 ax[0,0].plot(num_moving_workers,execution_times_multitier_list,marker='o',color="tab:purple",label="CoPTO-M-multitier")
 ax[0,0].plot(num_moving_workers,execution_times_multitier_list_heuristic,linestyle='--',marker='o',color="tab:purple",label="CoPTO-M-multitier-heu")
 #--1obj---#
