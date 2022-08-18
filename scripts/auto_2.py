@@ -9,7 +9,7 @@ args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
 users = 90
 Moving_Workers = [170]
-Solve_Method_List = ["DELAY_PERCEPTION_HEURISTIC","DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC"]
+Solve_Method_List = ["DELAY_PERCEPTION_HEURISTIC","DELAY_PERCEPTION_MULTI_TIER_NEW_OPTIMIZATION","DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC"]
 priorities_List  = ["perception_first"]
 
 batch_size = 1
@@ -53,7 +53,7 @@ for w in tqdm(Moving_Workers):
                                                   + "/" + "[[]A_"+str(i)+"[]]"\
                                                   + "/" + folder_name)
             
-            elif solve_method == "DELAY_PERCEPTION_MULTI_TIER" or solve_method == "DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC":
+            elif solve_method == "DELAY_PERCEPTION_MULTI_TIER_NEW_OPTIMIZATION" or solve_method == "DELAY_PERCEPTION_MULTI_TIER" or solve_method == "DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC":
                 commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"MULTI_LEVEL_OFFLOADING",priorities_List[0],i)      
                 print(folder_name)
                 process = subprocess.run(commadnd_str, shell=True)

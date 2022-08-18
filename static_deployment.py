@@ -22,7 +22,7 @@ priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -32,7 +32,7 @@ if arguments:
     parser.add_argument('--Solve_Method',default="DELAY_PERCEPTION", help='Solving method either (Delay_Perception or DELAY_ONLY)', required=True)
     parser.add_argument('--System_Model',default="ONE_LEVEL_OFFLOADING", help='System Model Chosen either (ONE_LEVEL_OFFLOADING or MULTI_LEVEL_OFFLOADING)', required=True)
     parser.add_argument('--priorities',default="perception_first", help='Priority of solving the Delay_Perception either ([2,1] or [1,2])', required=True)
-    parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
+    #parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
 
     args = vars(parser.parse_args())
     
@@ -75,10 +75,11 @@ if arguments:
         priorities = [1,2]
 
 
-    if str(args["DQN_Train"]) == "True":
-        DQN_Train = True
-    elif  str(args["DQN_Train"]) == "False":
-        DQN_Train = False
+    #if str(args["DQN_Train"]) == "True":
+    #    DQN_Train = True
+    #elif  str(args["DQN_Train"]) == "False":
+    #    DQN_Train = False
+    DQN_Train = False
 #endregion
 
 
