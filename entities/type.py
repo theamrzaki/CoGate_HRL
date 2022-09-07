@@ -5,8 +5,8 @@ class type(Enum):
     user = 2
 
 class Worker_Type(Enum):
-    static = 1
-    Moving = 2
+    static = 0
+    Moving = 1
 
 
 """
@@ -50,3 +50,4 @@ class Constraints(Enum):
     range = 0
     dir_vel = 1
     deadline = 2
+    LTE_Limit = 3

@@ -21,8 +21,10 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_
             trans_delay = delays.transmission_delay(u,w)
             cpu_delay = delays.computation_delay(u,w)
             total_data_delay = 0
-            for message in range(u.service.freq):
-                total_data_delay += prop_delay + trans_delay+ cpu_delay
+            total_data_delay += prop_delay + trans_delay+ cpu_delay
+            freq_message_sending = int(1000/total_data_delay)
+            for message in range(freq_message_sending):
+                
             
                 
                 total_users_at_worker = len(w.vehicle_list)
@@ -34,7 +36,7 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_
                     workers_within_interferance += congestion_packet_success.congestion_second_offloading(u,w.worker_second_offloading_list,sim)
 
 
-                freq_message_sending = int(1000/total_data_delay)
+                
 
                 packet_success_prob = congestion_packet_success.packet_success_prob(
                                         users_within_interferance, u.service.message_size,
@@ -51,7 +53,7 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_
                     exceed_deadline = True
                     u.add_exceed_deadline()
 
-                log.sending_data_per_user_per_second(
+                log.sending_data_per_user_per_second(#per message
                     user=u,
                     workers=workers,
                     selected_worker=u.worker_associated,

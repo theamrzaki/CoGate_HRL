@@ -39,6 +39,25 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                                 + ((1-x[i,j]) *2*u.perception_required)
                                                 >= u.perception_required)
 
+
+    #--------U(LTE) limit--------------------#
+    T = 1000#ms
+    if Constraints.LTE_Limit in sim.constraints:
+        sum_of_tasks_size_in_the_system_per_sec = 0
+        for i,u in enumerate(users_out_of_range):
+            for j,w in enumerate(workers):
+                worker_type = 0
+                if w.Worker_Type == Worker_Type.static:
+                    worker_type = 1
+                else:
+                    worker_type =0
+
+                #number_of_tasks_per_user = (T / (total_delay[i,j]))
+                sum_of_tasks_size_in_the_system_per_sec += x[i,j] * worker_type * u.service.message_size*(T / (total_delay[i,j]))
+
+        assignmnet_model.add_constraint((sum_of_tasks_size_in_the_system_per_sec)
+                                            <= 10*1024*1024*8) #24Mb/sec
+
     #--------direction constraint--------------#
     #if Constraints.dir_vel in sim.constraints:
     #    for i,u in enumerate(users_out_of_range):
@@ -110,6 +129,28 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
         for j in range(workers_shape):
             result[i][j] = x[(i,j)].solution_value
     
+    if Constraints.LTE_Limit in sim.constraints:
+        sum_of_tasks_size_in_the_system_per_sec = 0
+        for i,u in enumerate(users_out_of_range):
+            for j,w in enumerate(workers):
+                worker_type = 0
+                if w.Worker_Type == Worker_Type.static:
+                    worker_type = 1
+                else:
+                    worker_type =0
+
+                number_of_tasks_per_user = (T / (total_delay[i,j]))
+                current_sum = x[i,j].solution_value * u.service.message_size*(T / (total_delay[i,j]))
+                sum_of_tasks_size_in_the_system_per_sec += current_sum
+                if current_sum!= 0:
+                    if w.Worker_Type == Worker_Type.static:
+                        a = 1
+                    else:
+                        a = 0
+        a=1
+
+
+
     for i in range(users_shape):
         try:
             selected_workers[i] = np.where(result[i]==1)[0][0]
@@ -122,26 +163,26 @@ def diff_delay(users:list[user],workers:list[worker]):
     total_delay = [ [0.0]*len(workers) for i in users]
 
     for i,u in enumerate(users):
-        #------------current step------------------#
-        current_worker = workers[u.worker_associated]
-        dist = delays.dist_between_2_devices(u,current_worker)
-        prop_delay = delays.propagation_delay(dist)
-        trans_delay = delays.transmission_delay(u,current_worker)
-        cpu_delay = delays.computation_delay(u,current_worker)
-        current_delay = prop_delay + trans_delay+ cpu_delay
+        ##------------current step------------------#
+        #current_worker = workers[u.worker_associated]
+        #dist = delays.dist_between_2_devices(u,current_worker)
+        #prop_delay = delays.propagation_delay(dist)
+        #trans_delay = delays.transmission_delay(u,current_worker)
+        #cpu_delay = delays.computation_delay(u,current_worker)
+        #current_delay = prop_delay + trans_delay+ cpu_delay
 
         for j,w in enumerate(workers):
             next_delay = 0
             
             #------------next step-------------#
             dist = delays.dist_between_2_devices(u,w)
-            prop_delay = delays.propagation_delay(dist)
+            #prop_delay = delays.propagation_delay(dist)
             trans_delay = delays.transmission_delay(u,w)
             cpu_delay = delays.computation_delay(u,w)
-            next_delay = prop_delay + trans_delay+ cpu_delay
+            next_delay = trans_delay+ cpu_delay
             
             #--------total delay---------------#
-            total_delay[i][j] = current_delay - next_delay
+            total_delay[i][j] = next_delay
     
     return np.array(total_delay)
 

@@ -19,7 +19,7 @@ from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
 from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_new_optimization,Delay_Perception_multi_tier_heuristic,Perception_only,DQN
-from src.migration import run_first_step_offloading,run_migration_if_needed,log_adjacent_workers,log_redundancy_with_perception_intensity,log_redundancy_with_perception_intensity_multi_tier
+from src.migration import run_first_step_offloading,run_migration_if_needed,log_adjacent_workers,log_redundancy_with_perception_intensity,log_redundancy_with_perception_intensity_multi_tier,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data,workers_send_data,users_send_data_third_step,workers_send_data_optimized
 from assets.helpers import random_folders
@@ -27,7 +27,7 @@ from assets    import services,static_evenly_distributed
 
 class simulation:
     def __init__(self,trajectories,moving_workers,num_users,num_moving_workers,
-                cpuFreq_limit,upBW_limit,perception_limit,
+                cpuFreq_static_limit,cpuFreq_moving_limit,upBW_limit,perception_limit,
                 minutes,
                 comm_range_static,comm_range_moving,interferance_range,
                 vel_thr,
@@ -65,15 +65,15 @@ class simulation:
         self._paths_create()
 
         #TODO  case of heursitic
-        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_HEURISTIC:
-            rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        else: #for (DelayOnly)
-            rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
-        #rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
+        #if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
+        #    rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+        #else: #for (DelayOnly)
+        #    rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+        rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
-                                                    cpuFreq_limit,upBW_limit,perception_limit,
+                                                    cpuFreq_static_limit,cpuFreq_moving_limit,upBW_limit,perception_limit,
                                                     minutes,
                                                     rands)
 
@@ -121,7 +121,7 @@ class simulation:
 
     def _initalize_users_workers(self,trajectories,moving_workers,num_users,num_moving_workers,
                                     comm_range_static,comm_range_moving,
-                                    cpuFreq_limit,upBW_limit,perception_limit,
+                                    cpuFreq_static_limit,cpuFreq_moving_limit,upBW_limit,perception_limit,
                                     minutes,
                                     rands):
         trajectories = [join(trajectories, f) for f in listdir(trajectories) if isfile(join(trajectories, f))]
@@ -135,7 +135,7 @@ class simulation:
             if u_id < num_users:
                 u = user(id=u_id, upBW=upBW_limit[rands[i]%len(upBW_limit)], downBW=15, minutes=minutes,
                          perception_required=perception_limit[rands[i]%len(perception_limit)])
-                u.set_service(services.Image)
+                u.set_service(services.PointCloud)
                 if self.DQN_Train:#when file is too short for training
                     while True:
                         try:
@@ -151,7 +151,7 @@ class simulation:
 
             if moving_workers:
                 if w_id < num_moving_workers:
-                    w = worker(id=w_id,cpuFreq=cpuFreq_limit[rands[i]%len(cpuFreq_limit)] ,ram=64,upBw=150,downBw=150,comm_range = comm_range_moving,Worker_Type_=Worker_Type.Moving)
+                    w = worker(id=w_id,cpuFreq=cpuFreq_moving_limit[rands[i]%len(cpuFreq_moving_limit)] ,ram=64,upBw=150,downBw=150,comm_range = comm_range_moving,Worker_Type_=Worker_Type.Moving)
                     
                     if self.DQN_Train:#when file is too short for training
                         while True:
@@ -171,7 +171,7 @@ class simulation:
                 break
             
 
-        workers.extend(static_evenly_distributed.add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE = comm_range_static,cpuFreq_limit=cpuFreq_limit,rands=rands))
+        workers.extend(static_evenly_distributed.add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE = comm_range_static,cpuFreq_limit=cpuFreq_static_limit,rands=rands))
 
         return users,workers
 
@@ -235,6 +235,7 @@ class simulation:
 
             log_adjacent_workers(self.users,self.workers,self)
             log_redundancy_with_perception_intensity(self.users,self.workers,self)
+            log_used_workers(self.users,self.workers,self)
             self.log.simulation_state(DQN.get_state(self.users,self.workers),DQN.get_reward(self.users))
 
     def _multi_level_offloading(self):

@@ -176,4 +176,3 @@ class user(vehicle):
     def get_packet_success_prob(self):
         return sorters.get_avg(self.packet_success_prob_list)
     #endregion
-    

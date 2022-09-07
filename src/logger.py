@@ -30,6 +30,13 @@ class logger():
         self.no_offloading_counter = 0
         self.one_tier_counter = 0
         self.multi_tier_counter = 0
+        self.worker_used_counter = 0
+        self.static_worker_counter = 0
+        self.moving_worker_counter = 0
+
+
+
+
 
     #region sending_data
     def sending_data_per_user_per_second(self,user:user,workers:list[worker],selected_worker:int,
@@ -160,6 +167,26 @@ class logger():
     def get_multi_tier_percentage(self):
         return self.multi_tier_counter/(self.sim.minutes*60)
     #endregion
+
+
+    #region worker types
+    def add_worker_used(self):
+        self.worker_used_counter += 1
+
+    def add_static_worker(self):
+        self.static_worker_counter += 1
+    
+    def add_moving_worker(self):
+        self.moving_worker_counter += 1
+
+    def get_static_worker_percentage(self):
+        return self.static_worker_counter/(self.worker_used_counter)
+
+    def get_moving_worker_percentage(self):
+        return self.moving_worker_counter/(self.worker_used_counter)
+    #endregion
+
+
 
 
     def out(self):
@@ -405,7 +432,7 @@ class logger():
 
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,avg_unique_cars_sensed (without ego)"+" ,avg_unique_cars_sensed_by_ego"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+" ,no_offloading(%)"+" ,one_tier(%)"+" ,multi_tier(%)"+" ,transmitters_within_interferance_range"+" ,packet_success_prob"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,avg_unique_cars_sensed (without ego)"+" ,avg_unique_cars_sensed_by_ego"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+" ,no_offloading(%)"+" ,one_tier(%)"+" ,multi_tier(%)"+" ,transmitters_within_interferance_range"+" ,packet_success_prob"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
             zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)
@@ -415,6 +442,8 @@ class logger():
                         str(len(self.sim.users)) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.Moving]) ) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.static]) ) +","+ 
+                        str(self.get_static_worker_percentage())  +","+
+                        str(self.get_moving_worker_percentage())  +","+
                         str(sorters.get_avg(self.total_avg_adjacent_workers))  +","+
                         str(sorters.get_avg(self.total_avg_adjacent_workers_perception_intensity))  +","+
                         str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  

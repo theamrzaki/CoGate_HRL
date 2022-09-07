@@ -1,4 +1,5 @@
 from assets import delays
+from entities.type import Worker_Type
 
 from entities.user import user
 from entities.worker import worker
@@ -112,6 +113,19 @@ def log_adjacent_workers(users:list[user],workers:list[worker],sim):
 
 
 
+
+
+
+def log_used_workers(users:list[user],workers:list[worker],sim):
+    for u in users:
+        if u.worker_associated != -1:
+            w = workers[u.worker_associated]
+            if w.Worker_Type == Worker_Type.static:
+                sim.log.add_static_worker()
+            elif w.Worker_Type == Worker_Type.Moving:
+                sim.log.add_moving_worker()
+            sim.log.add_worker_used()
+            
 
 
 def log_redundancy_with_perception_intensity(users:list[user],workers:list[worker],sim,no_offloading=False):

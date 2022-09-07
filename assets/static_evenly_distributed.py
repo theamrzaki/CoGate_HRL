@@ -14,23 +14,23 @@ from assets.helpers    import map,saver_loader
 def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limit,rands):
     #to work with the max (of 150 user with 150 worker)
     max_x,max_y = 12508.4,9909.64#map.get_max_x_max_y(users,workers)
-    """
-    points_2d = []
-    for u in users:
-        for x,y in u.x_y:
-            points_2d.append((x,y))
-
-    for w in workers:
-        if w.Worker_Type == Worker_Type.Moving:
-            for x,y in w.x_y:
-                points_2d.append((x,y))
     
-    alpha_shape = alphashape.alphashape(points_2d, 0.0005)
-    saver_loader.save(points_2d,"points_2d_sanfrancisco_"+str(len(users))+"_users")
-    saver_loader.save(alpha_shape,"alpha_shape_sanfrancisco_"+str(len(users))+"_users")
-    """
-    alpha_shape = saver_loader.load("alpha_shape_"+str(100)+"_users")
-    points_2d = saver_loader.load("points_2d_"+str(100)+"_users")
+    #points_2d = []
+    #for u in users:
+    #    for x,y in u.x_y:
+    #        points_2d.append((x,y))
+#
+    #for w in workers:
+    #    if w.Worker_Type == Worker_Type.Moving:
+    #        for x,y in w.x_y:
+    #            points_2d.append((x,y))
+    #
+    #alpha_shape = alphashape.alphashape(points_2d, 0.005)
+    #saver_loader.save(points_2d,"points_2d_sanfrancisco_"+str(len(users))+"_users")
+    #saver_loader.save(alpha_shape,"alpha_shape_sanfrancisco_"+str(len(users))+"_users")
+    #
+    alpha_shape = saver_loader.load("alpha_shape_"+str(50)+"_users")
+    points_2d = saver_loader.load("points_2d_"+str(50)+"_users")
 
     coordX = 0
     coordY= 0
