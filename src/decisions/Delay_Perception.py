@@ -41,22 +41,22 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
 
 
     #--------U(LTE) limit--------------------#
-    T = 1000#ms
-    if Constraints.LTE_Limit in sim.constraints:
-        sum_of_tasks_size_in_the_system_per_sec = 0
-        for i,u in enumerate(users_out_of_range):
-            for j,w in enumerate(workers):
-                worker_type = 0
-                if w.Worker_Type == Worker_Type.static:
-                    worker_type = 1
-                else:
-                    worker_type =0
-
-                #number_of_tasks_per_user = (T / (total_delay[i,j]))
-                sum_of_tasks_size_in_the_system_per_sec += x[i,j] * worker_type * u.service.message_size*(T / (total_delay[i,j]))
-
-        assignmnet_model.add_constraint((sum_of_tasks_size_in_the_system_per_sec)
-                                            <= 10*1024*1024*8) #24Mb/sec
+    #T = 1000#ms
+    #if Constraints.LTE_Limit in sim.constraints:
+    #    sum_of_tasks_size_in_the_system_per_sec = 0
+    #    for i,u in enumerate(users_out_of_range):
+    #        for j,w in enumerate(workers):
+    #            worker_type = 0
+    #            if w.Worker_Type == Worker_Type.static:
+    #                worker_type = 1
+    #            else:
+    #                worker_type =0
+    #
+    #            #number_of_tasks_per_user = (T / (total_delay[i,j]))
+    #            sum_of_tasks_size_in_the_system_per_sec += x[i,j] * worker_type * u.service.message_size*(T / (total_delay[i,j]))
+    #
+    #    assignmnet_model.add_constraint((sum_of_tasks_size_in_the_system_per_sec)
+    #                                        <= 10*1024*1024*8) #24Mb/sec
 
     #--------direction constraint--------------#
     #if Constraints.dir_vel in sim.constraints:

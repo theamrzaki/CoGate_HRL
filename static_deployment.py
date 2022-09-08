@@ -20,7 +20,7 @@ System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = False
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
-constraints = [Constraints.range,Constraints.deadline,Constraints.LTE_Limit]
+constraints = [Constraints.range,Constraints.deadline]
 
 arguments= False
 #region arguments

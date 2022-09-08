@@ -65,7 +65,7 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_
                     exceed_deadline = exceed_deadline
                     #is dropped or not ?
                 )
-
+                log.add_num_of_messages(freq_message_sending)
 
 
 def users_send_data_no_offloading(users:list[user],workers:list[worker],log:logger):
