@@ -360,25 +360,33 @@ class logger():
             1st- get percente of 0 & 1+ for each user & add to separate array
             2nd- get avg of all 0 & 1+ for all users
         """
+        counter_list_for_all_users_neg = []
         counter_list_for_all_users_zero = []
         counter_list_for_all_users_one_plus = []
         for c in counter_list:
             c_dict_output = {}
+            c_dict_output["-1"] = 0
             c_dict_output["0"] = 0
             c_dict_output["1+"]= 0
             c_dict = dict(c)
-            if 0 in c_dict.keys():
-                c_dict_output["0"] = c_dict[0]
+            #if 0 in c_dict.keys():
+            #    c_dict_output["0"] = c_dict[0]
             
             for k,v in c_dict.items():
-                if k!=0:
+                if k!=0 and k!=-1:
                     c_dict_output["1+"] += v
+                elif k==-1:
+                    c_dict_output["-1"] += v
+                elif k==0:
+                    c_dict_output["0"] += v
+            counter_list_for_all_users_neg.append(c_dict_output["-1"])
             counter_list_for_all_users_zero.append(c_dict_output["0"])
             counter_list_for_all_users_one_plus.append(c_dict_output["1+"])
         
+        neg_avg_all_users      = sorters.get_avg(counter_list_for_all_users_neg)
         zero_avg_all_users     = sorters.get_avg(counter_list_for_all_users_zero)
         one_plus_avg_all_users = sorters.get_avg(counter_list_for_all_users_one_plus)
-        return zero_avg_all_users, one_plus_avg_all_users
+        return neg_avg_all_users,zero_avg_all_users, one_plus_avg_all_users
 
 
     def _print_out_new_sensed_cars_list(self):
@@ -439,10 +447,10 @@ class logger():
 
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,messages/sec/sender"+" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,avg_unique_cars_sensed (without ego)"+" ,avg_unique_cars_sensed_by_ego"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+" ,no_offloading(%)"+" ,one_tier(%)"+" ,multi_tier(%)"+" ,transmitters_within_interferance_range"+" ,packet_success_prob"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,messages/sec/sender"+" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,avg_unique_cars_sensed (without ego)"+" ,avg_unique_cars_sensed_by_ego"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(-1)"+" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+" ,no_offloading(%)"+" ,one_tier(%)"+" ,multi_tier(%)"+" ,transmitters_within_interferance_range"+" ,packet_success_prob"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
-            zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)
+            neg_avg_all_users,zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)
             fd.write(
                         self.sim.batch  +","+ 
                         solve_method+","+  
@@ -462,6 +470,7 @@ class logger():
                         str(sorters.get_avg(self.total_avg_unique_cars_sensed_by_ego))+","+
                         str(sorters.get_avg(self.total_avg_new_sensed_cars))+","+
                         #str(self.sum_counters(self.counters))+","+
+                        str(neg_avg_all_users)+","+
                         str(zero_cars_detected)+","+
                         str(oneplus_cars_detected)+","+
                          str(self.get_no_offloading_percentage()*100)+"%,"+

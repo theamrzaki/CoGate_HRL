@@ -18,7 +18,7 @@ import torchvision.transforms as T
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_new_optimization,Delay_Perception_multi_tier_heuristic,Perception_only,DQN
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_new_optimization,Delay_Perception_multi_tier_heuristic,Perception_only,DQN,Delay_Perception_Quality
 from src.migration import run_first_step_offloading,run_migration_if_needed,log_adjacent_workers,log_redundancy_with_perception_intensity,log_redundancy_with_perception_intensity_multi_tier,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data,workers_send_data,users_send_data_third_step,workers_send_data_optimized
@@ -28,7 +28,7 @@ from assets    import services,static_evenly_distributed
 class simulation:
     def __init__(self,trajectories,moving_workers,num_users,num_moving_workers,
                 cpuFreq_static_limit,cpuFreq_moving_limit,upBW_limit,perception_limit,
-                minutes,
+                minutes,quality_memory,
                 comm_range_static,comm_range_moving,interferance_range,
                 vel_thr,
                 System_Model,Solve_Method,DQN_Train,priorities,weights,constraints,
@@ -43,6 +43,7 @@ class simulation:
         self.num_users = num_users
         self.num_moving_workers = num_moving_workers
         self.minutes = minutes
+        self.quality_memory = quality_memory
         self.train_minutes = 15 #when training --> train on 15 minutes instead of just 5
         self.comm_range_static = comm_range_static
         self.comm_range_moving = comm_range_moving
@@ -79,8 +80,22 @@ class simulation:
 
         self.users:list[user] = users
         self.workers:list[worker] = workers
-
+        self.init_association_quality()
         return
+
+    def init_association_quality(self):
+        self.association_quality = np.full(shape=(len(self.users),len(self.workers)),fill_value=1)
+        self.association_quality_number_of_updates = np.full(shape=(len(self.users),len(self.workers)),fill_value=1)
+        return
+
+    def test_association_quality(self):
+        total = 0 
+        for j,w in enumerate(self.workers):
+            for i,u in enumerate(self.users):
+                total += int(self.association_quality[u.id][w.id])
+        #self.association_quality = [[[1.0] for x in range(len(self.workers))] for y in range(len(self.users))] 
+        return total
+
 
 
     def _paths_create(self):       
@@ -214,6 +229,8 @@ class simulation:
                     selected_workers = Delay_Perception_MTHG.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
                     selected_workers = Perception_only.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY:
+                    selected_workers = Delay_Perception_Quality.solve(self.users,self.workers,first_offlading,self)
 
             except Exception as e:
                 print("failed")

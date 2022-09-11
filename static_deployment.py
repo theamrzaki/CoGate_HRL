@@ -5,17 +5,18 @@ from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
 num_users = 80
-num_moving_workers = 40
+num_moving_workers = 90
 
 comm_range_static = 500 #meter #range of RSU
 comm_range_moving = 200 #meter  #precpetion range
 interferance_range = 500
 
+quality_memory = 5
 vel_thr = 5.0
 moving_workers = True
 batch = "[A_1]"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION
+Solve_Method = SolveMethod.DELAY_ONLY
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = False
 priorities = [2,1]
@@ -58,6 +59,8 @@ if arguments:
         Solve_Method = SolveMethod.PERCEPTION_ONLY
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC
+    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY":
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
 
     #-------------System Model-----------------#
     if str(args["System_Model"]) == "ONE_LEVEL_OFFLOADING":
@@ -87,7 +90,7 @@ if arguments:
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/luxembourg"
 cpuFreq_static_limit = [22,23]
-cpuFreq_moving_limit = [5,6]
+cpuFreq_moving_limit = [15,16]
 upBW_limit = [50]
 perception_limit = [1,2]
 
@@ -101,7 +104,8 @@ sim = simulation(
     upBW_limit = upBW_limit,
     perception_limit=perception_limit,
 
-    minutes = 1,
+    minutes = 5,
+    quality_memory = quality_memory,
 
     comm_range_static = comm_range_static,
     comm_range_moving = comm_range_moving,

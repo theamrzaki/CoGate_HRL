@@ -62,3 +62,13 @@ def flatten(list_of_lists):
 def count_repeations(list):
   counted_list = {i:list.count(i) for i in list}
   return counted_list
+
+#https://stackoverflow.com/a/929107
+def range_converter(Value, OldMax=10, OldMin=0, NewMax=5, NewMin = -5):
+  OldRange = (OldMax - OldMin)  
+  NewRange = (NewMax - NewMin)  
+  NewValue = (((Value - OldMin) * NewRange) / OldRange) + NewMin
+  if NewValue == 0:
+    NewValue = 1
+  return NewValue
+  

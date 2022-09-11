@@ -163,26 +163,26 @@ def diff_delay(users:list[user],workers:list[worker]):
     total_delay = [ [0.0]*len(workers) for i in users]
 
     for i,u in enumerate(users):
-        ##------------current step------------------#
-        #current_worker = workers[u.worker_associated]
-        #dist = delays.dist_between_2_devices(u,current_worker)
-        #prop_delay = delays.propagation_delay(dist)
-        #trans_delay = delays.transmission_delay(u,current_worker)
-        #cpu_delay = delays.computation_delay(u,current_worker)
-        #current_delay = prop_delay + trans_delay+ cpu_delay
+        #------------current step------------------#
+        current_worker = workers[u.worker_associated]
+        dist = delays.dist_between_2_devices(u,current_worker)
+        prop_delay = delays.propagation_delay(dist)
+        trans_delay = delays.transmission_delay(u,current_worker)
+        cpu_delay = delays.computation_delay(u,current_worker)
+        current_delay = prop_delay + trans_delay+ cpu_delay
 
         for j,w in enumerate(workers):
             next_delay = 0
             
             #------------next step-------------#
             dist = delays.dist_between_2_devices(u,w)
-            #prop_delay = delays.propagation_delay(dist)
+            prop_delay = delays.propagation_delay(dist)
             trans_delay = delays.transmission_delay(u,w)
             cpu_delay = delays.computation_delay(u,w)
-            next_delay = trans_delay+ cpu_delay
+            next_delay = prop_delay + trans_delay+ cpu_delay
             
             #--------total delay---------------#
-            total_delay[i][j] = next_delay
+            total_delay[i][j] = current_delay - next_delay
     
     return np.array(total_delay)
 
