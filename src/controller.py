@@ -18,7 +18,7 @@ import torchvision.transforms as T
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_new_optimization,Delay_Perception_multi_tier_heuristic,Perception_only,DQN,Delay_Perception_Quality
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_new_optimization,Delay_Perception_multi_tier_heuristic,Perception_only,DQN,Delay_Perception_Quality,Delay_Perception_Quality_in1obj
 from src.migration import run_first_step_offloading,run_migration_if_needed,log_adjacent_workers,log_redundancy_with_perception_intensity,log_redundancy_with_perception_intensity_multi_tier,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data,workers_send_data,users_send_data_third_step,workers_send_data_optimized
@@ -66,11 +66,11 @@ class simulation:
         self._paths_create()
 
         #TODO  case of heursitic
-        #if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
-        #    rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        #else: #for (DelayOnly)
-        #    rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
-        rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
+        if self.Solve_Method == SolveMethod.DELAY_ONLY:
+            rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+        else: #for (DelayOnly)
+            rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+        #rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
@@ -124,7 +124,7 @@ class simulation:
         if not os.path.exists(folder_with_users_movingworkers_batch):
             os.mkdir(folder_with_users_movingworkers_batch)
         
-        self.rand_folder = os.path.join(folder_with_users_movingworkers , self.batch,"(DELAY_PERCEPTION_HEURISTIC)()")
+        self.rand_folder = os.path.join(folder_with_users_movingworkers , self.batch,"(DELAY_ONLY)()")
 
         self.sim_folder =  os.path.join(folder_with_users_movingworkers , self.batch,self.sim_folder)
         self.sim_folder_results = os.path.join(folder_with_users_movingworkers)
@@ -150,7 +150,7 @@ class simulation:
             if u_id < num_users:
                 u = user(id=u_id, upBW=upBW_limit[rands[i]%len(upBW_limit)], downBW=15, minutes=minutes,
                          perception_required=perception_limit[rands[i]%len(perception_limit)])
-                u.set_service(services.PointCloud)
+                u.set_service(services.Image)
                 if self.DQN_Train:#when file is too short for training
                     while True:
                         try:
@@ -231,6 +231,8 @@ class simulation:
                     selected_workers = Perception_only.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY:
                     selected_workers = Delay_Perception_Quality.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_IN1OBJ:
+                    selected_workers = Delay_Perception_Quality_in1obj.solve(self.users,self.workers,first_offlading,self)
 
             except Exception as e:
                 print("failed")

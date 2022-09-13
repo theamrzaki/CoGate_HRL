@@ -9,11 +9,11 @@ args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
 users = 90
 Moving_Workers = [70]
-Solve_Method_List = ["DELAY_ONLY"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_IN1OBJ"]
 priorities_List  = ["perception_first"]
 
 batch_size = 1
-inner_size = 5
+inner_size = 15
 
 
 

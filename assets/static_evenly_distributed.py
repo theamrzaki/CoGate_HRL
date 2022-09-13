@@ -29,8 +29,8 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limi
     #saver_loader.save(points_2d,"points_2d_sanfrancisco_"+str(len(users))+"_users")
     #saver_loader.save(alpha_shape,"alpha_shape_sanfrancisco_"+str(len(users))+"_users")
     #
-    alpha_shape = saver_loader.load("alpha_shape_"+str(50)+"_users")
-    points_2d = saver_loader.load("points_2d_"+str(50)+"_users")
+    alpha_shape = saver_loader.load("alpha_shape_"+str(100)+"_users")
+    points_2d = saver_loader.load("points_2d_"+str(100)+"_users")
 
     coordX = 0
     coordY= 0

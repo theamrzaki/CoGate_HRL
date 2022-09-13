@@ -69,6 +69,6 @@ def range_converter(Value, OldMax=10, OldMin=0, NewMax=5, NewMin = -5):
   NewRange = (NewMax - NewMin)  
   NewValue = (((Value - OldMin) * NewRange) / OldRange) + NewMin
   if NewValue == 0:
-    NewValue = 1
+    NewValue = 3
   return NewValue
   
