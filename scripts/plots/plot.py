@@ -83,6 +83,23 @@ avg_unique_cars_sensed_by_ego_list_quality_1obj = []
 theoretical_perception_intensity_list_quality_1obj = []
 
 
+
+migs_coop_list_quality_1obj_constraint = []
+delays_coop_list_quality_1obj_constraint = []
+exceed_deadline_coop_list_quality_1obj_constraint = []
+worker_not_found_coop_list_quality_1obj_constraint = []
+cooperation_coop_list_quality_1obj_constraint = []
+execution_times_coop_list_quality_1obj_constraint = []
+avg_unique_cars_sensed_by_offloading_list_quality_1obj_constraint = []
+new_unique_sensed_cars_new_to_ego_list_quality_1obj_constraint = []
+no_sensed_cars_new_to_ego_list_quality_1obj_constraint = []
+zero_sensed_cars_new_to_ego_list_quality_1obj_constraint = []
+one_plus_sensed_cars_new_to_ego_list_quality_1obj_constraint = []
+adjacent_workers_list_quality_1obj_constraint = []
+avg_unique_cars_sensed_by_ego_list_quality_1obj_constraint = []
+theoretical_perception_intensity_list_quality_1obj_constraint = []
+
+
 adjacent_workers_list = []
 theoretical_perception_intensity_list = []
 
@@ -199,6 +216,23 @@ for w in num_moving_workers:
     df_coop_quality_1obj = None #just to be sure that it is not used in the next sections
 
 
+    df_coop_quality_1obj_constraint = df_filtered.loc[df_filtered["solve_method "]=="(ONE_LEVEL_OFFLOADING)(DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT)()"]
+    migs_coop_list_quality_1obj_constraint.append(confidence_level(df_coop_quality_1obj_constraint["avg_migrations "]).mean())
+    delays_coop_list_quality_1obj_constraint.append(confidence_level(df_coop_quality_1obj_constraint["avg_delay "]).mean())
+    exceed_deadline_coop_list_quality_1obj_constraint.append(confidence_level(100-df_coop_quality_1obj_constraint["avg_exceed_deadline "]).mean())
+    worker_not_found_coop_list_quality_1obj_constraint.append(confidence_level(100-df_coop_quality_1obj_constraint["worker_not_found "]).mean())
+    cooperation_coop_list_quality_1obj_constraint.append(confidence_level(df_coop_quality_1obj_constraint["avg_cooperation "]).mean())
+    execution_times_coop_list_quality_1obj_constraint.append(confidence_level(df_coop_quality_1obj_constraint["execution_times"]).mean())
+    adjacent_workers_list_quality_1obj_constraint.append(confidence_level(df_coop_quality_1obj_constraint["adjacent_workers "]).mean())
+    theoretical_perception_intensity_list_quality_1obj_constraint.append(confidence_level(df_coop_quality_1obj_constraint["adjacent_workers_pi (theoratical max pi) "]).mean())
+    avg_unique_cars_sensed_by_offloading_list_quality_1obj_constraint.append(confidence_level(df_coop_quality_1obj_constraint["avg_unique_cars_sensed (without ego) "]).mean())
+    avg_unique_cars_sensed_by_ego_list_quality_1obj_constraint.append(confidence_level(df_coop_quality_1obj_constraint["avg_unique_cars_sensed_by_ego "]).mean()) #same for all methods
+    new_unique_sensed_cars_new_to_ego_list_quality_1obj_constraint.append(confidence_level(df_coop_quality_1obj_constraint["new_unique_sensed_cars_new_to_ego "]).mean())
+    no_sensed_cars_new_to_ego_list_quality_1obj_constraint.append(confidence_level(df_coop_quality_1obj_constraint["counter_aggregated(-1) "]).mean())
+    zero_sensed_cars_new_to_ego_list_quality_1obj_constraint.append(confidence_level(df_coop_quality_1obj_constraint["counter_aggregated(0) "]).mean())
+    one_plus_sensed_cars_new_to_ego_list_quality_1obj_constraint.append(confidence_level(df_coop_quality_1obj_constraint["counter_aggregated(1+) "]).mean())
+    df_coop_quality_1obj_constraint = None #just to be sure that it is not used in the next sections
+
     moving_workers.append(confidence_level(df_filtered["moving_workers "]).mean())#no need for mean
     print()
 
@@ -215,6 +249,7 @@ ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_delay_only,marker='o'
 ax[0,0].plot(num_moving_workers,worker_not_found_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
 ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_quality,marker='o',color="tab:purple",label="Quality")
 ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_quality_1obj,linestyle='--',marker='o',color="tab:purple",label="Quality-1obj")
+ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_quality_1obj_constraint,marker='o',color="tab:pink",label="Quality-1obj-1const")
 #--1obj---#
 #
 #ax[0,0].plot(num_moving_workers,worker_not_found_1obj_list_heuristic,linestyle='dashed',color="tab:red",label="CoPTO-1-heuristic" )
@@ -232,6 +267,7 @@ ax[0,1].plot(num_moving_workers,delays_coop_list_delay_only,marker='o',linestyle
 ax[0,1].plot(num_moving_workers,delays_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
 ax[0,1].plot(num_moving_workers,delays_coop_list_quality,marker='o',color="tab:purple",label="Quality")
 ax[0,1].plot(num_moving_workers,delays_coop_list_quality_1obj,linestyle='--',marker='o',color="tab:purple",label="Quality-1obj")
+ax[0,1].plot(num_moving_workers,delays_coop_list_quality_1obj_constraint,marker='o',color="tab:pink",label="Quality-1obj-1const")
 
 #--1obj---#
 #ax[0,1].plot(num_moving_workers,delays_1obj_list_heuristic,linestyle='dashed',color="tab:red",label="CoPTO-1-heuristic" )
@@ -250,6 +286,8 @@ ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_delay_only,marker='o',
 ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
 ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_quality,marker='o',color="tab:purple",label="Quality")
 ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_quality_1obj,linestyle='--',marker='o',color="tab:purple",label="Quality-1obj")
+ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_quality_1obj_constraint,marker='o',color="tab:pink",label="Quality-1obj-1const")
+
 #--1obj---#
 #ax[1,0].plot(num_moving_workers,exceed_deadline_1obj_list_heuristic,linestyle='dashed',color="tab:red",label="CoPTO-1-heuristic" )
 ax[1,0].grid(True)
@@ -268,6 +306,8 @@ ax[1,1].plot(num_moving_workers,cooperation_coop_list_delay_only,marker='o',line
 ax[1,1].plot(num_moving_workers,cooperation_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
 ax[1,1].plot(num_moving_workers,cooperation_coop_list_quality,marker='o',color="tab:purple",label="Quality")
 ax[1,1].plot(num_moving_workers,cooperation_coop_list_quality_1obj,linestyle='--',marker='o',color="tab:purple",label="Quality-1obj")
+ax[1,0].plot(num_moving_workers,cooperation_coop_list_quality_1obj_constraint,marker='o',color="tab:pink",label="Quality-1obj-1const")
+
 #--1obj---#
 #ax[1,1].plot(num_moving_workers,cooperation_1obj_list_heuristic,linestyle='dashed',color="tab:red",label="CoPTO-1-heuristic" )
 ax[1,1].grid(True)
@@ -357,6 +397,8 @@ ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_delay_only,marker='
 ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list,marker='o',color="tab:blue",label="CoPTO-M")
 ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_quality,marker='o',color="tab:purple",label="Quality")
 ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_quality_1obj,linestyle='--',marker='o',color="tab:purple",label="Quality-1obj")
+ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_quality_1obj_constraint,marker='o',color="tab:pink",label="Quality-1obj-1const")
+
 ax[0].grid(True)
 ax[0].legend(loc="lower left", prop={'size': 9})
 
@@ -371,6 +413,8 @@ ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_delay_only,marker
 ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list,marker='o',color="tab:blue",label="CoPTO-M")
 ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_quality,marker='o',color="tab:purple",label="Quality")
 ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_quality_1obj,linestyle='--',marker='o',color="tab:purple",label="Quality-1obj")
+ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_quality_1obj_constraint,marker='o',color="tab:pink",label="Quality-1obj-1const")
+
 ax[1].grid(True)
 ax[1].legend(loc="lower left", prop={'size': 9})
 
@@ -387,6 +431,8 @@ ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_delay_only,ma
 ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list,marker='o',color="tab:blue",label="CoPTO-M")
 ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_quality,marker='o',color="tab:purple",label="Quality")
 ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_quality_1obj,linestyle='--',marker='o',color="tab:purple",label="Quality-1obj")
+ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_quality_1obj_constraint,marker='o',color="tab:pink",label="Quality-1obj-1const")
+
 ax[2].grid(True)
 ax[2].legend(loc="lower left", prop={'size': 9})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
@@ -475,6 +521,8 @@ ax[0,0].plot(num_moving_workers,execution_times_coop_list_delay_only,marker='o',
 ax[0,0].plot(num_moving_workers,execution_times_coop_list,marker='o',color="tab:blue",label="CoPTO-M")
 ax[0,0].plot(num_moving_workers,execution_times_coop_list_quality,marker='o',color="tab:purple",label="Quality")
 ax[0,0].plot(num_moving_workers,execution_times_coop_list_quality_1obj,linestyle='--',marker='o',color="tab:purple",label="Quality-1obj")
+ax[0,0].plot(num_moving_workers,execution_times_coop_list_quality_1obj_constraint,marker='o',color="tab:pink",label="Quality-1obj-1const")
+
 #--1obj---#
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 9})

@@ -16,7 +16,7 @@ vel_thr = 5.0
 moving_workers = True
 batch = "[A_1]"
 
-Solve_Method = SolveMethod.DELAY_ONLY
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = False
 priorities = [2,1]
@@ -63,6 +63,8 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_IN1OBJ":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_IN1OBJ
+    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT":
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT
 
 
     #-------------System Model-----------------#
