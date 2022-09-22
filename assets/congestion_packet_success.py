@@ -53,9 +53,8 @@ Cooperative Perception with Deep Reinforcement Learning for Connected Vehicles
 [2020 IEEE Intelligent Vehicles Symposium (IV)]
 """
 def packet_success_prob(transmitters_one_tier, size_one_tier,\
-                     transmitters_multi_tier, size_multi_tier,\
                      data_rate, trans_interval):
-    numerator = (transmitters_one_tier*size_one_tier)   +  (transmitters_multi_tier*size_multi_tier)
+    numerator = (transmitters_one_tier*size_one_tier)   
     denominator = data_rate*trans_interval
     packet_success_prob = math.exp(-(numerator/denominator))
     return packet_success_prob

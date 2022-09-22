@@ -42,18 +42,18 @@ class logger():
     def sending_data_per_user_per_second(self,user:user,workers:list[worker],selected_worker:int,
                                              distance:float,
                                              total_prop_delay:float, total_trans_delay:float, total_cpu_delay:float,
-                                             total_data_delay:float,exceed_deadline:bool):
+                                             total_data_delay:float,exceed_deadline:bool,packet_success_prob:str):
         path = self.sim.sim_folder+'/'+str(user.id)+'-delay.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("sec"+ " ,user"+ " ,users@worker"+ " ,worker"+ " ,distance(m)"+ " ,total_data_delay(ms)"+ " ,total_prop_delay(ms)" + " ,total_trans_delay(ms)" + " ,total_cpu_delay(ms)" + " ,Exceed_Deadline"+" ,theoratical_Surrounding_workers"+ " ,theoratical_pi" +" ,actual_surrounding_workers" + "\n")
+                fd.write("sec"+ " ,user"+ " ,users@worker"+ " ,worker"+ " ,packet_success_prob" + " ,distance(m)"+ " ,total_data_delay(ms)"+ " ,total_prop_delay(ms)" + " ,total_trans_delay(ms)" + " ,total_cpu_delay(ms)" + " ,Exceed_Deadline"+" ,theoratical_Surrounding_workers"+ " ,theoratical_pi" +" ,actual_surrounding_workers" + "\n")
 
         with open(path, 'a') as fd:
             fd.write(str(self.sim.simulation_sec)+
                      " ,"+str(user.id)+
                      " ,"+str(len(workers[selected_worker].vehicle_list))+
                      " ," + str(selected_worker)+ 
-
+                     " , "+ str(packet_success_prob)+
                      " ," + str(distance)+ 
 
                      " ," + str(total_data_delay)+

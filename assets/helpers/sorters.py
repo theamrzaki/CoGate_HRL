@@ -9,6 +9,12 @@ def get_min(list):
     i += 1
   return current_min , current_min_index
 
+def sum(list):
+  sum_ = 0
+  for num in list:       
+    sum_ += num
+  return sum_
+
 def sort_multiple_params_desc(list:list,sorter_param_order = 1):
   """
     list = [
@@ -53,6 +59,12 @@ def get_avg(list):
   else:
     return 0.0
 
+def get_avg_with_no_zero(list):
+  list = [i for i in list if i != 0]
+  if len(list)>1:
+    return sum(list) / len(list)
+  else:
+    return 0.0
 
 def flatten(list_of_lists):
   #https://stackabuse.com/python-how-to-flatten-list-of-lists/

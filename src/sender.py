@@ -40,8 +40,7 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_
 
                 packet_success_prob = congestion_packet_success.packet_success_prob(
                                         users_within_interferance, u.service.message_size,
-                                        workers_within_interferance, u.service.message_size_fusion,
-                                        converters.Mbps_bps(7) , 1)
+                                        converters.Mbps_bps(25) , 200/1000)
 
                 
                 u.add_delay(total_data_delay)
@@ -62,8 +61,10 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_
                     total_trans_delay = u.service.freq *trans_delay,
                     total_cpu_delay = u.service.freq *cpu_delay,
                     total_data_delay = total_data_delay,
-                    exceed_deadline = exceed_deadline
-                    #is dropped or not ?
+                    exceed_deadline = exceed_deadline,
+                    packet_success_prob = 
+                            str(users_within_interferance) +" # " + str(u.service.message_size)+" # " +
+                            str(converters.Mbps_bps(25)) +" # " + str(200/1000) + " = " + str(packet_success_prob)#is dropped or not ?
                 )
                 log.add_num_of_messages(freq_message_sending)
 

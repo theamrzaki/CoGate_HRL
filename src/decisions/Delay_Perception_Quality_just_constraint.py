@@ -9,7 +9,7 @@ from src.decisions import filters
 from assets.helpers import converters,vehicle_in_worker,sorters
 
 
-def optimization_problem(users_out_of_range:list[user],workers:list[worker],total_delay,sim):
+def optimization_problem(users_out_of_range:list[user],workers:list[worker],total_delay,first_offlading_done,sim):
     assignmnet_model = Model('Assignment')
 
     users_shape   = total_delay.shape[0]
@@ -27,7 +27,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     assignmnet_model.add_constraints((sum(x[i,j] for j in range(workers_shape)) <= 1
                                     for i in range(users_shape)),
                                     names = 'service_at_one_node')
-    
+    """
     #--------perception_constraint-----------#
     for i,u in enumerate(users_out_of_range):
         for j,w in enumerate(workers):
@@ -38,18 +38,22 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                 assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
                                                 + ((1-x[i,j]) *2*u.perception_required)
                                                 >= u.perception_required)
+    """
 
-
-
+    
     #--------association_quality_constraint-----------#
-    for i,u in enumerate(users_out_of_range):
-        for j,w in enumerate(workers):
-            if round(total_delay[i,j],2)!=0:
-                avg_of_assocaition = int(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])
-                assignmnet_model.add_constraint(x[i,j] * avg_of_assocaition
-                                                >= -2)#min of sorters
-
-
+    if first_offlading_done:
+        for i,u in enumerate(users_out_of_range):
+            for j,w in enumerate(workers):
+                if round(total_delay[i,j],2)!=0:
+                    avg_of_assocaition = (sim.association_quality[u.id][w.id])/sim.association_quality_number_of_updates[u.id][w.id]
+                    #assignmnet_model.add_constraint(x[i,j] * avg_of_assocaition
+                    #                                >= int(2/sim.association_quality_number_of_updates[u.id][w.id]))#min of sorters
+                    limit = (4)/sim.association_quality_number_of_updates[u.id][w.id]
+                    assignmnet_model.add_constraint((x[i,j] * avg_of_assocaition)
+                                                + ((1-x[i,j]) *2*limit)
+                                                >= limit)
+    
 
 
 
@@ -121,7 +125,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #
 
 
-    obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
+    obj_fn = sum(round(total_delay[i,j],2)*x[i,j]*int(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id]) for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
     Cooperative_Perception = sum(x[i,j]*int(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id]) for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
 
 
@@ -139,7 +143,13 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #    f.write(output)
     #    f.close()
 
+    
     solution = assignmnet_model.solve()
+    #if solution == None:
+    #    output = assignmnet_model.export_as_lp_string()
+    #    f = open("sims_output/"+str(sim.simulation_sec)+".txt", "w")
+    #    f.write(output)
+    #    f.close()
     #print(solution)
     for i in range(users_shape):
         for j in range(workers_shape):
@@ -167,9 +177,17 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
 
 
 
-    for i in range(users_shape):
+    for i,u in enumerate(users_out_of_range):
         try:
             selected_workers[i] = np.where(result[i]==1)[0][0]
+            #if first_offlading_done:
+            #    worker_id = selected_workers[i]
+            #    avg_of_assocaition = (sim.association_quality[u.id][worker_id])/sim.association_quality_number_of_updates[u.id][worker_id]
+            #    limit = 3 / sim.association_quality_number_of_updates[u.id][worker_id]
+            #    if avg_of_assocaition >= limit:
+            #        pass
+            #    else:
+            #        selected_workers[i] = -1
         except: #if not found #TODO we can find a better condition
             selected_workers[i] = -1
 
@@ -223,7 +241,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
 
     if need_to_optimize :
         total_delay = diff_delay(users_out_of_range,workers)
-        selected_workers = optimization_problem(users_out_of_range,workers,total_delay,sim)
+        selected_workers = optimization_problem(users_out_of_range,workers,total_delay,first_offlading_done,sim)
         
         for i,u in enumerate(users_out_of_range):
             selected_workers_dict[u] = selected_workers[i]
