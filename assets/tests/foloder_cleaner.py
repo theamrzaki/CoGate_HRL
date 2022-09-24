@@ -18,7 +18,13 @@ def delete_folder_except_for_random(folder_path):
 import os
 rootdir = 'sims'
 folders = ["(U_90)(W_50)","(U_90)(W_60)","(U_90)(W_70)","(U_90)(W_80)","(U_90)(W_90)","(U_90)(W_100)","(U_90)(W_110)","(U_90)(W_120)"]
-exps = ["(DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT)()"]
+exps = ["(DELAY_ONLY)",
+"(DELAY_PERCEPTION_QUALITY)([[]1, 2[]])(5)",
+"(DELAY_PERCEPTION_QUALITY)([[]1, 2[]])(20)",
+"(DELAY_PERCEPTION_QUALITY)([[]2, 3[]])(5)",
+"(DELAY_PERCEPTION_QUALITY)([[]2, 3[]])(20)",
+"(DELAY_PERCEPTION)([[]1, 2[]])",
+"(DELAY_PERCEPTION)([[]2, 3[]])"]
 for f in folders:
     for a in range(1,16):
         folder_path = f+"/[[]A_"+str(a)+"[]]" 
@@ -28,8 +34,8 @@ for f in folders:
             delete_folder_except_for_random(folder_path\
                                             + "/" + e)
             try:
-                os.rmdir("/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "sims/"+ f + "/[A_"+str(a)+"]/"+e  )
+                os.rmdir("/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "sims/"+ f + "/[A_"+str(a)+"]/"+e.replace("[]","")  )
                 print("del")
-            except:
+            except Exception as exc:
                 pass
             

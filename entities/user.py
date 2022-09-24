@@ -7,7 +7,7 @@ from assets.helpers import sorters
 
 class user(vehicle):
 
-    def __init__(self,id,upBW=150,downBW=150,minutes=5,perception_required=3):
+    def __init__(self,id,upBW=150,downBW=150,minutes=5,perception_required=3,quality_limit=-4):
         super().__init__(id, type.user,upBW,downBW)
         self.service = ""
         self.visited_nodes = []
@@ -18,6 +18,7 @@ class user(vehicle):
         self._num_worker_not_found = 0
         self.minutes = minutes
         self.perception_required = perception_required
+        self.quality_limit = quality_limit
         self.number_adjacent_workers = [0]
         self.adjacent_workers_perception_intensity = [0]
         self.worker_sink_surrounding_workers_count = [0]
@@ -141,7 +142,7 @@ class user(vehicle):
         return detected_cars_counter_percentage
 
     def get_new_sensed_cars(self):
-        return sorters.get_avg(self.new_sensed_cars_list)
+        return sorters.get_avg_no_neg_one(self.new_sensed_cars_list)
     #endregion
     
 

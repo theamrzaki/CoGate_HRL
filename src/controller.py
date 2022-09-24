@@ -27,7 +27,7 @@ from assets    import services,static_evenly_distributed
 
 class simulation:
     def __init__(self,trajectories,moving_workers,num_users,num_moving_workers,
-                cpuFreq_static_limit,cpuFreq_moving_limit,upBW_limit,perception_limit,
+                cpuFreq_static_limit,cpuFreq_moving_limit,upBW_limit,perception_limit,quality_limit,
                 minutes,quality_memory,
                 comm_range_static,comm_range_moving,interferance_range,
                 vel_thr,
@@ -57,6 +57,9 @@ class simulation:
         self.priorities = priorities
         self.weights = weights
         self.constraints = constraints
+        self.perception_limit = perception_limit
+        self.quality_limit = quality_limit
+
 
         self.batch = batch
         self.timestr = time.strftime("%d-%h-(%H#%M#%S)")
@@ -74,7 +77,7 @@ class simulation:
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
-                                                    cpuFreq_static_limit,cpuFreq_moving_limit,upBW_limit,perception_limit,
+                                                    cpuFreq_static_limit,cpuFreq_moving_limit,upBW_limit,perception_limit,quality_limit,
                                                     minutes,
                                                     rands)
 
@@ -100,13 +103,17 @@ class simulation:
 
     def _paths_create(self):       
         self.priority = ""
-        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
-            if self.priorities == [2,1]:
-                self.priority = "perception_first"
-            elif self.priorities == [1,2]:
-                self.priority = "delay_first"
+        self.sim_folder = "("+self.Solve_Method.name+")"
+
+        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:        
+            self.sim_folder += "("+str(self.perception_limit)+")"
         
-        self.sim_folder = "("+self.Solve_Method.name+")"+"("+self.priority+")"
+        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY:
+            self.sim_folder += "("+str(self.perception_limit)+")"+"("+str(self.quality_memory)+")"
+
+        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT:
+            self.sim_folder += "("+str(self.quality_limit)+")"+"("+str(self.quality_memory)+")"
+
         if self.System_Model == SystemModel.HYBRID_DQN:
             self.sim_folder = "(HYBRID_DQN)"
             if self.DQN_Train:
@@ -124,7 +131,7 @@ class simulation:
         if not os.path.exists(folder_with_users_movingworkers_batch):
             os.mkdir(folder_with_users_movingworkers_batch)
         
-        self.rand_folder = os.path.join(folder_with_users_movingworkers , self.batch,"(DELAY_ONLY)()")
+        self.rand_folder = os.path.join(folder_with_users_movingworkers , self.batch,"(DELAY_ONLY)")
 
         self.sim_folder =  os.path.join(folder_with_users_movingworkers , self.batch,self.sim_folder)
         self.sim_folder_results = os.path.join(folder_with_users_movingworkers)
@@ -136,7 +143,7 @@ class simulation:
 
     def _initalize_users_workers(self,trajectories,moving_workers,num_users,num_moving_workers,
                                     comm_range_static,comm_range_moving,
-                                    cpuFreq_static_limit,cpuFreq_moving_limit,upBW_limit,perception_limit,
+                                    cpuFreq_static_limit,cpuFreq_moving_limit,upBW_limit,perception_limit,quality_limit,
                                     minutes,
                                     rands):
         trajectories = [join(trajectories, f) for f in listdir(trajectories) if isfile(join(trajectories, f))]
@@ -149,7 +156,8 @@ class simulation:
         while True:
             if u_id < num_users:
                 u = user(id=u_id, upBW=upBW_limit[rands[i]%len(upBW_limit)], downBW=15, minutes=minutes,
-                         perception_required=perception_limit[rands[i]%len(perception_limit)])
+                         perception_required=perception_limit[rands[i]%len(perception_limit)],
+                         quality_limit = quality_limit[rands[i]%len(quality_limit)])
                 u.set_service(services.Image)
                 if self.DQN_Train:#when file is too short for training
                     while True:

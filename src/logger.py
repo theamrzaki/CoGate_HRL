@@ -437,7 +437,7 @@ class logger():
     def _print_results(self):
         path = self.sim.sim_folder_results+'/'+'results.csv'
 
-        solve_method = "("+self.sim.System_Model.name+")"+"("+self.sim.Solve_Method.name+")"+"("+self.sim.priority+")"
+        solve_method = "("+self.sim.Solve_Method.name+")"
         if self.sim.System_Model == SystemModel.HYBRID_DQN:
             solve_method = "(HYBRID_DQN)"
             if self.sim.DQN_Train:
@@ -447,37 +447,32 @@ class logger():
 
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("batch"+" ,solve_method"+ " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,messages/sec/sender"+" ,adjacent_workers"+" ,adjacent_workers_pi (theoratical max pi)"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,avg_unique_cars_sensed (without ego)"+" ,avg_unique_cars_sensed_by_ego"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(-1)"+" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+" ,no_offloading(%)"+" ,one_tier(%)"+" ,multi_tier(%)"+" ,transmitters_within_interferance_range"+" ,packet_success_prob"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                fd.write("batch"+" ,solve_method"+
+                 " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
+                 " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(-1)"+" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
             neg_avg_all_users,zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)
             fd.write(
                         self.sim.batch  +","+ 
                         solve_method+","+  
+                        str(self.sim.perception_limit).replace(",","/")+","+  
+                        str(self.sim.quality_limit).replace(",","/")+","+  
+                        str(self.sim.quality_memory)+","+  
                         str(len(self.sim.users)) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.Moving]) ) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.static]) ) +","+ 
                         str(self.get_static_worker_percentage())  +","+
                         str(self.get_moving_worker_percentage())  +","+
                         str(self.get_num_of_messages_per_sec_per_sender())  +","+
-                        str(sorters.get_avg(self.total_avg_adjacent_workers))  +","+
-                        str(sorters.get_avg(self.total_avg_adjacent_workers_perception_intensity))  +","+
                         str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
                         str(sorters.get_avg(self.total_avg_delays))  +","+  
                         str(self.get_percentage_exceed_deadline()*100)  +","+ 
                         str(sorters.get_avg(self.total_avg_users_at_worker))+","+
-                        str(sorters.get_avg(self.total_avg_unique_cars_sensed))+","+
-                        str(sorters.get_avg(self.total_avg_unique_cars_sensed_by_ego))+","+
                         str(sorters.get_avg(self.total_avg_new_sensed_cars))+","+
-                        #str(self.sum_counters(self.counters))+","+
                         str(neg_avg_all_users)+","+
                         str(zero_cars_detected)+","+
                         str(oneplus_cars_detected)+","+
-                         str(self.get_no_offloading_percentage()*100)+"%,"+
-                        str(self.get_one_tier_percentage()*100)+"%,"+
-                        str(self.get_multi_tier_percentage()*100)+"%,"+
-                        str(sorters.get_avg(self.total_avg_transmitters_within_interferance_range))+","+
-                        str(sorters.get_avg(self.total_avg_packet_success_prob))+","+
                         str(self.get_percentage_total_worker_not_found()*100)+","+
                         str(self.get_percentage_of_failed_optimizations()*100) +"," +
                         str(sorters.get_avg(self.execution_times)) +"\n"

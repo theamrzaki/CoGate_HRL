@@ -1,5 +1,6 @@
 
 import argparse
+import ast
 
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
@@ -22,6 +23,8 @@ DQN_Train = False
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
+perception_limit = [1,2]
+quality_limit = [1,2]
 
 arguments= True
 #region arguments
@@ -33,6 +36,10 @@ if arguments:
     parser.add_argument('--Solve_Method',default="DELAY_PERCEPTION", help='Solving method either (Delay_Perception or DELAY_ONLY)', required=True)
     parser.add_argument('--System_Model',default="ONE_LEVEL_OFFLOADING", help='System Model Chosen either (ONE_LEVEL_OFFLOADING or MULTI_LEVEL_OFFLOADING)', required=True)
     parser.add_argument('--priorities',default="perception_first", help='Priority of solving the Delay_Perception either ([2,1] or [1,2])', required=True)
+    parser.add_argument('--perception_limit',default="perception_limit", help='[1,2] or [2,3]', required=False)
+    parser.add_argument('--quality_limit',default="quality_limit", help='[-3,-4] or [-2,-3]', required=False)
+    parser.add_argument('--quality_memory',default="quality_memory", help='5 or 20', required=False)
+
     #parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
 
     args = vars(parser.parse_args())
@@ -40,6 +47,12 @@ if arguments:
     num_users = int(args["users"])
     num_moving_workers = int(args["moving_workers"])
     batch = args["batch"]
+    if args["perception_limit"] is not None:
+        perception_limit = ast.literal_eval(str(args["perception_limit"]).replace("_",","))
+    if args["quality_limit"] is not None:
+        quality_limit = ast.literal_eval(str(args["quality_limit"]).replace("_",","))
+    if args["quality_memory"] is not None:
+        quality_memory = ast.literal_eval(args["quality_memory"])
 
     if str(args["Solve_Method"]) == "DELAY_PERCEPTION":
         Solve_Method = SolveMethod.DELAY_PERCEPTION
@@ -97,7 +110,6 @@ trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/lux
 cpuFreq_static_limit = [22,23]
 cpuFreq_moving_limit = [22,23]
 upBW_limit = [23,24,25]
-perception_limit = [1,2]
 
 sim = simulation(
     trajectories = trajectories,
@@ -108,6 +120,7 @@ sim = simulation(
     cpuFreq_moving_limit = cpuFreq_moving_limit,
     upBW_limit = upBW_limit,
     perception_limit=perception_limit,
+    quality_limit = quality_limit,
 
     minutes = 3,
     quality_memory = quality_memory,

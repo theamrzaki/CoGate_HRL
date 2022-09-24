@@ -49,7 +49,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                     avg_of_assocaition = (sim.association_quality[u.id][w.id])/sim.association_quality_number_of_updates[u.id][w.id]
                     #assignmnet_model.add_constraint(x[i,j] * avg_of_assocaition
                     #                                >= int(2/sim.association_quality_number_of_updates[u.id][w.id]))#min of sorters
-                    limit = (4)/sim.association_quality_number_of_updates[u.id][w.id]
+                    limit = (u.quality_limit)/sim.association_quality_number_of_updates[u.id][w.id]
                     assignmnet_model.add_constraint((x[i,j] * avg_of_assocaition)
                                                 + ((1-x[i,j]) *2*limit)
                                                 >= limit)
