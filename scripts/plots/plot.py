@@ -7,7 +7,7 @@ import numpy as np, scipy.stats as st
 
 
 users = 90
-num_moving_workers = [50,60,70,80,90,110,120]
+num_moving_workers = [30,50,60,70,80,90,100,110,120,130]
 
 fig,ax = plt.subplots(2,2,squeeze=False)
 fig.subplots_adjust(

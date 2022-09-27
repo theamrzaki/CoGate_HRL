@@ -1,0 +1,89 @@
+from tqdm import tqdm
+import subprocess
+import os 
+import glob 
+import shutil
+
+command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
+args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
+
+users = 90
+Moving_Workers = [130]
+Solve_Method_List = ["DELAY_ONLY","DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY"]
+priorities_List  = ["perception_first"]
+perception_limit_list = ["[1_2]","[2_3]"]
+quality_limit_list    = ["[1_2]","[2_3]"]
+quality_memory_list    = [5,20]
+batch_size = 1
+inner_size = 20
+
+
+
+def delete_folder_except_for_random(folder_path):
+    folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"
+    cleanupFiles = glob.glob(folder_path)
+    for cleanupFile in cleanupFiles:
+        if cleanupFile.endswith('_Random_integers_1_10.txt'):
+            pass
+        else:
+            os.remove(cleanupFile)
+
+
+def prepare_command_foldername(command,user,w,solve_method,system_model,priority,i,perception_limit = perception_limit_list[0],quality_limit = quality_limit_list[0],quality_memory = quality_memory_list[0]):
+    command += " --" + "users" + " " + str(user)
+    command += " --" + "moving_workers"+ " " + str(w)
+    command += " --" + "Solve_Method"+ " "  + str(solve_method)
+    command += " --" + "System_Model"+ " "  + str(system_model)
+    command += " --" + "priorities" + " " + str(priority)
+    command += " --" + "batch" + " " + " [A_" + str(i)+"]"
+    command += " --" + "perception_limit" + " " + str(perception_limit)
+    command += " --" + "quality_limit" + " " + str(quality_limit)
+    command += " --" + "quality_memory" + " " + str(quality_memory)
+
+    folder_name = "("+str(solve_method)+")"+"("+str(priority)+")"
+    return command, folder_name
+
+
+for w in tqdm(Moving_Workers):
+    print("---------------" + "user:"+str(users), "moving_workers:"+str(w) +"---------------")
+    for i in range(21,20+inner_size+1):
+        print("---------------" + "[A_" + str(i)+"]"+"---------------")
+        for solve_method in Solve_Method_List:
+            if solve_method == "DELAY_PERCEPTION":
+                for perception_limit in perception_limit_list:
+                    commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"ONE_LEVEL_OFFLOADING",priorities_List[0],i,perception_limit)      
+                    print(folder_name)
+                    process = subprocess.run(commadnd_str, shell=True)
+                    delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                                  + "/" + "[[]A_"+str(i)+"[]]"\
+                                                  + "/" + folder_name)
+
+            elif solve_method == "DELAY_PERCEPTION_QUALITY":
+                for perception_limit in perception_limit_list:
+                    for quality_memory in quality_memory_list:
+                        if perception_limit == perception_limit_list[0] and quality_memory == quality_memory_list[0]:
+                            continue
+                        commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"ONE_LEVEL_OFFLOADING",priorities_List[0],i,perception_limit,quality_limit_list[0],quality_memory)      
+                        print(folder_name)
+                        process = subprocess.run(commadnd_str, shell=True)
+                        delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                                    + "/" + "[[]A_"+str(i)+"[]]"\
+                                                    + "/" + folder_name)
+
+            elif solve_method == "DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT":
+                for quality_limit in quality_limit_list:
+                    for quality_memory in quality_memory_list:
+                        commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"ONE_LEVEL_OFFLOADING",priorities_List[0],i,perception_limit_list[0],quality_limit,quality_memory)      
+                        print(folder_name)
+                        process = subprocess.run(commadnd_str, shell=True)
+                        delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                                    + "/" + "[[]A_"+str(i)+"[]]"\
+                                                    + "/" + folder_name)
+
+            else:
+                commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"ONE_LEVEL_OFFLOADING","None",i)      
+                print(folder_name)
+                process = subprocess.run(commadnd_str, shell=True)
+                delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                                + "/" + "[[]A_"+str(i)+"[]]"\
+                                                + "/" + folder_name)
