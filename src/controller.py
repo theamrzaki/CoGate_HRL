@@ -18,7 +18,7 @@ import torchvision.transforms as T
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_new_optimization,Delay_Perception_multi_tier_heuristic,Perception_only,DQN,Delay_Perception_Quality,Delay_Perception_Quality_in1obj,Delay_Perception_Quality_just_constraint
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_new_optimization,Delay_Perception_multi_tier_heuristic,Perception_only,DQN,Delay_Perception_Quality,Delay_Perception_Quality_in1obj,Delay_Perception_Quality_just_constraint,Delay_Perception_Quality_heuristic
 from src.migration import run_first_step_offloading,run_migration_if_needed,log_adjacent_workers,log_redundancy_with_perception_intensity,log_redundancy_with_perception_intensity_multi_tier,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data,workers_send_data,users_send_data_third_step,workers_send_data_optimized
@@ -27,7 +27,7 @@ from assets    import services,static_evenly_distributed
 
 class simulation:
     def __init__(self,trajectories,moving_workers,num_users,num_moving_workers,
-                cpuFreq_static_limit,cpuFreq_moving_limit,upBW_limit,perception_limit,quality_limit,
+                cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,perception_limit,quality_limit,
                 minutes,quality_memory,
                 comm_range_static,comm_range_moving,interferance_range,
                 vel_thr,
@@ -77,7 +77,7 @@ class simulation:
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,
-                                                    cpuFreq_static_limit,cpuFreq_moving_limit,upBW_limit,perception_limit,quality_limit,
+                                                    cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,perception_limit,quality_limit,
                                                     minutes,
                                                     rands)
 
@@ -105,10 +105,10 @@ class simulation:
         self.priority = ""
         self.sim_folder = "("+self.Solve_Method.name+")"
 
-        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:        
+        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION or self.Solve_Method == SolveMethod.DELAY_PERCEPTION_HEURISTIC:        
             self.sim_folder += "("+str(self.perception_limit)+")"
         
-        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY:
+        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY or  self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_HEURISTIC:   
             self.sim_folder += "("+str(self.perception_limit)+")"+"("+str(self.quality_memory)+")"
 
         if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT:
@@ -143,7 +143,7 @@ class simulation:
 
     def _initalize_users_workers(self,trajectories,moving_workers,num_users,num_moving_workers,
                                     comm_range_static,comm_range_moving,
-                                    cpuFreq_static_limit,cpuFreq_moving_limit,upBW_limit,perception_limit,quality_limit,
+                                    cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,perception_limit,quality_limit,
                                     minutes,
                                     rands):
         trajectories = [join(trajectories, f) for f in listdir(trajectories) if isfile(join(trajectories, f))]
@@ -155,7 +155,8 @@ class simulation:
         w_id = 0
         while True:
             if u_id < num_users:
-                u = user(id=u_id, upBW=upBW_limit[rands[i]%len(upBW_limit)], downBW=15, minutes=minutes,
+                u = user(id=u_id, upBW_DSRC_limit=upBW_DSRC_limit[rands[i]%len(upBW_DSRC_limit)], 
+                                  upBW_LTE_limit=upBW_LTE_limit[rands[i]%len(upBW_LTE_limit)], downBW=15, minutes=minutes,
                          perception_required=perception_limit[rands[i]%len(perception_limit)],
                          quality_limit = quality_limit[rands[i]%len(quality_limit)])
                 u.set_service(services.Image)
@@ -243,6 +244,8 @@ class simulation:
                     selected_workers = Delay_Perception_Quality_in1obj.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT:
                     selected_workers = Delay_Perception_Quality_just_constraint.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_HEURISTIC:
+                    selected_workers = Delay_Perception_Quality_heuristic.solve(self.users,self.workers,first_offlading,self)
 
             except Exception as e:
                 print("failed-" + str(e))

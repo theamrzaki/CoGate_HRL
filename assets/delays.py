@@ -1,5 +1,6 @@
 
 from math import sqrt
+from entities.type import Worker_Type
 from shapely.geometry import Polygon
 
 from entities.vehicle import vehicle
@@ -33,7 +34,10 @@ def propagation_delay(dist_meters):
 returns msec
 """
 def transmission_delay(user:user,worker:worker):
-    trans_delay_1 = user.service.message_size/converters.Mbps_bps(user.upBW)
+    if worker.Worker_Type ==Worker_Type.static:
+        trans_delay_1 = user.service.message_size/converters.Mbps_bps(user.upBW_LTE)
+    elif worker.Worker_Type ==Worker_Type.Moving:
+        trans_delay_1 = user.service.message_size/converters.Mbps_bps(user.upBW_DSRC)
     #trans_delay_2 = user.service.message_size/converters.Mbps_bps(worker.downBW)
     total_trans_delay = trans_delay_1 #+ trans_delay_2
     return converters.sec_msec(total_trans_delay)

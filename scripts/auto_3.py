@@ -46,7 +46,7 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
 
 for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "moving_workers:"+str(w) +"---------------")
-    for i in range(21,20+inner_size+1):
+    for i in range(31,30+inner_size+1):
         print("---------------" + "[A_" + str(i)+"]"+"---------------")
         for solve_method in Solve_Method_List:
             if solve_method == "DELAY_PERCEPTION":

@@ -7,8 +7,8 @@ from assets.helpers import sorters
 
 class user(vehicle):
 
-    def __init__(self,id,upBW=150,downBW=150,minutes=5,perception_required=3,quality_limit=-4):
-        super().__init__(id, type.user,upBW,downBW)
+    def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,quality_limit=-4):
+        super().__init__(id, type.user,upBW_DSRC_limit,upBW_LTE_limit,downBW)
         self.service = ""
         self.visited_nodes = []
         self._num_migrations = 0

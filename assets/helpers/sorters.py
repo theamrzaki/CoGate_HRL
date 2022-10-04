@@ -32,6 +32,22 @@ def sort_multiple_params_desc(list:list,sorter_param_order = 1):
   return result
 
 
+def sort_multiple_params_desc_with_external_order(list:list,sorter_param_order = 1):
+  """
+    list = [
+      (100,3),
+      (200,5),
+      (200,8),
+      (500,6)
+    ]
+    result = '[(500, 6), (200, 8), (200, 5), (100, 3)]'
+  """
+  if sorter_param_order == 1: #sort acording to first param
+    result = sorted(list, key = lambda x: (x[0], x[1]), reverse=True)
+  elif sorter_param_order == 2: #sort acording to second param
+    result = sorted(list, key = lambda x: (x[1], x[0]), reverse=True)
+  return result
+
 def sort_dict_by_value(inout:dict):
   """
   https://stackoverflow.com/a/2258273

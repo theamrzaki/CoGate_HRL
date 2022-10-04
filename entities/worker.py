@@ -5,7 +5,7 @@ class worker(vehicle):
 
     
     def __init__(self,id,cpuFreq,ram,upBw,downBw,comm_range,Worker_Type_):
-        super().__init__(id, type.worker,upBw,downBw)
+        super().__init__(id, type.worker,upBw,upBw,downBw)
         self.cpuFreq = cpuFreq
         self.ram = ram
         self.vehicle_list = []

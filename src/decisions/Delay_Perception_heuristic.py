@@ -14,7 +14,7 @@ def _chosen_workers_for_user(i:int,u:user,users_out_of_range:list[user],workers:
     workers_in_range_delay_perception_dict = {}
 
     for j,w in enumerate(workers):
-        if round(total_delay[i,j],2)!=0:
+        #if round(total_delay[i,j],2)!=0:
             if delays.dist_between_2_devices(u,w) <= sim.comm_range_moving:
                 new_workers = dict(Counter(selected_workers_list))
                 new_workers_count = 0
@@ -36,10 +36,23 @@ def _chosen_workers_for_user(i:int,u:user,users_out_of_range:list[user],workers:
                 #            pass
                 #        else:
                 #            continue
-                total_delay[i,j] = round(total_delay[i,j],-1)
+                #if first_offlading_done:
+                #    if users_at_worker >= u.perception_required :
+                #        pass
+                #    else:
+                #       continue
+                #total_delay[i,j] = round(total_delay[i,j],-1)
                 workers_in_range[j]= w
                 workers_in_range_delay_perception.append((total_delay[i,j],users_at_worker))
                 workers_in_range_delay_perception_dict[(total_delay[i,j],users_at_worker)] = j
+    
+    #for i,w in enumerate(workers_in_range_delay_perception):
+    #    users_at_worker = w[1]
+    #    if first_offlading_done:
+    #        if users_at_worker >= u.perception_required :
+    #            workers_in_range_delay_perception[i] = (w[0],100)
+    #            workers_in_range_delay_perception_dict[(w[0],100)] = workers_in_range_delay_perception_dict[(w[0],w[1])]
+
     return workers_in_range_delay_perception, workers_in_range_delay_perception_dict 
 
 def _heuristic(users_out_of_range:list[user],workers:list[worker],total_delay,sim,first_offlading_done):
@@ -47,16 +60,50 @@ def _heuristic(users_out_of_range:list[user],workers:list[worker],total_delay,si
         each user would only be assigned to only 1 worker
         because of the sequental nature of the loop
     """
+    users_potential_workers = {}
+    users_potential_workers_details = {}
+    all_potential_workers = []
     selected_workers_list = []
     for i,u in enumerate(users_out_of_range):
-        workers_in_range_delay_perception, workers_in_range_delay_perception_dict = _chosen_workers_for_user(i,u,users_out_of_range,workers,total_delay,sim,first_offlading_done,selected_workers_list)
-        if len(workers_in_range_delay_perception) != 0:
-            s = sorters.sort_multiple_params_desc(workers_in_range_delay_perception,1)
-            selected_worker = workers_in_range_delay_perception_dict[s[0]]
-        else:
-            selected_worker = -1
-        selected_workers_list.append(selected_worker)
+        potential_workers_details, potential_workers = _chosen_workers_for_user(i,u,users_out_of_range,workers,total_delay,sim,first_offlading_done,selected_workers_list)
+        users_potential_workers[u] = potential_workers.values()
+        users_potential_workers_details[u] = potential_workers_details
+        all_potential_workers.extend(potential_workers.values())
+    #coutn the perceptions globally
+    perceptions_ints = sorters.count_repeations(all_potential_workers)
 
+    if first_offlading_done:
+        #insert the global perceptions for each user
+        for i,u in enumerate(users_out_of_range):
+            potential_workers_details, potential_workers = _chosen_workers_for_user(i,u,users_out_of_range,workers,total_delay,sim,first_offlading_done,selected_workers_list)
+            potential_workers_details_modified  = []
+            potential_workers_modified  = {}
+            for k,v in potential_workers.items():
+                potential_workers_modified[k[0],perceptions_ints[v]] = v
+                potential_workers_details_modified.append((k[0],perceptions_ints[v]))
+            if len(potential_workers_details_modified) != 0:
+                s = sorters.sort_multiple_params_desc(potential_workers_details_modified,2)
+                if first_offlading_done:
+                    if s[0][1] >= u.perception_required :
+                        selected_worker = potential_workers_modified[s[0]]
+                        perceptions_ints[selected_worker] += 1
+                    else:
+                        selected_worker = -1
+                else:
+                    selected_worker = potential_workers_modified[s[0]]
+                    perceptions_ints[selected_worker] += 1
+            else:
+                selected_worker = -1
+            selected_workers_list.append(selected_worker)
+    else:
+        for i,u in enumerate(users_out_of_range):
+            workers_in_range_delay_perception, workers_in_range_delay_perception_dict = _chosen_workers_for_user(i,u,users_out_of_range,workers,total_delay,sim,first_offlading_done,selected_workers_list)
+            if len(workers_in_range_delay_perception) != 0:
+                s = sorters.sort_multiple_params_desc(workers_in_range_delay_perception,1)
+                selected_worker = workers_in_range_delay_perception_dict[s[0]]
+            else:
+                selected_worker = -1
+            selected_workers_list.append(selected_worker)
     return selected_workers_list
 
 def _diff_delay(users:list[user],workers:list[worker]):

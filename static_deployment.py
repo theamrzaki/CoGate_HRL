@@ -17,7 +17,7 @@ vel_thr = 5.0
 moving_workers = True
 batch = "[A_1]"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_HEURISTIC
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = False
 priorities = [2,1]
@@ -107,10 +107,10 @@ if arguments:
 
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/luxembourg"
-cpuFreq_static_limit = [22,23]
-cpuFreq_moving_limit = [22,23]
-upBW_limit = [23,24,25]
-
+cpuFreq_static_limit = [20,21,22,23,24,25]
+cpuFreq_moving_limit = [17,18,19,20,21,22]
+upBW_DSRC_limit = [23,24,25]
+upBW_LTE_limit = [23,24,25]
 sim = simulation(
     trajectories = trajectories,
     moving_workers = moving_workers,
@@ -118,7 +118,8 @@ sim = simulation(
     num_moving_workers = num_moving_workers,
     cpuFreq_static_limit = cpuFreq_static_limit,
     cpuFreq_moving_limit = cpuFreq_moving_limit,
-    upBW_limit = upBW_limit,
+    upBW_DSRC_limit = upBW_DSRC_limit,
+    upBW_LTE_limit = upBW_LTE_limit,
     perception_limit=perception_limit,
     quality_limit = quality_limit,
 

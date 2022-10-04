@@ -71,13 +71,13 @@ def _get_delay_perception_weighted(workers:list[worker],users_out_of_range:list[
         perception_list = []
         for w in workers:
             vehicle_list_not_in_optimization = \
-                    vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
+                   len(w.vehicle_list)+vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
             perception_list.append(vehicle_list_not_in_optimization)
    
         perception_list = np.array(perception_list)
-        #perception_list_normalized = normalize(perception_list.reshape(-1,1), axis=0, norm='l1').reshape(1,-1)[0]
+        perception_list_normalized = normalize(perception_list.reshape(-1,1), axis=0, norm='l1').reshape(1,-1)[0]
 
-        weighted_delay = total_delay_normalized+perception_list
+        weighted_delay = total_delay_normalized+perception_list_normalized
     except Exception as e:
         pass
     return weighted_delay

@@ -3,13 +3,14 @@ from .type import type
 from assets.helpers import directions
 
 class vehicle:
-    def __init__(self,id,type,upBw,downBW):
+    def __init__(self,id,type,upBW_DSRC,upBW_LTE,downBW):
         self.id = id
         self.name = str(id) +"_"+type.name
         self.type = type
         
         #node pref
-        self.upBW = upBw  #Mbps
+        self.upBW_DSRC = upBW_DSRC  #Mbps
+        self.upBW_LTE = upBW_LTE  #Mbps
         self.downBW = downBW  #Mbps
 
         #x,y,dir,speed
