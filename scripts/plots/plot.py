@@ -7,7 +7,7 @@ import numpy as np, scipy.stats as st
 
 
 users = 90
-num_moving_workers = [30,50,70,90,110,130,150]
+num_moving_workers = [70,90,110,130,150,170,190]
 
 fig,ax = plt.subplots(2,2,squeeze=False)
 fig.subplots_adjust(
@@ -288,7 +288,7 @@ ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_delay_only,marker='o'
 ax[0,0].plot(num_moving_workers,worker_not_found_coop_list,marker='o',linestyle='--',color="tab:blue",label="CPTO-M-1/2")
 ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
-ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:pink",label="Quality-1/2-m5")
+ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:olive",label="Quality-1/2-m5")
 ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_quality_1_2_m20,marker='o',linestyle='--',color="tab:green",label="Quality-1/2-m20")
 ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_quality_2_3_m5,marker='o',color="tab:olive",label="Quality-2/3-m5")
 ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
@@ -310,7 +310,7 @@ ax[0,1].plot(num_moving_workers,delays_coop_list_delay_only,marker='o',color="ta
 ax[0,1].plot(num_moving_workers,delays_coop_list,marker='o',linestyle='--',color="tab:blue",label="CPTO-M-1/2")
 ax[0,1].plot(num_moving_workers,delays_coop_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
-ax[0,1].plot(num_moving_workers,delays_coop_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:pink",label="Quality-1/2-m5")
+ax[0,1].plot(num_moving_workers,delays_coop_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:olive",label="Quality-1/2-m5")
 ax[0,1].plot(num_moving_workers,delays_coop_list_quality_1_2_m20,marker='o',linestyle='--',color="tab:green",label="Quality-1/2-m20")
 ax[0,1].plot(num_moving_workers,delays_coop_list_quality_2_3_m5,marker='o',color="tab:olive",label="Quality-2/3-m5")
 ax[0,1].plot(num_moving_workers,delays_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
@@ -331,12 +331,12 @@ ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_delay_only,marker='o',
 ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list,marker='o',linestyle='--',color="tab:blue",label="CPTO-M-1/2")
 ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
-ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:pink",label="Quality-1/2-m5")
+ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:olive",label="Quality-1/2-m5")
 ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_quality_1_2_m20,marker='o',linestyle='--',color="tab:green",label="Quality-1/2-m20")
 ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_quality_2_3_m5,marker='o',color="tab:olive",label="Quality-2/3-m5")
 ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
 ax[1,0].grid(True)
-ax[1,0].legend(loc="lower left", prop={'size': 7})
+ax[1,0].legend(loc="upper left", prop={'size': 7})
 
 
 
@@ -352,7 +352,7 @@ ax[1,1].plot(num_moving_workers,cooperation_coop_list_delay_only,marker='o',colo
 ax[1,1].plot(num_moving_workers,cooperation_coop_list,marker='o',linestyle='--',color="tab:blue",label="CPTO-M-1/2")
 ax[1,1].plot(num_moving_workers,cooperation_coop_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
-ax[1,1].plot(num_moving_workers,cooperation_coop_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:pink",label="Quality-1/2-m5")
+ax[1,1].plot(num_moving_workers,cooperation_coop_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:olive",label="Quality-1/2-m5")
 ax[1,1].plot(num_moving_workers,cooperation_coop_list_quality_1_2_m20,marker='o',linestyle='--',color="tab:green",label="Quality-1/2-m20")
 ax[1,1].plot(num_moving_workers,cooperation_coop_list_quality_2_3_m5,marker='o',color="tab:olive",label="Quality-2/3-m5")
 ax[1,1].plot(num_moving_workers,cooperation_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
@@ -389,7 +389,7 @@ ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_delay_only,marker='
 ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list,marker='o',linestyle='--',color="tab:blue",label="CPTO-M-1/2")
 ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
-ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:pink",label="Quality-1/2-m5")
+ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:olive",label="Quality-1/2-m5")
 ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_quality_1_2_m20,marker='o',linestyle='--',color="tab:green",label="Quality-1/2-m20")
 ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_quality_2_3_m5,marker='o',color="tab:olive",label="Quality-2/3-m5")
 ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
@@ -408,7 +408,7 @@ ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_delay_only,marker
 ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list,marker='o',linestyle='--',color="tab:blue",label="CPTO-M-1/2")
 ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
-ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:pink",label="Quality-1/2-m5")
+ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:olive",label="Quality-1/2-m5")
 ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_quality_1_2_m20,marker='o',linestyle='--',color="tab:green",label="Quality-1/2-m20")
 ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_quality_2_3_m5,marker='o',color="tab:olive",label="Quality-2/3-m5")
 ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
@@ -429,7 +429,7 @@ ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_delay_only,ma
 ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list,marker='o',linestyle='--',color="tab:blue",label="CPTO-M-1/2")
 ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
-ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:pink",label="Quality-1/2-m5")
+ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:olive",label="Quality-1/2-m5")
 ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_quality_1_2_m20,marker='o',linestyle='--',color="tab:green",label="Quality-1/2-m20")
 ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_quality_2_3_m5,marker='o',color="tab:olive",label="Quality-2/3-m5")
 ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
@@ -469,7 +469,7 @@ ax[0].plot(num_moving_workers,messages_sec_sender_list_delay_only,marker='o',col
 ax[0].plot(num_moving_workers,messages_sec_sender_list,marker='o',linestyle='--',color="tab:blue",label="CPTO-M-1/2")
 ax[0].plot(num_moving_workers,messages_sec_sender_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
-ax[0].plot(num_moving_workers,messages_sec_sender_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:pink",label="Quality-1/2-m5")
+ax[0].plot(num_moving_workers,messages_sec_sender_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:olive",label="Quality-1/2-m5")
 ax[0].plot(num_moving_workers,messages_sec_sender_list_quality_1_2_m20,marker='o',linestyle='--',color="tab:green",label="Quality-1/2-m20")
 ax[0].plot(num_moving_workers,messages_sec_sender_list_quality_2_3_m5,marker='o',color="tab:olive",label="Quality-2/3-m5")
 ax[0].plot(num_moving_workers,messages_sec_sender_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
@@ -488,7 +488,7 @@ ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list_delay_only,
 ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list,marker='o',linestyle='--',color="tab:blue",label="CPTO-M-1/2")
 ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
-ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:pink",label="Quality-1/2-m5")
+ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list_quality_1_2_m5,marker='o',linestyle='--',color="tab:olive",label="Quality-1/2-m5")
 ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list_quality_1_2_m20,marker='o',linestyle='--',color="tab:green",label="Quality-1/2-m20")
 ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list_quality_2_3_m5,marker='o',color="tab:olive",label="Quality-2/3-m5")
 ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
