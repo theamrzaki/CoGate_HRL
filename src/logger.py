@@ -211,6 +211,7 @@ class logger():
         self._print_out_new_sensed_cars_list()
         self._print_out_transmitters_interferance_list()
         self._print_out_packet_success_prob_list()
+        self._print_energy_consumption()
         self._print_results()
 
     def _print_worker_not_found(self):
@@ -433,6 +434,33 @@ class logger():
             fd.write("\n")
 
 
+    def _print_energy_consumption(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("----------------------------------\n")
+            fd.write("---------energy_consumption---------"+ "\n")
+            fd.write("----------------------------------\n")
+            total_RSU_energy_used = 0
+            num_RSU = 0
+            total_moving_energy_used = 0
+            num_moving = 0
+            for w in self.sim.workers:
+                if w.Worker_Type == Worker_Type.static:
+                    num_RSU += 1
+                    energy_used = w.get_energy_used()
+                    fd.write("worker:" + str(w.id) + " energy_used:" + str(energy_used)+ "\n")
+                    total_RSU_energy_used += energy_used
+                elif w.Worker_Type == Worker_Type.Moving:
+                    num_moving += 1
+                    energy_used = w.get_energy_used()
+                    fd.write("worker:" + str(w.id) + " energy_used:" + str(energy_used)+ "\n")
+                    total_moving_energy_used += energy_used
+            self.avg_RSU_energy_used    = total_RSU_energy_used/num_RSU
+            self.avg_moving_energy_used = total_moving_energy_used/num_moving
+            fd.write("\n")
+            fd.write("avg_RSU_energy_used:"   +str(self.avg_RSU_energy_used    ) + "\n")
+            fd.write("avg_moving_energy_used:"+str(self.avg_moving_energy_used ) + "\n")
+            fd.write("\n")
+
 
     def _print_results(self):
         path = self.sim.sim_folder_results+'/'+'results.csv'
@@ -449,7 +477,7 @@ class logger():
             with open(path, 'w') as fd:
                 fd.write("batch"+" ,solve_method"+
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
-                 " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(-1)"+" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                 " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(-1)"+" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
             neg_avg_all_users,zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)
@@ -464,6 +492,8 @@ class logger():
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.static]) ) +","+ 
                         str(self.get_static_worker_percentage())  +","+
                         str(self.get_moving_worker_percentage())  +","+
+                        str(self.avg_RSU_energy_used)             +","+
+                        str(self.avg_moving_energy_used )         +","+
                         str(self.get_num_of_messages_per_sec_per_sender())  +","+
                         str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
                         str(sorters.get_avg(self.total_avg_delays))  +","+  

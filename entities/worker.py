@@ -4,10 +4,11 @@ from .type import type,Worker_Type
 class worker(vehicle):
 
     
-    def __init__(self,id,cpuFreq,ram,upBw,downBw,comm_range,Worker_Type_):
+    def __init__(self,id,cpuFreq,ram,upBw,downBw,power,comm_range,Worker_Type_):
         super().__init__(id, type.worker,upBw,upBw,downBw)
         self.cpuFreq = cpuFreq
         self.ram = ram
+        self.power = power
         self.vehicle_list = []
         self.worker_second_offloading_list = []
         self.comm_range = comm_range
@@ -15,7 +16,12 @@ class worker(vehicle):
         self._message_size_fusion = 6*1024*8#bit
         self.unique_cars_sensed = 0
         self.new_sensed_cars    = 0
+        self.num_secs_used = 0
         self.Worker_Type:Worker_Type = Worker_Type_
+        if Worker_Type_ == Worker_Type.Moving:
+            self.score = 5
+        elif Worker_Type_ == Worker_Type.static:
+            self.score = -5
         
     def add_vehicle(self,vehicle):
         self.vehicle_list.append(vehicle)
@@ -31,3 +37,12 @@ class worker(vehicle):
 
     def getcpuFreq_second_offloading(self):
         return self.cpuFreq/(len(self.worker_second_offloading_list)+1) #include self
+
+    def add_usage_secs(self):
+        self.num_secs_used += 1
+
+    def get_usage_secs(self):
+        return self.num_secs_used
+
+    def get_energy_used(self):
+        return self.power * self.get_usage_secs()

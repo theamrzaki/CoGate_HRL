@@ -128,6 +128,7 @@ def log_used_workers(users:list[user],workers:list[worker],sim):
             elif w.Worker_Type == Worker_Type.Moving:
                 sim.log.add_moving_worker()
             sim.log.add_worker_used()
+            w.add_usage_secs()
             
 
 

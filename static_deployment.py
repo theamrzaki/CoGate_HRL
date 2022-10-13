@@ -8,7 +8,7 @@ from src.controller import simulation
 num_users = 80
 num_moving_workers = 90
 
-comm_range_static = 1000 #meter #range of RSU
+comm_range_static = 300 #meter #range of RSU
 comm_range_moving = 200 #meter  #precpetion range
 interferance_range = 500
 
@@ -17,7 +17,7 @@ vel_thr = 5.0
 moving_workers = True
 batch = "[A_1]"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_HEURISTIC
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = False
 priorities = [2,1]
@@ -26,7 +26,7 @@ constraints = [Constraints.range,Constraints.deadline]
 perception_limit = [1,2]
 quality_limit = [1,2]
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -107,10 +107,12 @@ if arguments:
 
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/luxembourg"
-cpuFreq_static_limit = [20,21,22,23,24,25]
-cpuFreq_moving_limit = [17,18,19,20,21,22]
+cpuFreq_static_limit = [3.5,3.7,3.8,3.9,4.0] #https://ark.intel.com/content/www/us/en/ark/products/191042/intel-xeon-e2274g-processor-8m-cache-4-00-ghz.html
+cpuFreq_moving_limit = [3.3,3.4,3.5,3.6,3.7] #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
 upBW_DSRC_limit = [23,24,25]
 upBW_LTE_limit = [23,24,25]
+power_static = 83 #Thermal Design Power (TDP) Joules/sec
+power_moving = 25 #Thermal Design Power (TDP) Joules/sec
 sim = simulation(
     trajectories = trajectories,
     moving_workers = moving_workers,
@@ -120,10 +122,12 @@ sim = simulation(
     cpuFreq_moving_limit = cpuFreq_moving_limit,
     upBW_DSRC_limit = upBW_DSRC_limit,
     upBW_LTE_limit = upBW_LTE_limit,
+    power_static = power_static,
+    power_moving = power_moving,
     perception_limit=perception_limit,
     quality_limit = quality_limit,
 
-    minutes = 3,
+    minutes = 1,
     quality_memory = quality_memory,
 
     comm_range_static = comm_range_static,
