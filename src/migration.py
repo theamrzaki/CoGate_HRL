@@ -132,19 +132,30 @@ def log_used_workers(users:list[user],workers:list[worker],sim):
             
 
 
-def log_redundancy_with_perception_intensity(users:list[user],workers:list[worker],sim,no_offloading=False):
+def log_redundancy_with_perception_intensity(users:list[user],workers:list[worker],sim,no_offloading=False,ad_hoc=False):
     delays.cars_within_sensor(users)
     if sim.simulation_sec % sim.quality_memory ==0:
         sim.init_association_quality() #reset all quality bec we only look 1step back
-    if not no_offloading:
+    if not no_offloading and not ad_hoc:
         for u in users:
             if u.worker_associated != -1:
                 w = workers[u.worker_associated]
                 if len(w.vehicle_list)>0:
                     w.unique_cars_sensed = delays.unique_cars_sensed(w.vehicle_list)
-                    w.new_sensed_cars    = delays.new_sensed_cars(u.users_in_sensor_range,w.vehicle_list)
-                u.add_unique_cars_sensed(w.unique_cars_sensed)
-                u.add_unique_cars_sensed_by_ego(len(set(u.users_in_sensor_range)))
+                    w.new_sensed_cars, new_sensed_cars_list    = delays.new_sensed_cars(u.users_in_sensor_range_objs,w.vehicle_list)
+                all_detcted_vehicles = set(u.users_in_sensor_range_objs).union(new_sensed_cars_list)
+                
+                area_intersections = []
+                for d in all_detcted_vehicles:
+                    area_intersections.append(d.area_intersection)
+                area_intersections = sorters.flatten(area_intersections)
+                if len(set(u.users_in_sensor_range_objs)) > 0 :
+                    u.add_detection_accuracy(sum(area_intersections)/len(all_detcted_vehicles))
+                else:
+                    u.add_detection_accuracy(-1)
+
+                u.add_unique_cars_sensed_by_ego(len(all_detcted_vehicles))
+                u.add_largest_detected_dist(delays.largest_dist(u,all_detcted_vehicles))
                 u.add_new_sensed_cars(w.new_sensed_cars)
                 if sim.association_quality[u.id][w.id] == 1:
                     sim.association_quality[u.id][w.id] = sorters.range_converter(w.new_sensed_cars)
@@ -158,7 +169,36 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
     elif no_offloading:
         for u in users:
             #u.add_unique_cars_sensed(0)
+            u.add_largest_detected_dist(delays.largest_dist(u,set(u.users_in_sensor_range_objs)))
             u.add_unique_cars_sensed_by_ego(len(set(u.users_in_sensor_range)))
+            if len(set(u.users_in_sensor_range_objs)) > 0 :
+                u.add_detection_accuracy(sum(u.area_intersection)/len(set(u.users_in_sensor_range_objs)))
+            else:
+                u.add_detection_accuracy(-1)
+            u.add_new_sensed_cars(-1)
+
+    elif ad_hoc:
+        already_transmitted_before = []
+        for u in users:
+            detected_vehicles = []
+            for potential_user in users:
+                if delays.dist_between_2_devices(u,potential_user) <= sim.comm_range_moving and potential_user not in already_transmitted_before and u!= potential_user:
+                    detected_vehicles.extend(potential_user.users_in_sensor_range_objs)
+                    already_transmitted_before.append(potential_user)
+            detected_vehicles.extend(u.users_in_sensor_range_objs)
+            detected_vehicles = set(detected_vehicles)
+            u.add_largest_detected_dist(delays.largest_dist(u,detected_vehicles))
+            u.add_unique_cars_sensed_by_ego(len(detected_vehicles))
+
+            area_intersections = []
+            for d in detected_vehicles:
+                area_intersections.append(d.area_intersection)
+            area_intersections = sorters.flatten(area_intersections)
+            if len(set(u.users_in_sensor_range_objs)) > 0 :
+                u.add_detection_accuracy(sum(area_intersections)/len(detected_vehicles))
+            else:
+                u.add_detection_accuracy(-1)
+
             u.add_new_sensed_cars(-1)
     return
         

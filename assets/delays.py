@@ -89,6 +89,9 @@ for triangle calcualtions
 for intersections
     https://rosettacode.org/wiki/Determine_if_two_triangles_overlap#Python
 
+for area intersections
+    https://gis.stackexchange.com/questions/251812/returning-percentage-of-area-of-polygon-intersecting-another-polygon-using-shape
+    
 for car dimentions
     https://www.smartmotorist.com/average-car-length#:~:text=The%20dimension%20is%20as%20follows,and%20width%201.7%2D1.9%20meters.
 """
@@ -117,7 +120,9 @@ def cars_within_sensor(users:list[user]):
         u.rectangualr_car_size    =  Polygon([p_a , p_b ,p_d, p_c])
 
         #empty the sensor rnage
+        u.area_intersection = []
         u.users_in_sensor_range = []
+        u.users_in_sensor_range_objs = []
         u.users_in_sensor_range_with_location = []
 
     #get triangular intersections between them
@@ -126,7 +131,10 @@ def cars_within_sensor(users:list[user]):
             if u != u_check_if_seen_by_sensor:
                 intersect = u.triangular_sensor_range.intersects(u_check_if_seen_by_sensor.rectangualr_car_size)
                 if intersect:
+                    area = (u_check_if_seen_by_sensor.rectangualr_car_size.intersection(u.triangular_sensor_range).area/u_check_if_seen_by_sensor.rectangualr_car_size.area)*100
+                    u.area_intersection.append(area)
                     u.users_in_sensor_range.append(u_check_if_seen_by_sensor.id)
+                    u.users_in_sensor_range_objs.append(u_check_if_seen_by_sensor)
                     u.users_in_sensor_range_with_location.append(
                                                                     (u_check_if_seen_by_sensor.id,
                                                                     (u_check_if_seen_by_sensor.x,u_check_if_seen_by_sensor.y))
@@ -161,12 +169,21 @@ def unique_cars_sensed_multi_tier(associated_worker,second_offloaded_workers:lis
 
 
 def new_sensed_cars(sensed_by_ego:list[user],users_in_worker:list[user]):
-    cars_sensed = [u.users_in_sensor_range for u in users_in_worker]
+    cars_sensed = [u.users_in_sensor_range_objs for u in users_in_worker]
     cars_sensed = sorters.flatten(cars_sensed)
     new_sensed_cars = set(cars_sensed) - set(sensed_by_ego)    
     #old_cars_sensed_again = set(cars_sensed).intersection(set(sensed_by_ego) ) 
-    return len(new_sensed_cars)
+    return len(new_sensed_cars), new_sensed_cars
 
+def largest_dist(ego,detected_vehicles):
+    distances = []
+    for d in detected_vehicles:
+        distances.append(dist_between_2_devices(ego,d))
+    if len(distances) > 0:
+        max_ = max(distances)
+    else:
+        max_ = -1
+    return max_
 
 def new_sensed_cars_multi_tier(sensed_by_ego:list[user],associated_worker,second_offloaded_workers:list[worker]):
     #first append all workers (primary associate worker) with the 2nd offloaded workers

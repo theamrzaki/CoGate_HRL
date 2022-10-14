@@ -203,6 +203,10 @@ class simulation:
     def run_simulation(self):
         if self.System_Model == SystemModel.ONE_LEVEL_OFFLOADING:
             self._one_level_offloading()
+        elif self.System_Model == SystemModel.NO_OFFLOADING:
+            self._no_offloading()
+        elif self.System_Model == SystemModel.AD_HOC:
+            self._ad_hoc()
         elif self.System_Model == SystemModel.MULTI_LEVEL_OFFLOADING:
             self._multi_level_offloading()
         elif self.System_Model == SystemModel.HYBRID:
@@ -269,6 +273,34 @@ class simulation:
             log_redundancy_with_perception_intensity(self.users,self.workers,self)
             log_used_workers(self.users,self.workers,self)
             self.log.simulation_state(DQN.get_state(self.users,self.workers),DQN.get_reward(self.users))
+
+    def _no_offloading(self):
+        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
+            for u in self.users:
+                #move vehicle according to its file
+                u.update_x_y_dir_speed()
+
+            for w in self.workers:
+                if w.Worker_Type == Worker_Type.Moving:
+                    #move moving worker according to its file
+                    w.update_x_y_dir_speed()
+
+            log_redundancy_with_perception_intensity(self.users,self.workers,self,no_offloading=True)
+
+        return
+
+    def _ad_hoc(self):
+        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
+            for u in self.users:
+                #move vehicle according to its file
+                u.update_x_y_dir_speed()
+
+            for w in self.workers:
+                if w.Worker_Type == Worker_Type.Moving:
+                    #move moving worker according to its file
+                    w.update_x_y_dir_speed()
+
+            log_redundancy_with_perception_intensity(self.users,self.workers,self,no_offloading=False,ad_hoc=True)
 
     def _multi_level_offloading(self):
         first_offlading = False

@@ -24,7 +24,10 @@ class user(vehicle):
         self.worker_sink_surrounding_workers_count = [0]
         self.triangular_sensor_range = None
         self.rectangualr_car_size = None
+        self.area_intersection = []
+        self.acc_list = []
         self.users_in_sensor_range = []
+        self.users_in_sensor_range_objs = []
         self.users_in_sensor_range_with_location = []
         self.unique_cars_sensed_list = []
         self.unique_cars_sensed_ego_list = []
@@ -32,7 +35,8 @@ class user(vehicle):
         self.old_cars_sensed_again_list = []
         self.transmitters_interferance_list = []
         self.packet_success_prob_list = []
-        
+        self.largest_detected_dist_list = []
+
     def set_service(self,service:service):
         self.service = service
 
@@ -176,4 +180,22 @@ class user(vehicle):
 
     def get_packet_success_prob(self):
         return sorters.get_avg(self.packet_success_prob_list)
+    #endregion
+
+
+    #region largest_dist
+    def add_largest_detected_dist(self,largest_dist):
+        self.largest_detected_dist_list.append(largest_dist)
+    
+    def get_avg_largest_detected_dist(self):
+        return sorters.get_avg_no_neg_one(self.largest_detected_dist_list)
+    #endregion
+
+
+    #region detection_accuracy
+    def add_detection_accuracy(self,acc):
+        self.acc_list.append(acc)
+
+    def get_avg_detection_accuracy_dist(self):
+        return sorters.get_avg_no_neg_one(self.acc_list)
     #endregion

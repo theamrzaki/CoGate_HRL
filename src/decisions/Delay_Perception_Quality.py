@@ -117,7 +117,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #
 
 
-    obj_fn = sum(round(total_delay[i,j],2)*x[i,j] * sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
+    obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
     Cooperative_Perception = sum(x[i,j] * sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
 
 

@@ -5,10 +5,10 @@ import ast
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 80
+num_users = 91
 num_moving_workers = 90
 
-comm_range_static = 300 #meter #range of RSU
+comm_range_static = 1000 #meter #range of RSU
 comm_range_moving = 200 #meter  #precpetion range
 interferance_range = 500
 
@@ -23,7 +23,7 @@ DQN_Train = False
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
-perception_limit = [1,2]
+perception_limit = [2,3]
 quality_limit = [1,2]
 
 arguments= False
@@ -107,8 +107,8 @@ if arguments:
 
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/luxembourg"
-cpuFreq_static_limit = [3.5,3.7,3.8,3.9,4.0] #https://ark.intel.com/content/www/us/en/ark/products/191042/intel-xeon-e2274g-processor-8m-cache-4-00-ghz.html
-cpuFreq_moving_limit = [3.3,3.4,3.5,3.6,3.7] #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
+cpuFreq_static_limit = [20,21,22,23,24,25]
+cpuFreq_moving_limit = [17,18,19,20,21,22] #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
 upBW_DSRC_limit = [23,24,25]
 upBW_LTE_limit = [23,24,25]
 power_static = 83 #Thermal Design Power (TDP) Joules/sec
