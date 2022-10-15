@@ -24,7 +24,7 @@ class user(vehicle):
         self.worker_sink_surrounding_workers_count = [0]
         self.triangular_sensor_range = None
         self.rectangualr_car_size = None
-        self.area_intersection = []
+        self.area_intersection = {}
         self.acc_list = []
         self.users_in_sensor_range = []
         self.users_in_sensor_range_objs = []

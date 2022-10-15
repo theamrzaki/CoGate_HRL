@@ -5,10 +5,10 @@ import ast
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 91
+num_users = 92
 num_moving_workers = 90
 
-comm_range_static = 1000 #meter #range of RSU
+comm_range_static = 700 #meter #range of RSU
 comm_range_moving = 200 #meter  #precpetion range
 interferance_range = 500
 

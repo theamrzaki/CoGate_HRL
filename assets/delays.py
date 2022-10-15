@@ -120,7 +120,7 @@ def cars_within_sensor(users:list[user]):
         u.rectangualr_car_size    =  Polygon([p_a , p_b ,p_d, p_c])
 
         #empty the sensor rnage
-        u.area_intersection = []
+        u.area_intersection = {}
         u.users_in_sensor_range = []
         u.users_in_sensor_range_objs = []
         u.users_in_sensor_range_with_location = []
@@ -132,7 +132,7 @@ def cars_within_sensor(users:list[user]):
                 intersect = u.triangular_sensor_range.intersects(u_check_if_seen_by_sensor.rectangualr_car_size)
                 if intersect:
                     area = (u_check_if_seen_by_sensor.rectangualr_car_size.intersection(u.triangular_sensor_range).area/u_check_if_seen_by_sensor.rectangualr_car_size.area)*100
-                    u.area_intersection.append(area)
+                    u.area_intersection[u_check_if_seen_by_sensor.id] = area
                     u.users_in_sensor_range.append(u_check_if_seen_by_sensor.id)
                     u.users_in_sensor_range_objs.append(u_check_if_seen_by_sensor)
                     u.users_in_sensor_range_with_location.append(

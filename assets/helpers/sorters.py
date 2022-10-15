@@ -99,11 +99,18 @@ def count_repeations(list):
   return counted_list
 
 #https://stackoverflow.com/a/929107
-def range_converter(Value, OldMax=10, OldMin=0, NewMax=5, NewMin = -5):
+"""
+With no norm --> would be same as with no-quality
+with inc max --> more similar to no-quality
+best was found 
+  -new_min = -2
+  -new_max = 10 or 5
+"""
+def range_converter(Value, OldMax=10, OldMin=0, NewMax=2, NewMin = -2):
   OldRange = (OldMax - OldMin)  
   NewRange = (NewMax - NewMin)  
   NewValue = (((Value - OldMin) * NewRange) / OldRange) + NewMin
   if NewValue == 0:
-    NewValue = 3
+    NewValue = 1
   return NewValue
   
