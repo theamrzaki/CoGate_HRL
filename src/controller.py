@@ -272,7 +272,6 @@ class simulation:
             users_send_data(self.users,self.workers,self.log,self)
             self.simulation_sec = sec
 
-            log_adjacent_workers(self.users,self.workers,self)
             log_redundancy_with_perception_intensity(self.users,self.workers,self)
             log_used_workers(self.users,self.workers,self)
             self.log.simulation_state(DQN.get_state(self.users,self.workers),DQN.get_reward(self.users))

@@ -102,21 +102,6 @@ def run_migration_if_needed_no_offloading(users:list[user],workers:list[worker],
             
 
 
-def log_adjacent_workers(users:list[user],workers:list[worker],sim):
-    for u in users:
-        if u.worker_associated != -1:
-            adjacent_workers = 0
-            adjacent_workers_perception_intensity = 0
-            for surrounding_worker in workers:
-                if delays.dist_between_2_devices(u,surrounding_worker) <= sim.comm_range_moving:
-                    adjacent_workers+= 1
-                    adjacent_workers_perception_intensity += len(surrounding_worker.vehicle_list)
-            u.add_number_adjacent_workers(adjacent_workers)
-            u.add_adjacent_workers_perception_intensity(adjacent_workers_perception_intensity)
-
-
-
-
 
 
 def log_used_workers(users:list[user],workers:list[worker],sim):
