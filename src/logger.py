@@ -477,7 +477,7 @@ class logger():
     def _print_results_no_offloading(self):
         path = self.sim.sim_folder_results+'/'+'results.csv'
 
-        solve_method = "("+self.sim.Solve_Method.name+")"
+        solve_method = "("+self.sim.System_Model.name+")"
         if self.sim.System_Model == SystemModel.HYBRID_DQN:
             solve_method = "(HYBRID_DQN)"
             if self.sim.DQN_Train:

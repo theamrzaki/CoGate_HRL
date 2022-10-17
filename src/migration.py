@@ -2,7 +2,7 @@ import numpy as np
 
 from assets import delays
 from assets.helpers import sorters
-from entities.type import Worker_Type
+from entities.type import Worker_Type,SolveMethod
 
 from entities.user import user
 from entities.worker import worker
@@ -169,12 +169,23 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                     avg_detection_acc = (sum(area_intersection.values())/len(area_intersection))/100
                 else:
                     avg_detection_acc = 1
+
+                #if sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY:
+                #    if sim.association_quality[u.id][w.id] == 1:
+                #        sim.association_quality[u.id][w.id] = sorters.range_converter(w.new_sensed_cars*avg_detection_acc)
+                #        sim.association_quality_number_of_updates[u.id][w.id] = 1
+                #    else:
+                #        sim.association_quality[u.id][w.id] += sorters.range_converter(w.new_sensed_cars*avg_detection_acc)
+                #        sim.association_quality_number_of_updates[u.id][w.id] += 1
+                #elif sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_IN1OBJ:
                 if sim.association_quality[u.id][w.id] == 1:
-                    sim.association_quality[u.id][w.id] = sorters.range_converter(w.new_sensed_cars*avg_detection_acc)
+                    sim.association_quality[u.id][w.id] = sorters.range_converter(w.new_sensed_cars)
                     sim.association_quality_number_of_updates[u.id][w.id] = 1
                 else:
-                    sim.association_quality[u.id][w.id] += sorters.range_converter(w.new_sensed_cars*avg_detection_acc)
+                    sim.association_quality[u.id][w.id] += sorters.range_converter(w.new_sensed_cars)
                     sim.association_quality_number_of_updates[u.id][w.id] += 1
+
+            
             else:
                 u.add_new_sensed_cars(-1)
         

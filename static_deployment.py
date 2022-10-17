@@ -6,7 +6,7 @@ from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
 num_users = 92
-num_moving_workers = 90
+num_moving_workers = 70
 
 comm_range_static = 700 #meter #range of RSU
 comm_range_moving = 200 #meter  #precpetion range
@@ -17,8 +17,8 @@ vel_thr = 5.0
 moving_workers = True
 batch = "[A_1]"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
-System_Model = SystemModel.ONE_LEVEL_OFFLOADING
+Solve_Method = SolveMethod.DELAY_ONLY
+System_Model = SystemModel.NO_OFFLOADING
 DQN_Train = False
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
@@ -26,7 +26,7 @@ constraints = [Constraints.range,Constraints.deadline]
 perception_limit = [2,3]
 quality_limit = [1,2]
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -74,7 +74,7 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
-    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_IN1OBJ":
+    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_IN1OBJ":#for now, it would be no acc in the quality metric
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_IN1OBJ
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT
@@ -89,6 +89,11 @@ if arguments:
         System_Model = SystemModel.HYBRID
     elif  str(args["System_Model"]) == "HYBRID_DQN":
         System_Model = SystemModel.HYBRID_DQN
+    elif  str(args["System_Model"]) == "NO_OFFLOADING":
+        System_Model = SystemModel.NO_OFFLOADING
+    elif  str(args["System_Model"]) == "AD_HOC":
+        System_Model = SystemModel.AD_HOC
+
 
     if str(args["priorities"]) == "perception_first":
         priorities = [2,1]
@@ -107,8 +112,8 @@ if arguments:
 
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/luxembourg"
-cpuFreq_static_limit = [20,21,22,23,24,25]
-cpuFreq_moving_limit = [17,18,19,20,21,22] #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
+cpuFreq_static_limit = [7,8,9,10,11,12]
+cpuFreq_moving_limit = [5,6,7,8,9] #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
 upBW_DSRC_limit = [23,24,25]
 upBW_LTE_limit = [23,24,25]
 power_static = 83 #Thermal Design Power (TDP) Joules/sec
