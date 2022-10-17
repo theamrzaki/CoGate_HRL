@@ -274,7 +274,6 @@ class simulation:
 
             log_redundancy_with_perception_intensity(self.users,self.workers,self)
             log_used_workers(self.users,self.workers,self)
-            self.log.simulation_state(DQN.get_state(self.users,self.workers),DQN.get_reward(self.users))
 
     def _no_offloading(self):
         for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
