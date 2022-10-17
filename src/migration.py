@@ -145,39 +145,10 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                     w.new_sensed_cars, new_sensed_cars_list    = delays.new_sensed_cars(u.users_in_sensor_range_objs,w.vehicle_list)
                 all_detcted_vehicles = set(u.users_in_sensor_range_objs).union(new_sensed_cars_list)
                 
-                transmitters = w.vehicle_list
-                transmitters.append(u)
-                area_intersection ={}
-                for detected_vehicles_ego_id in u.users_in_sensor_range:
-                    for t in transmitters:
-                        for d_id in t.users_in_sensor_range:
-                            #if d_id == detected_vehicles_ego_id:
-                                if d_id in area_intersection.keys():
-                                    area_intersection[d_id] = max(t.area_intersection[d_id],area_intersection[d_id])
-                                else:
-                                    area_intersection[d_id] = t.area_intersection[d_id]
-                          
-                if len(area_intersection) > 0 :
-                    u.add_detection_accuracy(sum(area_intersection.values())/len(area_intersection))
-                else:
-                    u.add_detection_accuracy(-1)
-
                 u.add_unique_cars_sensed_by_ego(len(all_detcted_vehicles))
                 u.add_largest_detected_dist(delays.largest_dist(u,all_detcted_vehicles))
                 u.add_new_sensed_cars(w.new_sensed_cars)
-                if len(area_intersection) > 0:
-                    avg_detection_acc = (sum(area_intersection.values())/len(area_intersection))/100
-                else:
-                    avg_detection_acc = 1
-
-                #if sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY:
-                #    if sim.association_quality[u.id][w.id] == 1:
-                #        sim.association_quality[u.id][w.id] = sorters.range_converter(w.new_sensed_cars*avg_detection_acc)
-                #        sim.association_quality_number_of_updates[u.id][w.id] = 1
-                #    else:
-                #        sim.association_quality[u.id][w.id] += sorters.range_converter(w.new_sensed_cars*avg_detection_acc)
-                #        sim.association_quality_number_of_updates[u.id][w.id] += 1
-                #elif sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_IN1OBJ:
+                
                 if sim.association_quality[u.id][w.id] == 1:
                     sim.association_quality[u.id][w.id] = sorters.range_converter(w.new_sensed_cars)
                     sim.association_quality_number_of_updates[u.id][w.id] = 1
@@ -194,42 +165,21 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
             #u.add_unique_cars_sensed(0)
             u.add_largest_detected_dist(delays.largest_dist(u,u.users_in_sensor_range_objs))
             u.add_unique_cars_sensed_by_ego(len(u.users_in_sensor_range))
-            if len(set(u.users_in_sensor_range_objs)) > 0 :
-                u.add_detection_accuracy(sum(u.area_intersection.values())/len(u.users_in_sensor_range_objs))
-            else:
-                u.add_detection_accuracy(-1)
+            
             u.add_new_sensed_cars(-1)
 
     elif ad_hoc:
         already_transmitted_before = []
         for u in users:
             detected_vehicles = []
-            transmitters = []
             for potential_user in users:
                 if delays.dist_between_2_devices(u,potential_user) <= sim.comm_range_moving and potential_user not in already_transmitted_before and u!= potential_user:
                     detected_vehicles.extend(potential_user.users_in_sensor_range_objs)
-                    transmitters.append(potential_user)
                     already_transmitted_before.append(potential_user)
             detected_vehicles.extend(u.users_in_sensor_range_objs)
-            transmitters.append(u)
             detected_vehicles = set(detected_vehicles)
             u.add_largest_detected_dist(delays.largest_dist(u,detected_vehicles))
             u.add_unique_cars_sensed_by_ego(len(detected_vehicles))
-
-            area_intersection ={}
-            for detected_vehicles_ego_id in u.users_in_sensor_range:
-                for t in transmitters:
-                    for d_id in t.users_in_sensor_range:
-                        #if d_id == detected_vehicles_ego_id:
-                            if d_id in area_intersection.keys():
-                                area_intersection[d_id] = max(t.area_intersection[d_id],area_intersection[d_id])
-                            else:
-                                area_intersection[d_id] = t.area_intersection[d_id]
-                        
-            if len(area_intersection) > 0 :
-                u.add_detection_accuracy(sum(area_intersection.values())/len(area_intersection))
-            else:
-                u.add_detection_accuracy(-1)
 
             u.add_new_sensed_cars(-1)
     return
