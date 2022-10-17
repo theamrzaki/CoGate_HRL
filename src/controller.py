@@ -262,8 +262,6 @@ class simulation:
             end = timer()
             self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
 
-            self.log.add_one_tier()
-
             #run migration if needed
             run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
             first_offlading = True #to just run first offloading (for case of no migration)
