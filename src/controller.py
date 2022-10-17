@@ -239,21 +239,9 @@ class simulation:
                     selected_workers = Delay_Perception_heuristic.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_ONLY_HEURISTIC:
                     selected_workers = Delay_Only_heuristic.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_ONLY_MTHG:
-                    selected_workers = Delay_Only_MTHG.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MTHG:
-                    selected_workers = Delay_Perception_MTHG.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
-                    selected_workers = Perception_only.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY:
                     selected_workers = Delay_Perception_Quality.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_IN1OBJ:
-                    selected_workers = Delay_Perception_Quality_in1obj.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT:
-                    selected_workers = Delay_Perception_Quality_just_constraint.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_HEURISTIC:
-                    selected_workers = Delay_Perception_Quality_heuristic.solve(self.users,self.workers,first_offlading,self)
-
+                
             except Exception as e:
                 print("failed-" + str(e))
                 self.log.add_failed_optimizations()
