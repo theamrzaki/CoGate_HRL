@@ -5,7 +5,6 @@ from shapely.geometry import Polygon
 
 from entities.vehicle import vehicle
 from entities.worker import worker
-from entities.user import user
 
 from .helpers import converters,sorters
 
@@ -33,7 +32,7 @@ def propagation_delay(dist_meters):
     output message size assumed to be very small --> neglected
 returns msec
 """
-def transmission_delay(user:user,worker:worker):
+def transmission_delay(user,worker:worker):
     if worker.Worker_Type ==Worker_Type.static:
         trans_delay_1 = user.service.message_size/converters.Mbps_bps(user.upBW_LTE)
     elif worker.Worker_Type ==Worker_Type.Moving:
@@ -54,7 +53,7 @@ def transmission_delay_second_offloading(w:worker):
 
 returns msec
 """
-def computation_delay(u:user,w:worker):
+def computation_delay(u,w:worker):
     # computation_intensity --> cycle/bit
     # cpu_delay = (user.service.computation_intensity * user.service.message_size) / converters.Ghz_cyclepersec(worker.cpuFreq)
     
@@ -95,7 +94,7 @@ for area intersections
 for car dimentions
     https://www.smartmotorist.com/average-car-length#:~:text=The%20dimension%20is%20as%20follows,and%20width%201.7%2D1.9%20meters.
 """
-def cars_within_sensor(users:list[user]):
+def cars_within_sensor(users):
     #first get all triangle ranges
     for u in users:
         p_orign  = [u.x,u.y]
@@ -142,7 +141,7 @@ def cars_within_sensor(users:list[user]):
 
     return
 
-def unique_cars_sensed(users_in_worker:list[user]):
+def unique_cars_sensed(users_in_worker):
     cars_sensed = [u.users_in_sensor_range for u in users_in_worker]
     cars_sensed = sorters.flatten(cars_sensed)
     cars_sensed_with_repeations_counted = sorters.count_repeations(cars_sensed)
@@ -168,7 +167,7 @@ def unique_cars_sensed_multi_tier(associated_worker,second_offloaded_workers:lis
 
 
 
-def new_sensed_cars(sensed_by_ego:list[user],users_in_worker:list[user]):
+def new_sensed_cars(sensed_by_ego,users_in_worker):
     cars_sensed = [u.users_in_sensor_range_objs for u in users_in_worker]
     cars_sensed = sorters.flatten(cars_sensed)
     new_sensed_cars = set(cars_sensed) - set(sensed_by_ego)    
@@ -185,7 +184,7 @@ def largest_dist(ego,detected_vehicles):
         max_ = -1
     return max_
 
-def new_sensed_cars_multi_tier(sensed_by_ego:list[user],associated_worker,second_offloaded_workers:list[worker]):
+def new_sensed_cars_multi_tier(sensed_by_ego,associated_worker,second_offloaded_workers:list[worker]):
     #first append all workers (primary associate worker) with the 2nd offloaded workers
     primary_secondary_workers = [associated_worker]
     primary_secondary_workers.extend(second_offloaded_workers)

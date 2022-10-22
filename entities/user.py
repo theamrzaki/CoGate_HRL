@@ -1,10 +1,11 @@
+from ast import If
 from collections import Counter
 
 from .vehicle import vehicle
 from .type import type
 from .service import service
 from assets.helpers import sorters
-
+from assets import delays
 class user(vehicle):
 
     def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,quality_limit=-4):
@@ -26,6 +27,7 @@ class user(vehicle):
         self.rectangualr_car_size = None
         self.area_intersection = {}
         self.acc_list = []
+        self.awareness_level_list = []
         self.users_in_sensor_range = []
         self.users_in_sensor_range_objs = []
         self.users_in_sensor_range_with_location = []
@@ -198,4 +200,23 @@ class user(vehicle):
 
     def get_avg_detection_accuracy_dist(self):
         return sorters.get_avg_no_neg_one(self.acc_list)
+    #endregion
+
+
+
+    #region awareness_level
+    def add_awareness_level(self,all_detcted_vehicles,users,comm_range_moving):
+        optimal_detected = 0
+        actual_detected = 0
+        for u in users:
+            if delays.dist_between_2_devices(u,self) <= comm_range_moving and u!= self:
+                optimal_detected+=1
+                if u in all_detcted_vehicles:
+                    actual_detected +=1
+        if optimal_detected > 0:
+            awareness_level = actual_detected / optimal_detected
+            self.awareness_level_list.append(awareness_level)
+
+    def get_avg_awareness_level(self):
+        return sorters.get_avg(self.awareness_level_list)
     #endregion

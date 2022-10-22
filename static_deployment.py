@@ -17,8 +17,8 @@ vel_thr = 5.0
 moving_workers = True
 batch = "[A_1]"
 
-Solve_Method = SolveMethod.DELAY_ONLY
-System_Model = SystemModel.NO_OFFLOADING
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
+System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = False
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
@@ -74,8 +74,8 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
-    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_IN1OBJ":#for now, it would be no acc in the quality metric
-        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_IN1OBJ
+    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_AWARNESS":#for now, it would be no acc in the quality metric
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_AWARNESS
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT
 

@@ -131,17 +131,34 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 all_detcted_vehicles = set(u.users_in_sensor_range_objs).union(new_sensed_cars_list)
                 
                 u.add_unique_cars_sensed_by_ego(len(all_detcted_vehicles))
+                u.add_awareness_level(all_detcted_vehicles,users,sim.comm_range_moving)
                 u.add_largest_detected_dist(delays.largest_dist(u,all_detcted_vehicles))
                 u.add_new_sensed_cars(w.new_sensed_cars)
                 
-                if sim.association_quality[u.id][w.id] == 1:
-                    sim.association_quality[u.id][w.id] = sorters.range_converter(w.new_sensed_cars)
-                    sim.association_quality_number_of_updates[u.id][w.id] = 1
-                else:
-                    sim.association_quality[u.id][w.id] += sorters.range_converter(w.new_sensed_cars)
-                    sim.association_quality_number_of_updates[u.id][w.id] += 1
+                new_sensed_cars = w.new_sensed_cars
+                if w.new_sensed_cars == 0:
+                    new_sensed_cars = 1
+                if sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_AWARNESS:
+                    cureent_aawareness_level_list = 1
+                    if len(u.awareness_level_list) > 0:
+                        if u.awareness_level_list[-1] != 0:
+                            cureent_aawareness_level_list = u.awareness_level_list[-1]/100
 
-            
+                    
+                    if sim.association_quality[u.id][w.id] == 1:
+                        sim.association_quality[u.id][w.id] = sorters.range_converter(cureent_aawareness_level_list*new_sensed_cars)
+                        sim.association_quality_number_of_updates[u.id][w.id] = 1
+                    else:
+                        sim.association_quality[u.id][w.id] += sorters.range_converter(cureent_aawareness_level_list*new_sensed_cars)
+                        sim.association_quality_number_of_updates[u.id][w.id] += 1
+                elif sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY:
+                    if sim.association_quality[u.id][w.id] == 1:
+                        sim.association_quality[u.id][w.id] = sorters.range_converter(new_sensed_cars)
+                        sim.association_quality_number_of_updates[u.id][w.id] = 1
+                    else:
+                        sim.association_quality[u.id][w.id] += sorters.range_converter(new_sensed_cars)
+                        sim.association_quality_number_of_updates[u.id][w.id] += 1
+
             else:
                 u.add_new_sensed_cars(-1)
         
@@ -150,7 +167,8 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
             #u.add_unique_cars_sensed(0)
             u.add_largest_detected_dist(delays.largest_dist(u,u.users_in_sensor_range_objs))
             u.add_unique_cars_sensed_by_ego(len(u.users_in_sensor_range))
-            
+            u.add_awareness_level(u.users_in_sensor_range_objs,users,sim.comm_range_moving)
+
             u.add_new_sensed_cars(-1)
 
     elif ad_hoc:
@@ -165,6 +183,7 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
             detected_vehicles = set(detected_vehicles)
             u.add_largest_detected_dist(delays.largest_dist(u,detected_vehicles))
             u.add_unique_cars_sensed_by_ego(len(detected_vehicles))
+            u.add_awareness_level(detected_vehicles,users,sim.comm_range_moving)
 
             u.add_new_sensed_cars(-1)
     return

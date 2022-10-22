@@ -17,7 +17,7 @@ def delete_folder_except_for_random(folder_path):
 
 import os
 rootdir = 'sims'
-folders = ["(U_90)(W_30)","(U_90)(W_50)","(U_90)(W_60)","(U_90)(W_70)","(U_90)(W_80)","(U_90)(W_90)","(U_90)(W_100)","(U_90)(W_110)","(U_90)(W_130)","(U_90)(W_120)","(U_90)(W_130)","(U_90)(W_150)","(U_90)(W_170)","(U_90)(W_190)"]
+folders = ["(U_91)(W_30)","(U_91)(W_50)","(U_91)(W_60)","(U_91)(W_70)","(U_91)(W_80)","(U_91)(W_90)","(U_91)(W_100)","(U_91)(W_110)","(U_91)(W_130)","(U_91)(W_120)","(U_91)(W_130)","(U_91)(W_150)","(U_91)(W_170)","(U_91)(W_190)"]
 exps = ["(AD_HOC)",
 "(NO_OFFLOADING)",
 "(DELAY_PERCEPTION_QUALITY_IN1OBJ)",    
@@ -26,6 +26,7 @@ exps = ["(AD_HOC)",
 "(DELAY_PERCEPTION_QUALITY)([[]1, 2[]])(20)",
 "(DELAY_PERCEPTION_QUALITY)([[]2, 3[]])(5)",
 "(DELAY_PERCEPTION_QUALITY)([[]2, 3[]])(20)",
+"(DELAY_PERCEPTION_QUALITY_AWARNESS)",
 "(DELAY_PERCEPTION)([[]1, 2[]])",
 "(DELAY_PERCEPTION)([[]2, 3[]])"]
 for f in folders:

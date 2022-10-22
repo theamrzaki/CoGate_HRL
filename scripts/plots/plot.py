@@ -6,19 +6,9 @@ import numpy as np, scipy.stats as st
 
 
 
-users = 90
+users = 92
 num_moving_workers = [50,70,90,110,130,150,170]
 
-fig,ax = plt.subplots(2,2,squeeze=False)
-fig.subplots_adjust(
-    top=4,
-    bottom=0.099,
-    left=0.102,
-    right=0.981,
-    hspace=1,
-    wspace=0.2
-)
-fig.tight_layout() 
 moving_workers = []
 
 avg_unique_cars_sensed_by_ego_list = []
@@ -164,23 +154,23 @@ avg_acc_by_ego_list_quality_2_3_m20 = []
 largest_dist_list_quality_2_3_m20 = []
 
 
-migs_coop_list_quality_no_acc_2_3_m20 = []
-delays_coop_list_quality_no_acc_2_3_m20 = []
-exceed_deadline_coop_list_quality_no_acc_2_3_m20 = []
-worker_not_found_coop_list_quality_no_acc_2_3_m20 = []
-cooperation_coop_list_quality_no_acc_2_3_m20 = []
-execution_times_coop_list_quality_no_acc_2_3_m20 = []
-new_unique_sensed_cars_new_to_ego_list_quality_no_acc_2_3_m20 = []
-no_sensed_cars_new_to_ego_list_quality_no_acc_2_3_m20 = []
-zero_sensed_cars_new_to_ego_list_quality_no_acc_2_3_m20 = []
-one_plus_sensed_cars_new_to_ego_list_quality_no_acc_2_3_m20 = []
-messages_sec_sender_list_quality_no_acc_2_3_m20 = [] #messages/sec/sender
-new_unique_sensed_cars_new_to_ego_list_quality_no_acc_2_3_m20 = []
-energy_rsu_quality_no_acc_2_3_m20 = []
-energy_mobile_quality_no_acc_2_3_m20 = []
-total_cars_detected_by_ego_list_quality_no_acc_2_3_m20 = []
-avg_acc_by_ego_list_quality_no_acc_2_3_m20 = []
-largest_dist_list_quality_no_acc_2_3_m20 = []
+migs_coop_list_quality_awareness_2_3_m20 = []
+delays_coop_list_quality_awareness_2_3_m20 = []
+exceed_deadline_coop_list_quality_awareness_2_3_m20 = []
+worker_not_found_coop_list_quality_awareness_2_3_m20 = []
+cooperation_coop_list_quality_awareness_2_3_m20 = []
+execution_times_coop_list_quality_awareness_2_3_m20 = []
+new_unique_sensed_cars_new_to_ego_list_quality_awareness_2_3_m20 = []
+no_sensed_cars_new_to_ego_list_quality_awareness_2_3_m20 = []
+zero_sensed_cars_new_to_ego_list_quality_awareness_2_3_m20 = []
+one_plus_sensed_cars_new_to_ego_list_quality_awareness_2_3_m20 = []
+messages_sec_sender_list_quality_awareness_2_3_m20 = [] #messages/sec/sender
+new_unique_sensed_cars_new_to_ego_list_quality_awareness_2_3_m20 = []
+energy_rsu_quality_awareness_2_3_m20 = []
+energy_mobile_quality_awareness_2_3_m20 = []
+total_cars_detected_by_ego_list_quality_awareness_2_3_m20 = []
+avg_acc_by_ego_list_quality_awareness_2_3_m20 = []
+largest_dist_list_quality_awareness_2_3_m20 = []
 
 
 adjacent_workers_list = []
@@ -233,21 +223,21 @@ for w in num_moving_workers:
 
     df_coop_no_offloading = df_filtered.loc[df_filtered["solve_method "]=="(NO_OFFLOADING)"]
     total_cars_detected_by_ego_list_no_offloading.append(confidence_level(df_coop_no_offloading["detected_cars_by_ego "]).mean())
-    avg_acc_by_ego_list_no_offloading.append(confidence_level(df_coop_no_offloading["avg_detection_accuracy "]).mean())
+    avg_acc_by_ego_list_no_offloading.append(confidence_level(df_coop_no_offloading["avg_awareness_level "]).mean())
     largest_dist_list_no_offloading.append(confidence_level(df_coop_no_offloading["largest_detected_dist "]).mean())
     df_coop_no_offloading = None #just to be sure that it is not used in the next sections
 
 
     df_coop_ad_hoc = df_filtered.loc[df_filtered["solve_method "]=="(AD_HOC)"]
     total_cars_detected_by_ego_list_ad_hoc.append(confidence_level(df_coop_ad_hoc["detected_cars_by_ego "]).mean())
-    avg_acc_by_ego_list_ad_hoc.append(confidence_level(df_coop_ad_hoc["avg_detection_accuracy "]).mean())
+    avg_acc_by_ego_list_ad_hoc.append(confidence_level(df_coop_ad_hoc["avg_awareness_level "]).mean())
     largest_dist_list_ad_hoc.append(confidence_level(df_coop_ad_hoc["largest_detected_dist "]).mean())
     df_coop_ad_hoc = None #just to be sure that it is not used in the next sections
 
 
     df_coop_delay_only = df_filtered.loc[df_filtered["solve_method "]=="(DELAY_ONLY)"]
     total_cars_detected_by_ego_list_delay_only.append(confidence_level(df_coop_delay_only["detected_cars_by_ego "]).mean())
-    avg_acc_by_ego_list_delay_only.append(confidence_level(df_coop_delay_only["avg_detection_accuracy "]).mean())
+    avg_acc_by_ego_list_delay_only.append(confidence_level(df_coop_delay_only["avg_awareness_level "]).mean())
     largest_dist_list_delay_only.append(confidence_level(df_coop_delay_only["largest_detected_dist "]).mean())
     migs_coop_list_delay_only.append(confidence_level(df_coop_delay_only["avg_migrations "]).mean())
     delays_coop_list_delay_only.append(confidence_level(df_coop_delay_only["avg_delay "]).mean())
@@ -267,7 +257,7 @@ for w in num_moving_workers:
     
     df_coop_2_3 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)") & (df_filtered["percpetion_limit "]=="[2/ 3]")]
     total_cars_detected_by_ego_list_2_3.append(confidence_level(df_coop_2_3["detected_cars_by_ego "]).mean())
-    avg_acc_by_ego_list_2_3.append(confidence_level(df_coop_2_3["avg_detection_accuracy "]).mean())
+    avg_acc_by_ego_list_2_3.append(confidence_level(df_coop_2_3["avg_awareness_level "]).mean())
     largest_dist_list_2_3.append(confidence_level(df_coop_2_3["largest_detected_dist "]).mean())
     migs_coop_list_2_3.append(confidence_level(df_coop_2_3["avg_migrations "]).mean())
     delays_coop_list_2_3.append(confidence_level(df_coop_2_3["avg_delay "]).mean())
@@ -284,28 +274,28 @@ for w in num_moving_workers:
     energy_mobile_2_3.append(confidence_level(df_coop_2_3["energy_moving_workers(Joules) "]).mean())   
     df_coop_2_3 = None #just to be sure that it is not used in the next sections
 
-    #df_coop_quality_no_acc_2_3_m20 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_IN1OBJ)") & (df_filtered["percpetion_limit "]=="[2/ 3]") & (df_filtered["quality_memory "]==20)]
-    #total_cars_detected_by_ego_list_quality_no_acc_2_3_m20.append(confidence_level(df_coop_quality_no_acc_2_3_m20["detected_cars_by_ego "]).mean())
-    #avg_acc_by_ego_list_quality_no_acc_2_3_m20.append(confidence_level(df_coop_quality_no_acc_2_3_m20["avg_detection_accuracy "]).mean())
-    #largest_dist_list_quality_no_acc_2_3_m20.append(confidence_level(df_coop_quality_no_acc_2_3_m20["largest_detected_dist "]).mean())
-    #migs_coop_list_quality_no_acc_2_3_m20.append(confidence_level(df_coop_quality_no_acc_2_3_m20["avg_migrations "]).mean())
-    #delays_coop_list_quality_no_acc_2_3_m20.append(confidence_level(df_coop_quality_no_acc_2_3_m20["avg_delay "]).mean())
-    #exceed_deadline_coop_list_quality_no_acc_2_3_m20.append(confidence_level(100-df_coop_quality_no_acc_2_3_m20["avg_exceed_deadline "]).mean())
-    #worker_not_found_coop_list_quality_no_acc_2_3_m20.append(confidence_level(100-df_coop_quality_no_acc_2_3_m20["worker_not_found "]).mean())
-    #cooperation_coop_list_quality_no_acc_2_3_m20.append(confidence_level(df_coop_quality_no_acc_2_3_m20["avg_cooperation "]).mean())
-    #execution_times_coop_list_quality_no_acc_2_3_m20.append(confidence_level(df_coop_quality_no_acc_2_3_m20["execution_times"]).mean())
-    #no_sensed_cars_new_to_ego_list_quality_no_acc_2_3_m20.append(confidence_level(df_coop_quality_no_acc_2_3_m20["counter_aggregated(-1) "]).mean())
-    #zero_sensed_cars_new_to_ego_list_quality_no_acc_2_3_m20.append(confidence_level(df_coop_quality_no_acc_2_3_m20["counter_aggregated(0) "]).mean())
-    #one_plus_sensed_cars_new_to_ego_list_quality_no_acc_2_3_m20.append(confidence_level(df_coop_quality_no_acc_2_3_m20["counter_aggregated(1+) "]).mean())
-    #messages_sec_sender_list_quality_no_acc_2_3_m20.append(confidence_level(df_coop_quality_no_acc_2_3_m20["messages/sec/sender "]).mean())
-    #new_unique_sensed_cars_new_to_ego_list_quality_no_acc_2_3_m20.append(confidence_level(df_coop_quality_no_acc_2_3_m20["new_unique_sensed_cars_new_to_ego "]).mean())   
-    #energy_rsu_quality_no_acc_2_3_m20.append(confidence_level(df_coop_quality_no_acc_2_3_m20["energy_static_workers(Joules) "]).mean())   
-    #energy_mobile_quality_no_acc_2_3_m20.append(confidence_level(df_coop_quality_no_acc_2_3_m20["energy_moving_workers(Joules) "]).mean())   
-    #df_coop_quality_no_acc_2_3_m20 = None #just to be sure that it is not used in the next sections
+    df_coop_quality_awareness_2_3_m20 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_AWARNESS)") & (df_filtered["percpetion_limit "]=="[2/ 3]") & (df_filtered["quality_memory "]==20)]
+    total_cars_detected_by_ego_list_quality_awareness_2_3_m20.append(confidence_level(df_coop_quality_awareness_2_3_m20["detected_cars_by_ego "]).mean())
+    avg_acc_by_ego_list_quality_awareness_2_3_m20.append(confidence_level(df_coop_quality_awareness_2_3_m20["avg_awareness_level "]).mean())
+    largest_dist_list_quality_awareness_2_3_m20.append(confidence_level(df_coop_quality_awareness_2_3_m20["largest_detected_dist "]).mean())
+    migs_coop_list_quality_awareness_2_3_m20.append(confidence_level(df_coop_quality_awareness_2_3_m20["avg_migrations "]).mean())
+    delays_coop_list_quality_awareness_2_3_m20.append(confidence_level(df_coop_quality_awareness_2_3_m20["avg_delay "]).mean())
+    exceed_deadline_coop_list_quality_awareness_2_3_m20.append(confidence_level(100-df_coop_quality_awareness_2_3_m20["avg_exceed_deadline "]).mean())
+    worker_not_found_coop_list_quality_awareness_2_3_m20.append(confidence_level(100-df_coop_quality_awareness_2_3_m20["worker_not_found "]).mean())
+    cooperation_coop_list_quality_awareness_2_3_m20.append(confidence_level(df_coop_quality_awareness_2_3_m20["avg_cooperation "]).mean())
+    execution_times_coop_list_quality_awareness_2_3_m20.append(confidence_level(df_coop_quality_awareness_2_3_m20["execution_times"]).mean())
+    no_sensed_cars_new_to_ego_list_quality_awareness_2_3_m20.append(confidence_level(df_coop_quality_awareness_2_3_m20["counter_aggregated(-1) "]).mean())
+    zero_sensed_cars_new_to_ego_list_quality_awareness_2_3_m20.append(confidence_level(df_coop_quality_awareness_2_3_m20["counter_aggregated(0) "]).mean())
+    one_plus_sensed_cars_new_to_ego_list_quality_awareness_2_3_m20.append(confidence_level(df_coop_quality_awareness_2_3_m20["counter_aggregated(1+) "]).mean())
+    messages_sec_sender_list_quality_awareness_2_3_m20.append(confidence_level(df_coop_quality_awareness_2_3_m20["messages/sec/sender "]).mean())
+    new_unique_sensed_cars_new_to_ego_list_quality_awareness_2_3_m20.append(confidence_level(df_coop_quality_awareness_2_3_m20["new_unique_sensed_cars_new_to_ego "]).mean())   
+    energy_rsu_quality_awareness_2_3_m20.append(confidence_level(df_coop_quality_awareness_2_3_m20["energy_static_workers(Joules) "]).mean())   
+    energy_mobile_quality_awareness_2_3_m20.append(confidence_level(df_coop_quality_awareness_2_3_m20["energy_moving_workers(Joules) "]).mean())   
+    df_coop_quality_awareness_2_3_m20 = None #just to be sure that it is not used in the next sections
 
     df_coop_quality_2_3_m20 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY)") & (df_filtered["percpetion_limit "]=="[2/ 3]") & (df_filtered["quality_memory "]==20)]
     total_cars_detected_by_ego_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["detected_cars_by_ego "]).mean())
-    avg_acc_by_ego_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["avg_detection_accuracy "]).mean())
+    avg_acc_by_ego_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["avg_awareness_level "]).mean())
     largest_dist_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["largest_detected_dist "]).mean())
     migs_coop_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["avg_migrations "]).mean())
     delays_coop_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["avg_delay "]).mean())
@@ -327,7 +317,7 @@ for w in num_moving_workers:
     print()
 
 
-num_moving_workers = [n+50 for n in num_moving_workers]
+num_moving_workers = [n+58 for n in num_moving_workers]
 
 
 
@@ -348,10 +338,10 @@ fig.tight_layout()
 
 #---------Throughput---------------
 ax[0].set_title('Total Detected Cars By ego')
-ax[0].set_ylabel('avg. number of detected cars')
+ax[0].set_ylabel('avg. number of detected cars by ego')
 ax[0].set_xlabel('Workers')
 ax[0].set_xticks(num_moving_workers)
-ax[0].plot(num_moving_workers,total_cars_detected_by_ego_list_no_offloading,marker='o',color="tab:grey",label="no-offloading")
+ax[0].plot(num_moving_workers,total_cars_detected_by_ego_list_no_offloading,marker='o',color="tab:orange",label="no-offloading")
 ax[0].plot(num_moving_workers,total_cars_detected_by_ego_list_ad_hoc,marker='o',color="tab:red",label="ad_hoc")
 #--delay-only---#
 ax[0].plot(num_moving_workers,total_cars_detected_by_ego_list_delay_only,marker='o',color="tab:grey",label="Delay-Only")
@@ -359,16 +349,17 @@ ax[0].plot(num_moving_workers,total_cars_detected_by_ego_list_delay_only,marker=
 ax[0].plot(num_moving_workers,total_cars_detected_by_ego_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
 ax[0].plot(num_moving_workers,total_cars_detected_by_ego_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
+ax[0].plot(num_moving_workers,total_cars_detected_by_ego_list_quality_awareness_2_3_m20,marker='o',color="tab:pink",label="Quality-2/3-aware-m20")
 ax[0].grid(True)
 ax[0].legend(loc="lower left", prop={'size': 7})
 
 
 #---------detected accuracy---------------
-ax[1].set_title('Detected Accuracy')
-ax[1].set_ylabel('avg. detected accuracy')
+ax[1].set_title('Detected Awareness')
+ax[1].set_ylabel('avg. detected awareness')
 ax[1].set_xlabel('Workers')
 ax[1].set_xticks(num_moving_workers)
-ax[1].plot(num_moving_workers,avg_acc_by_ego_list_no_offloading,marker='o',color="tab:grey",label="no-offloading")
+ax[1].plot(num_moving_workers,avg_acc_by_ego_list_no_offloading,marker='o',color="tab:orange",label="no-offloading")
 ax[1].plot(num_moving_workers,avg_acc_by_ego_list_ad_hoc,marker='o',color="tab:red",label="ad_hoc")
 #--delay-only---#
 ax[1].plot(num_moving_workers,avg_acc_by_ego_list_delay_only,marker='o',color="tab:grey",label="Delay-Only")
@@ -376,6 +367,7 @@ ax[1].plot(num_moving_workers,avg_acc_by_ego_list_delay_only,marker='o',color="t
 ax[1].plot(num_moving_workers,avg_acc_by_ego_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
 ax[1].plot(num_moving_workers,avg_acc_by_ego_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
+ax[1].plot(num_moving_workers,avg_acc_by_ego_list_quality_awareness_2_3_m20,marker='o',color="tab:pink",label="Quality-2/3-aware-m20")
 ax[1].grid(True)
 ax[1].legend(loc="lower left", prop={'size': 7})
 
@@ -383,10 +375,10 @@ ax[1].legend(loc="lower left", prop={'size': 7})
 
 #---------Largest Detected---------------
 ax[2].set_title('Largest Detected Distance')
-ax[2].set_ylabel('avg. detected distance')
+ax[2].set_ylabel('avg. detected largest distance')
 ax[2].set_xlabel('Workers')
 ax[2].set_xticks(num_moving_workers)
-ax[2].plot(num_moving_workers,largest_dist_list_no_offloading,marker='o',color="tab:grey",label="no-offloading")
+ax[2].plot(num_moving_workers,largest_dist_list_no_offloading,marker='o',color="tab:orange",label="no-offloading")
 ax[2].plot(num_moving_workers,largest_dist_list_ad_hoc,marker='o',color="tab:red",label="ad_hoc")
 #--delay-only---#
 ax[2].plot(num_moving_workers,largest_dist_list_delay_only,marker='o',color="tab:grey",label="Delay-Only")
@@ -394,6 +386,7 @@ ax[2].plot(num_moving_workers,largest_dist_list_delay_only,marker='o',color="tab
 ax[2].plot(num_moving_workers,largest_dist_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
 ax[2].plot(num_moving_workers,largest_dist_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
+ax[2].plot(num_moving_workers,largest_dist_list_quality_awareness_2_3_m20,marker='o',color="tab:pink",label="Quality-2/3-aware-m20")
 ax[2].grid(True)
 ax[2].legend(loc="lower left", prop={'size': 7})
 
@@ -419,8 +412,8 @@ fig.tight_layout()
 
 
 #---------Throughput---------------
-ax[0].set_title('Energy static workers (Joules)')
-ax[0].set_ylabel('avg. number of detected cars')
+ax[0].set_title('Energy static workers')
+ax[0].set_ylabel('avg. energy consumption of static workers (Joules)')
 ax[0].set_xlabel('Workers')
 ax[0].set_xticks(num_moving_workers)
 #--delay-only---#
@@ -429,13 +422,14 @@ ax[0].plot(num_moving_workers,energy_rsu_delay_only,marker='o',color="tab:grey",
 ax[0].plot(num_moving_workers,energy_rsu_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
 ax[0].plot(num_moving_workers,energy_rsu_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
+ax[0].plot(num_moving_workers,energy_rsu_quality_awareness_2_3_m20,marker='o',color="tab:pink",label="Quality-2/3-aware-m20")
 ax[0].grid(True)
 ax[0].legend(loc="lower left", prop={'size': 7})
 
 
 #---------detected accuracy---------------
-ax[1].set_title('Energy moving workers (Joules)')
-ax[1].set_ylabel('avg. detected accuracy')
+ax[1].set_title('Energy moving workers')
+ax[1].set_ylabel('avg. energy consumption of moving workers (Joules)')
 ax[1].set_xlabel('Workers')
 ax[1].set_xticks(num_moving_workers)
 #--delay-only---#
@@ -444,6 +438,7 @@ ax[1].plot(num_moving_workers,energy_mobile_delay_only,marker='o',color="tab:gre
 ax[1].plot(num_moving_workers,energy_mobile_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
 ax[1].plot(num_moving_workers,energy_mobile_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
+ax[1].plot(num_moving_workers,energy_mobile_quality_awareness_2_3_m20,marker='o',color="tab:pink",label="Quality-2/3-aware-m20")
 ax[1].grid(True)
 ax[1].legend(loc="lower left", prop={'size': 7})
 
@@ -477,6 +472,7 @@ ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_delay_only,marker='o'
 ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
 ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
+ax[0,0].plot(num_moving_workers,worker_not_found_coop_list_quality_awareness_2_3_m20,marker='o',color="tab:pink",label="Quality-2/3-aware-m20")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 7})
 
@@ -495,6 +491,7 @@ ax[0,1].plot(num_moving_workers,delays_coop_list_delay_only,marker='o',color="ta
 ax[0,1].plot(num_moving_workers,delays_coop_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
 ax[0,1].plot(num_moving_workers,delays_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
+ax[0,1].plot(num_moving_workers,delays_coop_list_quality_awareness_2_3_m20,marker='o',color="tab:pink",label="Quality-2/3-aware-m20")
 ax[0,1].grid(True)
 ax[0,1].legend(loc="lower left", prop={'size': 7})
 
@@ -512,6 +509,7 @@ ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_delay_only,marker='o',
 ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
 ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
+ax[1,0].plot(num_moving_workers,exceed_deadline_coop_list_quality_awareness_2_3_m20,marker='o',color="tab:pink",label="Quality-2/3-aware-m20")
 ax[1,0].grid(True)
 ax[1,0].legend(loc="upper left", prop={'size': 7})
 
@@ -529,6 +527,7 @@ ax[1,1].plot(num_moving_workers,cooperation_coop_list_delay_only,marker='o',colo
 ax[1,1].plot(num_moving_workers,cooperation_coop_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
 ax[1,1].plot(num_moving_workers,cooperation_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
+ax[1,1].plot(num_moving_workers,cooperation_coop_list_quality_awareness_2_3_m20,marker='o',color="tab:pink",label="Quality-2/3-aware-m20")
 ax[1,1].grid(True)
 ax[1,1].legend(loc="upper right", prop={'size': 7})
 
@@ -562,6 +561,7 @@ ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_delay_only,marker='
 ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
 ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
+ax[0].plot(num_moving_workers,no_sensed_cars_new_to_ego_list_quality_awareness_2_3_m20,marker='o',color="tab:pink",label="Quality-2/3-aware-m20")
 ax[0].grid(True)
 ax[0].legend(loc="lower left", prop={'size': 7})
 
@@ -577,6 +577,7 @@ ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_delay_only,marker
 ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
 ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
+ax[1].plot(num_moving_workers,zero_sensed_cars_new_to_ego_list_quality_awareness_2_3_m20,marker='o',color="tab:pink",label="Quality-2/3-aware-m20")
 ax[1].grid(True)
 ax[1].legend(loc="lower left", prop={'size': 7})
 
@@ -594,6 +595,7 @@ ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_delay_only,ma
 ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
 ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
+ax[2].plot(num_moving_workers,one_plus_sensed_cars_new_to_ego_list_quality_awareness_2_3_m20,marker='o',color="tab:pink",label="Quality-2/3-aware-m20")
 ax[2].grid(True)
 ax[2].legend(loc="lower left", prop={'size': 7})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
@@ -630,6 +632,7 @@ ax[0].plot(num_moving_workers,messages_sec_sender_list_delay_only,marker='o',col
 ax[0].plot(num_moving_workers,messages_sec_sender_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
 ax[0].plot(num_moving_workers,messages_sec_sender_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
+ax[0].plot(num_moving_workers,messages_sec_sender_list_quality_awareness_2_3_m20,marker='o',color="tab:pink",label="Quality-2/3-aware-m20")
 ax[0].grid(True)
 ax[0].legend(loc="lower left", prop={'size': 7})
 
@@ -645,6 +648,7 @@ ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list_delay_only,
 ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list_2_3,marker='o',color="tab:blue",label="CPTO-M-2/3")
 #--delay-perception-quality---#
 ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-2/3-m20")
+ax[1].plot(num_moving_workers,new_unique_sensed_cars_new_to_ego_list_quality_awareness_2_3_m20,marker='o',color="tab:pink",label="Quality-2/3-aware-m20")
 ax[1].grid(True)
 ax[1].legend(loc="lower left", prop={'size': 7})
 
