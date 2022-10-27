@@ -29,15 +29,15 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     names = 'service_at_one_node')
     
     #--------perception_constraint-----------#
-    for i,u in enumerate(users_out_of_range):
-        for j,w in enumerate(workers):
-            if round(total_delay[i,j],2)!=0:
-                sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
-                vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
-    
-                assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
-                                                + ((1-x[i,j]) *2*u.perception_required)
-                                                >= u.perception_required)
+    #for i,u in enumerate(users_out_of_range):
+    #    for j,w in enumerate(workers):
+    #        if round(total_delay[i,j],2)!=0:
+    #            sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
+    #            vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
+    #
+    #            assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
+    #                                            + ((1-x[i,j]) *2*u.perception_required)
+    #                                            >= u.perception_required)
 
 
 
@@ -122,7 +122,9 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
 
     obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users_shape) for j in range(workers_shape))
     Cooperative_Perception = sum(x[i,j] for i in range(users_shape) for j in range(workers_shape))
-
+    """
+        Cooperative_Perception = sum(np.count_nonzero(sum(x[i,j]*u.perception_view_matrix for i,u in enumerate(users_out_of_range))) for j,w in enumerate(workers))
+    """
     priorities=[1,2]
     weights=[sim.weights["alpha"],sim.weights["beta"]]
     assignmnet_model.set_multi_objective('max',[obj_fn,Cooperative_Perception],priorities,weights)

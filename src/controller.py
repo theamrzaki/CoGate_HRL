@@ -23,13 +23,13 @@ from src.migration import run_first_step_offloading,run_migration_if_needed,log_
 from src.logger import logger
 from src.sender import users_send_data,workers_send_data,users_send_data_third_step,workers_send_data_optimized
 from assets.helpers import random_folders
-from assets    import services,static_evenly_distributed
+from assets    import services,static_evenly_distributed,delays
 
 class simulation:
     def __init__(self,trajectories,moving_workers,num_users,num_moving_workers,
                 cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                 minutes,quality_memory,
-                comm_range_static,comm_range_moving,interferance_range,
+                comm_range_static,comm_range_moving,interferance_range,perception_mask,
                 vel_thr,
                 System_Model,Solve_Method,DQN_Train,priorities,weights,constraints,
                 batch,
@@ -69,14 +69,14 @@ class simulation:
         self._paths_create()
 
         #TODO  case of heursitic
-        if self.System_Model == SystemModel.NO_OFFLOADING:
-            rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        else: #for (DelayOnly)
-            rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
-        #rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
+        #if self.System_Model == SystemModel.NO_OFFLOADING:
+        #    rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+        #else: #for (DelayOnly)
+        #    rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+        rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
-                                                    comm_range_static,comm_range_moving,
+                                                    comm_range_static,comm_range_moving,perception_mask,
                                                     cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                                                     minutes,
                                                     rands)
@@ -145,7 +145,7 @@ class simulation:
 
 
     def _initalize_users_workers(self,trajectories,moving_workers,num_users,num_moving_workers,
-                                    comm_range_static,comm_range_moving,
+                                    comm_range_static,comm_range_moving,perception_mask,
                                     cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                                     minutes,
                                     rands):
@@ -161,7 +161,8 @@ class simulation:
                 u = user(id=u_id, upBW_DSRC_limit=upBW_DSRC_limit[rands[i]%len(upBW_DSRC_limit)], 
                                   upBW_LTE_limit=upBW_LTE_limit[rands[i]%len(upBW_LTE_limit)], downBW=15, minutes=minutes,
                          perception_required=perception_limit[rands[i]%len(perception_limit)],
-                         quality_limit = quality_limit[rands[i]%len(quality_limit)])
+                         quality_limit = quality_limit[rands[i]%len(quality_limit)],
+                         perception_mask = perception_mask[rands[i]%len(perception_mask)])
                 u.set_service(services.Image)
                 if self.DQN_Train:#when file is too short for training
                     while True:
@@ -219,7 +220,7 @@ class simulation:
 
     def _one_level_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
+        for sec in tqdm(range(20), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -228,6 +229,8 @@ class simulation:
                 if w.Worker_Type == Worker_Type.Moving:
                     #move moving worker according to its file
                     w.update_x_y_dir_speed()
+            
+            delays.cars_within_sensor(self.users)
             
             start = timer()
             try:
@@ -262,8 +265,16 @@ class simulation:
             log_redundancy_with_perception_intensity(self.users,self.workers,self)
             log_used_workers(self.users,self.workers,self)
 
+                       
+            for u in self.users:
+                self.log.sending_data_per_user_per_second_offloading(#per message
+                        user=u,
+                        workers=self.workers,
+                        sim=self
+                    )
+                    
     def _no_offloading(self):
-        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
+        for sec in tqdm(range(20), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -272,13 +283,17 @@ class simulation:
                 if w.Worker_Type == Worker_Type.Moving:
                     #move moving worker according to its file
                     w.update_x_y_dir_speed()
-
+            delays.cars_within_sensor(self.users)
             log_redundancy_with_perception_intensity(self.users,self.workers,self,no_offloading=True)
+            for u in self.users:
+                self.log.sending_data_per_user_per_second_simple(#per message
+                        user=u
+                    )
 
         return
 
     def _ad_hoc(self):
-        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
+        for sec in tqdm(range(20), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -287,8 +302,13 @@ class simulation:
                 if w.Worker_Type == Worker_Type.Moving:
                     #move moving worker according to its file
                     w.update_x_y_dir_speed()
-
+            delays.cars_within_sensor(self.users)
             log_redundancy_with_perception_intensity(self.users,self.workers,self,no_offloading=False,ad_hoc=True)
+
+            for u in self.users:
+                self.log.sending_data_per_user_per_second_simple(#per message
+                        user=u
+                    )
 
     def _multi_level_offloading(self):
         first_offlading = False

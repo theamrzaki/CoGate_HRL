@@ -1,4 +1,5 @@
 import numpy as np
+import copy
 
 from assets import delays
 from assets.helpers import sorters
@@ -45,7 +46,7 @@ def run_migration_if_needed(users:list[user],workers:list[worker],selected_worke
                 u.worker_associated = selected_workers[u]
                 u.visited_nodes.append((log.sim.simulation_sec,selected_workers[u],workers[selected_workers[u]].Worker_Type.name))
                 workers[selected_workers[u]].add_vehicle(u)
-                log.migration(u,selected_workers[u],"offloading")
+                log.migration(u,selected_workers[u],workers[selected_workers[u]],"offloading")
             # migration occurs
             elif log.sim.migrate:
                 if u in selected_workers.keys():#exceeded comm range
@@ -55,7 +56,7 @@ def run_migration_if_needed(users:list[user],workers:list[worker],selected_worke
                         u.visited_nodes.append((log.sim.simulation_sec,selected_workers[u],workers[selected_workers[u]].Worker_Type.name))
                         u.add_migration()
                         workers[selected_workers[u]].add_vehicle(u)
-                        log.migration(u,selected_workers[u],"migration")
+                        log.migration(u,selected_workers[u],workers[selected_workers[u]],"migration")
             # no migration occurs
             else:
                 pass
@@ -118,7 +119,6 @@ def log_used_workers(users:list[user],workers:list[worker],sim):
 
 
 def log_redundancy_with_perception_intensity(users:list[user],workers:list[worker],sim,no_offloading=False,ad_hoc=False):
-    delays.cars_within_sensor(users)
     if sim.simulation_sec % sim.quality_memory ==0:
         sim.init_association_quality() #reset all quality bec we only look 1step back
     if not no_offloading and not ad_hoc:
@@ -130,8 +130,26 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                     w.new_sensed_cars, new_sensed_cars_list    = delays.new_sensed_cars(u.users_in_sensor_range_objs,w.vehicle_list)
                 all_detcted_vehicles = set(u.users_in_sensor_range_objs).union(new_sensed_cars_list)
                 
+
+                helper_vehicles = copy.deepcopy(w.vehicle_list)
                 u.add_unique_cars_sensed_by_ego(len(all_detcted_vehicles))
-                u.add_awareness_level(all_detcted_vehicles,users,sim.comm_range_moving)
+                if len(helper_vehicles)>0:
+                    non_zero_percentage_all = u.add_relative_perception_view(helper_vehicles)
+                else:
+                    non_zero_percentage_all = 0
+
+                just_new_vehicles = []
+                for h in helper_vehicles:
+                    if h.id != u.id:
+                        just_new_vehicles.append(h)
+                if len(just_new_vehicles)>0:
+                    non_zero_percentage_new = u.add_relative_perception_view(just_new_vehicles,False)
+                    diff_non_zero_percentage = non_zero_percentage_all - non_zero_percentage_new
+                else:#no new helper vehicles
+                    diff_non_zero_percentage = 0
+
+                if diff_non_zero_percentage>0:
+                    print(diff_non_zero_percentage)
                 u.add_largest_detected_dist(delays.largest_dist(u,all_detcted_vehicles))
                 u.add_new_sensed_cars(w.new_sensed_cars)
                 
@@ -151,39 +169,40 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                     else:
                         sim.association_quality[u.id][w.id] += sorters.range_converter(cureent_aawareness_level_list*new_sensed_cars)
                         sim.association_quality_number_of_updates[u.id][w.id] += 1
-                elif sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY:
+                elif sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY or sim.Solve_Method == SolveMethod.DELAY_PERCEPTION:
+                    
                     if sim.association_quality[u.id][w.id] == 1:
-                        sim.association_quality[u.id][w.id] = sorters.range_converter(new_sensed_cars)
+                        sim.association_quality[u.id][w.id] = sorters.range_converter( diff_non_zero_percentage)
                         sim.association_quality_number_of_updates[u.id][w.id] = 1
                     else:
-                        sim.association_quality[u.id][w.id] += sorters.range_converter(new_sensed_cars)
+                        sim.association_quality[u.id][w.id] += sorters.range_converter(diff_non_zero_percentage)
                         sim.association_quality_number_of_updates[u.id][w.id] += 1
-
+                    
             else:
+                helper_vehicles = [u]
+                non_zero_percentage = u.add_relative_perception_view(helper_vehicles)
                 u.add_new_sensed_cars(-1)
-        
+        #np.savetxt("test/association_quality_" +str(sim.simulation_sec)+".txt" , sim.association_quality)
+
     elif no_offloading:
         for u in users:
             #u.add_unique_cars_sensed(0)
             u.add_largest_detected_dist(delays.largest_dist(u,u.users_in_sensor_range_objs))
             u.add_unique_cars_sensed_by_ego(len(u.users_in_sensor_range))
-            u.add_awareness_level(u.users_in_sensor_range_objs,users,sim.comm_range_moving)
+            u.add_relative_perception_view([u])
 
             u.add_new_sensed_cars(-1)
 
     elif ad_hoc:
         already_transmitted_before = []
         for u in users:
-            detected_vehicles = []
+            helper_vehicles = []
             for potential_user in users:
                 if delays.dist_between_2_devices(u,potential_user) <= sim.comm_range_moving and potential_user not in already_transmitted_before and u!= potential_user:
-                    detected_vehicles.extend(potential_user.users_in_sensor_range_objs)
+                    helper_vehicles.append(potential_user)
                     already_transmitted_before.append(potential_user)
-            detected_vehicles.extend(u.users_in_sensor_range_objs)
-            detected_vehicles = set(detected_vehicles)
-            u.add_largest_detected_dist(delays.largest_dist(u,detected_vehicles))
-            u.add_unique_cars_sensed_by_ego(len(detected_vehicles))
-            u.add_awareness_level(detected_vehicles,users,sim.comm_range_moving)
+            helper_vehicles.append(u)
+            u.add_relative_perception_view(helper_vehicles)
 
             u.add_new_sensed_cars(-1)
     return

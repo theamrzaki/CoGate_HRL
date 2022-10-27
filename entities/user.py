@@ -5,10 +5,11 @@ from .vehicle import vehicle
 from .type import type
 from .service import service
 from assets.helpers import sorters
-from assets import delays
+from assets import delays,grid_system
+import numpy as np
 class user(vehicle):
 
-    def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,quality_limit=-4):
+    def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,quality_limit=-4,perception_mask=""):
         super().__init__(id, type.user,upBW_DSRC_limit,upBW_LTE_limit,downBW)
         self.service = ""
         self.visited_nodes = []
@@ -23,7 +24,9 @@ class user(vehicle):
         self.number_adjacent_workers = [0]
         self.adjacent_workers_perception_intensity = [0]
         self.worker_sink_surrounding_workers_count = [0]
+        self.triangular_sensor_range_tri = None
         self.triangular_sensor_range = None
+        self.perception_view_matrix = np.full(shape=(50,50),fill_value=1)
         self.rectangualr_car_size = None
         self.area_intersection = {}
         self.acc_list = []
@@ -38,6 +41,9 @@ class user(vehicle):
         self.transmitters_interferance_list = []
         self.packet_success_prob_list = []
         self.largest_detected_dist_list = []
+        self.perception_mask = perception_mask
+        with open('assets/pickles/masks/'+perception_mask+'.npy', 'rb') as f:
+            self.mask_rombus = np.load(f)
 
     def set_service(self,service:service):
         self.service = service
@@ -205,17 +211,98 @@ class user(vehicle):
 
 
     #region awareness_level
-    def add_awareness_level(self,all_detcted_vehicles,users,comm_range_moving):
-        optimal_detected = 0
-        actual_detected = 0
-        for u in users:
-            if delays.dist_between_2_devices(u,self) <= comm_range_moving and u!= self:
-                optimal_detected+=1
-                if u in all_detcted_vehicles:
-                    actual_detected +=1
-        if optimal_detected > 0:
-            awareness_level = actual_detected / optimal_detected
-            self.awareness_level_list.append(awareness_level)
+    def add_relative_perception_view_normal(self,helper_vehicles,add=True):
+        """
+        1-  get perceptions of nearby vehicles
+            transltated to origin point (x-50,y-50)
+            so that it covers the whole 100m of the car's perception
+        
+        2-  divided by 5 --> so each 5m represnted by 1 block
+
+        3-  then raserize to 100*100 matrix (1entry-->1m)
+            sum then 
+            count nonzero 
+        """
+        new_origin_x = self.x -100
+        new_origin_y = self.y -100
+        total_perception_view_matrix = []
+        for u in helper_vehicles:
+            if delays.dist_between_2_devices(u,self) <= 200: #for now get the perception of ego vehicle
+                tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
+                
+                tri = tri / 10
+                perception_view = grid_system.get_perception_views(tri.astype(int))
+                total_perception_view_matrix.append(perception_view)
+        
+        total_perception_view_matrix_sum = sum(np.array(total_perception_view_matrix))
+        non_zero_count = np.count_nonzero(total_perception_view_matrix_sum)
+        if non_zero_count == 0:
+            if add:
+                self.awareness_level_list.append(0)
+            return 0
+        #matrix_result = np.count_nonzero(self.mask_rombus * total_perception_view_matrix_sum)
+        size = total_perception_view_matrix_sum.size
+
+        #non_zero_percentage = (matrix_result/np.count_nonzero(self.mask_rombus))*100
+        non_zero_percentage = (non_zero_count/size)*100
+
+        #just to test
+        #np.count_nonzero(sum(np.array([[1,0,1],[1,0,1]])))
+        #if non_zero_percentage!= 0:
+        #    import matplotlib.pyplot as plt
+        #    plt.imshow(total_perception_view_matrix_sum, interpolation='none')
+        #    plt.show()
+        #    plt.imshow(matrix_result, interpolation='none')
+        #    plt.show()
+        if add:
+            self.awareness_level_list.append(non_zero_percentage)
+        return non_zero_percentage
+
+    #with masks
+    def add_relative_perception_view(self,helper_vehicles,add=True):
+            """
+            1-  get perceptions of nearby vehicles
+                transltated to origin point (x-50,y-50)
+                so that it covers the whole 100m of the car's perception
+            
+            2-  divided by 5 --> so each 5m represnted by 1 block
+
+            3-  then raserize to 100*100 matrix (1entry-->1m)
+                sum then 
+                count nonzero 
+            """
+            new_origin_x = self.x -100
+            new_origin_y = self.y -100
+            total_perception_view_matrix = []
+            for u in helper_vehicles:
+                if delays.dist_between_2_devices(u,self) <= 200: #for now get the perception of ego vehicle
+                    tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
+                    
+                    tri = tri / 10
+                    perception_view = grid_system.get_perception_views(tri.astype(int))
+                    total_perception_view_matrix.append(perception_view)
+            
+            total_perception_view_matrix_sum = sum(np.array(total_perception_view_matrix))
+            non_zero_count = np.count_nonzero(total_perception_view_matrix_sum)
+            if non_zero_count == 0:
+                if add:
+                    self.awareness_level_list.append(0)
+                return 0
+            matrix_result = np.count_nonzero(self.mask_rombus * total_perception_view_matrix_sum)
+            non_zero_percentage = (matrix_result/np.count_nonzero(self.mask_rombus))*100
+
+            #just to test
+            #np.count_nonzero(sum(np.array([[1,0,1],[1,0,1]])))
+            #if non_zero_percentage!= 0:
+            #    import matplotlib.pyplot as plt
+            #    plt.imshow(total_perception_view_matrix_sum, interpolation='none')
+            #    plt.show()
+            #    plt.imshow(matrix_result, interpolation='none')
+            #    plt.show()
+            if add:
+                self.awareness_level_list.append(non_zero_percentage)
+            return non_zero_percentage
+
 
     def get_avg_awareness_level(self):
         return sorters.get_avg(self.awareness_level_list)

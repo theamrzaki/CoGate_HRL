@@ -7,6 +7,7 @@ from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SystemModel
 from assets.helpers import sorters
+from assets import delays,grid_system
 
 class logger():
     def __init__(self,sim) -> None:
@@ -49,13 +50,14 @@ class logger():
         path = self.sim.sim_folder+'/'+str(user.id)+'-delay.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("sec"+ " ,user"+ " ,users@worker"+ " ,worker"+ " ,packet_success_prob" + " ,distance(m)"+ " ,total_data_delay(ms)"+ " ,total_prop_delay(ms)" + " ,total_trans_delay(ms)" + " ,total_cpu_delay(ms)" + " ,Exceed_Deadline"+" ,theoratical_Surrounding_workers"+ " ,theoratical_pi" +" ,actual_surrounding_workers" + "\n")
+                fd.write("sec"+ " ,user"+ " ,users@worker"+ " ,worker"+ " ,awareness_level"+ " ,packet_success_prob" + " ,distance(m)"+ " ,total_data_delay(ms)"+ " ,total_prop_delay(ms)" + " ,total_trans_delay(ms)" + " ,total_cpu_delay(ms)" + " ,Exceed_Deadline"+" ,theoratical_Surrounding_workers"+ " ,theoratical_pi" +" ,actual_surrounding_workers" + "\n")
 
         with open(path, 'a') as fd:
             fd.write(str(self.sim.simulation_sec)+
                      " ,"+str(user.id)+
                      " ,"+str(len(workers[selected_worker].vehicle_list))+
                      " ," + str(selected_worker)+ 
+                     " ," + str(user.awareness_level_list[-1] if len(user.awareness_level_list)>0 else 0)+ 
                      " , "+ str(packet_success_prob)+
                      " ," + str(distance)+ 
 
@@ -71,7 +73,41 @@ class logger():
                      " ," + str(user.worker_sink_surrounding_workers_count[-1])+ 
                      "\n")
 
+    def sending_data_per_user_per_second_offloading(self,user:user,workers:list[worker],sim):
+        path = self.sim.sim_folder+'/'+str(user.id)+'-delay.csv'
+        if not os.path.exists(path):
+            with open(path, 'w') as fd:
+                fd.write("sec"+ " ,user"+" ,worker"+ " ,awareness_level"+ "\n")
 
+        potential_workers = []
+        for w in workers:
+            if delays.dist_between_2_devices(user,w) < 200:
+                potential_workers.append(
+                    str(w.id) + 
+                    " # " + str(len(w.vehicle_list)) + 
+                    " # " + str(sim.association_quality[user.id][w.id]) + 
+                    " / " + str(sim.association_quality_number_of_updates[user.id][w.id]) + 
+                    " = " +str(sim.association_quality[user.id][w.id]/sim.association_quality_number_of_updates[user.id][w.id])
+                )
+        with open(path, 'a') as fd:
+            fd.write(str(self.sim.simulation_sec)+
+                     " ,"+str(user.id)+
+                     " ,"+str(user.worker_associated)+
+                     " ,"+ str(potential_workers)+
+                     "\n")
+
+    def sending_data_per_user_per_second_simple(self,user:user):
+        path = self.sim.sim_folder+'/'+str(user.id)+'-delay.csv'
+        if not os.path.exists(path):
+            with open(path, 'w') as fd:
+                fd.write("sec"+ " ,user"+" ,worker"+ " ,awareness_level"+ "\n")
+
+        with open(path, 'a') as fd:
+            fd.write(str(self.sim.simulation_sec)+
+                     " ,"+str(user.id)+
+                     " ,"+str(user.worker_associated)+
+                     " ," + str(user.awareness_level_list[-1] if len(user.awareness_level_list)>0 else 0)+ 
+                     "\n")
 
     def simulation_state(self,state,reward):
         path = self.sim.sim_folder+'/'+'simulation-state.csv'
@@ -107,10 +143,10 @@ class logger():
     #endregion
 
     #region migration
-    def migration(self,user:user,selected_worker:int,mig_type):
+    def migration(self,user:user,selected_worker:int,worker,mig_type):
         sec = self.sim.simulation_sec
         with open(self.sim.sim_folder+'/'+'migrate.csv', 'a') as fd:
-            fd.write('sec:'+str(sec)+' ,user:'+str(user.id)+ " ," + str(mig_type) + " ,worker:" + str(selected_worker)+ "\n")
+            fd.write('sec:'+str(sec)+' ,user:'+str(user.id)+' ,worker_vehicles:'+str([u.id for u in worker.vehicle_list])+ " ," + str(mig_type) + " ,worker:" + str(selected_worker)+ "\n")
 
     def migration_per_user(self):
         for u in self.sim.users:

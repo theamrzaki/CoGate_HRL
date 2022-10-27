@@ -1,11 +1,12 @@
-
+import math
 from math import sqrt
 from entities.type import Worker_Type
 from shapely.geometry import Polygon
+import numpy as np
 
 from entities.vehicle import vehicle
 from entities.worker import worker
-
+from assets import grid_system
 from .helpers import converters,sorters
 
 """
@@ -78,7 +79,19 @@ def dist_between_2_devices(dev1:vehicle,dev2:vehicle):
     dist = sqrt( (dev2.x - dev1.x)**2 + (dev2.y - dev1.y)**2 )
     return dist
 
+"""
+https://stackoverflow.com/a/34374437
+Rotate a point counterclockwise by a given angle around a given origin.
 
+The angle should be given in radians.
+"""
+def rotate(origin, point, angle):
+    ox, oy = origin
+    px, py = point
+
+    qx = ox + math.cos(angle) * (px - ox) - math.sin(angle) * (py - oy)
+    qy = oy + math.sin(angle) * (px - ox) + math.cos(angle) * (py - oy)
+    return qx, qy
 
 """
 for triangle calcualtions
@@ -99,11 +112,17 @@ def cars_within_sensor(users):
     for u in users:
         p_orign  = [u.x,u.y]
         #----hyp=35----angle=45degrees
-        p_middle  = [p_orign[0] , p_orign[1] + 35]
-        p_left    = [p_orign[0] -35 , p_orign[1] + 35]
-        p_right   = [p_orign[0] +35 , p_orign[1] + 35]
+        p_middle  = [p_orign[0] , p_orign[1] + 70]
+        p_left    = [p_orign[0] -70 , p_orign[1] + 70]
+        p_right   = [p_orign[0] +70 , p_orign[1] + 70]
+
+        p_left = rotate(p_orign,p_left,u.dir_rad)
+        p_right = rotate(p_orign,p_right,u.dir_rad)
+
+        u.triangular_sensor_range_tri = np.array([p_orign,p_left,p_right])
         u.triangular_sensor_range =  Polygon([p_orign , p_left , p_right])
-        
+        #u.perception_view_matrix = grid_system.get_perception_views(u)
+
         #lenght=4m , width=1.7
         """
             a-----b
@@ -116,6 +135,11 @@ def cars_within_sensor(users):
         p_b = (p_orign[0] +0.85, p_orign[1] + 2)
         p_c = (p_orign[0] -0.85, p_orign[1] - 2)
         p_d = (p_orign[0] +0.85, p_orign[1] - 2)
+
+        p_a = rotate(p_orign,p_a,u.dir_rad)
+        p_b = rotate(p_orign,p_b,u.dir_rad)
+        p_c = rotate(p_orign,p_c,u.dir_rad)
+        p_d = rotate(p_orign,p_d,u.dir_rad)
         u.rectangualr_car_size    =  Polygon([p_a , p_b ,p_d, p_c])
 
         #empty the sensor rnage

@@ -4,7 +4,7 @@ from docplex.mp.model import Model
 from entities.type import Worker_Type,Constraints
 from entities.user import user
 from entities.worker import worker
-from assets import delays
+from assets import delays,grid_system
 from src.decisions import filters
 from assets.helpers import converters,vehicle_in_worker,sorters
 
@@ -29,15 +29,17 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     names = 'service_at_one_node')
     
     #--------perception_constraint-----------#
-    for i,u in enumerate(users_out_of_range):
-        for j,w in enumerate(workers):
-            if round(total_delay[i,j],2)!=0:
-                sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
-                vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
-    
-                assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
-                                                + ((1-x[i,j]) *2*u.perception_required)
-                                                >= u.perception_required)
+    #for i,u in enumerate(users_out_of_range):
+    #    for j,w in enumerate(workers):
+    #        if round(total_delay[i,j],2)!=0:
+    #            sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
+    #            vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
+    #
+    #            assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
+    #                                            + ((1-x[i,j]) *2*u.perception_required)
+    #                                            >= u.perception_required)
+
+
 
     #--------delay more than x%-----------#
     #if first_offlading_done:
@@ -48,7 +50,8 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #                    (x[i,j] * dec_percentage[i,j])+ 
     #                    ((1-x[i,j]) *2*50)
     #                                >= 50)
-    
+
+
     #--------U(LTE) limit--------------------#
     #T = 1000#ms
     #if Constraints.LTE_Limit in sim.constraints:
@@ -117,16 +120,24 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #
 
 
-    obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
-    Cooperative_Perception = sum(x[i,j] * sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
+    obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users_shape) for j in range(workers_shape))
+    Cooperative_Perception = sum((x[i,j] )* (sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id]) for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
 
+    #Cooperative_Perception = sum(x[i,j] for i in range(users_shape) for j in range(workers_shape))
+    #"""
+    #    Cooperative_Perception = sum(np.count_nonzero(sum(x[i,j]*u.perception_view_matrix for i,u in enumerate(users_out_of_range))) for j,w in enumerate(workers))
+    #"""
+    #if first_offlading_done:
+    #    Cooperative_Perception = sum(     x[i,j]*sorters.range_converter(w.perceptions_matrix) for i in range(users_shape)     for j,w in enumerate(workers))
+    #else:
+    #    Cooperative_Perception = sum(x[i,j] for i in range(users_shape) for j in range(workers_shape))
 
-
+     
 
     priorities=[1,2]
     weights=[sim.weights["alpha"],sim.weights["beta"]]
     assignmnet_model.set_multi_objective('max',[obj_fn,Cooperative_Perception],priorities,weights)
-    #assignmnet_model.set_objective('max',obj_fn)
+    #assignmnet_model.set_objective('max',Cooperative_Perception)
 
     #if first_offlading_done:
     #    #assignmnet_model.print_information()
@@ -208,6 +219,23 @@ def diff_delay(users:list[user],workers:list[worker]):
     return np.array(total_delay), np.array(dec_percentage)
 
 
+def perception_views(users:list[user],workers:list[worker]):
+    #perceptions_matrix = [ [None]*len(users) for i in workers]
+    for j,w in enumerate(workers):
+        perceptions_matrix_list = []
+        for i,u in enumerate(w.vehicle_list):
+            tri_global = u.triangular_sensor_range_tri
+            try:
+                perception_view_matrix = w.get_relative_perception_view(tri_global)
+                perceptions_matrix_list.append(perception_view_matrix)
+            except Exception as e:
+                print(e)
+
+        if len(perceptions_matrix_list)>0:
+            w.perceptions_matrix = np.count_nonzero(sum(np.array(perceptions_matrix_list)))
+    return 
+
+
 def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     need_to_optimize = False
     selected_workers = []
@@ -216,10 +244,12 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     for u in users:
         if first_offlading_done:
             out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
-            no_new_detected_vehciles = False
-            if sim.association_quality[u.id][workers[u.worker_associated].id] == -5:
-                no_new_detected_vehciles = True
-            if out_of_range or no_new_detected_vehciles:
+            w = workers[u.worker_associated]
+            if out_of_range:
+                need_to_optimize = True
+                users_out_of_range.append(u)
+
+            if sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <-1:
                 need_to_optimize = True
                 users_out_of_range.append(u)
         else:
@@ -228,6 +258,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
 
     if need_to_optimize :
         total_delay,dec_percentage = diff_delay(users_out_of_range,workers)
+        #perceptions_matrix = perception_views(users_out_of_range,workers)
         selected_workers = optimization_problem(users_out_of_range,workers,total_delay,dec_percentage,first_offlading_done,sim)
         
         for i,u in enumerate(users_out_of_range):

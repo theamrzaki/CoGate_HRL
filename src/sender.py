@@ -52,20 +52,20 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_
                     exceed_deadline = True
                     u.add_exceed_deadline()
 
-                log.sending_data_per_user_per_second(#per message
-                    user=u,
-                    workers=workers,
-                    selected_worker=u.worker_associated,
-                    distance = dist,
-                    total_prop_delay = u.service.freq *prop_delay,
-                    total_trans_delay = u.service.freq *trans_delay,
-                    total_cpu_delay = u.service.freq *cpu_delay,
-                    total_data_delay = total_data_delay,
-                    exceed_deadline = exceed_deadline,
-                    packet_success_prob = 
-                            str(users_within_interferance) +" # " + str(u.service.message_size)+" # " +
-                            str(converters.Mbps_bps(25)) +" # " + str(200/1000) + " = " + str(packet_success_prob)#is dropped or not ?
-                )
+                #log.sending_data_per_user_per_second(#per message
+                #    user=u,
+                #    workers=workers,
+                #    selected_worker=u.worker_associated,
+                #    distance = dist,
+                #    total_prop_delay = u.service.freq *prop_delay,
+                #    total_trans_delay = u.service.freq *trans_delay,
+                #    total_cpu_delay = u.service.freq *cpu_delay,
+                #    total_data_delay = total_data_delay,
+                #    exceed_deadline = exceed_deadline,
+                #    packet_success_prob = 
+                #            str(users_within_interferance) +" # " + str(u.service.message_size)+" # " +
+                #            str(converters.Mbps_bps(25)) +" # " + str(200/1000) + " = " + str(packet_success_prob)#is dropped or not ?
+                #)
                 log.add_num_of_messages(freq_message_sending)
 
 

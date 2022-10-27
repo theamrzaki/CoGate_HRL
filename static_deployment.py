@@ -5,14 +5,14 @@ import ast
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 92
-num_moving_workers = 70
+num_users = 91
+num_moving_workers = 100
 
 comm_range_static = 700 #meter #range of RSU
 comm_range_moving = 200 #meter  #precpetion range
 interferance_range = 500
 
-quality_memory = 20
+quality_memory = 5
 vel_thr = 5.0
 moving_workers = True
 batch = "[A_1]"
@@ -26,7 +26,7 @@ constraints = [Constraints.range,Constraints.deadline]
 perception_limit = [2,3]
 quality_limit = [1,2]
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -111,11 +111,12 @@ if arguments:
 
 
 
-trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/luxembourg"
+trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/luxembourg-more-traffic-lane"
 cpuFreq_static_limit = [7,8,9,10,11,12]
 cpuFreq_moving_limit = [5,6,7,8,9] #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
 upBW_DSRC_limit = [23,24,25]
 upBW_LTE_limit = [23,24,25]
+perception_mask = ["upper_left","upper_right","lower_left","lower_right"]
 power_static = 83 #Thermal Design Power (TDP) Joules/sec
 power_moving = 25 #Thermal Design Power (TDP) Joules/sec
 sim = simulation(
@@ -138,6 +139,7 @@ sim = simulation(
     comm_range_static = comm_range_static,
     comm_range_moving = comm_range_moving,
     interferance_range = interferance_range,
+    perception_mask = perception_mask,
 
     vel_thr = vel_thr,
 
