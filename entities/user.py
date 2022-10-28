@@ -42,8 +42,9 @@ class user(vehicle):
         self.packet_success_prob_list = []
         self.largest_detected_dist_list = []
         self.perception_mask = perception_mask
-        with open('assets/pickles/masks/'+perception_mask+'.npy', 'rb') as f:
-            self.mask_rombus = np.load(f)
+        
+        self.mask_rombus_A = 0
+        self.mask_rombus_B = 0
 
     def set_service(self,service:service):
         self.service = service
@@ -271,34 +272,46 @@ class user(vehicle):
                 sum then 
                 count nonzero 
             """
-            new_origin_x = self.x -100
-            new_origin_y = self.y -100
+            new_origin_x = self.x -50
+            new_origin_y = self.y -50
             total_perception_view_matrix = []
             for u in helper_vehicles:
-                if delays.dist_between_2_devices(u,self) <= 200: #for now get the perception of ego vehicle
+                if delays.dist_between_2_devices(u,self) <= 100: #for now get the perception of ego vehicle
                     tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
                     
-                    tri = tri / 10
+                    tri = tri / 5
                     perception_view = grid_system.get_perception_views(tri.astype(int))
                     total_perception_view_matrix.append(perception_view)
             
+            
+
             total_perception_view_matrix_sum = sum(np.array(total_perception_view_matrix))
             non_zero_count = np.count_nonzero(total_perception_view_matrix_sum)
             if non_zero_count == 0:
                 if add:
                     self.awareness_level_list.append(0)
                 return 0
-            matrix_result = np.count_nonzero(self.mask_rombus * total_perception_view_matrix_sum)
-            non_zero_percentage = (matrix_result/np.count_nonzero(self.mask_rombus))*100
+            #rasterize mask
+            #tri = self.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
+            #tri = tri / 10
+            #current_perception = grid_system.rasterize_triangle(tri.astype(int))
+            pointsA = grid_system.rasterize_triangle(self.mask_rombus_A)
+            pointsB = grid_system.rasterize_triangle(self.mask_rombus_B)
+            array = np.zeros([20,20])
+            array[pointsA[:,1], pointsA[:,0]] = 1
+            array[pointsB[:,1], pointsB[:,0]] = 1
+            #array[current_perception[:,1], current_perception[:,0]] = 2
+            #
+            matrix_result = np.count_nonzero(array * total_perception_view_matrix_sum)
+            non_zero_percentage = (matrix_result/np.count_nonzero(array))*100
+
 
             #just to test
             #np.count_nonzero(sum(np.array([[1,0,1],[1,0,1]])))
-            #if non_zero_percentage!= 0:
-            #    import matplotlib.pyplot as plt
-            #    plt.imshow(total_perception_view_matrix_sum, interpolation='none')
-            #    plt.show()
-            #    plt.imshow(matrix_result, interpolation='none')
-            #    plt.show()
+            #if self.perception_mask == "upper_left":
+            #import matplotlib.pyplot as plt
+            #plt.imshow(array, interpolation='none')
+            #plt.show()
             if add:
                 self.awareness_level_list.append(non_zero_percentage)
             return non_zero_percentage

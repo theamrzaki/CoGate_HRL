@@ -162,7 +162,7 @@ class simulation:
                                   upBW_LTE_limit=upBW_LTE_limit[rands[i]%len(upBW_LTE_limit)], downBW=15, minutes=minutes,
                          perception_required=perception_limit[rands[i]%len(perception_limit)],
                          quality_limit = quality_limit[rands[i]%len(quality_limit)],
-                         perception_mask = perception_mask[rands[i]%len(perception_mask)])
+                         perception_mask = perception_mask[u_id%len(perception_mask)])
                 u.set_service(services.Image)
                 if self.DQN_Train:#when file is too short for training
                     while True:

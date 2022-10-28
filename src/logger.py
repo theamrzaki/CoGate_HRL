@@ -29,6 +29,8 @@ class logger():
         self.total_avg_packet_success_prob = []
         self.total_avg_largest_detected_dist = []
         self.total_avg_detection_accuracy = []
+        self.total_avg_awareness_level_vertical = []
+        self.total_avg_awareness_level_horizontal = []
         self.total_avg_awareness_level = []
         self.counters = []
         self.no_offloading_counter = 0
@@ -249,12 +251,14 @@ class logger():
             self._print_energy_consumption()
             self._print_out_largest_detected_dist_list()
             self._print_out_detection_accuracy_list()
+            self._print_out_awareness_masks_list()
             self._print_out_awareness_level_list()
             self._print_results()
         elif self.sim.System_Model== SystemModel.NO_OFFLOADING or self.sim.System_Model== SystemModel.AD_HOC:
             self._print_out_unique_cars_sensed_by_ego_list()
             self._print_out_largest_detected_dist_list()
             self._print_out_detection_accuracy_list()
+            self._print_out_awareness_masks_list()
             self._print_out_awareness_level_list()
             self._print_results_no_offloading()
 
@@ -462,6 +466,26 @@ class logger():
             fd.write("\n")
 
 
+    def _print_out_awareness_masks_list(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("----------------------------------\n")
+            fd.write("---------awareness_masks---------"+ "\n")
+            fd.write("----------------------------------\n")
+            for u in self.sim.users:
+                if u.perception_mask == "vertical":
+                    avg_awareness_level = u.get_avg_awareness_level()
+                    fd.write("user:" + str(u.id) + " vertical:" + str(avg_awareness_level)+ "\n")
+                    self.total_avg_awareness_level_vertical.append(avg_awareness_level)
+                elif u.perception_mask == "horizontal":
+                    avg_awareness_level = u.get_avg_awareness_level()
+                    fd.write("user:" + str(u.id) + " horizontal:" + str(avg_awareness_level)+ "\n")
+                    self.total_avg_awareness_level_horizontal.append(avg_awareness_level)
+                               
+            fd.write("\n")
+            fd.write("total vertical: "+str(sorters.get_avg(self.total_avg_awareness_level_vertical)) + "\n")
+            fd.write("total horizontal:"+str(sorters.get_avg(self.total_avg_awareness_level_horizontal)) + "\n")
+            fd.write("\n")
+
 
     def _print_out_awareness_level_list(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
@@ -494,6 +518,7 @@ class logger():
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
                  " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+
                  " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,largest_detected_dist"
+                 " ,vertical"+" ,horizontal"+
                  " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(-1)"+" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
@@ -512,6 +537,10 @@ class logger():
                         str(sorters.get_avg(self.total_avg_unique_cars_sensed_by_ego))  +","+
                         str(sorters.get_avg(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))  +","+
+                        
+                        str(sorters.get_avg(self.total_avg_awareness_level_vertical))  +","+
+                        str(sorters.get_avg(self.total_avg_awareness_level_horizontal))+","+
+                                             
                         str(self.avg_RSU_energy_used)             +","+
                         str(self.avg_moving_energy_used )         +","+
                         str(self.get_num_of_messages_per_sec_per_sender())  +","+
@@ -545,6 +574,7 @@ class logger():
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
                  " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+
                  " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,largest_detected_dist"
+                 " ,vertical"+" ,horizontal"+
                  " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(-1)"+" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
@@ -563,6 +593,9 @@ class logger():
                         str(sorters.get_avg(self.total_avg_unique_cars_sensed_by_ego))  +","+
                         str(sorters.get_avg(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))      +","+
+                        
+                        str(sorters.get_avg(self.total_avg_awareness_level_vertical))  +","+
+                        str(sorters.get_avg(self.total_avg_awareness_level_horizontal))+","+
                         ","+
                         ","+
                         ","+

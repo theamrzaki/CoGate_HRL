@@ -93,6 +93,46 @@ def rotate(origin, point, angle):
     qy = oy + math.sin(angle) * (px - ox) + math.cos(angle) * (py - oy)
     return qx, qy
 
+def rotate_masks_vertical(u):
+    dir_rad = u.dir_rad
+
+    triangleA = np.array([[5,10],[10,18],[15,10]])
+    triangleB = np.array([[5,10],[15,10],[10,2]])
+    
+    p_1 = rotate([10,10],triangleA[1],dir_rad)
+    p_2 = rotate([10,10],triangleA[1],dir_rad)
+    p_3 = rotate([10,10],triangleA[2],dir_rad)
+    triangleA_mask = np.array([p_1,p_2,p_3])
+
+    p_1 = rotate([10,10],triangleB[1],dir_rad)
+    p_2 = rotate([10,10],triangleB[1],dir_rad)
+    p_3 = rotate([10,10],triangleB[2],dir_rad)
+    triangleB_mask = np.array([p_1,p_2,p_3])
+
+    u.mask_rombus_A  = triangleA_mask
+    u.mask_rombus_B  = triangleB_mask
+    
+
+def rotate_masks_horizontal(u):
+    dir_rad = u.dir_rad
+
+    triangleA = np.array([[2,10],[10,15],[18,10]])
+    triangleB = np.array([[2,10],[18,10],[10,5]])
+
+    p_1 = rotate([10,10],triangleA[1],dir_rad)
+    p_2 = rotate([10,10],triangleA[1],dir_rad)
+    p_3 = rotate([10,10],triangleA[2],dir_rad)
+    triangleA_mask = np.array([p_1,p_2,p_3])
+
+    p_1 = rotate([10,10],triangleB[1],dir_rad)
+    p_2 = rotate([10,10],triangleB[1],dir_rad)
+    p_3 = rotate([10,10],triangleB[2],dir_rad)
+    triangleB_mask = np.array([p_1,p_2,p_3])
+
+    u.mask_rombus_A  = triangleA_mask
+    u.mask_rombus_B  = triangleB_mask
+    
+
 """
 for triangle calcualtions
     https://www.omnicalculator.com/math/right-triangle-side-angle
@@ -108,19 +148,25 @@ for car dimentions
     https://www.smartmotorist.com/average-car-length#:~:text=The%20dimension%20is%20as%20follows,and%20width%201.7%2D1.9%20meters.
 """
 def cars_within_sensor(users):
+    
     #first get all triangle ranges
     for u in users:
         p_orign  = [u.x,u.y]
         #----hyp=35----angle=45degrees
-        p_middle  = [p_orign[0] , p_orign[1] + 70]
-        p_left    = [p_orign[0] -70 , p_orign[1] + 70]
-        p_right   = [p_orign[0] +70 , p_orign[1] + 70]
+        p_middle  = [p_orign[0] , p_orign[1] + 35]
+        p_left    = [p_orign[0] -35 , p_orign[1] + 35]
+        p_right   = [p_orign[0] +35 , p_orign[1] + 35]
 
         p_left = rotate(p_orign,p_left,u.dir_rad)
         p_right = rotate(p_orign,p_right,u.dir_rad)
 
         u.triangular_sensor_range_tri = np.array([p_orign,p_left,p_right])
         u.triangular_sensor_range =  Polygon([p_orign , p_left , p_right])
+        
+        if u.perception_mask == "vertical":
+            rotate_masks_vertical(u)
+        if u.perception_mask == "horizontal":
+            rotate_masks_horizontal(u)
         #u.perception_view_matrix = grid_system.get_perception_views(u)
 
         #lenght=4m , width=1.7
