@@ -12,12 +12,12 @@ comm_range_static = 500 #meter #range of RSU
 comm_range_moving = 200 #meter  #precpetion range
 interferance_range = 500
 
-quality_memory = 5
+quality_memory = 10
 vel_thr = 5.0
 moving_workers = True
 batch = "[A_1]"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
+Solve_Method = SolveMethod.DELAY_PERCEPTION
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = False
 priorities = [2,1]

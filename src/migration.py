@@ -138,13 +138,13 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 else:
                     non_zero_percentage_all = 0
 
-                just_new_vehicles = []
+                just_ego_vehicles = []
                 for h in helper_vehicles:
-                    if h.id != u.id:
-                        just_new_vehicles.append(h)
-                if len(just_new_vehicles)>0:
-                    non_zero_percentage_new = u.add_relative_perception_view(just_new_vehicles,False)
-                    diff_non_zero_percentage = non_zero_percentage_all - non_zero_percentage_new
+                    if h.id == u.id:
+                        just_ego_vehicles.append(h)
+                if len(just_ego_vehicles)>0:
+                    non_zero_percentage_ego = u.add_relative_perception_view(just_ego_vehicles,False)
+                    diff_non_zero_percentage = non_zero_percentage_all - non_zero_percentage_ego
                 else:#no new helper vehicles
                     diff_non_zero_percentage = 0
 
