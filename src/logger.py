@@ -1,6 +1,8 @@
 import os
 import copy
 from collections import Counter
+import matplotlib.pyplot as plt
+import numpy as np
 
 from xmlrpc.client import Boolean
 from entities.user import user
@@ -40,7 +42,8 @@ class logger():
         self.static_worker_counter = 0
         self.moving_worker_counter = 0
         self.num_of_messages_counter = 0
-
+        self.total_perception_matrix_vertical = np.zeros([20,20])
+        self.total_perception_matrix_horizontal = np.zeros([20,20])
 
 
 
@@ -360,40 +363,35 @@ class logger():
 
     def sum_counters_percentage_agg(self,counter_list):
         """
-        count 
-            0  --> to see how much offloading can be enhcnaed by hybrid
-            1+ --> the amount of gain from offloading
-
-            1st- get percente of 0 & 1+ for each user & add to separate array
-            2nd- get avg of all 0 & 1+ for all users
+        ineffective and effective offloading and no-offloading       
         """
-        counter_list_for_all_users_neg = []
-        counter_list_for_all_users_zero = []
-        counter_list_for_all_users_one_plus = []
+        counter_bad = []
+        counter_no_offloading = []
+        counter_good = []
         for c in counter_list:
             c_dict_output = {}
-            c_dict_output["-1"] = 0
-            c_dict_output["0"] = 0
-            c_dict_output["1+"]= 0
+            c_dict_output["bad"] = 0
+            c_dict_output["no_offloading"] = 0
+            c_dict_output["good"]= 0
             c_dict = dict(c)
             #if 0 in c_dict.keys():
             #    c_dict_output["0"] = c_dict[0]
             
             for k,v in c_dict.items():
-                if k!=0 and k!=-1:
-                    c_dict_output["1+"] += v
-                elif k==-1:
-                    c_dict_output["-1"] += v
-                elif k==0:
-                    c_dict_output["0"] += v
-            counter_list_for_all_users_neg.append(c_dict_output["-1"])
-            counter_list_for_all_users_zero.append(c_dict_output["0"])
-            counter_list_for_all_users_one_plus.append(c_dict_output["1+"])
+                if k<-1.5 and k!=-100:#ineffective
+                    c_dict_output["bad"] += v
+                elif k==-100:#no offloading
+                    c_dict_output["no_offloading"] += v
+                else:
+                    c_dict_output["good"] += v
+            counter_bad.append(c_dict_output["bad"])
+            counter_no_offloading.append(c_dict_output["no_offloading"])
+            counter_good.append(c_dict_output["good"])
         
-        neg_avg_all_users      = sorters.get_avg(counter_list_for_all_users_neg)
-        zero_avg_all_users     = sorters.get_avg(counter_list_for_all_users_zero)
-        one_plus_avg_all_users = sorters.get_avg(counter_list_for_all_users_one_plus)
-        return neg_avg_all_users,zero_avg_all_users, one_plus_avg_all_users
+        bad      = sorters.get_avg(counter_bad)
+        no_offloading     = sorters.get_avg(counter_no_offloading)
+        good = sorters.get_avg(counter_good)
+        return bad,no_offloading, good
 
 
     def _print_out_new_sensed_cars_list(self):
@@ -476,11 +474,22 @@ class logger():
                     avg_awareness_level = u.get_avg_awareness_level()
                     fd.write("user:" + str(u.id) + " vertical:" + str(avg_awareness_level)+ "\n")
                     self.total_avg_awareness_level_vertical.append(avg_awareness_level)
+                    self.total_perception_matrix_vertical += u.masked_perception_matrix/len(u.awareness_level_list)
                 elif u.perception_mask == "horizontal":
                     avg_awareness_level = u.get_avg_awareness_level()
                     fd.write("user:" + str(u.id) + " horizontal:" + str(avg_awareness_level)+ "\n")
                     self.total_avg_awareness_level_horizontal.append(avg_awareness_level)
-                               
+                    self.total_perception_matrix_horizontal += u.masked_perception_matrix/len(u.awareness_level_list)
+            plt.subplot(1, 2, 1)
+            plt.title('vertical')
+            plt.imshow(self.total_perception_matrix_vertical/len(self.sim.users),vmin=0,vmax=0.15, interpolation='none')
+            plt.colorbar()
+            
+            plt.subplot(1, 2, 2)
+            plt.title('horizontal')
+            plt.imshow(self.total_perception_matrix_horizontal/len(self.sim.users),vmin=0,vmax=0.15, interpolation='none')
+            plt.colorbar()
+            plt.show()
             fd.write("\n")
             fd.write("total vertical: "+str(sorters.get_avg(self.total_avg_awareness_level_vertical)) + "\n")
             fd.write("total horizontal:"+str(sorters.get_avg(self.total_avg_awareness_level_horizontal)) + "\n")
@@ -519,10 +528,10 @@ class logger():
                  " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+
                  " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,largest_detected_dist"
                  " ,vertical"+" ,horizontal"+
-                 " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(-1)"+" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                 " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
-            neg_avg_all_users,zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)
+            bad,no_offloading,good = self.sum_counters_percentage_agg(self.counters)
             fd.write(
                         self.sim.batch  +","+ 
                         solve_method+","+  
@@ -549,9 +558,9 @@ class logger():
                         str(self.get_percentage_exceed_deadline()*100)  +","+ 
                         str(sorters.get_avg(self.total_avg_users_at_worker))+","+
                         str(sorters.get_avg(self.total_avg_new_sensed_cars))+","+
-                        str(neg_avg_all_users)+","+
-                        str(zero_cars_detected)+","+
-                        str(oneplus_cars_detected)+","+
+                        str(bad)+","+
+                        str(no_offloading)+","+
+                        str(good)+","+
                         str(self.get_percentage_total_worker_not_found()*100)+","+
                         str(self.get_percentage_of_failed_optimizations()*100) +"," +
                         str(sorters.get_avg(self.execution_times)) +"\n"
@@ -575,7 +584,7 @@ class logger():
                  " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+
                  " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,largest_detected_dist"
                  " ,vertical"+" ,horizontal"+
-                 " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,counter_aggregated(-1)"+" ,counter_aggregated(0)"+ " ,counter_aggregated(1+)"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                 " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+  " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
             neg_avg_all_users,zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)

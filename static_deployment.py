@@ -5,7 +5,7 @@ import ast
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 100
+num_users = 93
 num_moving_workers = 150
 
 comm_range_static = 500 #meter #range of RSU
@@ -17,7 +17,7 @@ vel_thr = 5.0
 moving_workers = True
 batch = "[A_1]"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = False
 priorities = [2,1]

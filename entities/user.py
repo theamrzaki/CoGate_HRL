@@ -7,6 +7,8 @@ from .service import service
 from assets.helpers import sorters
 from assets import delays,grid_system
 import numpy as np
+from scipy.ndimage.interpolation import rotate
+import math
 class user(vehicle):
 
     def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,quality_limit=-4,perception_mask=""):
@@ -45,6 +47,8 @@ class user(vehicle):
         
         self.mask_rombus_A = 0
         self.mask_rombus_B = 0
+
+        self.masked_perception_matrix  = np.zeros([20,20])
 
     def set_service(self,service:service):
         self.service = service
@@ -302,7 +306,8 @@ class user(vehicle):
             array[pointsB[:,1], pointsB[:,0]] = 1
             #array[current_perception[:,1], current_perception[:,0]] = 2
             #
-            matrix_result = np.count_nonzero(array * total_perception_view_matrix_sum)
+            multiply_result = array * total_perception_view_matrix_sum
+            matrix_result = np.count_nonzero(multiply_result)
             non_zero_percentage = (matrix_result/np.count_nonzero(array))*100
 
 
@@ -314,6 +319,7 @@ class user(vehicle):
             #plt.show()
             if add:
                 self.awareness_level_list.append(non_zero_percentage)
+                self.masked_perception_matrix += rotate(multiply_result, angle=-math.degrees(self.dir_rad), reshape=False)#https://stackoverflow.com/a/9877360#https://stackoverflow.com/a/53171601
             return non_zero_percentage
 
 

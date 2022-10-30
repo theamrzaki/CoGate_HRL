@@ -151,7 +151,7 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 if diff_non_zero_percentage>0:
                     print(diff_non_zero_percentage)
                 u.add_largest_detected_dist(delays.largest_dist(u,all_detcted_vehicles))
-                u.add_new_sensed_cars(w.new_sensed_cars)
+                
                 
                 new_sensed_cars = w.new_sensed_cars
                 if w.new_sensed_cars == 0:
@@ -177,11 +177,11 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                     else:
                         sim.association_quality[u.id][w.id] += sorters.range_converter(diff_non_zero_percentage)
                         sim.association_quality_number_of_updates[u.id][w.id] += 1
-                    
+                u.add_new_sensed_cars(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])
             else:
                 helper_vehicles = [u]
                 non_zero_percentage = u.add_relative_perception_view(helper_vehicles)
-                u.add_new_sensed_cars(-1)
+                u.add_new_sensed_cars(-100)
         #np.savetxt("test/association_quality_" +str(sim.simulation_sec)+".txt" , sim.association_quality)
 
     elif no_offloading:
@@ -191,7 +191,7 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
             u.add_unique_cars_sensed_by_ego(len(u.users_in_sensor_range))
             u.add_relative_perception_view([u])
 
-            u.add_new_sensed_cars(-1)
+            u.add_new_sensed_cars(-100)
 
     elif ad_hoc:
         already_transmitted_before = []
@@ -203,8 +203,9 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                     already_transmitted_before.append(potential_user)
             helper_vehicles.append(u)
             u.add_relative_perception_view(helper_vehicles)
+            u.add_largest_detected_dist(delays.largest_dist(u,helper_vehicles))
 
-            u.add_new_sensed_cars(-1)
+            u.add_new_sensed_cars(-100)
     return
         
         

@@ -220,4 +220,4 @@ if __name__ == "__main__":
     ##    np.save(f, array)
     ##with open('assets/pickles/rombus_20_20.npy', 'rb') as f:
     ##    arrayarray = np.load(f)
-    create_rhombus_horizontal()
+    create_rhombus_vertical()
