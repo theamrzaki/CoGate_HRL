@@ -69,11 +69,11 @@ class simulation:
         self._paths_create()
 
         #TODO  case of heursitic
-        #if self.System_Model == SystemModel.NO_OFFLOADING:
-        #    rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        #else: #for (DelayOnly)
-        #    rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
-        rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
+        if self.System_Model == SystemModel.NO_OFFLOADING:
+            rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+        else: #for (DelayOnly)
+            rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+        #rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,perception_mask,
@@ -108,14 +108,14 @@ class simulation:
         else:
             self.sim_folder = "("+self.Solve_Method.name+")"
 
-        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION or self.Solve_Method == SolveMethod.DELAY_PERCEPTION_HEURISTIC:        
-            self.sim_folder += "("+str(self.perception_limit)+")"
-        
-        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY or  self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_HEURISTIC:   
-            self.sim_folder += "("+str(self.perception_limit)+")"+"("+str(self.quality_memory)+")"
+            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION or self.Solve_Method == SolveMethod.DELAY_PERCEPTION_HEURISTIC:        
+                self.sim_folder += "("+str(self.perception_limit)+")"
+            
+            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY or  self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_HEURISTIC:   
+                self.sim_folder += "("+str(self.perception_limit)+")"+"("+str(self.quality_memory)+")"
 
-        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT:
-            self.sim_folder += "("+str(self.quality_limit)+")"+"("+str(self.quality_memory)+")"
+            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT:
+                self.sim_folder += "("+str(self.quality_limit)+")"+"("+str(self.quality_memory)+")"
 
         if self.System_Model == SystemModel.HYBRID_DQN:
             self.sim_folder = "(HYBRID_DQN)"
@@ -220,7 +220,7 @@ class simulation:
 
     def _one_level_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(20), position=0, leave=True): #each second
+        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -274,7 +274,7 @@ class simulation:
                     )
                     
     def _no_offloading(self):
-        for sec in tqdm(range(20), position=0, leave=True): #each second
+        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -293,7 +293,7 @@ class simulation:
         return
 
     def _ad_hoc(self):
-        for sec in tqdm(range(20), position=0, leave=True): #each second
+        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()

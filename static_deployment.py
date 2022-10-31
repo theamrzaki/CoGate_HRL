@@ -18,7 +18,7 @@ moving_workers = True
 batch = "[A_1]"
 
 Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
-System_Model = SystemModel.ONE_LEVEL_OFFLOADING
+System_Model = SystemModel.AD_HOC
 DQN_Train = False
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
@@ -26,7 +26,7 @@ constraints = [Constraints.range,Constraints.deadline]
 perception_limit = [2,3]
 quality_limit = [1,2]
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')

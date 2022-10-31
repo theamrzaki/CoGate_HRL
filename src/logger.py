@@ -254,14 +254,14 @@ class logger():
             self._print_energy_consumption()
             self._print_out_largest_detected_dist_list()
             self._print_out_detection_accuracy_list()
-            self._print_out_awareness_masks_list()
+            #self._print_out_awareness_masks_list()
             self._print_out_awareness_level_list()
             self._print_results()
         elif self.sim.System_Model== SystemModel.NO_OFFLOADING or self.sim.System_Model== SystemModel.AD_HOC:
             self._print_out_unique_cars_sensed_by_ego_list()
             self._print_out_largest_detected_dist_list()
             self._print_out_detection_accuracy_list()
-            self._print_out_awareness_masks_list()
+            #self._print_out_awareness_masks_list()
             self._print_out_awareness_level_list()
             self._print_results_no_offloading()
 

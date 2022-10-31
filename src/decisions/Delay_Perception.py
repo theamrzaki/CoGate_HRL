@@ -217,14 +217,14 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     for u in users:
         if first_offlading_done:
             out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
-            #w = workers[u.worker_associated]
+            w = workers[u.worker_associated]
             if out_of_range:
                 need_to_optimize = True
                 users_out_of_range.append(u)
             
-            #if sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <-1.5:
-            #    need_to_optimize = True
-            #    users_out_of_range.append(u)
+            if sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <-1.5:
+                need_to_optimize = True
+                users_out_of_range.append(u)
         else:
             need_to_optimize = True
             users_out_of_range.append(u)
