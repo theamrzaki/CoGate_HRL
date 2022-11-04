@@ -5,11 +5,11 @@ import ast
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 93
-num_moving_workers = 150
+num_users = 200
+num_moving_workers = 20
 
-comm_range_static = 500 #meter #range of RSU
-comm_range_moving = 200 #meter  #precpetion range
+comm_range_static = 30 #meter #range of RSU
+comm_range_moving = 100 #meter  #precpetion range
 interferance_range = 500
 
 quality_memory = 10
@@ -18,7 +18,7 @@ moving_workers = True
 batch = "[A_1]"
 
 Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
-System_Model = SystemModel.AD_HOC
+System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = False
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
@@ -26,7 +26,7 @@ constraints = [Constraints.range,Constraints.deadline]
 perception_limit = [2,3]
 quality_limit = [1,2]
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -111,7 +111,7 @@ if arguments:
 
 
 
-trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/luxembourg-more-traffic-lane"
+trajectories = "/home/amr/Desktop/Projects/PlatoonMigrate" + "/assets/paths/Intersection-more-cars/out"
 cpuFreq_static_limit = [7,8,9,10,11,12]
 cpuFreq_moving_limit = [5,6,7,8,9] #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
 upBW_DSRC_limit = [23,24,25]

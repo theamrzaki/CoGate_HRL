@@ -1,0 +1,944 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2022-11-03 13:57:37.781348 by randomTrips.py UNKNOWN
+<configuration>
+    <end value="60"/>
+    <net-file value="map.net.xml"/>
+    <period value="0.2"/>
+    <route-file value="user_routes.rou.xml"/>
+    <trip-attributes value="color=&quot;255,255,255&quot;"/>
+    <output-trip-file value="user_trips.xml"/>
+    <vehicle-class value="passenger"/>
+</configuration>
+-->
+
+<!-- generated on 2022-11-03 13:57:37 by Eclipse SUMO duarouter Version 1.14.1
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/duarouterConfiguration.xsd">
+
+    <input>
+        <net-file value="map.net.xml"/>
+        <route-files value="user_trips.xml"/>
+    </input>
+
+    <output>
+        <output-file value="user_routes.rou.xml"/>
+        <alternatives-output value="NUL"/>
+    </output>
+
+    <time>
+        <begin value="0"/>
+        <end value="60"/>
+    </time>
+
+    <report>
+        <no-warnings value="true"/>
+        <ignore-errors value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+</configuration>
+-->
+
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <vType id="passenger" vClass="passenger" color="white"/>
+    <vehicle id="pass0" type="passenger" depart="0.00">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass1" type="passenger" depart="0.20">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass2" type="passenger" depart="0.40">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass3" type="passenger" depart="0.60">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass4" type="passenger" depart="0.80">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass5" type="passenger" depart="1.00">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass6" type="passenger" depart="1.20">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass7" type="passenger" depart="1.40">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass8" type="passenger" depart="1.60">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass9" type="passenger" depart="1.80">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass10" type="passenger" depart="2.00">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass11" type="passenger" depart="2.20">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass12" type="passenger" depart="2.40">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass13" type="passenger" depart="2.60">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass14" type="passenger" depart="2.80">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass15" type="passenger" depart="3.00">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass16" type="passenger" depart="3.20">
+        <route edges="southbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass17" type="passenger" depart="3.40">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass18" type="passenger" depart="3.60">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass19" type="passenger" depart="3.80">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass20" type="passenger" depart="4.00">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass21" type="passenger" depart="4.20">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass22" type="passenger" depart="4.40">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass23" type="passenger" depart="4.60">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass24" type="passenger" depart="4.80">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass25" type="passenger" depart="5.00">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass26" type="passenger" depart="5.20">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass27" type="passenger" depart="5.40">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass28" type="passenger" depart="5.60">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass29" type="passenger" depart="5.80">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass30" type="passenger" depart="6.00">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass31" type="passenger" depart="6.20">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass32" type="passenger" depart="6.40">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass33" type="passenger" depart="6.60">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass34" type="passenger" depart="6.80">
+        <route edges="northbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass35" type="passenger" depart="7.00">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass36" type="passenger" depart="7.20">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass37" type="passenger" depart="7.40">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass38" type="passenger" depart="7.60">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass39" type="passenger" depart="7.80">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass40" type="passenger" depart="8.00">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass41" type="passenger" depart="8.20">
+        <route edges="southbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass42" type="passenger" depart="8.40">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass43" type="passenger" depart="8.60">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass44" type="passenger" depart="8.80">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass45" type="passenger" depart="9.00">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass46" type="passenger" depart="9.20">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass47" type="passenger" depart="9.40">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass48" type="passenger" depart="9.60">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass49" type="passenger" depart="9.80">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass50" type="passenger" depart="10.00">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass51" type="passenger" depart="10.20">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass52" type="passenger" depart="10.40">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass53" type="passenger" depart="10.60">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass54" type="passenger" depart="10.80">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass55" type="passenger" depart="11.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass56" type="passenger" depart="11.20">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass57" type="passenger" depart="11.40">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass58" type="passenger" depart="11.60">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass59" type="passenger" depart="11.80">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass60" type="passenger" depart="12.00">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass61" type="passenger" depart="12.20">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass62" type="passenger" depart="12.40">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass63" type="passenger" depart="12.60">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass64" type="passenger" depart="12.80">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass65" type="passenger" depart="13.00">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass66" type="passenger" depart="13.20">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass67" type="passenger" depart="13.40">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass68" type="passenger" depart="13.60">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass69" type="passenger" depart="13.80">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass70" type="passenger" depart="14.00">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass71" type="passenger" depart="14.20">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass72" type="passenger" depart="14.40">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass73" type="passenger" depart="14.60">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass74" type="passenger" depart="14.80">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass75" type="passenger" depart="15.00">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass76" type="passenger" depart="15.20">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass77" type="passenger" depart="15.40">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass78" type="passenger" depart="15.60">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass79" type="passenger" depart="15.80">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass80" type="passenger" depart="16.00">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass81" type="passenger" depart="16.20">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass82" type="passenger" depart="16.40">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass83" type="passenger" depart="16.60">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass84" type="passenger" depart="16.80">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass85" type="passenger" depart="17.00">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass86" type="passenger" depart="17.20">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass87" type="passenger" depart="17.40">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass88" type="passenger" depart="17.60">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass89" type="passenger" depart="17.80">
+        <route edges="northbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass90" type="passenger" depart="18.00">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass91" type="passenger" depart="18.20">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass92" type="passenger" depart="18.40">
+        <route edges="northbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass93" type="passenger" depart="18.60">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass94" type="passenger" depart="18.80">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass95" type="passenger" depart="19.00">
+        <route edges="northbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass96" type="passenger" depart="19.20">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass97" type="passenger" depart="19.40">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass98" type="passenger" depart="19.60">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass99" type="passenger" depart="19.80">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass100" type="passenger" depart="20.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass101" type="passenger" depart="20.20">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass102" type="passenger" depart="20.40">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass103" type="passenger" depart="20.60">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass104" type="passenger" depart="20.80">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass105" type="passenger" depart="21.00">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass106" type="passenger" depart="21.20">
+        <route edges="northbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass107" type="passenger" depart="21.40">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass108" type="passenger" depart="21.60">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass109" type="passenger" depart="21.80">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass110" type="passenger" depart="22.00">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass111" type="passenger" depart="22.20">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass112" type="passenger" depart="22.40">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass113" type="passenger" depart="22.60">
+        <route edges="southbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass114" type="passenger" depart="22.80">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass115" type="passenger" depart="23.00">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass116" type="passenger" depart="23.20">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass117" type="passenger" depart="23.40">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass118" type="passenger" depart="23.60">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass119" type="passenger" depart="23.80">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass120" type="passenger" depart="24.00">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass121" type="passenger" depart="24.20">
+        <route edges="southbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass122" type="passenger" depart="24.40">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass123" type="passenger" depart="24.60">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass124" type="passenger" depart="24.80">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass125" type="passenger" depart="25.00">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass126" type="passenger" depart="25.20">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass127" type="passenger" depart="25.40">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass128" type="passenger" depart="25.60">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass129" type="passenger" depart="25.80">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass130" type="passenger" depart="26.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass131" type="passenger" depart="26.20">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass132" type="passenger" depart="26.40">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass133" type="passenger" depart="26.60">
+        <route edges="southbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass134" type="passenger" depart="26.80">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass135" type="passenger" depart="27.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass136" type="passenger" depart="27.20">
+        <route edges="southbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass137" type="passenger" depart="27.40">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass138" type="passenger" depart="27.60">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass139" type="passenger" depart="27.80">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass140" type="passenger" depart="28.00">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass141" type="passenger" depart="28.20">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass142" type="passenger" depart="28.40">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass143" type="passenger" depart="28.60">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass144" type="passenger" depart="28.80">
+        <route edges="northbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass145" type="passenger" depart="29.00">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass146" type="passenger" depart="29.20">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass147" type="passenger" depart="29.40">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass148" type="passenger" depart="29.60">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass149" type="passenger" depart="29.80">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass150" type="passenger" depart="30.00">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass151" type="passenger" depart="30.20">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass152" type="passenger" depart="30.40">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass153" type="passenger" depart="30.60">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass154" type="passenger" depart="30.80">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass155" type="passenger" depart="31.00">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass156" type="passenger" depart="31.20">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass157" type="passenger" depart="31.40">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass158" type="passenger" depart="31.60">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass159" type="passenger" depart="31.80">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass160" type="passenger" depart="32.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass161" type="passenger" depart="32.20">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass162" type="passenger" depart="32.40">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass163" type="passenger" depart="32.60">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass164" type="passenger" depart="32.80">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass165" type="passenger" depart="33.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass166" type="passenger" depart="33.20">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass167" type="passenger" depart="33.40">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass168" type="passenger" depart="33.60">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass169" type="passenger" depart="33.80">
+        <route edges="northbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass170" type="passenger" depart="34.00">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass171" type="passenger" depart="34.20">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass172" type="passenger" depart="34.40">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass173" type="passenger" depart="34.60">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass174" type="passenger" depart="34.80">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass175" type="passenger" depart="35.00">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass176" type="passenger" depart="35.20">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass177" type="passenger" depart="35.40">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass178" type="passenger" depart="35.60">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass179" type="passenger" depart="35.80">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass180" type="passenger" depart="36.00">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass181" type="passenger" depart="36.20">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass182" type="passenger" depart="36.40">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass183" type="passenger" depart="36.60">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass184" type="passenger" depart="36.80">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass185" type="passenger" depart="37.00">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass186" type="passenger" depart="37.20">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass187" type="passenger" depart="37.40">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass188" type="passenger" depart="37.60">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass189" type="passenger" depart="37.80">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass190" type="passenger" depart="38.00">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass191" type="passenger" depart="38.20">
+        <route edges="northbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass192" type="passenger" depart="38.40">
+        <route edges="northbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass193" type="passenger" depart="38.60">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass194" type="passenger" depart="38.80">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass195" type="passenger" depart="39.00">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass196" type="passenger" depart="39.20">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass197" type="passenger" depart="39.40">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass198" type="passenger" depart="39.60">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass199" type="passenger" depart="39.80">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass200" type="passenger" depart="40.00">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass201" type="passenger" depart="40.20">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass202" type="passenger" depart="40.40">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass203" type="passenger" depart="40.60">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass204" type="passenger" depart="40.80">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass205" type="passenger" depart="41.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass206" type="passenger" depart="41.20">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass207" type="passenger" depart="41.40">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass208" type="passenger" depart="41.60">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass209" type="passenger" depart="41.80">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass210" type="passenger" depart="42.00">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass211" type="passenger" depart="42.20">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass212" type="passenger" depart="42.40">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass213" type="passenger" depart="42.60">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass214" type="passenger" depart="42.80">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass215" type="passenger" depart="43.00">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass216" type="passenger" depart="43.20">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass217" type="passenger" depart="43.40">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass218" type="passenger" depart="43.60">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass219" type="passenger" depart="43.80">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass220" type="passenger" depart="44.00">
+        <route edges="southbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass221" type="passenger" depart="44.20">
+        <route edges="southbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass222" type="passenger" depart="44.40">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass223" type="passenger" depart="44.60">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass224" type="passenger" depart="44.80">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass225" type="passenger" depart="45.00">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass226" type="passenger" depart="45.20">
+        <route edges="northbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass227" type="passenger" depart="45.40">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass228" type="passenger" depart="45.60">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass229" type="passenger" depart="45.80">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass230" type="passenger" depart="46.00">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass231" type="passenger" depart="46.20">
+        <route edges="northbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass232" type="passenger" depart="46.40">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass233" type="passenger" depart="46.60">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass234" type="passenger" depart="46.80">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass235" type="passenger" depart="47.00">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass236" type="passenger" depart="47.20">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass237" type="passenger" depart="47.40">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass238" type="passenger" depart="47.60">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass239" type="passenger" depart="47.80">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass240" type="passenger" depart="48.00">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass241" type="passenger" depart="48.20">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass242" type="passenger" depart="48.40">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass243" type="passenger" depart="48.60">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass244" type="passenger" depart="48.80">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass245" type="passenger" depart="49.00">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass246" type="passenger" depart="49.20">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass247" type="passenger" depart="49.40">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass248" type="passenger" depart="49.60">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass249" type="passenger" depart="49.80">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass250" type="passenger" depart="50.00">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass251" type="passenger" depart="50.20">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass252" type="passenger" depart="50.40">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass253" type="passenger" depart="50.60">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass254" type="passenger" depart="50.80">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass255" type="passenger" depart="51.00">
+        <route edges="eastbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass256" type="passenger" depart="51.20">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass257" type="passenger" depart="51.40">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass258" type="passenger" depart="51.60">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass259" type="passenger" depart="51.80">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass260" type="passenger" depart="52.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass261" type="passenger" depart="52.20">
+        <route edges="southbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass262" type="passenger" depart="52.40">
+        <route edges="southbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass263" type="passenger" depart="52.60">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass264" type="passenger" depart="52.80">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass265" type="passenger" depart="53.00">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass266" type="passenger" depart="53.20">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass267" type="passenger" depart="53.40">
+        <route edges="southbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass268" type="passenger" depart="53.60">
+        <route edges="eastbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass269" type="passenger" depart="53.80">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass270" type="passenger" depart="54.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass271" type="passenger" depart="54.20">
+        <route edges="eastbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass272" type="passenger" depart="54.40">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass273" type="passenger" depart="54.60">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass274" type="passenger" depart="54.80">
+        <route edges="southbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass275" type="passenger" depart="55.00">
+        <route edges="southbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass276" type="passenger" depart="55.20">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass277" type="passenger" depart="55.40">
+        <route edges="westbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass278" type="passenger" depart="55.60">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass279" type="passenger" depart="55.80">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass280" type="passenger" depart="56.00">
+        <route edges="northbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass281" type="passenger" depart="56.20">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass282" type="passenger" depart="56.40">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass283" type="passenger" depart="56.60">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass284" type="passenger" depart="56.80">
+        <route edges="southbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass285" type="passenger" depart="57.00">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass286" type="passenger" depart="57.20">
+        <route edges="southbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass287" type="passenger" depart="57.40">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass288" type="passenger" depart="57.60">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass289" type="passenger" depart="57.80">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass290" type="passenger" depart="58.00">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass291" type="passenger" depart="58.20">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass292" type="passenger" depart="58.40">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass293" type="passenger" depart="58.60">
+        <route edges="northbound1 southbound2"/>
+    </vehicle>
+    <vehicle id="pass294" type="passenger" depart="58.80">
+        <route edges="northbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass295" type="passenger" depart="59.00">
+        <route edges="westbound1 eastbound2"/>
+    </vehicle>
+    <vehicle id="pass296" type="passenger" depart="59.20">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass297" type="passenger" depart="59.40">
+        <route edges="northbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="pass298" type="passenger" depart="59.60">
+        <route edges="southbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="pass299" type="passenger" depart="59.80">
+        <route edges="eastbound1 westbound2"/>
+    </vehicle>
+</routes>

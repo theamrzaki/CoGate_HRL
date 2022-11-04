@@ -3,10 +3,12 @@ import glob
 
 def delete_folder_except_for_random(folder_path):
 
-    folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"
+    folder_path = "/home/amr/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"
     cleanupFiles = glob.glob(folder_path)
     for cleanupFile in cleanupFiles:
         if cleanupFile.endswith('_Random_integers_1_10.txt'):
+            pass
+        elif cleanupFile.endswith('.png'):
             pass
         else:
             os.remove(cleanupFile)
@@ -17,7 +19,7 @@ def delete_folder_except_for_random(folder_path):
 
 import os
 rootdir = 'sims'
-folders = ["(U_92)(W_30)","(U_92)(W_50)","(U_92)(W_60)","(U_92)(W_70)","(U_92)(W_80)","(U_92)(W_90)","(U_92)(W_100)","(U_92)(W_110)","(U_92)(W_130)","(U_92)(W_120)","(U_92)(W_130)","(U_92)(W_150)","(U_92)(W_170)","(U_92)(W_190)"]
+folders = ["(U_200)(W_20)"]
 exps = ["(AD_HOC)",
 "(NO_OFFLOADING)",
 "(DELAY_PERCEPTION_QUALITY_IN1OBJ)",    
@@ -26,6 +28,7 @@ exps = ["(AD_HOC)",
 "(DELAY_PERCEPTION_QUALITY)([[]1, 2[]])(20)",
 "(DELAY_PERCEPTION_QUALITY)([[]2, 3[]])(5)",
 "(DELAY_PERCEPTION_QUALITY)([[]2, 3[]])(20)",
+"(DELAY_PERCEPTION_QUALITY)([[]2, 3[]])(10)",
 "(DELAY_PERCEPTION_QUALITY_AWARNESS)",
 "(DELAY_PERCEPTION)([[]1, 2[]])",
 "(DELAY_PERCEPTION)([[]2, 3[]])"]
@@ -39,7 +42,7 @@ for f in folders:
             try:
                 delete_folder_except_for_random(folder_path\
                                             + "/" + e)
-                os.rmdir("/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "sims/"+ f + "/[A_"+str(a)+"]/"+e.replace("[]","")  )
+                os.rmdir("/home/amr/Desktop/Projects/PlatoonMigrate/"  + "sims/"+ f + "/[A_"+str(a)+"]/"+e.replace("[]","")  )
                 print("del")
             except Exception as exc:
                 pass

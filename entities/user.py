@@ -276,14 +276,16 @@ class user(vehicle):
                 sum then 
                 count nonzero 
             """
-            new_origin_x = self.x -50
-            new_origin_y = self.y -50
+            new_origin_x = self.x -70
+            new_origin_y = self.y -70
             total_perception_view_matrix = []
             for u in helper_vehicles:
-                if delays.dist_between_2_devices(u,self) <= 100: #for now get the perception of ego vehicle
-                    tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
-                    
-                    tri = tri / 5
+                if delays.dist_between_2_devices(u,self) <= 140: #for now get the perception of ego vehicle
+                    if u.id== self.id:
+                        tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
+                    else:
+                        tri = u.triangular_sensor_range_tri - np.array([self.x,self.y])
+                    tri = tri / 7
                     perception_view = grid_system.get_perception_views(tri.astype(int))
                     total_perception_view_matrix.append(perception_view)
             
@@ -299,27 +301,44 @@ class user(vehicle):
             #tri = self.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
             #tri = tri / 10
             #current_perception = grid_system.rasterize_triangle(tri.astype(int))
-            pointsA = grid_system.rasterize_triangle(self.mask_rombus_A)
-            pointsB = grid_system.rasterize_triangle(self.mask_rombus_B)
-            array = np.zeros([20,20])
-            array[pointsA[:,1], pointsA[:,0]] = 1
-            array[pointsB[:,1], pointsB[:,0]] = 1
+            #pointsA = grid_system.rasterize_triangle(self.mask_rombus_A)
+            #pointsB = grid_system.rasterize_triangle(self.mask_rombus_B)
+            #array = np.zeros([20,20])
+            #array[pointsA[:,1], pointsA[:,0]] = 1
+            #array[pointsB[:,1], pointsB[:,0]] = 1
             #array[current_perception[:,1], current_perception[:,0]] = 2
             #
-            multiply_result = array * total_perception_view_matrix_sum
-            matrix_result = np.count_nonzero(multiply_result)
-            non_zero_percentage = (matrix_result/np.count_nonzero(array))*100
+            #multiply_result = array * total_perception_view_matrix_sum
+            #matrix_result = np.count_nonzero(multiply_result)
+            non_zero_percentage = (non_zero_count/total_perception_view_matrix_sum.size)*100
 
 
             #just to test
             #np.count_nonzero(sum(np.array([[1,0,1],[1,0,1]])))
             #if self.perception_mask == "upper_left":
-            #import matplotlib.pyplot as plt
-            #plt.imshow(array, interpolation='none')
-            #plt.show()
+            import matplotlib.pyplot as plt
+            #if len(helper_vehicles) > 0:
+            
+            if math.degrees(self.dir_rad) == 180 :
+                #if len(helper_vehicles) > 0:
+                #    plt.imshow(total_perception_view_matrix_sum, interpolation='none')
+                #    plt.show()
+                self.masked_perception_matrix += total_perception_view_matrix_sum
+
+            elif math.degrees(self.dir_rad) == 0 :
+                #if len(helper_vehicles) > 0:
+                #    plt.imshow(rotate(total_perception_view_matrix_sum, angle=-180, reshape=False), interpolation='none')
+                #    plt.show()
+                self.masked_perception_matrix += rotate(total_perception_view_matrix_sum, angle=-180, reshape=False)
+
+            else:
+                #if len(helper_vehicles) > 0:
+                #    plt.imshow(rotate(total_perception_view_matrix_sum, angle=-math.degrees(self.dir_rad), reshape=False), interpolation='none')
+                #    plt.show()
+                self.masked_perception_matrix += rotate(total_perception_view_matrix_sum, angle=-math.degrees(self.dir_rad), reshape=False)#https://stackoverflow.com/a/9877360#https://stackoverflow.com/a/53171601
+            
             if add:
                 self.awareness_level_list.append(non_zero_percentage)
-                self.masked_perception_matrix += rotate(multiply_result, angle=-math.degrees(self.dir_rad), reshape=False)#https://stackoverflow.com/a/9877360#https://stackoverflow.com/a/53171601
             return non_zero_percentage
 
 

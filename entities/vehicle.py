@@ -49,10 +49,8 @@ class vehicle:
         #if DQN_Train:
         #if for case of DQN train 
         #   --> skip the first 5 minutes + 30 seconds and then use the rest for training
-        data = data[(2*60)+30:]
-        if len(data)==0:
-            raise
-        cols = ["time","direction","x","y","speed"]
+        
+        cols = ["time","direction","x","y","speed","type"]
         data.columns = cols
         self.x_list=data["x"].to_list()
         self.y_list=data["y"].to_list()
@@ -60,6 +58,7 @@ class vehicle:
         self.dir_list=[directions.convertDirection(float(d)) for d in data["direction"].to_list()]
         self.dir_rad_list = [float(d) for d in data["direction"].to_list()]
         self.speed_list=data["speed"].to_list()
+        self.type_list=data["type"].to_list()
         self.update_x_y_dir_speed()
 
     def set_input_file_san(self,input_file,DQN_Train,minutes):

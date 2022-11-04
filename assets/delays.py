@@ -153,9 +153,9 @@ def cars_within_sensor(users):
     for u in users:
         p_orign  = [u.x,u.y]
         #----hyp=35----angle=45degrees
-        p_middle  = [p_orign[0] , p_orign[1] + 35]
-        p_left    = [p_orign[0] -35 , p_orign[1] + 35]
-        p_right   = [p_orign[0] +35 , p_orign[1] + 35]
+        p_middle  = [p_orign[0] , p_orign[1] + 70]
+        p_left    = [p_orign[0] -70 , p_orign[1] + 70]
+        p_right   = [p_orign[0] +70 , p_orign[1] + 70]
 
         p_left = rotate(p_orign,p_left,u.dir_rad)
         p_right = rotate(p_orign,p_right,u.dir_rad)

@@ -148,8 +148,8 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 else:#no new helper vehicles
                     diff_non_zero_percentage = 0
 
-                #if diff_non_zero_percentage>0:
-                #    print(diff_non_zero_percentage)
+                if diff_non_zero_percentage>0:
+                    print(diff_non_zero_percentage)
                 u.add_largest_detected_dist(delays.largest_dist(u,all_detcted_vehicles))
                 
                 

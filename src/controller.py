@@ -9,16 +9,16 @@ from os import listdir
 from os.path import isfile, join
 import random
 from timeit import default_timer as timer
-import torch
-import torch.nn as nn
-import torch.optim as optim
-import torch.nn.functional as F
-import torchvision.transforms as T
+#import torch
+#import torch.nn as nn
+#import torch.optim as optim
+#import torch.nn.functional as F
+#import torchvision.transforms as T
 
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_new_optimization,Delay_Perception_multi_tier_heuristic,Perception_only,DQN,Delay_Perception_Quality,Delay_Perception_Quality_in1obj,Delay_Perception_Quality_just_constraint,Delay_Perception_Quality_heuristic,Delay_Perception_Quality_Awarness
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_new_optimization,Delay_Perception_multi_tier_heuristic,Perception_only,Delay_Perception_Quality,Delay_Perception_Quality_in1obj,Delay_Perception_Quality_just_constraint,Delay_Perception_Quality_heuristic,Delay_Perception_Quality_Awarness
 from src.migration import run_first_step_offloading,run_migration_if_needed,log_redundancy_with_perception_intensity,log_redundancy_with_perception_intensity_multi_tier,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data,workers_send_data,users_send_data_third_step,workers_send_data_optimized
@@ -35,7 +35,7 @@ class simulation:
                 batch,
                  migrate):
 
-        self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/"
+        self.home_folder = "/home/amr/Desktop/Projects/PlatoonMigrate"
 
         self.log = logger(self)
         self.simulation_sec = 0 
@@ -69,11 +69,11 @@ class simulation:
         self._paths_create()
 
         #TODO  case of heursitic
-        if self.System_Model == SystemModel.NO_OFFLOADING:
-            rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        else: #for (DelayOnly)
-            rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
-        #rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
+        #if self.System_Model == SystemModel.NO_OFFLOADING:
+        #    rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+        #else: #for (DelayOnly)
+        #    rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+        rands = random_folders.read_random_file("/home/amr/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,perception_mask,
@@ -144,59 +144,42 @@ class simulation:
 
 
 
-    def _initalize_users_workers(self,trajectories,moving_workers,num_users,num_moving_workers,
+    def _initalize_users_workers(self,trajectories_path,moving_workers,num_users,num_moving_workers,
                                     comm_range_static,comm_range_moving,perception_mask,
                                     cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                                     minutes,
                                     rands):
-        trajectories = [join(trajectories, f) for f in listdir(trajectories) if isfile(join(trajectories, f))]
+        trajectories = [join(trajectories_path,"user", f) for f in listdir(trajectories_path+"/user") if isfile(join(trajectories_path,"user", f))]
         users = [] 
         workers = []
-        i = 0
 
         u_id = 0
         w_id = 0
         while True:
             if u_id < num_users:
-                u = user(id=u_id, upBW_DSRC_limit=upBW_DSRC_limit[rands[i]%len(upBW_DSRC_limit)], 
-                                  upBW_LTE_limit=upBW_LTE_limit[rands[i]%len(upBW_LTE_limit)], downBW=15, minutes=minutes,
-                         perception_required=perception_limit[rands[i]%len(perception_limit)],
-                         quality_limit = quality_limit[rands[i]%len(quality_limit)],
+                u = user(id=u_id, upBW_DSRC_limit=upBW_DSRC_limit[rands[u_id]%len(upBW_DSRC_limit)], 
+                                  upBW_LTE_limit=upBW_LTE_limit[rands[u_id]%len(upBW_LTE_limit)], downBW=15, minutes=minutes,
+                         perception_required=perception_limit[rands[u_id]%len(perception_limit)],
+                         quality_limit = quality_limit[rands[u_id]%len(quality_limit)],
                          perception_mask = perception_mask[u_id%len(perception_mask)])
                 u.set_service(services.Image)
-                if self.DQN_Train:#when file is too short for training
-                    while True:
-                        try:
-                            u.set_input_file(trajectories[i],self.DQN_Train,self.minutes)
-                            break
-                        except:
-                            i +=1
-                else:
-                    u.set_input_file(trajectories[i],self.DQN_Train,self.minutes)
+                u.set_input_file(trajectories[u_id],self.DQN_Train,self.minutes)
                 users.append(u)
                 u_id+=1
-                i +=1
-
+            else:
+                break
+        
+        trajectories = [join(trajectories_path,"worker", f) for f in listdir(trajectories_path+"/worker") if isfile(join(trajectories_path,"worker", f))]
+        while True:
             if moving_workers:
                 if w_id < num_moving_workers:
-                    w = worker(id=w_id,cpuFreq=cpuFreq_moving_limit[rands[i]%len(cpuFreq_moving_limit)] ,ram=64,upBw=150,downBw=150,power=power_moving,comm_range = comm_range_moving,Worker_Type_=Worker_Type.Moving)
-                    
-                    if self.DQN_Train:#when file is too short for training
-                        while True:
-                            try:
-                                w.set_input_file(trajectories[i],self.DQN_Train,self.minutes)
-                                break
-                            except:
-                                i +=1
-                    else:
-                        w.set_input_file(trajectories[i],self.DQN_Train,self.minutes)
+                    w = worker(id=w_id,cpuFreq=cpuFreq_moving_limit[rands[u_id]%len(cpuFreq_moving_limit)] ,ram=64,upBw=150,downBw=150,power=power_moving,comm_range = comm_range_moving,Worker_Type_=Worker_Type.Moving)
+                    w.set_input_file(trajectories[w_id],self.DQN_Train,self.minutes)
                     
                     workers.append(w)
                     w_id +=1
-                    i +=1
-
-            if u_id+w_id == num_users + num_moving_workers:
-                break
+                else:
+                    break
             
 
         workers.extend(static_evenly_distributed.add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE = comm_range_static,cpuFreq_limit=cpuFreq_static_limit,power_static=power_static,rands=rands))
@@ -220,7 +203,7 @@ class simulation:
 
     def _one_level_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
+        for sec in tqdm(range(20), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -312,7 +295,7 @@ class simulation:
 
     def _multi_level_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
+        for sec in tqdm(range(20), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -363,7 +346,7 @@ class simulation:
 
     def _hybrid_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(self.minutes*60), position=0, leave=True): #each second
+        for sec in tqdm(range(20), position=0, leave=True): #each second
             if sec%3 == 1:#one-tier
                 print("one")
                 self.Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC
@@ -558,7 +541,7 @@ class simulation:
         plts_names = []
         for w in self.workers:
             if w.Worker_Type == Worker_Type.Moving:
-                a = plt.scatter(w.x_list[:self.minutes*60],w.y_list[:self.minutes*60],color='black',s=10)
+                a = plt.scatter(w.x_list[:20],w.y_list[:20],color='black',s=10)
                 plts.append(a)
                 plts_names.append("moving-worker"+str(w.id))
             else:
@@ -566,7 +549,7 @@ class simulation:
                 plts.append(a)
                 plts_names.append("RSU"+str(w.id))
         for i,v in enumerate(self.users):
-            a = plt.scatter(v.x_list[:self.minutes*60],v.y_list[:self.minutes*60], color=colors[i],s=3,alpha=0.2)
+            a = plt.scatter(v.x_list[:20],v.y_list[:20], color=colors[i],s=3,alpha=0.2)
             plts.append(a)
             plts_names.append("user"+str(v.id))
         plt.legend(plts,plts_names,ncol=5,fontsize=4)

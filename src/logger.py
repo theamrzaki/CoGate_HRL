@@ -254,14 +254,14 @@ class logger():
             self._print_energy_consumption()
             self._print_out_largest_detected_dist_list()
             self._print_out_detection_accuracy_list()
-            #self._print_out_awareness_masks_list()
+            self._print_out_awareness_masks_list()
             self._print_out_awareness_level_list()
             self._print_results()
         elif self.sim.System_Model== SystemModel.NO_OFFLOADING or self.sim.System_Model== SystemModel.AD_HOC:
             self._print_out_unique_cars_sensed_by_ego_list()
             self._print_out_largest_detected_dist_list()
             self._print_out_detection_accuracy_list()
-            #self._print_out_awareness_masks_list()
+            self._print_out_awareness_masks_list()
             self._print_out_awareness_level_list()
             self._print_results_no_offloading()
 
@@ -429,6 +429,10 @@ class logger():
                     energy_used = w.get_energy_used()
                     fd.write("worker:" + str(w.id) + " energy_used:" + str(energy_used)+ "\n")
                     total_moving_energy_used += energy_used
+            if num_RSU == 0:
+                num_RSU =1
+            if num_moving == 0:
+                num_moving =1
             self.avg_RSU_energy_used    = total_RSU_energy_used/num_RSU
             self.avg_moving_energy_used = total_moving_energy_used/num_moving
             fd.write("\n")
@@ -482,13 +486,14 @@ class logger():
                     self.total_perception_matrix_horizontal += u.masked_perception_matrix/len(u.awareness_level_list)
             plt.subplot(1, 2, 1)
             plt.title('vertical')
-            plt.imshow(self.total_perception_matrix_vertical/len(self.sim.users),vmin=0,vmax=0.15, interpolation='none')
+            plt.imshow(self.total_perception_matrix_vertical/len(self.sim.users), interpolation='none')
             plt.colorbar()
-            
-            plt.subplot(1, 2, 2)
-            plt.title('horizontal')
-            plt.imshow(self.total_perception_matrix_horizontal/len(self.sim.users),vmin=0,vmax=0.15, interpolation='none')
-            plt.colorbar()
+            plt.imsave(self.sim.sim_folder+'/'+'out.png', self.total_perception_matrix_vertical/len(self.sim.users))
+
+            #plt.subplot(1, 2, 2)
+            #plt.title('horizontal')
+            #plt.imshow(self.total_perception_matrix_horizontal/len(self.sim.users),vmin=0,vmax=0.15, interpolation='none')
+            #plt.colorbar()
             plt.show()
             fd.write("\n")
             fd.write("total vertical: "+str(sorters.get_avg(self.total_avg_awareness_level_vertical)) + "\n")

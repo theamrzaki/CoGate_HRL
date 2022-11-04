@@ -11,7 +11,7 @@ from src.decisions import filters
 import numpy as np
 from assets.helpers import converters,vehicle_in_worker,sorters
 from collections import Counter
-from sklearn.preprocessing import normalize
+#from sklearn.preprocessing import normalize
 
 #region helper MTHG functions
 def _readOutput(file_name,users):
