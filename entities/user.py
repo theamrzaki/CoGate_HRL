@@ -44,6 +44,7 @@ class user(vehicle):
         self.packet_success_prob_list = []
         self.largest_detected_dist_list = []
         self.perception_mask = perception_mask
+        self.helper_vehicles = [] #used in Ad-Hoc
         
         self.mask_rombus_A = 0
         self.mask_rombus_B = 0
@@ -276,16 +277,16 @@ class user(vehicle):
                 sum then 
                 count nonzero 
             """
-            new_origin_x = self.x -70
-            new_origin_y = self.y -70
+            new_origin_x = self.x -25
+            new_origin_y = self.y -25
             total_perception_view_matrix = []
             for u in helper_vehicles:
-                if delays.dist_between_2_devices(u,self) <= 140: #for now get the perception of ego vehicle
+                if delays.dist_between_2_devices(u,self) <= 50: #for now get the perception of ego vehicle
                     if u.id== self.id:
                         tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
                     else:
                         tri = u.triangular_sensor_range_tri - np.array([self.x,self.y])
-                    tri = tri / 7
+                    tri = tri / 2.5
                     perception_view = grid_system.get_perception_views(tri.astype(int))
                     total_perception_view_matrix.append(perception_view)
             

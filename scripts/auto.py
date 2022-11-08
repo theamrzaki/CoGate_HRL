@@ -7,15 +7,15 @@ import shutil
 command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
-users = 92
-Moving_Workers = [50]
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY"]
+users = 60
+Moving_Workers = [15]
+Solve_Method_List = ["DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY"]
 priorities_List  = ["perception_first"]
-perception_limit_list = ["[2_3]"]
+perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
-quality_memory_list    = [5]
+quality_memory_list    = [5,20]
 batch_size = 1
-inner_size = 20
+inner_size = 60
 
 
 
@@ -46,7 +46,7 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
 
 for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "moving_workers:"+str(w) +"---------------")
-    for i in range(1,inner_size+1):
+    for i in range(40,40+inner_size+1):
         print("---------------" + "[A_" + str(i)+"]"+"---------------")
         commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0])      
         print("No Offloading")

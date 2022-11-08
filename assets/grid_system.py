@@ -114,7 +114,7 @@ def plot_perception_views(users):
     plt.show()
     return
 
-def get_perception_views(tri,max_x=int(140/7),max_y=int(140/7)):
+def get_perception_views(tri,max_x=int(50/2.5),max_y=int(50/2.5)):
     total_perceptions = []
     points = rasterize_triangle(tri)
     array = np.zeros([max_x,max_y])

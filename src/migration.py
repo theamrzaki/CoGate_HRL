@@ -1,3 +1,4 @@
+from cgi import test
 import numpy as np
 import copy
 
@@ -148,9 +149,9 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 else:#no new helper vehicles
                     diff_non_zero_percentage = 0
 
-                if diff_non_zero_percentage>0:
-                    print(diff_non_zero_percentage)
-                u.add_largest_detected_dist(delays.largest_dist(u,all_detcted_vehicles))
+                #if diff_non_zero_percentage>0:
+                #    print(diff_non_zero_percentage)
+                u.add_largest_detected_dist(delays.largest_dist(u,helper_vehicles))
                 
                 
                 new_sensed_cars = w.new_sensed_cars
@@ -208,7 +209,26 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
             u.add_new_sensed_cars(-100)
     return
         
-        
+def log_redundancy_with_perception_intensity_ad_hoc(users:list[user],selected_users:list[worker],sim):
+    test_ego = {}
+    
+    #flush all helper vehicles 
+    for ego in users:
+        ego.helper_vehicles = []
+
+    for helper_vehicle,ego in selected_users.items():
+        if ego!= -1:
+            users[ego].helper_vehicles.append(helper_vehicle)
+            if ego not in test_ego.keys():
+                test_ego[ego] = []
+            test_ego[ego].append(helper_vehicle.id)
+
+    a=1
+    for ego in users:
+        ego.add_relative_perception_view(ego.helper_vehicles)
+        ego.add_largest_detected_dist(delays.largest_dist(ego,ego.helper_vehicles))
+
+        ego.add_new_sensed_cars(-100)
 
 def log_redundancy_with_perception_intensity_multi_tier(users:list[user],workers:list[worker],sim):
     delays.cars_within_sensor(users)

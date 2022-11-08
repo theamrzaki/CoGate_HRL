@@ -3,7 +3,7 @@ import glob
 
 def delete_folder_except_for_random(folder_path):
 
-    folder_path = "/home/amr/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"
+    folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"
     cleanupFiles = glob.glob(folder_path)
     for cleanupFile in cleanupFiles:
         if cleanupFile.endswith('_Random_integers_1_10.txt'):

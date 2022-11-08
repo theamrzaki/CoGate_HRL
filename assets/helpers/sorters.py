@@ -1,3 +1,5 @@
+import numpy as np
+
 def get_min(list):
   current_min = list[0] 
   current_min_index = 0 
@@ -48,6 +50,22 @@ def sort_multiple_params_desc_with_external_order(list:list,sorter_param_order =
     result = sorted(list, key = lambda x: (x[1], x[0]), reverse=True)
   return result
 
+def sort_multiple_params_asc_with_external_order(list:list,sorter_param_order = 1):
+  """
+    list = [
+      (100,3),
+      (200,5),
+      (200,8),
+      (500,6)
+    ]
+    result = '[(500, 6), (200, 8), (200, 5), (100, 3)]'
+  """
+  if sorter_param_order == 1: #sort acording to first param
+    result = sorted(list, key = lambda x: (x[0], x[1]), reverse=False)
+  elif sorter_param_order == 2: #sort acording to second param
+    result = sorted(list, key = lambda x: (x[1], x[0]), reverse=False)
+  return result
+
 def sort_dict_by_value(inout:dict):
   """
   https://stackoverflow.com/a/2258273
@@ -74,6 +92,13 @@ def get_avg(list):
     return sum(list) / len(list)
   else:
     return 0.0
+
+def get_percentiles(list):
+  p_25 = np.percentile(list,25)
+  p_50 = np.percentile(list,50)
+  p_75 = np.percentile(list,75)
+  p_95 = np.percentile(list,95)
+  return str(p_25) + "/" +str(p_50) + "/" +str(p_75) + "/" +str(p_95) 
 
 def get_avg_no_neg_one(list):
   list = [i for i in list if i != -1]

@@ -6,9 +6,8 @@ import numpy as np, scipy.stats as st
 
 
 
-
-users = 92
-num_moving_workers = [50,70,90,110,130,150,170]
+users = [60,70,80,90,100,110,120]
+num_moving_workers = 15
 
 moving_workers = []
 
@@ -200,9 +199,9 @@ def confidence_level(a):
         return pd.Series(result)
 
 cpuFreq = "cpu_freq[22,23]"
-for w in num_moving_workers:
+for u in users:
     folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+\
-             "(U_"+str(users)+")"+"(W_"+str(w)+")/"
+             "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")/"
 
     df = pd.read_csv(folder+ 'results.csv')
     
@@ -231,7 +230,7 @@ for w in num_moving_workers:
     largest_dist_list_ad_hoc.append(confidence_level(df_coop_ad_hoc["largest_detected_dist "]).mean())
     df_coop_ad_hoc = None #just to be sure that it is not used in the next sections
    
-    df_coop_2_3 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)") & (df_filtered["percpetion_limit "]=="[2/ 3]")]
+    df_coop_2_3 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)") & (df_filtered["percpetion_limit "]=="[5/ 6]")]
     total_cars_detected_by_ego_list_2_3.append(confidence_level(df_coop_2_3["detected_cars_by_ego "]).mean())
     avg_acc_by_ego_list_2_3.append(confidence_level(df_coop_2_3["avg_awareness_level "]).mean())
     largest_dist_list_2_3.append(confidence_level(df_coop_2_3["largest_detected_dist "]).mean())
@@ -252,7 +251,7 @@ for w in num_moving_workers:
     moving_percentage_list_2_3.append(confidence_level(df_coop_2_3["moving_workers_% "]).mean())   
     df_coop_2_3 = None #just to be sure that it is not used in the next sections
 
-    df_coop_quality_2_3_m5 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY)") & (df_filtered["percpetion_limit "]=="[2/ 3]") & (df_filtered["quality_memory "]==5)]
+    df_coop_quality_2_3_m5 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY)") & (df_filtered["percpetion_limit "]=="[5/ 6]") & (df_filtered["quality_memory "]==5)]
     total_cars_detected_by_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["detected_cars_by_ego "]).mean())
     avg_acc_by_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["avg_awareness_level "]).mean())
     largest_dist_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["largest_detected_dist "]).mean())
@@ -273,7 +272,7 @@ for w in num_moving_workers:
     moving_percentage_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["moving_workers_% "]).mean())  
     df_coop_quality_2_3_m5 = None #just to be sure that it is not used in the next sections
 
-    df_coop_quality_2_3_m20 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY)") & (df_filtered["percpetion_limit "]=="[2/ 3]") & (df_filtered["quality_memory "]==20)]
+    df_coop_quality_2_3_m20 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY)") & (df_filtered["percpetion_limit "]=="[5/ 6]") & (df_filtered["quality_memory "]==20)]
     total_cars_detected_by_ego_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["detected_cars_by_ego "]).mean())
     avg_acc_by_ego_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["avg_awareness_level "]).mean())
     largest_dist_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["largest_detected_dist "]).mean())
@@ -299,7 +298,7 @@ for w in num_moving_workers:
     print()
 
 
-num_moving_workers = [n+112 for n in num_moving_workers]
+#num_moving_workers = [n+112 for n in num_moving_workers]
 
 
 fig, ax = plt.subplots(nrows=2, ncols=2)
@@ -324,10 +323,10 @@ ax[0,0].set_xlabel('Workers')
 no_offloading = no_offloading_new_to_ego_list_2_3
 one_plus = effective_offloading_cars_new_to_ego_list_2_3
 zero = bad_offloading_new_to_ego_list_2_3
-ax[0,0].set_xticks(num_moving_workers)
-ax[0,0].bar(num_moving_workers, no_offloading,width=10,color="tab:grey", label='No-offloading')
-ax[0,0].bar(num_moving_workers, one_plus, bottom = np.array(no_offloading),width=10,color="tab:green", label='effective')
-ax[0,0].bar(num_moving_workers, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=10,color="tab:red", label='ineffective')
+ax[0,0].set_xticks(users)
+ax[0,0].bar(users, no_offloading,width=10,color="tab:grey", label='No-offloading')
+ax[0,0].bar(users, one_plus, bottom = np.array(no_offloading),width=10,color="tab:green", label='effective')
+ax[0,0].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=10,color="tab:red", label='ineffective')
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 7})
 no_offloading = None
@@ -342,10 +341,10 @@ ax[0,1].set_xlabel('Workers')
 no_offloading = no_offloading_new_to_ego_list_quality_2_3_m5
 one_plus = effective_offloading_cars_new_to_ego_list_quality_2_3_m5
 zero = bad_offloading_new_to_ego_list_quality_2_3_m5
-ax[0,1].set_xticks(num_moving_workers)
-ax[0,1].bar(num_moving_workers, no_offloading,width=10,color="tab:grey", label='No-offloading')
-ax[0,1].bar(num_moving_workers, one_plus, bottom = np.array(no_offloading),width=10,color="tab:green", label='effective')
-ax[0,1].bar(num_moving_workers, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=10,color="tab:red", label='ineffective')
+ax[0,1].set_xticks(users)
+ax[0,1].bar(users, no_offloading,width=10,color="tab:grey", label='No-offloading')
+ax[0,1].bar(users, one_plus, bottom = np.array(no_offloading),width=10,color="tab:green", label='effective')
+ax[0,1].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=10,color="tab:red", label='ineffective')
 ax[0,1].grid(True)
 ax[0,1].legend(loc="lower left", prop={'size': 7})
 no_offloading = None
@@ -359,10 +358,10 @@ ax[1,1].set_xlabel('Workers')
 no_offloading = no_offloading_new_to_ego_list_quality_2_3_m20
 one_plus = effective_offloading_cars_new_to_ego_list_quality_2_3_m20
 zero = bad_offloading_new_to_ego_list_quality_2_3_m20
-ax[1,1].set_xticks(num_moving_workers)
-ax[1,1].bar(num_moving_workers, no_offloading,width=10,color="tab:grey", label='No-offloading')
-ax[1,1].bar(num_moving_workers, one_plus, bottom = np.array(no_offloading),width=10,color="tab:green", label='effective')
-ax[1,1].bar(num_moving_workers, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=10,color="tab:red", label='ineffective')
+ax[1,1].set_xticks(users)
+ax[1,1].bar(users, no_offloading,width=10,color="tab:grey", label='No-offloading')
+ax[1,1].bar(users, one_plus, bottom = np.array(no_offloading),width=10,color="tab:green", label='effective')
+ax[1,1].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=10,color="tab:red", label='ineffective')
 ax[1,1].grid(True)
 ax[1,1].legend(loc="lower left", prop={'size': 7})
 no_offloading = None
@@ -396,9 +395,9 @@ ax[0,0].set_ylabel('percentage of servicing (%)')
 ax[0,0].set_xlabel('Workers')
 rsu = rsu_percentage_list_2_3
 moving = moving_percentage_list_2_3
-ax[0,0].set_xticks(num_moving_workers)
-ax[0,0].bar(num_moving_workers, rsu,width=10,color="tab:orange", label='RSU')
-ax[0,0].bar(num_moving_workers, moving, bottom = np.array(rsu),width=10,color="tab:blue", label='Moving')
+ax[0,0].set_xticks(users)
+ax[0,0].bar(users, rsu,width=10,color="tab:orange", label='RSU')
+ax[0,0].bar(users, moving, bottom = np.array(rsu),width=10,color="tab:blue", label='Moving')
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 7})
 rsu = None
@@ -410,9 +409,9 @@ ax[0,1].set_ylabel('percentage of servicing (%)')
 ax[0,1].set_xlabel('Workers')
 rsu = rsu_percentage_list_quality_2_3_m5
 moving = moving_percentage_list_quality_2_3_m5
-ax[0,1].set_xticks(num_moving_workers)
-ax[0,1].bar(num_moving_workers, rsu,width=10,color="tab:orange", label='RSU')
-ax[0,1].bar(num_moving_workers, moving, bottom = np.array(rsu),width=10,color="tab:blue", label='Moving')
+ax[0,1].set_xticks(users)
+ax[0,1].bar(users, rsu,width=10,color="tab:orange", label='RSU')
+ax[0,1].bar(users, moving, bottom = np.array(rsu),width=10,color="tab:blue", label='Moving')
 ax[0,1].grid(True)
 ax[0,1].legend(loc="upper right", prop={'size': 7})
 rsu = None
@@ -424,9 +423,9 @@ ax[1,1].set_ylabel('percentage of servicing (%)')
 ax[1,1].set_xlabel('Workers')
 rsu = rsu_percentage_list_quality_2_3_m20
 moving = moving_percentage_list_quality_2_3_m20
-ax[1,1].set_xticks(num_moving_workers)
-ax[1,1].bar(num_moving_workers, rsu,width=10,color="tab:orange", label='RSU')
-ax[1,1].bar(num_moving_workers, moving, bottom = np.array(rsu),width=10,color="tab:blue", label='Moving')
+ax[1,1].set_xticks(users)
+ax[1,1].bar(users, rsu,width=10,color="tab:orange", label='RSU')
+ax[1,1].bar(users, moving, bottom = np.array(rsu),width=10,color="tab:blue", label='Moving')
 ax[1,1].grid(True)
 ax[1,1].legend(loc="upper right", prop={'size': 7})
 rsu = None

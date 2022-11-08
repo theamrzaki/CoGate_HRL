@@ -494,7 +494,7 @@ class logger():
             #plt.title('horizontal')
             #plt.imshow(self.total_perception_matrix_horizontal/len(self.sim.users),vmin=0,vmax=0.15, interpolation='none')
             #plt.colorbar()
-            plt.show()
+            #plt.show()
             fd.write("\n")
             fd.write("total vertical: "+str(sorters.get_avg(self.total_avg_awareness_level_vertical)) + "\n")
             fd.write("total horizontal:"+str(sorters.get_avg(self.total_avg_awareness_level_horizontal)) + "\n")
@@ -531,7 +531,7 @@ class logger():
                 fd.write("batch"+" ,solve_method"+
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
                  " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+
-                 " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,largest_detected_dist"
+                 " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
                  " ,vertical"+" ,horizontal"+
                  " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
@@ -550,6 +550,7 @@ class logger():
                         str(self.get_moving_worker_percentage())  +","+
                         str(sorters.get_avg(self.total_avg_unique_cars_sensed_by_ego))  +","+
                         str(sorters.get_avg(self.total_avg_awareness_level))         +","+
+                        str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))  +","+
                         
                         str(sorters.get_avg(self.total_avg_awareness_level_vertical))  +","+
@@ -587,7 +588,7 @@ class logger():
                 fd.write("batch"+" ,solve_method"+
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
                  " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+
-                 " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,largest_detected_dist"
+                 " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
                  " ,vertical"+" ,horizontal"+
                  " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+  " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
@@ -606,6 +607,7 @@ class logger():
                         ","+
                         str(sorters.get_avg(self.total_avg_unique_cars_sensed_by_ego))  +","+
                         str(sorters.get_avg(self.total_avg_awareness_level))         +","+
+                        str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))      +","+
                         
                         str(sorters.get_avg(self.total_avg_awareness_level_vertical))  +","+

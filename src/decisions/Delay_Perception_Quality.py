@@ -36,8 +36,8 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #            vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
     #
     #            assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
-    #                                            + ((1-x[i,j]) *2*u.perception_required)
-    #                                            >= u.perception_required)
+    #                                            + ((1-x[i,j]) *2*len(workers)/3)
+    #                                            >= len(workers)/3)
 
 
 
