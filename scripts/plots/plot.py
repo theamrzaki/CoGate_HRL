@@ -62,7 +62,7 @@ def confidence_level(a):
 
 cpuFreq = "cpu_freq[22,23]"
 for w in num_moving_workers:
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/cpuFreq[22,23]-percepiotn[1,2]-200m-fixed-heursitics/"+\
              "(U_"+str(users)+")"+"(W_"+str(w)+")/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -218,6 +218,10 @@ plt.show()
 """
 (Difference/Initial Value) * 100
 """
+
+print("----------------------------------------------")
+print("-------------CPTO with heursitic------------------")
+print("----------------------------------------------")
 percent_worker_not_found = []
 i=0
 for val in worker_not_found_coop_list_heuristic:
@@ -272,3 +276,113 @@ print("avg_exceed_deadline: " + str(avg_exceed_deadline))
 print("avg_cooperation: " + str(avg_cooperation))
 print("avg_execution_times: " + str(avg_execution_times))
 
+avg_worker_not_found=0
+avg_delays=0
+avg_exceed_deadline=0
+avg_cooperation=0
+avg_execution_times=0
+
+print("----------------------------------------------")
+print("-------------CPTO with 1 obj------------------")
+print("----------------------------------------------")
+
+percent_worker_not_found = []
+i=0
+for val in worker_not_found_1obj_list:
+    diff = abs(val - worker_not_found_coop_list[i])
+    percent_worker_not_found.append((diff/worker_not_found_coop_list[i])*100)
+    i+=1
+avg_worker_not_found_with_1obj = statistics.mean(confidence_level(percent_worker_not_found))
+
+
+percent_delays = []
+i=0
+for val in delays_1obj_list:
+    diff = abs(val - delays_coop_list[i])
+    percent_delays.append((diff/delays_coop_list[i])*100)
+    i+=1
+avg_delays_with_1obj = statistics.mean(confidence_level(percent_delays))
+
+
+
+percent_exceed_deadline = []
+i=0
+for val in exceed_deadline_1obj_list:
+    diff = abs(val - exceed_deadline_coop_list[i])
+    percent_exceed_deadline.append((diff/exceed_deadline_coop_list[i])*100)
+    i+=1
+avg_exceed_deadline_with_1obj = statistics.mean(confidence_level(percent_exceed_deadline))
+
+
+
+percent_cooperation = []
+i=0
+for val in cooperation_1obj_list:
+    diff = abs(val - cooperation_coop_list[i])
+    percent_cooperation.append((diff/cooperation_coop_list[i])*100)
+    i+=1
+avg_cooperation_with_1obj = statistics.mean(confidence_level(percent_cooperation))
+
+
+print("avg_worker_not_found: " + str(avg_worker_not_found_with_1obj))
+print("avg_delays: " + str(avg_delays_with_1obj))
+print("avg_exceed_deadline: " + str(avg_exceed_deadline_with_1obj))
+print("avg_cooperation: " + str(avg_cooperation_with_1obj))
+
+
+
+
+
+
+
+avg_worker_not_found_with_1obj=0
+avg_delays_with_1obj=0
+avg_exceed_deadline_with_1obj=0
+avg_cooperation_with_1obj=0
+
+print("-----------------------------------------")
+print("-------------heursitic with 1obj------------------")
+print("-----------------------------------------")
+
+percent_worker_not_found = []
+i=0
+for val in worker_not_found_1obj_list:
+    diff = abs(val - worker_not_found_coop_list_heuristic[i])
+    percent_worker_not_found.append((diff/worker_not_found_coop_list_heuristic[i])*100)
+    i+=1
+avg_worker_not_found_heuristic_with_1obj = statistics.mean(confidence_level(percent_worker_not_found))
+
+
+percent_delays = []
+i=0
+for val in delays_1obj_list:
+    diff = abs(val - delays_coop_list_heuristic[i])
+    percent_delays.append((diff/delays_coop_list_heuristic[i])*100)
+    i+=1
+avg_delays_heuristic_with_1obj = statistics.mean(confidence_level(percent_delays))
+
+
+
+percent_exceed_deadline = []
+i=0
+for val in exceed_deadline_1obj_list:
+    diff = abs(val - exceed_deadline_coop_list_heuristic[i])
+    percent_exceed_deadline.append((diff/exceed_deadline_coop_list_heuristic[i])*100)
+    i+=1
+avg_exceed_deadline_heuristic_with_1obj = statistics.mean(confidence_level(percent_exceed_deadline))
+
+
+
+percent_cooperation = []
+i=0
+for val in cooperation_1obj_list:
+    diff = abs(val - cooperation_coop_list_heuristic[i])
+    percent_cooperation.append((diff/cooperation_coop_list_heuristic[i])*100)
+    i+=1
+avg_cooperation_heuristic_with_1obj = statistics.mean(confidence_level(percent_cooperation))
+
+
+print("avg_worker_not_found: " + str(avg_worker_not_found_heuristic_with_1obj))
+print("avg_delays: " + str(avg_delays_heuristic_with_1obj))
+print("avg_exceed_deadline: " + str(avg_exceed_deadline_heuristic_with_1obj))
+print("avg_cooperation: " + str(avg_cooperation_heuristic_with_1obj))
