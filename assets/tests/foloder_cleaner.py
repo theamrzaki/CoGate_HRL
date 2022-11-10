@@ -19,18 +19,18 @@ def delete_folder_except_for_random(folder_path):
 
 import os
 rootdir = 'sims'
-folders = ["(U_200)(W_20)"]
+folders = ["(U_60)(W_15)","(U_70)(W_15)","(U_80)(W_15)","(U_90)(W_15)","(U_100)(W_15)","(U_110)(W_15)","(U_120)(W_15)"]
 exps = ["(AD_HOC)",
 "(NO_OFFLOADING)",
 "(DELAY_PERCEPTION_QUALITY_IN1OBJ)",    
 "(DELAY_ONLY)",
-"(DELAY_PERCEPTION_QUALITY)([[]1, 2[]])(5)",
-"(DELAY_PERCEPTION_QUALITY)([[]1, 2[]])(20)",
+"(DELAY_PERCEPTION_QUALITY)([[]5, 6[]])(5)",
+"(DELAY_PERCEPTION_QUALITY)([[]5, 6[]])(20)",
 "(DELAY_PERCEPTION_QUALITY)([[]2, 3[]])(5)",
 "(DELAY_PERCEPTION_QUALITY)([[]2, 3[]])(20)",
 "(DELAY_PERCEPTION_QUALITY)([[]2, 3[]])(10)",
 "(DELAY_PERCEPTION_QUALITY_AWARNESS)",
-"(DELAY_PERCEPTION)([[]1, 2[]])",
+"(DELAY_PERCEPTION)([[]5, 6[]])",
 "(DELAY_PERCEPTION)([[]2, 3[]])"]
 for f in folders:
     for a in range(1,500):
@@ -42,7 +42,7 @@ for f in folders:
             try:
                 delete_folder_except_for_random(folder_path\
                                             + "/" + e)
-                os.rmdir("/home/amr/Desktop/Projects/PlatoonMigrate/"  + "sims/"+ f + "/[A_"+str(a)+"]/"+e.replace("[]","")  )
+                os.rmdir("/zaki/amr/Desktop/Projects/PlatoonMigrate/"  + "sims/"+ f + "/[A_"+str(a)+"]/"+e.replace("[]","")  )
                 print("del")
             except Exception as exc:
                 pass
