@@ -414,7 +414,7 @@ ax[0].plot(users,avg_acc_by_ego_list_no_offloading,marker='o',color="tab:red",la
 ax[0].plot(users,avg_acc_by_ego_list_ad_hoc,marker='o',color="tab:orange",label="ad_hoc")
 #--delay-only---#
 #--delay-perception---#
-ax[0].plot(users,avg_acc_by_ego_list_2_3,marker='o',color="tab:blue",label="CPTO-M")
+ax[0].plot(users,avg_acc_by_ego_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 ax[0].plot(users,avg_acc_by_ego_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
 ax[0].plot(users,avg_acc_by_ego_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
@@ -424,14 +424,14 @@ ax[0].legend(loc="lower left", prop={'size': 7})
 
 
 #---------Largest Detected---------------
-ax[1].set_title('Largest Detected Distance')
+ax[1].set_title('Avg. Distance between ego & vehicles')
 ax[1].set_ylabel('avg. detected largest distance')
 ax[1].set_xlabel('Users')
 ax[1].set_xticks(users)
 ax[1].plot(users,largest_dist_list_ad_hoc,marker='o',color="tab:orange",label="ad_hoc")
 #--delay-only---#
 #--delay-perception---#
-ax[1].plot(users,largest_dist_list_2_3,marker='o',color="tab:blue",label="CPTO-M")
+ax[1].plot(users,largest_dist_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 ax[1].plot(users,largest_dist_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
 ax[1].plot(users,largest_dist_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
@@ -469,7 +469,7 @@ ax[0,0].set_xticks(users)
 ax[0,0].plot(users,percentiles_25_awareness_level_no_offloading,marker='o',color="tab:red",label="no-offloading")
 ax[0,0].plot(users,percentiles_25_awareness_level_ad_hoc,marker='o',color="tab:orange",label="ad_hoc")
 #--delay-perception---#
-ax[0,0].plot(users,percentiles_25_awareness_level_list_2_3,marker='o',color="tab:blue",label="CPTO-M")
+ax[0,0].plot(users,percentiles_25_awareness_level_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 ax[0,0].plot(users,percentiles_25_awareness_level_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
 ax[0,0].plot(users,percentiles_25_awareness_level_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
@@ -488,7 +488,7 @@ ax[0,1].set_xticks(users)
 ax[0,1].plot(users,percentiles_50_awareness_level_no_offloading,marker='o',color="tab:red",label="no-offloading")
 ax[0,1].plot(users,percentiles_50_awareness_level_ad_hoc,marker='o',color="tab:orange",label="ad_hoc")
 #--delay-perception---#
-ax[0,1].plot(users,percentiles_50_awareness_level_list_2_3,marker='o',color="tab:blue",label="CPTO-M")
+ax[0,1].plot(users,percentiles_50_awareness_level_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 ax[0,1].plot(users,percentiles_50_awareness_level_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
 ax[0,1].plot(users,percentiles_50_awareness_level_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
@@ -505,7 +505,7 @@ ax[1,0].set_xticks(users)
 ax[1,0].plot(users,percentiles_75_awareness_level_no_offloading,marker='o',color="tab:red",label="no-offloading")
 ax[1,0].plot(users,percentiles_75_awareness_level_ad_hoc,marker='o',color="tab:orange",label="ad_hoc")
 #--delay-perception---#
-ax[1,0].plot(users,percentiles_75_awareness_level_list_2_3,marker='o',color="tab:blue",label="CPTO-M")
+ax[1,0].plot(users,percentiles_75_awareness_level_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 ax[1,0].plot(users,percentiles_75_awareness_level_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
 ax[1,0].plot(users,percentiles_75_awareness_level_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
@@ -522,7 +522,7 @@ ax[1,1].set_xticks(users)
 ax[1,1].plot(users,percentiles_95_awareness_level_no_offloading,marker='o',color="tab:red",label="no-offloading")
 ax[1,1].plot(users,percentiles_95_awareness_level_ad_hoc,marker='o',color="tab:orange",label="ad_hoc")
 #--delay-perception---#
-ax[1,1].plot(users,percentiles_95_awareness_level_list_2_3,marker='o',color="tab:blue",label="CPTO-M")
+ax[1,1].plot(users,percentiles_95_awareness_level_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 ax[1,1].plot(users,percentiles_95_awareness_level_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
 ax[1,1].plot(users,percentiles_95_awareness_level_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
@@ -556,7 +556,7 @@ ax[0].set_xlabel('Users')
 ax[0].set_xticks(users)
 #--delay-only---#
 #--delay-perception---#
-ax[0].plot(users,energy_rsu_2_3,marker='o',color="tab:blue",label="CPTO-M")
+ax[0].plot(users,energy_rsu_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 ax[0].plot(users,energy_rsu_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
 ax[0].plot(users,energy_rsu_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
@@ -571,7 +571,7 @@ ax[1].set_xlabel('Users')
 ax[1].set_xticks(users)
 #--delay-only---#
 #--delay-perception---#
-ax[1].plot(users,energy_mobile_2_3,marker='o',color="tab:blue",label="CPTO-M")
+ax[1].plot(users,energy_mobile_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 ax[1].plot(users,energy_mobile_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
 ax[1].plot(users,energy_mobile_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
@@ -604,7 +604,7 @@ ax[0,0].set_xlabel('Users')
 ax[0,0].set_xticks(users)
 #--delay-only---#
 #--delay-perception---#
-ax[0,0].plot(users,worker_not_found_coop_list_2_3,marker='o',color="tab:blue",label="CPTO-M")
+ax[0,0].plot(users,worker_not_found_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 ax[0,0].plot(users,worker_not_found_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
 ax[0,0].plot(users,worker_not_found_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
@@ -622,7 +622,7 @@ ax[0,1].set_xlabel('Users')
 ax[0,1].set_xticks(users)
 #--delay-only---#
 #--delay-perception---#
-ax[0,1].plot(users,delays_coop_list_2_3,marker='o',color="tab:blue",label="CPTO-M")
+ax[0,1].plot(users,delays_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 ax[0,1].plot(users,delays_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
 ax[0,1].plot(users,delays_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
@@ -639,7 +639,7 @@ ax[1,0].set_xlabel('Users')
 ax[1,0].set_xticks(users)
 #--delay-only---#
 #--delay-perception---#
-ax[1,0].plot(users,exceed_deadline_coop_list_2_3,marker='o',color="tab:blue",label="CPTO-M")
+ax[1,0].plot(users,exceed_deadline_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 ax[1,0].plot(users,exceed_deadline_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
 ax[1,0].plot(users,exceed_deadline_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
@@ -656,7 +656,7 @@ ax[1,1].set_xticks(users)
 
 #--delay-only---#
 #--delay-perception---#
-ax[1,1].plot(users,cooperation_coop_list_2_3,marker='o',color="tab:blue",label="CPTO-M")
+ax[1,1].plot(users,cooperation_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 ax[1,1].plot(users,cooperation_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
 ax[1,1].plot(users,cooperation_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")

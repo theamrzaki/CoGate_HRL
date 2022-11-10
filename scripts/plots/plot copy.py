@@ -6,7 +6,7 @@ import numpy as np, scipy.stats as st
 
 
 
-users = [60,70,80,90,100,110,120]
+users = [60,70,80,90,100]
 num_moving_workers = 15
 
 moving_workers = []
@@ -319,14 +319,14 @@ fig.tight_layout()
 #---------------------------------------#
 ax[0,0].set_title('Delay Perception')
 ax[0,0].set_ylabel('percentage of offloading messages (%)')
-ax[0,0].set_xlabel('Workers')
+ax[0,0].set_xlabel('Users')
 no_offloading = no_offloading_new_to_ego_list_2_3
 one_plus = effective_offloading_cars_new_to_ego_list_2_3
 zero = bad_offloading_new_to_ego_list_2_3
 ax[0,0].set_xticks(users)
-ax[0,0].bar(users, no_offloading,width=10,color="tab:grey", label='No-offloading')
-ax[0,0].bar(users, one_plus, bottom = np.array(no_offloading),width=10,color="tab:green", label='effective')
-ax[0,0].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=10,color="tab:red", label='ineffective')
+ax[0,0].bar(users, no_offloading,width=5,color="tab:grey", label='No-offloading')
+ax[0,0].bar(users, one_plus, bottom = np.array(no_offloading),width=5,color="tab:green", label='effective')
+ax[0,0].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=5,color="tab:red", label='ineffective')
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 7})
 no_offloading = None
@@ -337,14 +337,14 @@ zero = None
 #---------------------------------------#
 ax[0,1].set_title('Quality awarness buffer 5')
 ax[0,1].set_ylabel('percentage of offloading messages (%)')
-ax[0,1].set_xlabel('Workers')
+ax[0,1].set_xlabel('Users')
 no_offloading = no_offloading_new_to_ego_list_quality_2_3_m5
 one_plus = effective_offloading_cars_new_to_ego_list_quality_2_3_m5
 zero = bad_offloading_new_to_ego_list_quality_2_3_m5
 ax[0,1].set_xticks(users)
-ax[0,1].bar(users, no_offloading,width=10,color="tab:grey", label='No-offloading')
-ax[0,1].bar(users, one_plus, bottom = np.array(no_offloading),width=10,color="tab:green", label='effective')
-ax[0,1].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=10,color="tab:red", label='ineffective')
+ax[0,1].bar(users, no_offloading,width=5,color="tab:grey", label='No-offloading')
+ax[0,1].bar(users, one_plus, bottom = np.array(no_offloading),width=5,color="tab:green", label='effective')
+ax[0,1].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=5,color="tab:red", label='ineffective')
 ax[0,1].grid(True)
 ax[0,1].legend(loc="lower left", prop={'size': 7})
 no_offloading = None
@@ -354,14 +354,14 @@ zero = None
 #---------------------------------------#
 ax[1,1].set_title('Quality awarness buffer 20')
 ax[1,1].set_ylabel('percentage of offloading messages (%)')
-ax[1,1].set_xlabel('Workers')
+ax[1,1].set_xlabel('Users')
 no_offloading = no_offloading_new_to_ego_list_quality_2_3_m20
 one_plus = effective_offloading_cars_new_to_ego_list_quality_2_3_m20
 zero = bad_offloading_new_to_ego_list_quality_2_3_m20
 ax[1,1].set_xticks(users)
-ax[1,1].bar(users, no_offloading,width=10,color="tab:grey", label='No-offloading')
-ax[1,1].bar(users, one_plus, bottom = np.array(no_offloading),width=10,color="tab:green", label='effective')
-ax[1,1].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=10,color="tab:red", label='ineffective')
+ax[1,1].bar(users, no_offloading,width=5,color="tab:grey", label='No-offloading')
+ax[1,1].bar(users, one_plus, bottom = np.array(no_offloading),width=5,color="tab:green", label='effective')
+ax[1,1].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=5,color="tab:red", label='ineffective')
 ax[1,1].grid(True)
 ax[1,1].legend(loc="lower left", prop={'size': 7})
 no_offloading = None
@@ -392,12 +392,12 @@ fig.tight_layout()
 #---------------------------------------#
 ax[0,0].set_title('Delay Perception')
 ax[0,0].set_ylabel('percentage of servicing (%)')
-ax[0,0].set_xlabel('Workers')
+ax[0,0].set_xlabel('Users')
 rsu = rsu_percentage_list_2_3
 moving = moving_percentage_list_2_3
 ax[0,0].set_xticks(users)
-ax[0,0].bar(users, rsu,width=10,color="tab:orange", label='RSU')
-ax[0,0].bar(users, moving, bottom = np.array(rsu),width=10,color="tab:blue", label='Moving')
+ax[0,0].bar(users, rsu,width=5,color="tab:orange", label='RSU')
+ax[0,0].bar(users, moving, bottom = np.array(rsu),width=5,color="tab:blue", label='Moving')
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 7})
 rsu = None
@@ -406,12 +406,12 @@ moving = None
 
 ax[0,1].set_title('Quality awarness buffer 5')
 ax[0,1].set_ylabel('percentage of servicing (%)')
-ax[0,1].set_xlabel('Workers')
+ax[0,1].set_xlabel('Users')
 rsu = rsu_percentage_list_quality_2_3_m5
 moving = moving_percentage_list_quality_2_3_m5
 ax[0,1].set_xticks(users)
-ax[0,1].bar(users, rsu,width=10,color="tab:orange", label='RSU')
-ax[0,1].bar(users, moving, bottom = np.array(rsu),width=10,color="tab:blue", label='Moving')
+ax[0,1].bar(users, rsu,width=5,color="tab:orange", label='RSU')
+ax[0,1].bar(users, moving, bottom = np.array(rsu),width=5,color="tab:blue", label='Moving')
 ax[0,1].grid(True)
 ax[0,1].legend(loc="upper right", prop={'size': 7})
 rsu = None
@@ -420,12 +420,12 @@ moving = None
 
 ax[1,1].set_title('Quality awarness buffer 20')
 ax[1,1].set_ylabel('percentage of servicing (%)')
-ax[1,1].set_xlabel('Workers')
+ax[1,1].set_xlabel('Users')
 rsu = rsu_percentage_list_quality_2_3_m20
 moving = moving_percentage_list_quality_2_3_m20
 ax[1,1].set_xticks(users)
-ax[1,1].bar(users, rsu,width=10,color="tab:orange", label='RSU')
-ax[1,1].bar(users, moving, bottom = np.array(rsu),width=10,color="tab:blue", label='Moving')
+ax[1,1].bar(users, rsu,width=5,color="tab:orange", label='RSU')
+ax[1,1].bar(users, moving, bottom = np.array(rsu),width=5,color="tab:blue", label='Moving')
 ax[1,1].grid(True)
 ax[1,1].legend(loc="upper right", prop={'size': 7})
 rsu = None

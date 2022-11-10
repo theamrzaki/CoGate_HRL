@@ -244,12 +244,12 @@ def new_sensed_cars(sensed_by_ego,users_in_worker):
     #old_cars_sensed_again = set(cars_sensed).intersection(set(sensed_by_ego) ) 
     return len(new_sensed_cars), new_sensed_cars
 
-def largest_dist(ego,detected_vehicles):
+def avg_dist(ego,detected_vehicles):
     distances = []
     for d in detected_vehicles:
         distances.append(dist_between_2_devices(ego,d))
     if len(distances) > 0:
-        max_ = max(distances)
+        max_ = sorters.get_avg(distances)
     else:
         max_ = -1
     return max_

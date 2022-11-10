@@ -1,14 +1,15 @@
 
 import argparse
 import ast
+from pickle import TRUE
 
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
 num_users = 100
-num_moving_workers = 10
+num_moving_workers = 15
 
-comm_range_static = 25 #meter #range of RSU
+comm_range_static = 40 #meter #range of RSU
 comm_range_moving = 50 #meter  #precpetion range
 interferance_range = 500
 
@@ -113,9 +114,9 @@ if arguments:
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/Intersection/out"
 cpuFreq_static_limit = [5,6,7]
-cpuFreq_moving_limit = [3,4,5] #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
-upBW_DSRC_limit = [16,17]
-upBW_LTE_limit = [16,17]
+cpuFreq_moving_limit = [5,6,7] #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
+upBW_DSRC_limit = [20,21]
+upBW_LTE_limit = [20,21]
 perception_mask = ["vertical","horizontal"]
 power_static = 83 #Thermal Design Power (TDP) Joules/sec
 power_moving = 25 #Thermal Design Power (TDP) Joules/sec

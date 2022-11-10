@@ -25,12 +25,12 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limi
     #        for x,y in w.x_y:
     #            points_2d.append((x,y))
     #
-    #alpha_shape = alphashape.alphashape(points_2d, 0.01)
+    #alpha_shape = alphashape.alphashape(points_2d, 0.007)
     #saver_loader.save(points_2d,"points_2d_intersection_"+str(len(users))+"_users")
     #saver_loader.save(alpha_shape,"alpha_shape_intersection_"+str(len(users))+"_users")
     #
-    alpha_shape = saver_loader.load("alpha_shape_intersection_"+str(120)+"_users")
-    points_2d = saver_loader.load("points_2d_intersection_"+str(120)+"_users")
+    alpha_shape = saver_loader.load("alpha_shape_intersection_"+str(100)+"_users")
+    points_2d = saver_loader.load("points_2d_intersection_"+str(100)+"_users")
 
     coordX = 0
     coordY= 0
@@ -54,7 +54,7 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limi
     #for w in new_workers:
     #    ax.scatter(w.x,w.y,color='red')
     #ax.add_patch(PolygonPatch(alpha_shape, alpha=0.2))
-    ##plt.savefig("/home/amr/Desktop/Projects/PlatoonMigrate/sims/out" + '/workers_evenly_distributed.pdf')
+    #plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out" + '/workers_evenly_distributed.pdf')
     #plt.show()
 
     return new_workers
