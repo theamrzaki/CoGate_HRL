@@ -259,7 +259,7 @@ def confidence_level(a):
 
 cpuFreq = "cpu_freq[22,23]"
 for u in users:
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/intersection-quality-15workers/"+\
              "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -633,18 +633,18 @@ ax[0,1].legend(loc="lower left", prop={'size': 7})
 
 
 #---------Avg within_deadline---------------
-ax[1,0].set_title('Satisfaction Ratio (within_deadline)')
-ax[1,0].set_ylabel('Satisfaction Ratio (%)')
-ax[1,0].set_xlabel('Users')
-ax[1,0].set_xticks(users)
-#--delay-only---#
-#--delay-perception---#
-ax[1,0].plot(users,exceed_deadline_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
-#--delay-perception-quality---#
-ax[1,0].plot(users,exceed_deadline_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[1,0].plot(users,exceed_deadline_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
-ax[1,0].grid(True)
-ax[1,0].legend(loc="upper left", prop={'size': 7})
+#ax[1,0].set_title('Satisfaction Ratio (within_deadline)')
+#ax[1,0].set_ylabel('Satisfaction Ratio (%)')
+#ax[1,0].set_xlabel('Users')
+#ax[1,0].set_xticks(users)
+##--delay-only---#
+##--delay-perception---#
+#ax[1,0].plot(users,exceed_deadline_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
+##--delay-perception-quality---#
+#ax[1,0].plot(users,exceed_deadline_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
+#ax[1,0].plot(users,exceed_deadline_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
+#ax[1,0].grid(True)
+#ax[1,0].legend(loc="upper left", prop={'size': 7})
 
 
 
