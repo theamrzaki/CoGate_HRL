@@ -39,6 +39,7 @@ class logger():
         self.one_tier_counter = 0
         self.multi_tier_counter = 0
         self.worker_used_counter = 0
+        self.worker_not_used_counter = 0
         self.static_worker_counter = 0
         self.moving_worker_counter = 0
         self.num_of_messages_counter = 0
@@ -217,17 +218,23 @@ class logger():
     def add_worker_used(self):
         self.worker_used_counter += 1
 
+    def add_worker_not_used(self):
+        self.worker_not_used_counter += 1
+
     def add_static_worker(self):
         self.static_worker_counter += 1
     
     def add_moving_worker(self):
         self.moving_worker_counter += 1
 
+    def get_not_used_worker_percentage(self):
+        return self.worker_not_used_counter/(self.worker_used_counter + self.worker_not_used_counter)
+
     def get_static_worker_percentage(self):
-        return self.static_worker_counter/(self.worker_used_counter)
+        return self.static_worker_counter/(self.worker_used_counter + self.worker_not_used_counter)
 
     def get_moving_worker_percentage(self):
-        return self.moving_worker_counter/(self.worker_used_counter)
+        return self.moving_worker_counter/(self.worker_used_counter + self.worker_not_used_counter)
     #endregion
 
 
@@ -530,7 +537,7 @@ class logger():
             with open(path, 'w') as fd:
                 fd.write("batch"+" ,solve_method"+
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
-                 " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+
+                 " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
                  " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
                  " ,vertical"+" ,horizontal"+
                  " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
@@ -548,6 +555,7 @@ class logger():
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.static]) ) +","+ 
                         str(self.get_static_worker_percentage())  +","+
                         str(self.get_moving_worker_percentage())  +","+
+                        str(self.get_not_used_worker_percentage())  +","+
                         str(sorters.get_avg(self.total_avg_unique_cars_sensed_by_ego))  +","+
                         str(sorters.get_avg(self.total_avg_awareness_level))         +","+
                         str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
@@ -587,10 +595,10 @@ class logger():
             with open(path, 'w') as fd:
                 fd.write("batch"+" ,solve_method"+
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
-                 " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+
+                 " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
                  " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
                  " ,vertical"+" ,horizontal"+
-                 " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+  " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                 " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
             neg_avg_all_users,zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)
@@ -603,6 +611,7 @@ class logger():
                         str(len(self.sim.users)) +","+ 
                         ","+ 
                         ","+ 
+                        ","+
                         ","+
                         ","+
                         str(sorters.get_avg(self.total_avg_unique_cars_sensed_by_ego))  +","+

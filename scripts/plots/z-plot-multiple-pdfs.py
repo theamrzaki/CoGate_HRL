@@ -79,6 +79,9 @@ avg_acc_horizontal_by_ego_list_2_3 = []
 avg_acc_vertical_by_ego_list_2_3 = []
 avg_acc_by_ego_list_2_3 = []
 largest_dist_list_2_3 = []
+rsu_percentage_list_2_3 = []
+moving_percentage_list_2_3 = []
+not_used_workers_2_3 = []
 percentiles_25_awareness_level_list_2_3 = []
 percentiles_50_awareness_level_list_2_3 = []
 percentiles_75_awareness_level_list_2_3 = []
@@ -177,6 +180,9 @@ avg_acc_horizontal_by_ego_list_quality_2_3_m5 = []
 avg_acc_vertical_by_ego_list_quality_2_3_m5 = []
 avg_acc_by_ego_list_quality_2_3_m5 = []
 largest_dist_list_quality_2_3_m5 = []
+rsu_percentage_list_quality_2_3_m5 = []
+moving_percentage_list_quality_2_3_m5 = []
+not_used_workers_2_3_m5 = []
 percentiles_25_awareness_level_list_quality_2_3_m5 = []
 percentiles_50_awareness_level_list_quality_2_3_m5 = []
 percentiles_75_awareness_level_list_quality_2_3_m5 = []
@@ -201,6 +207,9 @@ avg_acc_horizontal_by_ego_list_quality_2_3_m20 = []
 avg_acc_vertical_by_ego_list_quality_2_3_m20 = []
 avg_acc_by_ego_list_quality_2_3_m20 = []
 largest_dist_list_quality_2_3_m20 = []
+rsu_percentage_list_quality_2_3_m20 = []
+moving_percentage_list_quality_2_3_m20 = []
+not_used_workers_2_3_m20 = []
 percentiles_25_awareness_level_list_quality_2_3_m20 = []
 percentiles_50_awareness_level_list_quality_2_3_m20 = []
 percentiles_75_awareness_level_list_quality_2_3_m20 = []
@@ -259,7 +268,7 @@ def confidence_level(a):
 
 cpuFreq = "cpu_freq[22,23]"
 for u in users:
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/intersection-quality-15workers/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+\
              "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -322,6 +331,9 @@ for u in users:
     new_unique_sensed_cars_new_to_ego_list_2_3.append(confidence_level(df_coop_2_3["new_unique_sensed_cars_new_to_ego "]).mean())   
     energy_rsu_2_3.append(confidence_level(df_coop_2_3["energy_static_workers(Joules) "]).mean())   
     energy_mobile_2_3.append(confidence_level(df_coop_2_3["energy_moving_workers(Joules) "]).mean())   
+    rsu_percentage_list_2_3.append(confidence_level(df_coop_2_3["static_workers_% "]).mean())   
+    moving_percentage_list_2_3.append(confidence_level(df_coop_2_3["moving_workers_% "]).mean())   
+    not_used_workers_2_3.append(confidence_level(df_coop_2_3["not_used_workers_% "]).mean())  
     df_coop_2_3[['25','50','75','95']] = df_coop_2_3["percentiles_awareness_level "].str.split('/',expand=True)
     percentiles_25_awareness_level_list_2_3.append(confidence_level(pd.to_numeric(df_coop_2_3["25"])).mean())
     percentiles_50_awareness_level_list_2_3.append(confidence_level(pd.to_numeric(df_coop_2_3["50"])).mean())
@@ -348,6 +360,9 @@ for u in users:
     new_unique_sensed_cars_new_to_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["new_unique_sensed_cars_new_to_ego "]).mean())   
     energy_rsu_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["energy_static_workers(Joules) "]).mean())   
     energy_mobile_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["energy_moving_workers(Joules) "]).mean())   
+    rsu_percentage_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["static_workers_% "]).mean())   
+    moving_percentage_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["moving_workers_% "]).mean())  
+    not_used_workers_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["not_used_workers_% "]).mean())  
     df_coop_quality_2_3_m5[['25','50','75','95']] = df_coop_quality_2_3_m5["percentiles_awareness_level "].str.split('/',expand=True)
     percentiles_25_awareness_level_list_quality_2_3_m5.append(confidence_level(pd.to_numeric(df_coop_quality_2_3_m5["25"])).mean())
     percentiles_50_awareness_level_list_quality_2_3_m5.append(confidence_level(pd.to_numeric(df_coop_quality_2_3_m5["50"])).mean())
@@ -374,6 +389,9 @@ for u in users:
     new_unique_sensed_cars_new_to_ego_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["new_unique_sensed_cars_new_to_ego "]).mean())   
     energy_rsu_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["energy_static_workers(Joules) "]).mean())   
     energy_mobile_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["energy_moving_workers(Joules) "]).mean())   
+    rsu_percentage_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["static_workers_% "]).mean())   
+    moving_percentage_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["moving_workers_% "]).mean())  
+    not_used_workers_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["not_used_workers_% "]).mean())  
     df_coop_quality_2_3_m20[['25','50','75','95']] = df_coop_quality_2_3_m20["percentiles_awareness_level "].str.split('/',expand=True)
     percentiles_25_awareness_level_list_quality_2_3_m20.append(confidence_level(pd.to_numeric(df_coop_quality_2_3_m20["25"])).mean())
     percentiles_50_awareness_level_list_quality_2_3_m20.append(confidence_level(pd.to_numeric(df_coop_quality_2_3_m20["50"])).mean())
@@ -716,6 +734,79 @@ plt.show()
 
 
 
+
+fig,ax = plt.subplots(1,1,squeeze=False)
+fig.set_tight_layout(True)
+fig.subplots_adjust(
+    top=4,
+    bottom=0.099,
+    left=0.102,
+    right=0.981,
+    hspace=1,
+    wspace=0.2
+)
+fig.tight_layout() 
+
+#---------------------------------------#
+ax[0,0].set_ylabel('Percentage of time-steps (%)')
+ax[0,0].set_xlabel('Users')
+ax[0,0].set_xticks(users)
+ax[0,0].plot(users,[1-i for i in not_used_workers_2_3],marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(users,[1-i for i in not_used_workers_2_3_m5],marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
+ax[0,0].plot(users,[1-i for i in not_used_workers_2_3_m20],marker='o',color="tab:green",label="Quality-m20")
+ax[0,0].grid(True)
+ax[0,0].legend(loc="upper right", prop={'size': 7})
+plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out/multiple-pdfs" + '/'+'Total-worker-usage.pdf')
+plt.show()
+
+
+fig,ax = plt.subplots(1,1,squeeze=False)
+fig.set_tight_layout(True)
+fig.subplots_adjust(
+    top=4,
+    bottom=0.099,
+    left=0.102,
+    right=0.981,
+    hspace=1,
+    wspace=0.2
+)
+fig.tight_layout() 
+ax[0,0].set_ylabel('Percentage of time-steps (%)')
+ax[0,0].set_xlabel('Users')
+ax[0,0].set_xticks(users)
+ax[0,0].plot(users,rsu_percentage_list_2_3,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(users,rsu_percentage_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
+ax[0,0].plot(users,rsu_percentage_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
+ax[0,0].grid(True)
+ax[0,0].legend(loc="upper right", prop={'size': 7})
+rsu = None
+moving = None
+plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out/multiple-pdfs" + '/'+'RSU-worker-usage.pdf')
+plt.show()
+
+
+
+fig,ax = plt.subplots(1,1,squeeze=False)
+fig.set_tight_layout(True)
+fig.subplots_adjust(
+    top=4,
+    bottom=0.099,
+    left=0.102,
+    right=0.981,
+    hspace=1,
+    wspace=0.2
+)
+fig.tight_layout() 
+ax[0,0].set_ylabel('Percentage of time-steps (%)')
+ax[0,0].set_xlabel('Users')
+ax[0,0].set_xticks(users)
+ax[0,0].plot(users,moving_percentage_list_2_3,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(users,moving_percentage_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
+ax[0,0].plot(users,moving_percentage_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
+ax[0,0].grid(True)
+ax[0,0].legend(loc="upper right", prop={'size': 7})
+plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out/multiple-pdfs" + '/'+'Moving-worker-usage.pdf')
+plt.show()
 
 
 

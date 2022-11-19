@@ -1,5 +1,6 @@
 import os 
 import glob 
+from tqdm import tqdm
 
 def delete_folder_except_for_random(folder_path):
 
@@ -33,7 +34,7 @@ exps = ["(AD_HOC)",
 "(DELAY_PERCEPTION)([[]5, 6[]])",
 "(DELAY_PERCEPTION)([[]2, 3[]])"]
 for f in folders:
-    for a in range(1,500):
+    for a in tqdm(range(1,500)):
         folder_path = f+"/[[]A_"+str(a)+"[]]" 
 
         for e in exps:

@@ -200,7 +200,7 @@ def confidence_level(a):
 
 cpuFreq = "cpu_freq[22,23]"
 for u in users:
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/intersection-quality-15workers/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+\
              "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")/"
 
     df = pd.read_csv(folder+ 'results.csv')
