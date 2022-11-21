@@ -439,5 +439,4 @@ moving = None
 
 
 
-plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out/" + '/'+str(users)+'-rsu-moving-percentage.pdf')
 plt.show()

@@ -11,7 +11,7 @@ from scipy.ndimage.interpolation import rotate
 import math
 class user(vehicle):
 
-    def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,quality_limit=-4,perception_mask=""):
+    def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,quality_limit=-4,perception_mask="",car_perception_range=0):
         super().__init__(id, type.user,upBW_DSRC_limit,upBW_LTE_limit,downBW)
         self.service = ""
         self.visited_nodes = []
@@ -44,6 +44,7 @@ class user(vehicle):
         self.packet_success_prob_list = []
         self.largest_detected_dist_list = []
         self.perception_mask = perception_mask
+        self.car_perception_range = car_perception_range
         self.helper_vehicles = [] #used in Ad-Hoc
         
         self.mask_rombus_A = 0

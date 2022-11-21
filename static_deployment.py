@@ -19,7 +19,7 @@ moving_workers = True
 batch = "[A_1]"
 
 Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
-System_Model = SystemModel.AD_HOC
+System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = False
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
@@ -40,6 +40,7 @@ if arguments:
     parser.add_argument('--perception_limit',default="perception_limit", help='[1,2] or [2,3]', required=False)
     parser.add_argument('--quality_limit',default="quality_limit", help='[-3,-4] or [-2,-3]', required=False)
     parser.add_argument('--quality_memory',default="quality_memory", help='5 or 20', required=False)
+    parser.add_argument('--comm_range_moving',default="comm_range_moving", help='10,30,50,70,90', required=False)
 
     #parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
 
@@ -47,6 +48,8 @@ if arguments:
     
     num_users = int(args["users"])
     num_moving_workers = int(args["moving_workers"])
+    if args["comm_range_moving"] is not None:
+        comm_range_moving = int(args["comm_range_moving"])
     batch = args["batch"]
     if args["perception_limit"] is not None:
         perception_limit = ast.literal_eval(str(args["perception_limit"]).replace("_",","))
@@ -120,6 +123,7 @@ upBW_LTE_limit = [20,21]
 perception_mask = ["vertical","horizontal"]
 power_static = 83 #Thermal Design Power (TDP) Joules/sec
 power_moving = 25 #Thermal Design Power (TDP) Joules/sec
+car_perception_range = 70 #car traiangular perception range
 sim = simulation(
     trajectories = trajectories,
     moving_workers = moving_workers,
@@ -141,6 +145,7 @@ sim = simulation(
     comm_range_moving = comm_range_moving,
     interferance_range = interferance_range,
     perception_mask = perception_mask,
+    car_perception_range = car_perception_range,
 
     vel_thr = vel_thr,
 

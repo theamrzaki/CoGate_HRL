@@ -537,7 +537,7 @@ class logger():
             with open(path, 'w') as fd:
                 fd.write("batch"+" ,solve_method"+
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
-                 " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
+                 " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
                  " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
                  " ,vertical"+" ,horizontal"+
                  " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
@@ -551,6 +551,7 @@ class logger():
                         str(self.sim.quality_limit).replace(",","/")+","+  
                         str(self.sim.quality_memory)+","+  
                         str(len(self.sim.users)) +","+ 
+                        str(self.sim.comm_range_moving) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.Moving]) ) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.static]) ) +","+ 
                         str(self.get_static_worker_percentage())  +","+
@@ -595,7 +596,7 @@ class logger():
             with open(path, 'w') as fd:
                 fd.write("batch"+" ,solve_method"+
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
-                 " ,user" + " ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
+                 " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
                  " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
                  " ,vertical"+" ,horizontal"+
                  " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
@@ -609,6 +610,7 @@ class logger():
                         str(self.sim.quality_limit).replace(",","/")+","+  
                         str(self.sim.quality_memory)+","+  
                         str(len(self.sim.users)) +","+ 
+                        str(self.sim.comm_range_moving) +","+ 
                         ","+ 
                         ","+ 
                         ","+

@@ -25,7 +25,7 @@
             "request": "launch",
             "program": "static_deployment.py",
             "console": "integratedTerminal",
-            "justMyCode": true,
+            "justMyCode": false,
             "variablePresentation": {
                 "all": "inline",
                 "class": "group",

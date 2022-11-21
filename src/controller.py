@@ -29,7 +29,7 @@ class simulation:
     def __init__(self,trajectories,moving_workers,num_users,num_moving_workers,
                 cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                 minutes,quality_memory,
-                comm_range_static,comm_range_moving,interferance_range,perception_mask,
+                comm_range_static,comm_range_moving,interferance_range,perception_mask,car_perception_range,
                 vel_thr,
                 System_Model,Solve_Method,DQN_Train,priorities,weights,constraints,
                 batch,
@@ -48,7 +48,8 @@ class simulation:
         self.comm_range_static = comm_range_static
         self.comm_range_moving = comm_range_moving
         self.interferance_range = interferance_range
-        
+        self.car_perception_range = car_perception_range
+
         self.vel_thr = vel_thr
 
         self.System_Model = System_Model
@@ -76,7 +77,7 @@ class simulation:
         #rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
-                                                    comm_range_static,comm_range_moving,perception_mask,
+                                                    comm_range_static,comm_range_moving,perception_mask,car_perception_range,
                                                     cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                                                     minutes,
                                                     rands)
@@ -125,7 +126,7 @@ class simulation:
             self.sim_folder = "(HYBRID_RANDOM)"
 
         #users_movingworkers  folder
-        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", "(U_"+str(self.num_users)+")"+"(W_"+str(self.num_moving_workers)+")")
+        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", "(U_"+str(self.num_users)+")"+"(W_"+str(self.num_moving_workers)+")"+"("+str(self.comm_range_moving)+"m)")
         if not os.path.exists(folder_with_users_movingworkers):
             os.mkdir(folder_with_users_movingworkers)
         
@@ -145,7 +146,7 @@ class simulation:
 
 
     def _initalize_users_workers(self,trajectories_path,moving_workers,num_users,num_moving_workers,
-                                    comm_range_static,comm_range_moving,perception_mask,
+                                    comm_range_static,comm_range_moving,perception_mask,car_perception_range,
                                     cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                                     minutes,
                                     rands):
@@ -161,7 +162,8 @@ class simulation:
                                   upBW_LTE_limit=upBW_LTE_limit[rands[u_id]%len(upBW_LTE_limit)], downBW=15, minutes=minutes,
                          perception_required=perception_limit[rands[u_id]%len(perception_limit)],
                          quality_limit = quality_limit[rands[u_id]%len(quality_limit)],
-                         perception_mask = perception_mask[u_id%len(perception_mask)])
+                         perception_mask = perception_mask[u_id%len(perception_mask)],
+                         car_perception_range = car_perception_range)
                 u.set_service(services.Image)
                 u.set_input_file(trajectories[u_id],self.DQN_Train,self.minutes)
                 users.append(u)
