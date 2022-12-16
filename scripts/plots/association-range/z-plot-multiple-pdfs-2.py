@@ -6,8 +6,8 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = 120
-association_range = [10,30,50,70,90]
+users = 100
+association_range = [10,20,30,40,50]
 patterns = [ "/" , "\\" , "|" , "-" , "+" , "xx", "o", "O", ".", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 15
 

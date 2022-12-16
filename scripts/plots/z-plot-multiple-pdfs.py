@@ -6,7 +6,7 @@ import numpy as np, scipy.stats as st
 
 
 
-users = [80,90,100,110,120]
+users = [30,50,70,90,110]
 num_moving_workers = 15
 
 moving_workers = []
@@ -268,8 +268,8 @@ def confidence_level(a):
 
 cpuFreq = "cpu_freq[22,23]"
 for u in users:
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/intersection-quality-15workers-workers-usage/"+\
-             "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")/"
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+\
+             "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")(30m)/"
 
     df = pd.read_csv(folder+ 'results.csv')
     

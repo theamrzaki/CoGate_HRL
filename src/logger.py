@@ -491,11 +491,21 @@ class logger():
                     fd.write("user:" + str(u.id) + " horizontal:" + str(avg_awareness_level)+ "\n")
                     self.total_avg_awareness_level_horizontal.append(avg_awareness_level)
                     self.total_perception_matrix_horizontal += u.masked_perception_matrix/len(u.awareness_level_list)
-            plt.subplot(1, 2, 1)
-            plt.title('vertical')
-            plt.imshow(self.total_perception_matrix_vertical/len(self.sim.users), interpolation='none')
-            plt.colorbar()
-            plt.imsave(self.sim.sim_folder+'/'+'out.png', self.total_perception_matrix_vertical/len(self.sim.users))
+            #plt.subplot(1, 2, 1)
+            #plt.title('vertical')
+            #plt.imshow(self.total_perception_matrix_vertical/len(self.sim.users), interpolation='none')
+            #plt.colorbar()
+            #plt.imsave(self.sim.sim_folder+'/'+'out.png', self.total_perception_matrix_vertical/len(self.sim.users))
+
+            normalized_perception_coverage = self.total_perception_matrix_vertical/len(self.sim.users)
+            normalized_perception_coverage = normalized_perception_coverage/normalized_perception_coverage.max()
+            fig = plt.figure() # Your image (W)idth and (H)eight in inches
+            # Stretch image to full figure, removing "grey region"
+            im = plt.imshow(normalized_perception_coverage, interpolation='none')
+            #pos = fig.add_axes([0.93,0.1,0.02,0.35]) # Set colorbar position in fig
+            plt.axis('off')
+            fig.colorbar(im) # Create the colorbar
+            plt.savefig(self.sim.sim_folder+'/'+'out.png')
 
             #plt.subplot(1, 2, 2)
             #plt.title('horizontal')

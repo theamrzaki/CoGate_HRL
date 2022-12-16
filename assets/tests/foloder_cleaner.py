@@ -9,8 +9,8 @@ def delete_folder_except_for_random(folder_path):
     for cleanupFile in cleanupFiles:
         if cleanupFile.endswith('_Random_integers_1_10.txt'):
             pass
-        elif cleanupFile.endswith('.png'):
-            pass
+        #elif cleanupFile.endswith('.png'):
+        #    pass
         else:
             os.remove(cleanupFile)
 
@@ -20,7 +20,7 @@ def delete_folder_except_for_random(folder_path):
 
 import os
 rootdir = 'sims'
-folders = ["(U_60)(W_15)","(U_70)(W_15)","(U_80)(W_15)","(U_90)(W_15)","(U_100)(W_15)","(U_110)(W_15)","(U_120)(W_15)"]
+folders = ["(U_60)(W_15)(30m)","(U_70)(W_15)(30m)","(U_80)(W_15)(30m)","(U_90)(W_15)(30m)","(U_100)(W_15)(30m)","(U_110)(W_15)(30m)","(U_120)(W_15)(30m)"]
 exps = ["(AD_HOC)",
 "(NO_OFFLOADING)",
 "(DELAY_PERCEPTION_QUALITY_IN1OBJ)",    

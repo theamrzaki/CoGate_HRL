@@ -151,6 +151,8 @@ class simulation:
                                     minutes,
                                     rands):
         trajectories = [join(trajectories_path,"user", f) for f in listdir(trajectories_path+"/user") if isfile(join(trajectories_path,"user", f))]
+        random.seed(10)
+        trajectories = random.sample(trajectories, num_users)   
         users = [] 
         workers = []
 
@@ -172,6 +174,8 @@ class simulation:
                 break
         
         trajectories = [join(trajectories_path,"worker", f) for f in listdir(trajectories_path+"/worker") if isfile(join(trajectories_path,"worker", f))]
+        random.seed(10)
+        trajectories = random.sample(trajectories, num_moving_workers)       
         while True:
             if moving_workers:
                 if w_id < num_moving_workers:

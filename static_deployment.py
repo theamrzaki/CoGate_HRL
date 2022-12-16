@@ -6,17 +6,17 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 100
+num_users = 120
 num_moving_workers = 15
 
 comm_range_static = 40 #meter #range of RSU
-comm_range_moving = 50 #meter  #precpetion range
+comm_range_moving = 30 #meter  #precpetion range
 interferance_range = 500
 
-quality_memory = 10
+quality_memory = 20
 vel_thr = 5.0
 moving_workers = True
-batch = "[A_1]"
+batch = "[A_00]"
 
 Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING

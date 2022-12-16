@@ -6,7 +6,7 @@ import numpy as np, scipy.stats as st
 
 
 
-users = [80,90,100,110,120]
+users = [30,50,70,90,110]
 num_moving_workers = 15
 patterns = [ "/" , "\\" , "|" , "-" , "+" , "xx", "o", "O", ".", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 moving_workers = []
@@ -200,8 +200,8 @@ def confidence_level(a):
 
 cpuFreq = "cpu_freq[22,23]"
 for u in users:
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/intersection-quality-15workers-workers-usage/"+\
-             "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")/"
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+\
+             "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")(30m)/"
 
     df = pd.read_csv(folder+ 'results.csv')
     
@@ -319,9 +319,9 @@ no_offloading = no_offloading_new_to_ego_list_2_3
 one_plus = effective_offloading_cars_new_to_ego_list_2_3
 zero = bad_offloading_new_to_ego_list_2_3
 ax[0,0].set_xticks(users)
-ax[0,0].bar(users, no_offloading,width=2,color="tab:grey", label='No-offloading (CPTO)')
-ax[0,0].bar(users, one_plus, bottom = np.array(no_offloading),width=2,color="tab:green", label='effective (CPTO)')
-ax[0,0].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=2,color="tab:red", label='ineffective (CPTO)')
+ax[0,0].bar(users, no_offloading,width=4,color="tab:grey", label='No-offloading (CPTO)')
+ax[0,0].bar(users, one_plus, bottom = np.array(no_offloading),width=4,color="tab:green", label='effective (CPTO)')
+ax[0,0].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:red", label='ineffective (CPTO)')
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 7},bbox_to_anchor=(0, 0.15))
 no_offloading = None
@@ -342,24 +342,24 @@ no_offloading = no_offloading_new_to_ego_list_quality_2_3_m5
 one_plus = effective_offloading_cars_new_to_ego_list_quality_2_3_m5
 zero = bad_offloading_new_to_ego_list_quality_2_3_m5
 ax[0,0].set_xticks(users)
-ax[0,0].bar(np.array(users)+2.5, no_offloading,width=2,color="tab:grey", label='No-offloading (Q-CPTO-m5)', hatch=patterns[5],alpha=1)
-ax[0,0].bar(np.array(users)+2.5, one_plus, bottom = np.array(no_offloading),width=2,color="tab:green", label='effective (Q-CPTO-m5)', hatch=patterns[5],alpha=1)
-ax[0,0].bar(np.array(users)+2.5, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=2,color="tab:red", label='ineffective (Q-CPTO-m5)', hatch=patterns[5],alpha=1)
+ax[0,0].bar(np.array(users)+4.5, no_offloading,width=4,color="tab:grey", label='No-offloading (Q-CPTO-m5)', hatch=patterns[5],alpha=1)
+ax[0,0].bar(np.array(users)+4.5, one_plus, bottom = np.array(no_offloading),width=4,color="tab:green", label='effective (Q-CPTO-m5)', hatch=patterns[5],alpha=1)
+ax[0,0].bar(np.array(users)+4.5, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:red", label='ineffective (Q-CPTO-m5)', hatch=patterns[5],alpha=1)
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 7},bbox_to_anchor=(0, 0.15))
 no_offloading = None
 one_plus = None
 zero = None
 for i,n in enumerate(users):
-    ax[0,0].text(n+2.5,(effective_offloading_cars_new_to_ego_list_quality_2_3_m5[i]+no_offloading_new_to_ego_list_quality_2_3_m5[i])-20, str(int(effective_offloading_cars_new_to_ego_list_quality_2_3_m5[i])) + '%', 
+    ax[0,0].text(n+4.5,(effective_offloading_cars_new_to_ego_list_quality_2_3_m5[i]+no_offloading_new_to_ego_list_quality_2_3_m5[i])-20, str(int(effective_offloading_cars_new_to_ego_list_quality_2_3_m5[i])) + '%', 
                 va = 'center', ha = 'center', size=7).set_bbox(dict(facecolor='white', alpha=0.7))
 
 for i,n in enumerate(users):
-    ax[0,0].text(n+2.5,(bad_offloading_new_to_ego_list_quality_2_3_m5[i]+no_offloading_new_to_ego_list_quality_2_3_m5[i]+effective_offloading_cars_new_to_ego_list_quality_2_3_m5[i]), str(int(bad_offloading_new_to_ego_list_quality_2_3_m5[i])) + '%', 
+    ax[0,0].text(n+4.5,(bad_offloading_new_to_ego_list_quality_2_3_m5[i]+no_offloading_new_to_ego_list_quality_2_3_m5[i]+effective_offloading_cars_new_to_ego_list_quality_2_3_m5[i]), str(int(bad_offloading_new_to_ego_list_quality_2_3_m5[i])) + '%', 
                 va = 'center', ha = 'center', size=7).set_bbox(dict(facecolor='red', alpha=0.7))
 
 for i,n in enumerate(users):
-    ax[0,0].text(n+2.5,(no_offloading_new_to_ego_list_quality_2_3_m5[i]), str(int(no_offloading_new_to_ego_list_quality_2_3_m5[i])) + '%', 
+    ax[0,0].text(n+4.5,(no_offloading_new_to_ego_list_quality_2_3_m5[i]), str(int(no_offloading_new_to_ego_list_quality_2_3_m5[i])) + '%', 
                 va = 'center', ha = 'center', size=7).set_bbox(dict(facecolor='grey', alpha=0.7))
 
 
@@ -368,25 +368,25 @@ no_offloading = no_offloading_new_to_ego_list_quality_2_3_m20
 one_plus = effective_offloading_cars_new_to_ego_list_quality_2_3_m20
 zero = bad_offloading_new_to_ego_list_quality_2_3_m20
 ax[0,0].set_xticks(users)
-ax[0,0].bar(np.array(users)+5, no_offloading,width=2,color="tab:grey", label='No-offloading (Q-CPTO-m20)', hatch=patterns[6],alpha=1)
-ax[0,0].bar(np.array(users)+5, one_plus, bottom = np.array(no_offloading),width=2,color="tab:green", label='effective (Q-CPTO-m20)', hatch=patterns[6],alpha=1)
-ax[0,0].bar(np.array(users)+5, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=2,color="tab:red", label='ineffective (Q-CPTO-m20)', hatch=patterns[6],alpha=1)
+ax[0,0].bar(np.array(users)+9, no_offloading,width=4,color="tab:grey", label='No-offloading (Q-CPTO-m20)', hatch=patterns[6],alpha=1)
+ax[0,0].bar(np.array(users)+9, one_plus, bottom = np.array(no_offloading),width=4,color="tab:green", label='effective (Q-CPTO-m20)', hatch=patterns[6],alpha=1)
+ax[0,0].bar(np.array(users)+9, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:red", label='ineffective (Q-CPTO-m20)', hatch=patterns[6],alpha=1)
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 7},bbox_to_anchor=(0, 0.15))
+ax[0,0].legend(loc="lower left", prop={'size': 7},bbox_to_anchor=(0.66, 0.20))
 no_offloading = None
 one_plus = None
 zero = None
 
 for i,n in enumerate(users):
-    ax[0,0].text(n+5,(effective_offloading_cars_new_to_ego_list_quality_2_3_m20[i]+no_offloading_new_to_ego_list_quality_2_3_m20[i])-20, str(int(effective_offloading_cars_new_to_ego_list_quality_2_3_m20[i])) + '%', 
+    ax[0,0].text(n+9,(effective_offloading_cars_new_to_ego_list_quality_2_3_m20[i]+no_offloading_new_to_ego_list_quality_2_3_m20[i])-20, str(int(effective_offloading_cars_new_to_ego_list_quality_2_3_m20[i])) + '%', 
                 va = 'center', ha = 'center', size=7).set_bbox(dict(facecolor='white', alpha=0.7))
 
 for i,n in enumerate(users):
-    ax[0,0].text(n+5,(bad_offloading_new_to_ego_list_quality_2_3_m20[i]+no_offloading_new_to_ego_list_quality_2_3_m20[i]+effective_offloading_cars_new_to_ego_list_quality_2_3_m20[i]), str(int(bad_offloading_new_to_ego_list_quality_2_3_m20[i])) + '%', 
+    ax[0,0].text(n+9,(bad_offloading_new_to_ego_list_quality_2_3_m20[i]+no_offloading_new_to_ego_list_quality_2_3_m20[i]+effective_offloading_cars_new_to_ego_list_quality_2_3_m20[i]), str(int(bad_offloading_new_to_ego_list_quality_2_3_m20[i])) + '%', 
                 va = 'center', ha = 'center', size=7).set_bbox(dict(facecolor='red', alpha=0.7))
 
 for i,n in enumerate(users):
-    ax[0,0].text(n+5,(no_offloading_new_to_ego_list_quality_2_3_m20[i]), str(int(no_offloading_new_to_ego_list_quality_2_3_m20[i])) + '%', 
+    ax[0,0].text(n+9,(no_offloading_new_to_ego_list_quality_2_3_m20[i]), str(int(no_offloading_new_to_ego_list_quality_2_3_m20[i])) + '%', 
                 va = 'center', ha = 'center', size=7).set_bbox(dict(facecolor='grey', alpha=0.7))
 
 plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out/exp-users" + '/'+'-offloading-breakdown.pdf')
