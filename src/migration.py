@@ -180,7 +180,7 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                     else:
                         sim.association_quality[u.id][w.id] += sorters.range_converter(cureent_aawareness_level_list*new_sensed_cars)
                         sim.association_quality_number_of_updates[u.id][w.id] += 1
-                elif sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY or sim.Solve_Method == SolveMethod.DELAY_PERCEPTION:
+                elif sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY or sim.Solve_Method == SolveMethod.DELAY_PERCEPTION or sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_MTHG or sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_MTHG:
                     
                     if sim.association_quality[u.id][w.id] == 1:
                         sim.association_quality[u.id][w.id] = sorters.range_converter( diff_non_zero_percentage)

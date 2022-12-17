@@ -237,6 +237,8 @@ class simulation:
                     selected_workers = Delay_Perception_MTHG.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_AWARNESS:
                     selected_workers = Delay_Perception_Quality_Awarness.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_MTHG:
+                    selected_workers = Delay_Perception_Quality_MTHG.solve(self.users,self.workers,first_offlading,self)
             except Exception as e:
                 print("failed-" + str(e))
                 self.log.add_failed_optimizations()
