@@ -18,7 +18,7 @@ from timeit import default_timer as timer
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_new_optimization,Delay_Perception_multi_tier_heuristic,Perception_only,Delay_Perception_Quality,Delay_Perception_Quality_in1obj,Delay_Perception_Quality_just_constraint,Delay_Perception_Quality_heuristic,Delay_Perception_Quality_Awarness,Ad_Hoc
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_new_optimization,Delay_Perception_multi_tier_heuristic,Perception_only,Delay_Perception_Quality,Delay_Perception_Quality_in1obj,Delay_Perception_Quality_just_constraint,Delay_Perception_Quality_heuristic,Delay_Perception_Quality_Awarness,Ad_Hoc,Delay_Perception_Quality_MTHG
 from src.migration import run_first_step_offloading,run_migration_if_needed,log_redundancy_with_perception_intensity,log_redundancy_with_perception_intensity_ad_hoc,log_redundancy_with_perception_intensity_multi_tier,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data,workers_send_data,users_send_data_third_step,workers_send_data_optimized
@@ -70,11 +70,11 @@ class simulation:
         self._paths_create()
 
         #TODO  case of heursitic
-        if self.System_Model == SystemModel.NO_OFFLOADING:
-            rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        else: #for (DelayOnly)
-            rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
-        #rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
+        #if self.System_Model == SystemModel.NO_OFFLOADING:
+        #    rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+        #else: #for (DelayOnly)
+        #    rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+        rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,perception_mask,car_perception_range,
@@ -209,7 +209,7 @@ class simulation:
 
     def _one_level_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(60), position=0, leave=True): #each second
+        for sec in tqdm(range(30), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -233,6 +233,8 @@ class simulation:
                     selected_workers = Delay_Only_heuristic.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY:
                     selected_workers = Delay_Perception_Quality.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MTHG:
+                    selected_workers = Delay_Perception_MTHG.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_AWARNESS:
                     selected_workers = Delay_Perception_Quality_Awarness.solve(self.users,self.workers,first_offlading,self)
             except Exception as e:
@@ -263,7 +265,7 @@ class simulation:
                     )
                     
     def _no_offloading(self):
-        for sec in tqdm(range(60), position=0, leave=True): #each second
+        for sec in tqdm(range(5), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()

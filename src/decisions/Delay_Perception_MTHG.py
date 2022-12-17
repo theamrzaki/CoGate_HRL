@@ -46,12 +46,17 @@ def _convert_delays_to_str(users_out_of_range:list[user],workers:list[worker],to
         line_delays = ""
         for i,u in enumerate(users_out_of_range):
             value = 0
-            if(delays.dist_between_2_devices(u,w) <= sim.comm_range_moving) and round(total_delay[i,j],2)!=0:
+            if(delays.dist_between_2_devices(u,w) <= sim.comm_range_moving) :#and round(total_delay[i,j],2)!=0:
                 value = (int) (total_delay[i][j]*-1)
             else:
-                value = 10000
+                value = 10
             line_delays += " " + str(value)
         delays_string += line_delays+"\n"
+
+    line_delays = ""
+    for i,u in enumerate(users_out_of_range):
+        line_delays += " " + str(9)
+    delays_string += line_delays+"\n"
     return delays_string
 
 #endregion
@@ -65,6 +70,7 @@ def _get_delay_perception_weighted(workers:list[worker],users_out_of_range:list[
     Define axis used to normalize the data along. If 1, independently normalize each sample, otherwise (if 0) normalize each feature.
     
     """
+    from sklearn.preprocessing import normalize
     try:
         total_delay_normalized = normalize(total_delay, axis=1, norm='l1')
 
@@ -84,15 +90,15 @@ def _get_delay_perception_weighted(workers:list[worker],users_out_of_range:list[
 
 
 def _MTHG(workers:list[worker],users_out_of_range:list[user],total_delay,sim,first_offlading_done):
-    total_delay = _get_delay_perception_weighted(workers,users_out_of_range,total_delay)
+    #total_delay = _get_delay_perception_weighted(workers,users_out_of_range,total_delay)
     total_delay = _convert_delays_to_str(users_out_of_range,workers,total_delay,sim)
 
-    nodes = len(workers)
+    nodes = len(workers)+1
     devices = len(users_out_of_range)
     #for only one device in one node
     #so device would consume 1 resource 
     resoucesNeeded = ""
-    for w in workers:
+    for w in range(len(workers)+1):
         line_resoucesNeeded = ""
         for u in users_out_of_range:
             line_resoucesNeeded += " 1"
@@ -104,9 +110,9 @@ def _MTHG(workers:list[worker],users_out_of_range:list[user],total_delay,sim,fir
     computation_service = users_out_of_range[0].service.computation_intensity
     agentsCapacity = ""
     for w in workers:
-        max_num_of_users = (deadline_service/1000 * converters.Ghz_cyclepersec(w.cpuFreq))/computation_service
+        max_num_of_users = 100 #(deadline_service/1000 * converters.Ghz_cyclepersec(w.cpuFreq))/computation_service
         agentsCapacity += " "+str(int(max_num_of_users))
-        
+    agentsCapacity += " "+str(100)
     
 
     #save in instance format
@@ -124,7 +130,7 @@ def _MTHG(workers:list[worker],users_out_of_range:list[user],total_delay,sim,fir
 
     #run command
     command = "/home/zaki/Desktop/Projects/Heursitics/generalizedassignmentsolver/bazel-bin/generalizedassignmentsolver/main -v "\
-                + "-a 'mthgregret' "\
+                + "-a 'mthgregret -f wij' "\
                 + "-i /home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+instance_name+".txt "\
                 + "-c /home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+instance_name+"_solution.txt"
     
@@ -154,17 +160,20 @@ def _MTHG(workers:list[worker],users_out_of_range:list[user],total_delay,sim,fir
             sum_of_users_at_worker = 0
         vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
 
-        if delays.transmission_delay(users_out_of_range[u_index],w)+\
-        ( 
-            (users_out_of_range[u_index].service.computation_intensity * (sum_of_users_at_worker + vehicle_list_not_in_optimization)
-                                / 
-            (converters.Ghz_cyclepersec(w.cpuFreq)))
-            *1000
-        ) <= u.service.deadline  :#and \
-            #sum_of_users_at_worker + vehicle_list_not_in_optimization  >= u.perception_required:#and delays.dist_between_2_devices(users_out_of_range[u_index],w) <= sim.comm_range_moving:
-            final_ouput.append(w_id)
-        else:
-            final_ouput.append(-1)
+        #if delays.transmission_delay(users_out_of_range[u_index],w)+\
+        #( 
+        #    (users_out_of_range[u_index].service.computation_intensity * (sum_of_users_at_worker + vehicle_list_not_in_optimization)
+        #                        / 
+        #    (converters.Ghz_cyclepersec(w.cpuFreq)))
+        #    *1000
+        #) <= u.service.deadline  :#and \
+        #    #sum_of_users_at_worker + vehicle_list_not_in_optimization  >= u.perception_required:#and delays.dist_between_2_devices(users_out_of_range[u_index],w) <= sim.comm_range_moving:
+        #    final_ouput.append(w_id)
+        #else:
+        #    final_ouput.append(-1)
+        if w_id == len(workers):
+            w_id = -1
+        final_ouput.append(w_id)
     return final_ouput
 
 def _diff_delay(users:list[user],workers:list[worker]):

@@ -6,7 +6,7 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 120
+num_users = 66
 num_moving_workers = 15
 
 comm_range_static = 40 #meter #range of RSU
@@ -18,7 +18,7 @@ vel_thr = 5.0
 moving_workers = True
 batch = "[A_00]"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
+Solve_Method = SolveMethod.DELAY_PERCEPTION_MTHG
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = False
 priorities = [2,1]
@@ -27,7 +27,7 @@ constraints = [Constraints.range,Constraints.deadline]
 perception_limit = [2,3]
 quality_limit = [1,2]
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
