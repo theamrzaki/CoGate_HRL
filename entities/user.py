@@ -46,6 +46,7 @@ class user(vehicle):
         self.perception_mask = perception_mask
         self.car_perception_range = car_perception_range
         self.helper_vehicles = [] #used in Ad-Hoc
+        self.path_loss = []
         
         self.mask_rombus_A = 0
         self.mask_rombus_B = 0
@@ -346,4 +347,13 @@ class user(vehicle):
 
     def get_avg_awareness_level(self):
         return sorters.get_avg(self.awareness_level_list)
+    #endregion
+
+
+    #region path_loss
+    def add_path_loss(self,loss):
+        self.path_loss.append(loss)
+
+    def get_avg_path_loss_dist(self):
+        return sorters.get_avg(self.path_loss)
     #endregion

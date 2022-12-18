@@ -167,27 +167,13 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 new_sensed_cars = w.new_sensed_cars
                 if w.new_sensed_cars == 0:
                     new_sensed_cars = 1
-                if sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_AWARNESS:
-                    cureent_aawareness_level_list = 1
-                    if len(u.awareness_level_list) > 0:
-                        if u.awareness_level_list[-1] != 0:
-                            cureent_aawareness_level_list = u.awareness_level_list[-1]/100
-
-                    
-                    if sim.association_quality[u.id][w.id] == 1:
-                        sim.association_quality[u.id][w.id] = sorters.range_converter(cureent_aawareness_level_list*new_sensed_cars)
-                        sim.association_quality_number_of_updates[u.id][w.id] = 1
-                    else:
-                        sim.association_quality[u.id][w.id] += sorters.range_converter(cureent_aawareness_level_list*new_sensed_cars)
-                        sim.association_quality_number_of_updates[u.id][w.id] += 1
-                elif sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY or sim.Solve_Method == SolveMethod.DELAY_PERCEPTION or sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_MTHG or sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_MTHG:
-                    
-                    if sim.association_quality[u.id][w.id] == 1:
-                        sim.association_quality[u.id][w.id] = sorters.range_converter( diff_non_zero_percentage)
-                        sim.association_quality_number_of_updates[u.id][w.id] = 1
-                    else:
-                        sim.association_quality[u.id][w.id] += sorters.range_converter(diff_non_zero_percentage)
-                        sim.association_quality_number_of_updates[u.id][w.id] += 1
+                
+                if sim.association_quality[u.id][w.id] == 1:
+                    sim.association_quality[u.id][w.id] = sorters.range_converter( diff_non_zero_percentage)
+                    sim.association_quality_number_of_updates[u.id][w.id] = 1
+                else:
+                    sim.association_quality[u.id][w.id] += sorters.range_converter(diff_non_zero_percentage)
+                    sim.association_quality_number_of_updates[u.id][w.id] += 1
                 u.add_new_sensed_cars(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])
             else:
                 helper_vehicles = [u]

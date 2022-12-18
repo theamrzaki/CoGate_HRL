@@ -34,6 +34,7 @@ class logger():
         self.total_avg_awareness_level_vertical = []
         self.total_avg_awareness_level_horizontal = []
         self.total_avg_awareness_level = []
+        self.total_avg_path_loss = []
         self.counters = []
         self.no_offloading_counter = 0
         self.one_tier_counter = 0
@@ -263,6 +264,7 @@ class logger():
             self._print_out_detection_accuracy_list()
             self._print_out_awareness_masks_list()
             self._print_out_awareness_level_list()
+            self._print_out_path_loss_list()
             self._print_results()
         elif self.sim.System_Model== SystemModel.NO_OFFLOADING or self.sim.System_Model== SystemModel.AD_HOC:
             self._print_out_unique_cars_sensed_by_ego_list()
@@ -270,6 +272,7 @@ class logger():
             self._print_out_detection_accuracy_list()
             self._print_out_awareness_masks_list()
             self._print_out_awareness_level_list()
+            self._print_out_path_loss_list()
             self._print_results_no_offloading()
 
     def _print_worker_not_found(self):
@@ -531,6 +534,19 @@ class logger():
             fd.write("total total_aavg_awareness_level:"+str(sorters.get_avg(self.total_avg_awareness_level)) + "\n")
             fd.write("\n")
 
+    def _print_out_path_loss_list(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("----------------------------------\n")
+            fd.write("---------path_loss---------"+ "\n")
+            fd.write("----------------------------------\n")
+            for u in self.sim.users:
+                avg_path_loss = u.get_avg_path_loss_dist()
+                fd.write("user:" + str(u.id) + " avg_path_loss:" + str(avg_path_loss)+ "\n")
+                self.total_avg_path_loss.append(avg_path_loss)
+            fd.write("\n")
+            fd.write("total total_avg_path_loss:"+str(sorters.get_avg(self.total_avg_path_loss)) + "\n")
+            fd.write("\n")
+
 
     def _print_results(self):
         path = self.sim.sim_folder_results+'/'+'results.csv'
@@ -549,6 +565,7 @@ class logger():
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
                  " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
                  " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
+                 " ,path_loss"+
                  " ,vertical"+" ,horizontal"+
                  " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
@@ -572,6 +589,8 @@ class logger():
                         str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))  +","+
                         
+                        str(sorters.get_avg(self.total_avg_path_loss)) +","+
+
                         str(sorters.get_avg(self.total_avg_awareness_level_vertical))  +","+
                         str(sorters.get_avg(self.total_avg_awareness_level_horizontal))+","+
                                              
@@ -608,6 +627,7 @@ class logger():
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
                  " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
                  " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
+                 " ,path_loss"+
                  " ,vertical"+" ,horizontal"+
                  " ,energy_static_workers(Joules)"+" ,energy_moving_workers(Joules)"+" ,messages/sec/sender"+" ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,new_unique_sensed_cars_new_to_ego" +" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
@@ -631,6 +651,8 @@ class logger():
                         str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))      +","+
                         
+                        str(sorters.get_avg(self.total_avg_path_loss)) +","+
+
                         str(sorters.get_avg(self.total_avg_awareness_level_vertical))  +","+
                         str(sorters.get_avg(self.total_avg_awareness_level_horizontal))+","+
                         ","+

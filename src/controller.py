@@ -18,12 +18,12 @@ from timeit import default_timer as timer
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_new_optimization,Delay_Perception_multi_tier_heuristic,Perception_only,Delay_Perception_Quality,Delay_Perception_Quality_in1obj,Delay_Perception_Quality_just_constraint,Delay_Perception_Quality_heuristic,Delay_Perception_Quality_Awarness,Ad_Hoc,Delay_Perception_Quality_MTHG
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_new_optimization,Delay_Perception_multi_tier_heuristic,Perception_only,Delay_Perception_Quality,Delay_Perception_Quality_in1obj,Delay_Perception_Quality_just_constraint,Delay_Perception_Quality_heuristic,Delay_Perception_Quality_Awarness,Ad_Hoc,Delay_Perception_Quality_MTHG,Delay_Perception_Quality_PathLoss
 from src.migration import run_first_step_offloading,run_migration_if_needed,log_redundancy_with_perception_intensity,log_redundancy_with_perception_intensity_ad_hoc,log_redundancy_with_perception_intensity_multi_tier,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data,workers_send_data,users_send_data_third_step,workers_send_data_optimized
 from assets.helpers import random_folders
-from assets    import services,static_evenly_distributed,delays
+from assets    import services,static_evenly_distributed,delays,path_loss
 
 class simulation:
     def __init__(self,trajectories,moving_workers,num_users,num_moving_workers,
@@ -239,6 +239,8 @@ class simulation:
                     selected_workers = Delay_Perception_Quality_Awarness.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_MTHG:
                     selected_workers = Delay_Perception_Quality_MTHG.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PATHLOSS:
+                    selected_workers = Delay_Perception_Quality_PathLoss.solve(self.users,self.workers,first_offlading,self)
             except Exception as e:
                 print("failed-" + str(e))
                 self.log.add_failed_optimizations()
@@ -257,7 +259,7 @@ class simulation:
 
             log_redundancy_with_perception_intensity(self.users,self.workers,self)
             log_used_workers(self.users,self.workers,self)
-
+            path_loss.log_path_loss(self.users,self.workers,self)
                        
             for u in self.users:
                 self.log.sending_data_per_user_per_second_offloading(#per message
@@ -297,6 +299,7 @@ class simulation:
                     w.update_x_y_dir_speed()
             delays.cars_within_sensor(self.users)
             log_redundancy_with_perception_intensity(self.users,self.workers,self,no_offloading=False,ad_hoc=True)
+            path_loss.log_path_loss(self.users,self.workers,self)
 
             #selected_users = Ad_Hoc.solve(self.users,self)
             #log_redundancy_with_perception_intensity_ad_hoc(self.users,selected_users,self)
