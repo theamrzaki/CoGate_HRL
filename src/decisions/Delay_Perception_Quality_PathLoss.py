@@ -123,7 +123,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
 
     obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users_shape) for j in range(workers_shape))
     Cooperative_Perception = sum((x[i,j] ) * (sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id]) for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
-    path_loss_OBJ = sum((x[i,j] ) * (path_loss._path_loss_dual_slope(delays.dist_between_2_devices(u,w))) for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
+    path_loss_OBJ = sum((x[i,j] ) * (sim.recieved_rssi[u.id][w.id]/sim.recieved_rssi_number_of_updates[u.id][w.id]) for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
 
     #Cooperative_Perception = sum(x[i,j] for i in range(users_shape) for j in range(workers_shape))
     #"""
@@ -137,7 +137,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
      
 
     priorities=[1,2,3]
-    weights=[sim.weights["alpha"],sim.weights["beta"],-sim.weights["beta"]]
+    weights=[sim.weights["alpha"],sim.weights["beta"],sim.weights["beta"]]
     assignmnet_model.set_multi_objective('max',[obj_fn,Cooperative_Perception,path_loss_OBJ],priorities,weights)
     #assignmnet_model.set_objective('max',Cooperative_Perception)
 

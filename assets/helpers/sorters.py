@@ -138,3 +138,15 @@ def range_converter(Value, OldMax=60, OldMin=0, NewMax=10, NewMin = -2):
   if NewValue == 0:
     NewValue = 1
   return NewValue
+
+
+def range_converter_rssi(Value, OldMax=-40, OldMin=-100, NewMax=10, NewMin = -5):
+  OldRange = (OldMax - OldMin)  
+  NewRange = (NewMax - NewMin)  
+  NewValue = (((Value - OldMin) * NewRange) / OldRange) + NewMin
+  if NewValue == 0:
+    NewValue = 1
+  return NewValue
+
+#print(range_converter_rssi(-100)) #for 120 --> -5
+#print(range_converter_rssi(-40)) #for 60 --> 10

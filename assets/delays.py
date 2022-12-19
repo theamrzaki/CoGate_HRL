@@ -79,6 +79,11 @@ def dist_between_2_devices(dev1:vehicle,dev2:vehicle):
     dist = sqrt( (dev2.x - dev1.x)**2 + (dev2.y - dev1.y)**2 )
     return dist
 
+def dist_between_device_to_point(dev1:vehicle,point:tuple):
+    #dist = sqrt( (x2 - x1)**2 + (y2 - y1)**2 )
+    dist = sqrt( (point[0] - dev1.x)**2 + (point[1] - dev1.y)**2 )
+    return dist
+
 """
 https://stackoverflow.com/a/34374437
 Rotate a point counterclockwise by a given angle around a given origin.

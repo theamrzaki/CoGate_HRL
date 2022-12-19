@@ -85,11 +85,17 @@ class simulation:
         self.users:list[user] = users
         self.workers:list[worker] = workers
         self.init_association_quality()
+        self.init_recieved_rssi()
         return
 
     def init_association_quality(self):
         self.association_quality = np.full(shape=(len(self.users),len(self.workers)),fill_value=1)
         self.association_quality_number_of_updates = np.full(shape=(len(self.users),len(self.workers)),fill_value=1)
+        return
+
+    def init_recieved_rssi(self):
+        self.recieved_rssi = np.full(shape=(len(self.users),len(self.workers)),fill_value=1)
+        self.recieved_rssi_number_of_updates = np.full(shape=(len(self.users),len(self.workers)),fill_value=1)
         return
 
     def test_association_quality(self):

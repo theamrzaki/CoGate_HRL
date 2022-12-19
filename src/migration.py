@@ -9,6 +9,7 @@ from entities.type import Worker_Type,SolveMethod
 from entities.user import user
 from entities.worker import worker
 from src.logger import logger
+from assets    import path_loss
 
 
 
@@ -174,6 +175,15 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 else:
                     sim.association_quality[u.id][w.id] += sorters.range_converter(diff_non_zero_percentage)
                     sim.association_quality_number_of_updates[u.id][w.id] += 1
+                
+
+                if sim.recieved_rssi[u.id][w.id] == 1:
+                    sim.recieved_rssi[u.id][w.id] = sorters.range_converter_rssi( 20-path_loss.get_path_loss(u,w) )
+                    sim.recieved_rssi_number_of_updates[u.id][w.id] = 1
+                else:
+                    sim.recieved_rssi[u.id][w.id] += sorters.range_converter_rssi( 20-path_loss.get_path_loss(u,w) )
+                    sim.recieved_rssi_number_of_updates[u.id][w.id] += 1
+                    
                 u.add_new_sensed_cars(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])
             else:
                 helper_vehicles = [u]
