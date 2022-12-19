@@ -26,6 +26,9 @@ class vehicle:
         self.y_visted = []
         self.time_step = 0
         
+        self.rectangualr_car_size = None
+        self.rectangualr_car_size_sympy = None
+
         self.worker_associated = -1
         self.worker_associated_no_offloading = -1
 

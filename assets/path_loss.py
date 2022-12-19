@@ -1,12 +1,12 @@
-from ast import Try
 from numpy import random
 import math
-import matplotlib.pyplot as plt
 
 from entities.user import user
 from entities.worker import worker
 from src.logger import logger
 from assets import delays
+from .helpers import intersections
+from entities.type import Worker_Type
 
 
 def _geometric_locater(u:user,w:worker):
@@ -58,13 +58,21 @@ def _geometric_locater(u:user,w:worker):
 
     return False, 0
 
-def _path_loss_dual_slope(d):
-    p_ref = 63.9
-    n1 = 1.81
-    d0 = 10
-    x_sigma = random.normal(loc=0, scale=4.15) #mean(loc) and standard deviation (scale) #https://www.w3schools.com/python/numpy/numpy_random_normal.asp
-    n2 = 2.85
-    
+def _path_loss_dual_slope(u:user,w:worker,users:list[user],workers:list[worker]):
+    d = delays.dist_between_2_devices(u,w)
+    if (is_OLoS(u,w,users,workers)):
+        p_ref = 72.3
+        n1 = 1.93
+        d0 = 10
+        x_sigma = random.normal(loc=0, scale=6.675) #mean(loc) and standard deviation (scale) #https://www.w3schools.com/python/numpy/numpy_random_normal.asp
+        n2 = 2.74
+    else:
+        p_ref = 63.9
+        n1 = 1.81
+        d0 = 10
+        x_sigma = random.normal(loc=0, scale=4.15) #mean(loc) and standard deviation (scale) #https://www.w3schools.com/python/numpy/numpy_random_normal.asp
+        n2 = 2.85
+
     d_break = 104
     if d < d_break:
         result = p_ref + 10*n1*math.log10(d/d0) + x_sigma
@@ -95,19 +103,17 @@ def _NLoS_path_loss_dual_slope(dr , dt  ,wr  ,xt ):
 def log_path_loss(users:list[user],workers:list[worker],sim):
     for u in users:
         w = workers[u.worker_associated]
-        path_loss = get_path_loss(u,w)
+        path_loss = get_path_loss(u,w,users,workers)
         #recieved_signal = 20- path_loss
         u.add_path_loss(path_loss)
 
 
 
 
-def get_path_loss(u:user,w:worker):
+def get_path_loss(u:user,w:worker,users:list[user],workers:list[worker]):
     is_NLoS, path_loss = _geometric_locater(u,w)
-    #is_NLoS = False
     if not is_NLoS:
-        distance = delays.dist_between_2_devices(u,w)
-        path_loss = _path_loss_dual_slope(distance)
+        path_loss = _path_loss_dual_slope(u,w,users,workers)
     return path_loss
 
 def is_NLoS(u:user,w:worker):
@@ -117,26 +123,21 @@ def is_NLoS(u:user,w:worker):
 
 
 
+def is_OLoS(u:user,w:worker,users:list[user],workers:list[worker]):
+    if w.Worker_Type == Worker_Type.static:
+        return False
+    line_of_communication = ((u.x, u.y), (w.x, w.y))
+    for uu in users:
+        if uu.id != u.id:
+            is_intersect = intersections.line_rectangle_intersections(line_of_communication,uu.rectangualr_car_size_sympy)
+            if is_intersect:
+                return True
 
+    for ww in workers:
+        if ww.id != w.id and ww.rectangualr_car_size_sympy!= None:
+            is_intersect = intersections.line_rectangle_intersections(line_of_communication,ww.rectangualr_car_size_sympy)
+            if is_intersect:
+                return True
+    
+    return False
 
-
-if __name__ == "__main__":
-    distances = [10,30,50,70,90,110,130,150,180,200,250,300]
-    result = []
-    result_dual = []
-    for d in distances:
-        result.append(path_loss_single_slope(d))
-        result_dual.append(path_loss_dual_slope(d))
-
-    fig,ax = plt.subplots(1,1,squeeze=False)
-    fig.set_tight_layout(True)
-    ax[0,0].set_ylabel('Service Capacity (%)')
-    ax[0,0].set_xlabel('Number of Workers')
-    ax[0,0].set_xticks(distances)
-    #--0loc---#
-    ax[0,0].plot(distances,result,marker='o',color="tab:blue",label="CPTO")
-    ax[0,0].plot(distances,result_dual,marker='o',color="tab:pink",label="CPTO")
-    #--1obj---#
-    ax[0,0].grid(True)
-    ax[0,0].legend(loc="lower right", prop={'size': 9})
-    plt.show()

@@ -130,7 +130,10 @@ def log_used_workers(users:list[user],workers:list[worker],sim):
                 if path_loss.is_NLoS(u,w):
                     sim.log.add_NLoS_worker()
                 else:
-                    sim.log.add_LoS_worker()
+                    if path_loss.is_OLoS(u,w,users,workers):
+                        sim.log.add_OLoS_worker()
+                    else:
+                        sim.log.add_LoS_worker()
         else:
             sim.log.add_worker_not_used()
             
@@ -184,10 +187,10 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 
 
                 if sim.recieved_rssi[u.id][w.id] == 1:
-                    sim.recieved_rssi[u.id][w.id] = sorters.range_converter_rssi( 20-path_loss.get_path_loss(u,w) )
+                    sim.recieved_rssi[u.id][w.id] = sorters.range_converter_rssi( 20-path_loss.get_path_loss(u,w,users,workers) )
                     sim.recieved_rssi_number_of_updates[u.id][w.id] = 1
                 else:
-                    sim.recieved_rssi[u.id][w.id] += sorters.range_converter_rssi( 20-path_loss.get_path_loss(u,w) )
+                    sim.recieved_rssi[u.id][w.id] += sorters.range_converter_rssi( 20-path_loss.get_path_loss(u,w,users,workers) )
                     sim.recieved_rssi_number_of_updates[u.id][w.id] += 1
                     
                 u.add_new_sensed_cars(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])

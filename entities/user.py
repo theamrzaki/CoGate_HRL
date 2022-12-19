@@ -29,7 +29,7 @@ class user(vehicle):
         self.triangular_sensor_range_tri = None
         self.triangular_sensor_range = None
         self.perception_view_matrix = np.full(shape=(50,50),fill_value=1)
-        self.rectangualr_car_size = None
+        
         self.area_intersection = {}
         self.acc_list = []
         self.awareness_level_list = []

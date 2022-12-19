@@ -192,6 +192,7 @@ def cars_within_sensor(users):
         p_c = rotate(p_orign,p_c,u.dir_rad)
         p_d = rotate(p_orign,p_d,u.dir_rad)
         u.rectangualr_car_size    =  Polygon([p_a , p_b ,p_d, p_c])
+        u.rectangualr_car_size_sympy = (p_a , p_b ,p_d, p_c)
 
         #empty the sensor rnage
         u.area_intersection = {}
@@ -215,6 +216,39 @@ def cars_within_sensor(users):
                                                                 )
 
     return
+
+def workers_recatngle_size(workers):
+    for w in workers:
+        p_orign  = [w.x,w.y]
+        #----hyp=35----angle=45degrees
+        p_middle  = [p_orign[0] , p_orign[1] + w.car_perception_range]
+        p_left    = [p_orign[0] -w.car_perception_range , p_orign[1] + w.car_perception_range]
+        p_right   = [p_orign[0] +w.car_perception_range , p_orign[1] + w.car_perception_range]
+
+        p_left = rotate(p_orign,p_left,w.dir_rad)
+        p_right = rotate(p_orign,p_right,w.dir_rad)
+
+        #lenght=4m , width=1.7
+        """
+            a-----b
+            |     |
+            |  .  |
+            |     |
+            c-----d
+        """
+        p_a = (p_orign[0] -0.85, p_orign[1] + 2)
+        p_b = (p_orign[0] +0.85, p_orign[1] + 2)
+        p_c = (p_orign[0] -0.85, p_orign[1] - 2)
+        p_d = (p_orign[0] +0.85, p_orign[1] - 2)
+
+        p_a = rotate(p_orign,p_a,w.dir_rad)
+        p_b = rotate(p_orign,p_b,w.dir_rad)
+        p_c = rotate(p_orign,p_c,w.dir_rad)
+        p_d = rotate(p_orign,p_d,w.dir_rad)
+        w.rectangualr_car_size    =  Polygon([p_a , p_b ,p_d, p_c])
+        w.rectangualr_car_size_sympy = (p_a , p_b ,p_d, p_c)
+
+
 
 def unique_cars_sensed(users_in_worker):
     cars_sensed = [u.users_in_sensor_range for u in users_in_worker]

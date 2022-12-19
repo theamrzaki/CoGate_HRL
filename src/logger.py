@@ -45,6 +45,7 @@ class logger():
         self.moving_worker_counter = 0
         self.num_of_messages_counter = 0
         self.worker_LoS_counter = 0
+        self.worker_OLoS_counter = 0
         self.worker_NLoS_counter = 0
         self.total_perception_matrix_vertical = np.zeros([20,20])
         self.total_perception_matrix_horizontal = np.zeros([20,20])
@@ -245,14 +246,20 @@ class logger():
     def add_LoS_worker(self):
         self.worker_LoS_counter += 1
 
+    def add_OLoS_worker(self):
+        self.worker_OLoS_counter += 1
+
     def add_NLoS_worker(self):
         self.worker_NLoS_counter += 1
         
     def get_LoS_worker_percentage(self):
-        return self.worker_LoS_counter/(self.worker_LoS_counter + self.worker_NLoS_counter)
+        return self.worker_LoS_counter/(self.worker_LoS_counter  + self.worker_OLoS_counter + self.worker_NLoS_counter)
+
+    def get_OLoS_worker_percentage(self):
+        return self.worker_OLoS_counter/(self.worker_LoS_counter + self.worker_OLoS_counter + self.worker_NLoS_counter)
 
     def get_NLoS_worker_percentage(self):
-        return self.worker_NLoS_counter/(self.worker_LoS_counter + self.worker_NLoS_counter)
+        return self.worker_NLoS_counter/(self.worker_LoS_counter + self.worker_OLoS_counter + self.worker_NLoS_counter)
     #endregion
 
 
@@ -582,7 +589,7 @@ class logger():
                 fd.write("batch"+" ,solve_method"+
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
                  " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
-                 " ,LoS_%"+" ,NLoS_%"
+                 " ,LoS_%"+" ,OLoS_%"+" ,NLoS_%"
                  " ,detected_cars_by_ego"+" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
                  " ,path_loss"+
                  " ,vertical"+" ,horizontal"+
@@ -604,6 +611,7 @@ class logger():
                         str(self.get_moving_worker_percentage())  +","+
                         str(self.get_not_used_worker_percentage())  +","+
                         str(self.get_LoS_worker_percentage())  +","+
+                        str(self.get_OLoS_worker_percentage())  +","+
                         str(self.get_NLoS_worker_percentage())  +","+
                         str(sorters.get_avg(self.total_avg_unique_cars_sensed_by_ego))  +","+
                         str(sorters.get_avg(self.total_avg_awareness_level))         +","+
