@@ -110,6 +110,10 @@ def get_path_loss(u:user,w:worker):
         path_loss = _path_loss_dual_slope(distance)
     return path_loss
 
+def is_NLoS(u:user,w:worker):
+    is_NLoS, _ = _geometric_locater(u,w)
+    return is_NLoS
+
 
 
 

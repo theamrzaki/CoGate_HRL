@@ -6,7 +6,7 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 119
+num_users = 66
 num_moving_workers = 15
 
 comm_range_static = 40 #meter #range of RSU

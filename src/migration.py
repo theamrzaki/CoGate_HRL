@@ -125,6 +125,12 @@ def log_used_workers(users:list[user],workers:list[worker],sim):
                 sim.log.add_moving_worker()
             sim.log.add_worker_used()
             w.add_usage_secs()
+
+            for u in w.vehicle_list:
+                if path_loss.is_NLoS(u,w):
+                    sim.log.add_NLoS_worker()
+                else:
+                    sim.log.add_LoS_worker()
         else:
             sim.log.add_worker_not_used()
             
