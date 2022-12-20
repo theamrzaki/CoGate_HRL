@@ -104,8 +104,8 @@ def log_path_loss(users:list[user],workers:list[worker],sim):
     for u in users:
         w = workers[u.worker_associated]
         path_loss = get_path_loss(u,w,users,workers)
-        #recieved_signal = 20- path_loss
-        u.add_path_loss(path_loss)
+        recieved_signal = 20- path_loss
+        u.add_path_loss(recieved_signal)
 
 
 

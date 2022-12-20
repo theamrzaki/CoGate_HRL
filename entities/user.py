@@ -51,6 +51,8 @@ class user(vehicle):
         self.mask_rombus_A = 0
         self.mask_rombus_B = 0
 
+        self.packet_succeed = 0
+        self.packet_dropped = 0
         self.masked_perception_matrix  = np.zeros([20,20])
 
     def set_service(self,service:service):
@@ -196,6 +198,18 @@ class user(vehicle):
 
     def get_packet_success_prob(self):
         return sorters.get_avg(self.packet_success_prob_list)
+    #endregion
+
+
+    #region packet_succed/dropped
+    def add_packet_succed(self):
+        self.packet_succeed += 1
+
+    def add_packet_dropped(self):
+        self.packet_dropped += 1
+
+    def get_packet_success_percentage(self):
+        return (self.packet_succeed / (self.packet_succeed+self.packet_dropped))
     #endregion
 
 

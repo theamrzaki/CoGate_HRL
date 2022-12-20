@@ -13,36 +13,21 @@ from assets    import path_loss
 
 
 
-def run_first_step_offloading(users:list[user],workers:list[worker],selected_workers:dict,log:logger):
-    for u in selected_workers.keys():
-        if selected_workers[u] != -1:
-            # first offloading 
-            if u.worker_associated == -1:
-                u.worker_associated = selected_workers[u]
-                u.visited_nodes.append((log.sim.simulation_sec,selected_workers[u],workers[selected_workers[u]].Worker_Type.name))
-                workers[selected_workers[u]].add_vehicle(u)
-            # migration occurs
-            elif log.sim.migrate:
-                if u in selected_workers.keys():#exceeded comm range
-                    if u.worker_associated != selected_workers[u]: 
-                        workers[u.worker_associated].remove_vehicle(u)
-                        u.worker_associated = selected_workers[u]
-                        u.visited_nodes.append((log.sim.simulation_sec,selected_workers[u],workers[selected_workers[u]].Worker_Type.name))
-                        workers[selected_workers[u]].add_vehicle(u)
-            # no migration occurs
-            else:
-                pass
-            
-        else:
-            u.worker_associated = -1
-
-
-
-
 def run_migration_if_needed(users:list[user],workers:list[worker],selected_workers:dict,log:logger,no_offloading=False):
     for u in selected_workers.keys():
         u.worker_associated_no_offloading = -1 #reset the worker assocaition when offloading
         if selected_workers[u] != -1:
+
+            """
+                check if the recieved signal is less than the 
+                threshold of the reciever at the antena
+            """
+            rssi = 20-path_loss.get_path_loss(u,workers[selected_workers[u]],users,workers)
+            if rssi < -92:
+                u.add_packet_dropped()
+            else:
+                u.add_packet_succed()
+
             # first offloading 
             if u.worker_associated == -1:
                 u.worker_associated = selected_workers[u]
@@ -92,17 +77,7 @@ def run_migration_if_needed(users:list[user],workers:list[worker],selected_worke
                 u.worker_associated = -1
                 log.worker_not_found(u)
 
-def run_migration_if_needed_no_offloading(users:list[user],workers:list[worker],selected_workers:dict,log:logger):
-    for u in users:
-        if u.worker_associated != -1:
-            workers[u.worker_associated].remove_vehicle(u)
 
-        u.worker_associated = -1 #reset worker association when no offloading
-        u.add_worker_not_found()
-        log.worker_not_found(u)
-        if u in selected_workers.keys():
-            u.worker_associated_no_offloading = selected_workers[u]
-            
 
 
 
@@ -224,34 +199,3 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
             u.add_new_sensed_cars(-100)
     return
         
-def log_redundancy_with_perception_intensity_ad_hoc(users:list[user],selected_users:list[worker],sim):
-    test_ego = {}
-    
-    #flush all helper vehicles 
-    for ego in users:
-        ego.helper_vehicles = []
-
-    for helper_vehicle,ego in selected_users.items():
-        if ego!= -1:
-            users[ego].helper_vehicles.append(helper_vehicle)
-            if ego not in test_ego.keys():
-                test_ego[ego] = []
-            test_ego[ego].append(helper_vehicle.id)
-
-    a=1
-    for ego in users:
-        ego.add_relative_perception_view(ego.helper_vehicles)
-        ego.add_largest_detected_dist(delays.largest_dist(ego,ego.helper_vehicles))
-
-        ego.add_new_sensed_cars(-100)
-
-def log_redundancy_with_perception_intensity_multi_tier(users:list[user],workers:list[worker],sim):
-    delays.cars_within_sensor(users)
-    for u in users:
-        w = workers[u.worker_associated]
-        w.unique_cars_sensed = delays.unique_cars_sensed_multi_tier(w,w.worker_second_offloading_list)
-        w.new_sensed_cars    = delays.new_sensed_cars_multi_tier(u.users_in_sensor_range,w,w.worker_second_offloading_list)
-        u.add_unique_cars_sensed(w.unique_cars_sensed)
-        u.add_unique_cars_sensed_by_ego(len(set(u.users_in_sensor_range)))
-        u.add_new_sensed_cars(w.new_sensed_cars)
-    return
