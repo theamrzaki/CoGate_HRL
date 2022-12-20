@@ -50,7 +50,7 @@ def _geometric_locater(u:user,w:worker):
         lanes.append(lane)
         dist_to_wall_list.append(dist_to_wall)
 
-    if lanes[0] != lanes[1]:
+    if lanes[0] != lanes[1] and lanes[0] != "center" and lanes[1] != "center":
         dist_transmit = delays.dist_between_device_to_point(u,intersection_center)
         dist_reciever = delays.dist_between_device_to_point(w,intersection_center)
         NLoS_loss = _NLoS_path_loss_dual_slope(dist_reciever,dist_transmit,street_width,dist_to_wall_list[0])

@@ -301,7 +301,6 @@ class logger():
             self._print_out_awareness_masks_list()
             self._print_out_awareness_level_list()
             self._print_out_path_loss_list()
-            self._print_out_packet_success_dropped()
             self._print_results_no_offloading()
 
     def _print_worker_not_found(self):
@@ -688,14 +687,17 @@ class logger():
                         ","+ 
                         ","+
                         ","+
-                        ","+","+
+                        ","+
+                        ","+
+                        ","+
+                        ","+
                         str(sorters.get_avg(self.total_avg_awareness_level))         +","+
                         str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))      +","+
                         
                         str(sorters.get_avg(self.total_avg_path_loss)) +","+
-                        ","+  
-                        ","+ 
+                        str(sorters.get_avg(self.total_avg_packet_success)) +","+
+                        str(sorters.get_avg(self.total_avg_packet_dropped)) +","+
 
                         
                         

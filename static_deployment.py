@@ -17,9 +17,10 @@ quality_memory = 5
 vel_thr = 5.0
 moving_workers = True
 batch = "[A_00]"
+experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION
-System_Model = SystemModel.ONE_LEVEL_OFFLOADING
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PATHLOSS
+System_Model = SystemModel.AD_HOC
 DQN_Train = False
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
@@ -31,6 +32,7 @@ arguments= False
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
+    parser.add_argument('--experiment_name',default="testing", help='Experiment Name', required=True)
     parser.add_argument('--users',default=50, help='Number of Users', required=True)
     parser.add_argument('--moving_workers',default=50, help='Number of Moving workers', required=True)
     parser.add_argument('--batch',default="[A_1]", help='batch NAME', required=True)
@@ -46,6 +48,7 @@ if arguments:
 
     args = vars(parser.parse_args())
     
+    experiment_name = str(args["experiment_name"])
     num_users = int(args["users"])
     num_moving_workers = int(args["moving_workers"])
     if args["comm_range_moving"] is not None:
@@ -125,6 +128,7 @@ power_static = 83 #Thermal Design Power (TDP) Joules/sec
 power_moving = 25 #Thermal Design Power (TDP) Joules/sec
 car_perception_range = 70 #car traiangular perception range
 sim = simulation(
+    experiment_name = experiment_name,
     trajectories = trajectories,
     moving_workers = moving_workers,
     num_users = num_users,

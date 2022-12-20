@@ -13,7 +13,7 @@ from timeit import default_timer as timer
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Only_MTHG,Delay_Perception_MTHG,Delay_Perception_multi_tier,Delay_Perception_multi_tier_new_optimization,Delay_Perception_multi_tier_heuristic,Perception_only,Delay_Perception_Quality,Delay_Perception_Quality_in1obj,Delay_Perception_Quality_just_constraint,Delay_Perception_Quality_heuristic,Delay_Perception_Quality_Awarness,Ad_Hoc,Delay_Perception_Quality_MTHG,Delay_Perception_Quality_PathLoss
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_MTHG,Delay_Perception_Quality_PathLoss
 from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -21,7 +21,7 @@ from assets.helpers import random_folders
 from assets    import services,static_evenly_distributed,delays,path_loss
 
 class simulation:
-    def __init__(self,trajectories,moving_workers,num_users,num_moving_workers,
+    def __init__(self,experiment_name,trajectories,moving_workers,num_users,num_moving_workers,
                 cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                 minutes,quality_memory,
                 comm_range_static,comm_range_moving,interferance_range,perception_mask,car_perception_range,
@@ -31,6 +31,7 @@ class simulation:
                  migrate):
 
         self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate"
+        self.experiment_name = experiment_name
 
         self.log = logger(self)
         self.simulation_sec = 0 
@@ -117,7 +118,9 @@ class simulation:
             self.sim_folder = "(HYBRID_RANDOM)"
 
         #users_movingworkers  folder
-        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", "(U_"+str(self.num_users)+")"+"(W_"+str(self.num_moving_workers)+")"+"("+str(self.comm_range_moving)+"m)")
+        if not os.path.exists(os.path.join(self.home_folder ,"sims", self.experiment_name)):
+            os.mkdir(os.path.join(self.home_folder ,"sims", self.experiment_name))
+        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"(W_"+str(self.num_moving_workers)+")"+"("+str(self.comm_range_moving)+"m)")
         if not os.path.exists(folder_with_users_movingworkers):
             os.mkdir(folder_with_users_movingworkers)
         
@@ -282,7 +285,7 @@ class simulation:
                     w.update_x_y_dir_speed()
             delays.cars_within_sensor(self.users)
             log_redundancy_with_perception_intensity(self.users,self.workers,self,no_offloading=False,ad_hoc=True)
-            path_loss.log_path_loss(self.users,self.workers,self)
+            #path_loss.log_path_loss(self.users,[],self, is_ad_hoc=True)
 
             #selected_users = Ad_Hoc.solve(self.users,self)
             #log_redundancy_with_perception_intensity_ad_hoc(self.users,selected_users,self)
