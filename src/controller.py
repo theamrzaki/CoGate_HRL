@@ -13,7 +13,7 @@ from timeit import default_timer as timer
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_MTHG,Delay_Perception_Quality_PathLoss
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG
 from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -66,11 +66,13 @@ class simulation:
         self._paths_create()
 
         #TODO  case of heursitic
-        #if self.System_Model == SystemModel.NO_OFFLOADING:
-        #    rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
-        #else: #for (DelayOnly)
-        #    rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
-        rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
+        if self.experiment_name != "test":
+            if self.System_Model == SystemModel.NO_OFFLOADING:
+                rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
+            else: #for (DelayOnly)
+                rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+        else:
+            rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,perception_mask,car_perception_range,
@@ -223,8 +225,8 @@ class simulation:
                     selected_workers = Delay_Perception_Quality.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MTHG:
                     selected_workers = Delay_Perception_MTHG.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_MTHG:
-                    selected_workers = Delay_Perception_Quality_MTHG.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_MTHG:
+                    selected_workers = Delay_Perception_Quality_PathLoss_MTHG.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PATHLOSS:
                     selected_workers = Delay_Perception_Quality_PathLoss.solve(self.users,self.workers,first_offlading,self)
             except Exception as e:

@@ -20,7 +20,7 @@ batch = "[A_00]"
 experiment_name = "test"
 
 Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PATHLOSS
-System_Model = SystemModel.AD_HOC
+System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = False
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
@@ -28,7 +28,7 @@ constraints = [Constraints.range,Constraints.deadline]
 perception_limit = [2,3]
 quality_limit = [1,2]
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -85,7 +85,10 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_AWARNESS
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT
-
+    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_PATHLOSS":
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PATHLOSS
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_PathLoss_MTHG":
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_MTHG
 
     #-------------System Model-----------------#
     if str(args["System_Model"]) == "ONE_LEVEL_OFFLOADING":

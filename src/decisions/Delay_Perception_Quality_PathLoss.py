@@ -136,10 +136,10 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
 
      
 
-    priorities=[1,2,3]
-    weights=[sim.weights["alpha"],sim.weights["beta"],sim.weights["beta"]]
-    assignmnet_model.set_multi_objective('max',[obj_fn,Cooperative_Perception,path_loss_OBJ],priorities,weights)
-    #assignmnet_model.set_objective('max',Cooperative_Perception)
+    #priorities=[1]
+    #weights=[sim.weights["beta"]]
+    #assignmnet_model.set_multi_objective('max',[path_loss_OBJ],priorities,weights)
+    assignmnet_model.set_objective('max',path_loss_OBJ)
 
     #if first_offlading_done:
     #    #assignmnet_model.print_information()

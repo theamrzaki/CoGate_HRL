@@ -668,6 +668,7 @@ class logger():
                 fd.write("batch"+" ,solve_method"+
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
                  " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
+                 " ,LoS_%"+" ,OLoS_%"+" ,NLoS_%"
                  +" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
                  " ,path_loss"+
                  " ,packets_successful_%"+" ,packets_dropped_%"+
