@@ -257,7 +257,7 @@ class simulation:
                     )
                     
     def _no_offloading(self):
-        for sec in tqdm(range(5), position=0, leave=True): #each second
+        for sec in tqdm(range(30), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -276,7 +276,7 @@ class simulation:
         return
 
     def _ad_hoc(self):
-        for sec in tqdm(range(60), position=0, leave=True): #each second
+        for sec in tqdm(range(30), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
