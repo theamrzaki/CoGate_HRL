@@ -52,21 +52,20 @@ for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "moving_workers:"+str(w) , "percpetion_range:" + str(comm_range_moving)+"---------------")
     for i in range(1,1+inner_size+1):
         print("---------------" + "[A_" + str(i)+"]"+"---------------")
-        #commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],comm_range_moving = comm_range_moving)      
-        #print("No Offloading")
-        #process = subprocess.run(commadnd_str, shell=True)
-        #delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
-        #                                + "/" + "[[]A_"+str(i)+"[]]"\
-        #                                + "/" + folder_name)
-#
-#
-        #commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"AD_HOC",priorities_List[0],i,perception_limit_list[0],comm_range_moving = comm_range_moving)               
-        #print("Ad-Hoc")
-        #process = subprocess.run(commadnd_str, shell=True)
-        #delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
-        #                                + "/" + "[[]A_"+str(i)+"[]]"\
-        #                                + "/" + folder_name)
-
+        commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],comm_range_moving = comm_range_moving)      
+        print("No Offloading")
+        process = subprocess.run(commadnd_str, shell=True)
+        delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                        + "/" + "[[]A_"+str(i)+"[]]"\
+                                        + "/" + folder_name)
+        
+        
+        commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"AD_HOC",priorities_List[0],i,perception_limit_list[0],comm_range_moving = comm_range_moving)               
+        print("Ad-Hoc")
+        process = subprocess.run(commadnd_str, shell=True)
+        delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                        + "/" + "[[]A_"+str(i)+"[]]"\
+                                        + "/" + folder_name)            
 
         for solve_method in Solve_Method_List:
             if solve_method == "DELAY_PERCEPTION":

@@ -6,7 +6,7 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = [30,50,70,90,110]
+users = [50,70,90,110]
 num_moving_workers = 15
 
 moving_workers = []
@@ -236,6 +236,30 @@ percentiles_95_awareness_level_list_pathloss = []
 packets_successful_list_pathloss = []
 rssi_list_pathloss = []
 
+migs_coop_list_pathloss_MTHG = []
+delays_coop_list_pathloss_MTHG = []
+exceed_deadline_coop_list_pathloss_MTHG = []
+worker_not_found_coop_list_pathloss_MTHG = []
+cooperation_coop_list_pathloss_MTHG = []
+execution_times_coop_list_pathloss_MTHG = []
+new_unique_sensed_cars_new_to_ego_list_pathloss_MTHG = []
+bad_offloading_new_to_ego_list_pathloss_MTHG = []
+no_offloading_new_to_ego_list_pathloss_MTHG = []
+effective_offloading_cars_new_to_ego_list_pathloss_MTHG = []
+messages_sec_sender_list_pathloss_MTHG = [] #messages/sec/sender
+new_unique_sensed_cars_new_to_ego_list_pathloss_MTHG = []
+energy_rsu_pathloss_MTHG = []
+energy_mobile_pathloss_MTHG = []
+total_cars_detected_by_ego_list_pathloss_MTHG = []
+avg_acc_by_ego_list_pathloss_MTHG = []
+largest_dist_list_pathloss_MTHG = []
+percentiles_25_awareness_level_list_pathloss_MTHG = []
+percentiles_50_awareness_level_list_pathloss_MTHG = []
+percentiles_75_awareness_level_list_pathloss_MTHG = []
+percentiles_95_awareness_level_list_pathloss_MTHG = []
+packets_successful_list_pathloss_MTHG = []
+rssi_list_pathloss_MTHG = []
+
 adjacent_workers_list = []
 theoretical_perception_intensity_list = []
 
@@ -267,7 +291,7 @@ def confidence_level(a):
 
 cpuFreq = "cpu_freq[22,23]"
 for u in tqdm(users):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/pathloss-2obj/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/pathloss/"+\
              "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")(30m)/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -390,6 +414,27 @@ for u in tqdm(users):
     rssi_list_pathloss.append(confidence_level(df_coop_pathloss["path_loss "]).mean())
     df_coop_pathloss = None #just to be sure that it is not used in the next sections
 
+    df_coop_pathloss_MTHG = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_PathLoss_MTHG)")]
+    avg_acc_by_ego_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["avg_awareness_level "]).mean())
+    largest_dist_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["largest_detected_dist "]).mean())
+    migs_coop_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["avg_migrations "]).mean())
+    delays_coop_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["avg_delay "]).mean())
+    exceed_deadline_coop_list_pathloss_MTHG.append(confidence_level(100-df_coop_pathloss_MTHG["avg_exceed_deadline "]).mean())
+    worker_not_found_coop_list_pathloss_MTHG.append(confidence_level(100-df_coop_pathloss_MTHG["worker_not_found "]).mean())
+    cooperation_coop_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["avg_cooperation "]).mean())
+    execution_times_coop_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["execution_times"]).mean())
+    bad_offloading_new_to_ego_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["bad-offloading "]).mean())
+    no_offloading_new_to_ego_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["no-offloading "]).mean())
+    effective_offloading_cars_new_to_ego_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["goog-offloading "]).mean())
+    df_coop_pathloss_MTHG[['25','50','75','95']] = df_coop_pathloss_MTHG["percentiles_awareness_level "].str.split('/',expand=True)
+    percentiles_25_awareness_level_list_pathloss_MTHG.append(confidence_level(pd.to_numeric(df_coop_pathloss_MTHG["25"])).mean())
+    percentiles_50_awareness_level_list_pathloss_MTHG.append(confidence_level(pd.to_numeric(df_coop_pathloss_MTHG["50"])).mean())
+    percentiles_75_awareness_level_list_pathloss_MTHG.append(confidence_level(pd.to_numeric(df_coop_pathloss_MTHG["75"])).mean())
+    percentiles_95_awareness_level_list_pathloss_MTHG.append(confidence_level(pd.to_numeric(df_coop_pathloss_MTHG["95"])).mean())
+    packets_successful_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["packets_successful_% "]).mean())
+    rssi_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["path_loss "]).mean())
+    df_coop_pathloss_MTHG = None #just to be sure that it is not used in the next sections
+
     moving_workers.append(confidence_level(df_filtered["moving_workers "]).mean())#no need for mean
     print()
 
@@ -424,11 +469,12 @@ ax[0].plot(users,avg_acc_by_ego_list_ad_hoc,marker='o',color="tab:orange",label=
 #--delay-perception---#
 ax[0].plot(users,avg_acc_by_ego_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0].plot(users,avg_acc_by_ego_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[0].plot(users,avg_acc_by_ego_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
-ax[0].plot(users,avg_acc_by_ego_list_pathloss,marker='o',color="tab:pink",label="PathLoss")
+ax[0].plot(users,avg_acc_by_ego_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Q-CPTO-m5")
+ax[0].plot(users,avg_acc_by_ego_list_quality_2_3_m20,marker='o',color="tab:green",label="Q-CPTO-m20")
+ax[0].plot(users,avg_acc_by_ego_list_pathloss,marker='o',color="tab:pink",label="S-CPTO-m5")
+ax[0].plot(users,avg_acc_by_ego_list_pathloss_MTHG,marker='o',color="tab:pink", linestyle='dashed',label="S-CPTO-MTHG-m5")
 ax[0].grid(True)
-ax[0].legend(loc="lower left", prop={'size': 7})
+ax[0].legend(loc="center right", prop={'size': 7})
 
 
 
@@ -442,9 +488,10 @@ ax[1].plot(users,largest_dist_list_ad_hoc,marker='o',color="tab:orange",label="a
 #--delay-perception---#
 ax[1].plot(users,largest_dist_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[1].plot(users,largest_dist_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[1].plot(users,largest_dist_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
-ax[1].plot(users,largest_dist_list_pathloss,marker='o',color="tab:pink",label="pathloss")
+ax[1].plot(users,largest_dist_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Q-CPTO-m5")
+ax[1].plot(users,largest_dist_list_quality_2_3_m20,marker='o',color="tab:green",label="Q-CPTO-m20")
+ax[1].plot(users,largest_dist_list_pathloss,marker='o',color="tab:pink",label="S-CPTO-m5")
+ax[1].plot(users,largest_dist_list_pathloss_MTHG,marker='o',color="tab:pink", linestyle='dashed',label="S-CPTO-MTHG-m5")
 ax[1].grid(True)
 ax[1].legend(loc="lower left", prop={'size': 7})
 
@@ -482,9 +529,10 @@ ax[0,0].set_xticks(users)
 #--delay-perception---#
 ax[0,0].plot(users,worker_not_found_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,0].plot(users,worker_not_found_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[0,0].plot(users,worker_not_found_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
-ax[0,0].plot(users,worker_not_found_coop_list_pathloss,marker='o',color="tab:pink",label="pathloss")
+ax[0,0].plot(users,worker_not_found_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Q-CPTO-m5")
+ax[0,0].plot(users,worker_not_found_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Q-CPTO-m20")
+ax[0,0].plot(users,worker_not_found_coop_list_pathloss,marker='o',color="tab:pink",label="S-CPTO-m5")
+ax[0,0].plot(users,worker_not_found_coop_list_pathloss_MTHG,marker='o',color="tab:pink", linestyle='dashed',label="S-CPTO-MTHG-m5")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 7})
 
@@ -501,9 +549,10 @@ ax[0,1].set_xticks(users)
 #--delay-perception---#
 ax[0,1].plot(users,delays_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,1].plot(users,delays_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[0,1].plot(users,delays_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
-ax[0,1].plot(users,delays_coop_list_pathloss,marker='o',color="tab:pink",label="pathloss")
+ax[0,1].plot(users,delays_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Q-CPTO-m5")
+ax[0,1].plot(users,delays_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Q-CPTO-m20")
+ax[0,1].plot(users,delays_coop_list_pathloss,marker='o',color="tab:pink",label="S-CPTO-m5")
+ax[0,1].plot(users,delays_coop_list_pathloss,marker='o',color="tab:pink", linestyle='dashed',label="S-CPTO-MTHG-m5")
 ax[0,1].grid(True)
 ax[0,1].legend(loc="lower left", prop={'size': 7})
 
@@ -519,8 +568,8 @@ ax[0,1].legend(loc="lower left", prop={'size': 7})
 ##--delay-perception---#
 #ax[1,0].plot(users,exceed_deadline_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
 ##--delay-perception-quality---#
-#ax[1,0].plot(users,exceed_deadline_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-#ax[1,0].plot(users,exceed_deadline_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
+#ax[1,0].plot(users,exceed_deadline_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Q-CPTO-m5")
+#ax[1,0].plot(users,exceed_deadline_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Q-CPTO-m20")
 #ax[1,0].grid(True)
 #ax[1,0].legend(loc="upper left", prop={'size': 7})
 
@@ -536,9 +585,10 @@ ax[1,1].set_xticks(users)
 #--delay-perception---#
 ax[1,1].plot(users,cooperation_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[1,1].plot(users,cooperation_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[1,1].plot(users,cooperation_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
-ax[1,1].plot(users,cooperation_coop_list_pathloss,marker='o',color="tab:pink",label="pathloss")
+ax[1,1].plot(users,cooperation_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Q-CPTO-m5")
+ax[1,1].plot(users,cooperation_coop_list_quality_2_3_m20,marker='o',color="tab:green",label="Q-CPTO-m20")
+ax[1,1].plot(users,cooperation_coop_list_pathloss,marker='o',color="tab:pink",label="S-CPTO-m5")
+ax[1,1].plot(users,cooperation_coop_list_pathloss_MTHG,marker='o',color="tab:pink", linestyle='dashed',label="S-CPTO-MTHG-m5")
 ax[1,1].grid(True)
 ax[1,1].legend(loc="upper right", prop={'size': 7})
 
@@ -578,9 +628,10 @@ ax[0,0].set_xticks(users)
 #--delay-perception---#
 ax[0,0].plot(users,rssi_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,0].plot(users,rssi_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[0,0].plot(users,rssi_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
-ax[0,0].plot(users,rssi_list_pathloss,marker='o',color="tab:pink",label="pathloss")
+ax[0,0].plot(users,rssi_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Q-CPTO-m5")
+ax[0,0].plot(users,rssi_list_quality_2_3_m20,marker='o',color="tab:green",label="Q-CPTO-m20")
+ax[0,0].plot(users,rssi_list_pathloss,marker='o',color="tab:pink",label="S-CPTO-m5")
+ax[0,0].plot(users,rssi_list_pathloss_MTHG,marker='o',color="tab:pink", linestyle='dashed',label="S-CPTO-MTHG-m5")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 7})
 
@@ -597,9 +648,10 @@ ax[0,1].set_xticks(users)
 #--delay-perception---#
 ax[0,1].plot(users,packets_successful_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,1].plot(users,packets_successful_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[0,1].plot(users,packets_successful_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
-ax[0,1].plot(users,packets_successful_list_pathloss,marker='o',color="tab:pink",label="pathloss")
+ax[0,1].plot(users,packets_successful_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Q-CPTO-m5")
+ax[0,1].plot(users,packets_successful_list_quality_2_3_m20,marker='o',color="tab:green",label="Q-CPTO-m20")
+ax[0,1].plot(users,packets_successful_list_pathloss,marker='o',color="tab:pink",label="S-CPTO-m5")
+ax[0,1].plot(users,packets_successful_list_pathloss_MTHG,marker='o',color="tab:pink", linestyle='dashed',label="S-CPTO-MTHG-m5")
 ax[0,1].grid(True)
 ax[0,1].legend(loc="lower left", prop={'size': 7})
 
