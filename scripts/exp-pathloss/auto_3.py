@@ -7,7 +7,7 @@ import shutil
 command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
-users = 70
+users = 80
 Moving_Workers = [15]
 comm_range_moving = 30
 Solve_Method_List = ["DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY","DELAY_PERCEPTION_QUALITY_PATHLOSS","DELAY_PERCEPTION_QUALITY_PathLoss_MTHG"]
@@ -17,7 +17,7 @@ quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5,20]
 batch_size = 1
 inner_size = 30
-experiment_name = "pathloss"
+experiment_name = "pathloss-newintersection"
 
 
 def delete_folder_except_for_random(folder_path):

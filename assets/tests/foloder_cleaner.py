@@ -4,7 +4,7 @@ from tqdm import tqdm
 
 def delete_folder_except_for_random(folder_path):
 
-    folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/pathloss/"+ folder_path + "/*"
+    folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/pathloss-newintersection/"+ folder_path + "/*"
     cleanupFiles = glob.glob(folder_path)
     for cleanupFile in cleanupFiles:
         if cleanupFile.endswith('_Random_integers_1_10.txt'):
@@ -20,7 +20,7 @@ def delete_folder_except_for_random(folder_path):
 
 import os
 rootdir = 'sims/pathloss'
-folders = ["(U_30)(W_15)(30m)","(U_50)(W_15)(30m)","(U_70)(W_15)(30m)","(U_90)(W_15)(30m)","(U_110)(W_15)(30m)"]
+folders = ["(U_40)(W_15)(30m)","(U_60)(W_15)(30m)","(U_80)(W_15)(30m)","(U_100)(W_15)(30m)","(U_120)(W_15)(30m)"]
 exps = ["(AD_HOC)",
 "(NO_OFFLOADING)",
 "(DELAY_PERCEPTION_QUALITY_IN1OBJ)",    
@@ -46,7 +46,7 @@ for f in folders:
             try:
                 delete_folder_except_for_random(folder_path\
                                             + "/" + e)
-                os.rmdir("/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "sims/pathloss/"+ f + "/[A_"+str(a)+"]/"+e.replace("[]","")  )
+                os.rmdir("/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "sims/pathloss-newintersection/"+ f + "/[A_"+str(a)+"]/"+e.replace("[]","")  )
                 print("del")
             except Exception as exc:
                 pass

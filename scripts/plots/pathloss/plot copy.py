@@ -6,7 +6,7 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = [50,70,90,110]
+users = [40,60,80,100,120]
 patterns = [ "/" , "\\" , "|" , "-" , "+" , "xx", "o", "O", ".", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 15
 
@@ -221,7 +221,7 @@ def confidence_level(a):
 
 cpuFreq = "cpu_freq[22,23]"
 for u in tqdm(users):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/pathloss/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/pathloss-newintersection/"+\
              "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")(30m)/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -370,18 +370,6 @@ for u in tqdm(users):
 #num_moving_workers = [n+112 for n in num_moving_workers]
 
 
-fig, ax = plt.subplots(nrows=2, ncols=2)
-fig.subplots_adjust(
-    top=4,
-    bottom=0.099,
-    left=0.102,
-    right=0.981,
-    hspace=1,
-    wspace=0.2
-)
-fig.tight_layout() 
-
-
 
 
 
@@ -490,8 +478,8 @@ one_plus = olos_2_3_m5
 zero = los_2_3_m5
 ax[0,0].set_xticks(users)
 ax[0,0].bar(users, no_offloading,width=4,color="tab:grey", label='NLoS (Q-CPTO-m5)')
-ax[0,0].bar(users, one_plus, bottom = np.array(no_offloading),width=4,color="tab:green")
-ax[0,0].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:green", label='LoS/OLoS   (Q-CPTO-m5)')
+ax[0,0].bar(users, one_plus, bottom = np.array(no_offloading),width=4,color="#069AF3" , label='OLoS (Q-CPTO-m5)')
+ax[0,0].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:green", label='LoS (Q-CPTO-m5)')
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 7},bbox_to_anchor=(0, 0.15))
 no_offloading = None
@@ -513,8 +501,8 @@ one_plus = olos_2_3_m20
 zero = los_2_3_m20
 ax[0,0].set_xticks(users)
 ax[0,0].bar(np.array(users)+4.5, no_offloading,width=4,color="tab:grey", label='NLoS (Q-CPTO-m20)', hatch=patterns[5],alpha=1)
-ax[0,0].bar(np.array(users)+4.5, one_plus, bottom = np.array(no_offloading),width=4,color="tab:green", hatch=patterns[5],alpha=1)
-ax[0,0].bar(np.array(users)+4.5, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:green", label='LoS/OLoS   (Q-CPTO-m20)', hatch=patterns[5],alpha=1)
+ax[0,0].bar(np.array(users)+4.5, one_plus, bottom = np.array(no_offloading),width=4,color="#069AF3", hatch=patterns[5],alpha=1, label='OLoS (Q-CPTO-m20)')
+ax[0,0].bar(np.array(users)+4.5, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:green", label='LoS (Q-CPTO-m20)', hatch=patterns[5],alpha=1)
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 7},bbox_to_anchor=(0, 0.15))
 no_offloading = None
@@ -539,8 +527,8 @@ one_plus = olos_pathloss
 zero = los_pathloss
 ax[0,0].set_xticks(users)
 ax[0,0].bar(np.array(users)+9, no_offloading,width=4,color="tab:grey", label='NLoS (S-CPTO-m5)', hatch=patterns[6],alpha=1)
-ax[0,0].bar(np.array(users)+9, one_plus, bottom = np.array(no_offloading),width=4,color="tab:green", hatch=patterns[6],alpha=1)
-ax[0,0].bar(np.array(users)+9, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:green", label='LoS/OLoS (S-CPTO-m5)', hatch=patterns[6],alpha=1)
+ax[0,0].bar(np.array(users)+9, one_plus, bottom = np.array(no_offloading),width=4,color="#069AF3", hatch=patterns[6],alpha=1, label='OLoS (S-CPTO-m5)')
+ax[0,0].bar(np.array(users)+9, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:green", label='LoS (S-CPTO-m5)', hatch=patterns[6],alpha=1)
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper left", prop={'size': 7})
 no_offloading = None

@@ -6,7 +6,7 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = [50,70,90,110]
+users = [40,60,80,100,120]
 num_moving_workers = 15
 
 moving_workers = []
@@ -291,7 +291,7 @@ def confidence_level(a):
 
 cpuFreq = "cpu_freq[22,23]"
 for u in tqdm(users):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/pathloss/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/pathloss-newintersection/"+\
              "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")(30m)/"
 
     df = pd.read_csv(folder+ 'results.csv')
