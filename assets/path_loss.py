@@ -131,13 +131,25 @@ def is_OLoS(u:user,w:worker,users:list[user],workers:list[worker]):
         if uu.id != u.id:
             is_intersect = intersections.line_rectangle_intersections(line_of_communication,uu.rectangualr_car_size_sympy)
             if is_intersect:
+                #_draw(line_of_communication,uu.rectangualr_car_size_sympy)
                 return True
 
     for ww in workers:
         if ww.id != w.id and ww.rectangualr_car_size_sympy!= None:
             is_intersect = intersections.line_rectangle_intersections(line_of_communication,ww.rectangualr_car_size_sympy)
             if is_intersect:
+                #_draw(line_of_communication,ww.rectangualr_car_size_sympy)
                 return True
     
     return False
 
+
+
+def _draw(line,rect):
+    from PIL import Image, ImageDraw
+    im = Image.new('RGB', (684,684), (128, 128, 128))
+    draw = ImageDraw.Draw(im)
+    draw.line((line[0][0], line[0][1], line[1][0], line[1][1]), fill=(255,0,0), width=5)
+    draw.polygon([(rect[0][0], rect[0][1]), (rect[1][0], rect[1][1]), (rect[2][0], rect[2][1]), (rect[3][0], rect[3][1])], fill=(0, 0, 225), outline=(0, 0, 225))
+    im.show()
+    return
