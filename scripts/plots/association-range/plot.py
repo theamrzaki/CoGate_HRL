@@ -6,8 +6,8 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = 120
-perception_range = [10,30,50,70,90]
+users = 60
+perception_range = [10,15,20,25,30,35,45,50]
 num_moving_workers = 15
 
 moving_workers = []
@@ -243,7 +243,7 @@ def all_equal(iterable):
         https://stackoverflow.com/questions/3844801/check-if-all-elements-in-a-list-are-identical
     """
     g = groupby(iterable)
-    return next(g, True) and not next(g, False)
+    return next(g, True) and not next(g, False  )
 
 
 def confidence_level(a):
@@ -260,7 +260,7 @@ def confidence_level(a):
 
 cpuFreq = "cpu_freq[22,23]"
 for perc_range in tqdm(perception_range):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/assocation-even-rsu-0.5-15worker-sensor10m-perception10m/"+\
              "(U_"+str(users)+")"+"(W_"+str(num_moving_workers)+")"+"("+str(perc_range)+"m)"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -278,36 +278,17 @@ for perc_range in tqdm(perception_range):
 
 
     df_coop_no_offloading = df_filtered.loc[df_filtered["solve_method "]=="(NO_OFFLOADING)"]
-    total_cars_detected_by_ego_list_no_offloading.append(confidence_level(df_coop_no_offloading["detected_cars_by_ego "]).mean())
-    avg_acc_horizontal_by_ego_list_no_offloading.append(confidence_level(df_coop_no_offloading["horizontal "]).mean())
-    avg_acc_vertical_by_ego_list_no_offloading.append(confidence_level(df_coop_no_offloading["vertical "]).mean())
     avg_acc_by_ego_list_no_offloading.append(confidence_level(df_coop_no_offloading["avg_awareness_level "]).mean())
     largest_dist_list_no_offloading.append(confidence_level(df_coop_no_offloading["largest_detected_dist "]).mean())
-    df_coop_no_offloading[['25','50','75','95']] = df_coop_no_offloading["percentiles_awareness_level "].str.split('/',expand=True)
-    percentiles_25_awareness_level_no_offloading.append(confidence_level(pd.to_numeric(df_coop_no_offloading["25"])).mean())
-    percentiles_50_awareness_level_no_offloading.append(confidence_level(pd.to_numeric(df_coop_no_offloading["50"])).mean())
-    percentiles_75_awareness_level_no_offloading.append(confidence_level(pd.to_numeric(df_coop_no_offloading["75"])).mean())
-    percentiles_95_awareness_level_no_offloading.append(confidence_level(pd.to_numeric(df_coop_no_offloading["95"])).mean())
     df_coop_no_offloading = None #just to be sure that it is not used in the next sections
 
 
     df_coop_ad_hoc = df_filtered.loc[df_filtered["solve_method "]=="(AD_HOC)"]
-    total_cars_detected_by_ego_list_ad_hoc.append(confidence_level(df_coop_ad_hoc["detected_cars_by_ego "]).mean())
-    avg_acc_horizontal_by_ego_list_ad_hoc.append(confidence_level(df_coop_ad_hoc["horizontal "]).mean())
-    avg_acc_vertical_by_ego_list_ad_hoc.append(confidence_level(df_coop_ad_hoc["vertical "]).mean())
     avg_acc_by_ego_list_ad_hoc.append(confidence_level(df_coop_ad_hoc["avg_awareness_level "]).mean())
     largest_dist_list_ad_hoc.append(confidence_level(df_coop_ad_hoc["largest_detected_dist "]).mean())
-    df_coop_ad_hoc[['25','50','75','95']] = df_coop_ad_hoc["percentiles_awareness_level "].str.split('/',expand=True)
-    percentiles_25_awareness_level_ad_hoc.append(confidence_level(pd.to_numeric(df_coop_ad_hoc["25"])).mean())
-    percentiles_50_awareness_level_ad_hoc.append(confidence_level(pd.to_numeric(df_coop_ad_hoc["50"])).mean())
-    percentiles_75_awareness_level_ad_hoc.append(confidence_level(pd.to_numeric(df_coop_ad_hoc["75"])).mean())
-    percentiles_95_awareness_level_ad_hoc.append(confidence_level(pd.to_numeric(df_coop_ad_hoc["95"])).mean())
     df_coop_ad_hoc = None #just to be sure that it is not used in the next sections
    
     df_coop_2_3 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)") & (df_filtered["percpetion_limit "]=="[5/ 6]")]
-    total_cars_detected_by_ego_list_2_3.append(confidence_level(df_coop_2_3["detected_cars_by_ego "]).mean())
-    avg_acc_horizontal_by_ego_list_2_3.append(confidence_level(df_coop_2_3["horizontal "]).mean())
-    avg_acc_vertical_by_ego_list_2_3.append(confidence_level(df_coop_2_3["vertical "]).mean())
     avg_acc_by_ego_list_2_3.append(confidence_level(df_coop_2_3["avg_awareness_level "]).mean())
     largest_dist_list_2_3.append(confidence_level(df_coop_2_3["largest_detected_dist "]).mean())
     migs_coop_list_2_3.append(confidence_level(df_coop_2_3["avg_migrations "]).mean())
@@ -319,21 +300,9 @@ for perc_range in tqdm(perception_range):
     bad_offloading_new_to_ego_list_2_3.append(confidence_level(df_coop_2_3["bad-offloading "]).mean())
     no_offloading_new_to_ego_list_2_3.append(confidence_level(df_coop_2_3["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_list_2_3.append(confidence_level(df_coop_2_3["goog-offloading "]).mean())
-    messages_sec_sender_list_2_3.append(confidence_level(df_coop_2_3["messages/sec/sender "]).mean())
-    new_unique_sensed_cars_new_to_ego_list_2_3.append(confidence_level(df_coop_2_3["new_unique_sensed_cars_new_to_ego "]).mean())   
-    energy_rsu_2_3.append(confidence_level(df_coop_2_3["energy_static_workers(Joules) "]).mean())   
-    energy_mobile_2_3.append(confidence_level(df_coop_2_3["energy_moving_workers(Joules) "]).mean())   
-    df_coop_2_3[['25','50','75','95']] = df_coop_2_3["percentiles_awareness_level "].str.split('/',expand=True)
-    percentiles_25_awareness_level_list_2_3.append(confidence_level(pd.to_numeric(df_coop_2_3["25"])).mean())
-    percentiles_50_awareness_level_list_2_3.append(confidence_level(pd.to_numeric(df_coop_2_3["50"])).mean())
-    percentiles_75_awareness_level_list_2_3.append(confidence_level(pd.to_numeric(df_coop_2_3["75"])).mean())
-    percentiles_95_awareness_level_list_2_3.append(confidence_level(pd.to_numeric(df_coop_2_3["95"])).mean())
     df_coop_2_3 = None #just to be sure that it is not used in the next sections
 
     df_coop_quality_2_3_m5 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY)") & (df_filtered["percpetion_limit "]=="[5/ 6]") & (df_filtered["quality_memory "]==5)]
-    total_cars_detected_by_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["detected_cars_by_ego "]).mean())
-    avg_acc_horizontal_by_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["horizontal "]).mean())
-    avg_acc_vertical_by_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["vertical "]).mean())
     avg_acc_by_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["avg_awareness_level "]).mean())
     largest_dist_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["largest_detected_dist "]).mean())
     migs_coop_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["avg_migrations "]).mean())
@@ -345,21 +314,9 @@ for perc_range in tqdm(perception_range):
     bad_offloading_new_to_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["bad-offloading "]).mean())
     no_offloading_new_to_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["goog-offloading "]).mean())
-    messages_sec_sender_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["messages/sec/sender "]).mean())
-    new_unique_sensed_cars_new_to_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["new_unique_sensed_cars_new_to_ego "]).mean())   
-    energy_rsu_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["energy_static_workers(Joules) "]).mean())   
-    energy_mobile_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["energy_moving_workers(Joules) "]).mean())   
-    df_coop_quality_2_3_m5[['25','50','75','95']] = df_coop_quality_2_3_m5["percentiles_awareness_level "].str.split('/',expand=True)
-    percentiles_25_awareness_level_list_quality_2_3_m5.append(confidence_level(pd.to_numeric(df_coop_quality_2_3_m5["25"])).mean())
-    percentiles_50_awareness_level_list_quality_2_3_m5.append(confidence_level(pd.to_numeric(df_coop_quality_2_3_m5["50"])).mean())
-    percentiles_75_awareness_level_list_quality_2_3_m5.append(confidence_level(pd.to_numeric(df_coop_quality_2_3_m5["75"])).mean())
-    percentiles_95_awareness_level_list_quality_2_3_m5.append(confidence_level(pd.to_numeric(df_coop_quality_2_3_m5["95"])).mean())
     df_coop_quality_2_3_m5 = None #just to be sure that it is not used in the next sections
 
     df_coop_quality_2_3_m20 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY)") & (df_filtered["percpetion_limit "]=="[5/ 6]") & (df_filtered["quality_memory "]==20)]
-    total_cars_detected_by_ego_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["detected_cars_by_ego "]).mean())
-    avg_acc_horizontal_by_ego_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["horizontal "]).mean())
-    avg_acc_vertical_by_ego_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["vertical "]).mean())
     avg_acc_by_ego_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["avg_awareness_level "]).mean())
     largest_dist_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["largest_detected_dist "]).mean())
     migs_coop_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["avg_migrations "]).mean())
@@ -371,15 +328,6 @@ for perc_range in tqdm(perception_range):
     bad_offloading_new_to_ego_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["bad-offloading "]).mean())
     no_offloading_new_to_ego_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["goog-offloading "]).mean())
-    messages_sec_sender_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["messages/sec/sender "]).mean())
-    new_unique_sensed_cars_new_to_ego_list_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["new_unique_sensed_cars_new_to_ego "]).mean())   
-    energy_rsu_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["energy_static_workers(Joules) "]).mean())   
-    energy_mobile_quality_2_3_m20.append(confidence_level(df_coop_quality_2_3_m20["energy_moving_workers(Joules) "]).mean())   
-    df_coop_quality_2_3_m20[['25','50','75','95']] = df_coop_quality_2_3_m20["percentiles_awareness_level "].str.split('/',expand=True)
-    percentiles_25_awareness_level_list_quality_2_3_m20.append(confidence_level(pd.to_numeric(df_coop_quality_2_3_m20["25"])).mean())
-    percentiles_50_awareness_level_list_quality_2_3_m20.append(confidence_level(pd.to_numeric(df_coop_quality_2_3_m20["50"])).mean())
-    percentiles_75_awareness_level_list_quality_2_3_m20.append(confidence_level(pd.to_numeric(df_coop_quality_2_3_m20["75"])).mean())
-    percentiles_95_awareness_level_list_quality_2_3_m20.append(confidence_level(pd.to_numeric(df_coop_quality_2_3_m20["95"])).mean())
     df_coop_quality_2_3_m20 = None #just to be sure that it is not used in the next sections
 
 

@@ -24,7 +24,7 @@ class simulation:
     def __init__(self,experiment_name,trajectories,moving_workers,num_users,num_moving_workers,
                 cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                 minutes,quality_memory,
-                comm_range_static,comm_range_moving,interferance_range,perception_mask,car_perception_range,
+                comm_range_static,comm_range_moving,interferance_range,perception_mask,car_perception_range,perception_range,
                 vel_thr,
                 System_Model,Solve_Method,DQN_Train,priorities,weights,constraints,
                 batch,
@@ -45,7 +45,8 @@ class simulation:
         self.comm_range_moving = comm_range_moving
         self.interferance_range = interferance_range
         self.car_perception_range = car_perception_range
-
+        self.perception_range = perception_range
+        
         self.vel_thr = vel_thr
 
         self.System_Model = System_Model

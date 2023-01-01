@@ -8,16 +8,16 @@ command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deploymen
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
 users = 40
-Moving_Workers = [15]
-comm_range_moving = 30
-Solve_Method_List = ["DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY","DELAY_PERCEPTION_QUALITY_PATHLOSS","DELAY_PERCEPTION_QUALITY_PathLoss_MTHG"]
+Moving_Workers = [10]
+comm_range_moving = 40
+Solve_Method_List = ["DELAY_ONLY","DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY_PATHLOSS","DELAY_PERCEPTION_QUALITY_PathLoss_MTHG"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5,20]
 batch_size = 1
 inner_size = 30
-experiment_name = "pathloss-newintersection"
+experiment_name = "pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----55threshold"
 
 
 def delete_folder_except_for_random(folder_path):

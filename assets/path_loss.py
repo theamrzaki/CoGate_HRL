@@ -74,10 +74,21 @@ def _path_loss_dual_slope(u:user,w:worker,users:list[user],workers:list[worker])
         n2 = 2.85
 
     d_break = 104
-    if d < d_break:
-        result = p_ref + 10*n1*math.log10(d/d0) + x_sigma
+    if d>0:
+        if d < d_break:
+            result = p_ref + 10*n1*math.log10(d/d0) + x_sigma
+        else:
+            result = p_ref + 10*n1*math.log10(d_break/d0) + 10*n2*math.log10(d/d_break)  + x_sigma
     else:
-        result = p_ref + 10*n1*math.log10(d_break/d0) + 10*n2*math.log10(d/d_break)  + x_sigma
+        try:
+            d = 0.1
+            if d < d_break:
+                result = p_ref + 10*n1*math.log10(d/d0) + x_sigma
+            else:
+                result = p_ref + 10*n1*math.log10(d_break/d0) + 10*n2*math.log10(d/d_break)  + x_sigma
+        except Exception as e:
+            print(str(e)  +"  " + str(d))
+
     return result
 
 def _NLoS_path_loss_dual_slope(dr , dt  ,wr  ,xt ):

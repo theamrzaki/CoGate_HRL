@@ -10,7 +10,7 @@ num_users = 119
 num_moving_workers = 15
 
 comm_range_static = 40 #meter #range of RSU
-comm_range_moving = 30 #meter  #precpetion range
+comm_range_moving = 40 #meter  #association range
 interferance_range = 500
 
 quality_memory = 5
@@ -129,7 +129,9 @@ upBW_LTE_limit = [20,21]
 perception_mask = ["vertical","horizontal"]
 power_static = 83 #Thermal Design Power (TDP) Joules/sec
 power_moving = 25 #Thermal Design Power (TDP) Joules/sec
-car_perception_range = 70 #car traiangular perception range
+car_sensor_range = 20 #car traiangular sensor range
+perception_range = 20 #area of interset around vehicle
+
 sim = simulation(
     experiment_name = experiment_name,
     trajectories = trajectories,
@@ -152,7 +154,8 @@ sim = simulation(
     comm_range_moving = comm_range_moving,
     interferance_range = interferance_range,
     perception_mask = perception_mask,
-    car_perception_range = car_perception_range,
+    car_perception_range = car_sensor_range,
+    perception_range = perception_range,
 
     vel_thr = vel_thr,
 

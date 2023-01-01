@@ -209,7 +209,10 @@ class user(vehicle):
         self.packet_dropped += 1
 
     def get_packet_success_percentage(self):
-        return (self.packet_succeed / (self.packet_succeed+self.packet_dropped))
+        try:
+            return (self.packet_succeed / (self.packet_succeed+self.packet_dropped))
+        except:
+            return 0
     #endregion
 
 
@@ -233,18 +236,19 @@ class user(vehicle):
 
 
     #region awareness_level
+    """
     def add_relative_perception_view_normal(self,helper_vehicles,add=True):
-        """
-        1-  get perceptions of nearby vehicles
-            transltated to origin point (x-50,y-50)
-            so that it covers the whole 100m of the car's perception
         
-        2-  divided by 5 --> so each 5m represnted by 1 block
-
-        3-  then raserize to 100*100 matrix (1entry-->1m)
-            sum then 
-            count nonzero 
-        """
+        #1-  get perceptions of nearby vehicles
+        #    transltated to origin point (x-50,y-50)
+        #    so that it covers the whole 100m of the car's perception
+        #
+        #2-  divided by 5 --> so each 5m represnted by 1 block
+#
+        #3-  then raserize to 100*100 matrix (1entry-->1m)
+        #    sum then 
+        #    count nonzero 
+        
         new_origin_x = self.x -100
         new_origin_y = self.y -100
         total_perception_view_matrix = []
@@ -279,9 +283,10 @@ class user(vehicle):
         if add:
             self.awareness_level_list.append(non_zero_percentage)
         return non_zero_percentage
+    """
 
     #with masks
-    def add_relative_perception_view(self,helper_vehicles,add=True):
+    def add_relative_perception_view(self,helper_vehicles,perception_range,add=True):
             """
             1-  get perceptions of nearby vehicles
                 transltated to origin point (x-50,y-50)
@@ -293,17 +298,18 @@ class user(vehicle):
                 sum then 
                 count nonzero 
             """
-            new_origin_x = self.x -25
-            new_origin_y = self.y -25
+            new_origin_x = self.x - perception_range/2 #25
+            new_origin_y = self.y - perception_range/2 #25
             total_perception_view_matrix = []
             for u in helper_vehicles:
-                if delays.dist_between_2_devices(u,self) <= 50: #for now get the perception of ego vehicle
+                if delays.dist_between_2_devices(u,self) <= perception_range: #50: #for now get the perception of ego vehicle
                     if u.id== self.id:
                         tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
                     else:
                         tri = u.triangular_sensor_range_tri - np.array([self.x,self.y])
-                    tri = tri / 2.5
-                    perception_view = grid_system.get_perception_views(tri.astype(int))
+                    divide_by = (float(perception_range)/float(20)) #2.5 --> as we need a matrix of size 20
+                    tri = tri / divide_by
+                    perception_view = grid_system.get_perception_views(tri.astype(int),max_x=int(perception_range/divide_by),max_y=int(perception_range/divide_by))
                     total_perception_view_matrix.append(perception_view)
             
             

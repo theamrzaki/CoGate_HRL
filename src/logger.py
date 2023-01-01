@@ -255,13 +255,22 @@ class logger():
         self.worker_NLoS_counter += 1
         
     def get_LoS_worker_percentage(self):
-        return self.worker_LoS_counter/(self.worker_LoS_counter  + self.worker_OLoS_counter + self.worker_NLoS_counter)
+        try:
+            return self.worker_LoS_counter/(self.worker_LoS_counter  + self.worker_OLoS_counter + self.worker_NLoS_counter)
+        except:
+            return 0
 
     def get_OLoS_worker_percentage(self):
-        return self.worker_OLoS_counter/(self.worker_LoS_counter + self.worker_OLoS_counter + self.worker_NLoS_counter)
+        try:
+            return self.worker_OLoS_counter/(self.worker_LoS_counter + self.worker_OLoS_counter + self.worker_NLoS_counter)
+        except:
+            return 0
 
     def get_NLoS_worker_percentage(self):
-        return self.worker_NLoS_counter/(self.worker_LoS_counter + self.worker_OLoS_counter + self.worker_NLoS_counter)
+        try:
+            return self.worker_NLoS_counter/(self.worker_LoS_counter + self.worker_OLoS_counter + self.worker_NLoS_counter)
+        except:
+            return 0
     #endregion
 
 

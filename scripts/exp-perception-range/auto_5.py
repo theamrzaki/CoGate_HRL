@@ -7,9 +7,9 @@ import shutil
 command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
-users = 80
+users = 60
 Moving_Workers = [15]
-comm_range_moving = 40
+comm_range_moving = 30
 Solve_Method_List = ["DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
@@ -17,6 +17,7 @@ quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5,20]
 batch_size = 1
 inner_size = 30
+experiment_name = "assocation-even-rsu-0.2-15worker-sensor10m-perception10m"
 
 
 
@@ -31,6 +32,7 @@ def delete_folder_except_for_random(folder_path):
 
 
 def prepare_command_foldername(command,user,w,solve_method,system_model,priority,i,perception_limit = perception_limit_list[0],quality_limit = quality_limit_list[0],quality_memory = quality_memory_list[0],comm_range_moving = comm_range_moving):
+    command += " --" + "experiment_name" + " " + str(experiment_name)
     command += " --" + "users" + " " + str(user)
     command += " --" + "moving_workers"+ " " + str(w)
     command += " --" + "Solve_Method"+ " "  + str(solve_method)
@@ -47,7 +49,7 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
 
 
 for w in tqdm(Moving_Workers):
-    print("---------------" + "user:"+str(users), "moving_workers:"+str(w) , "percpetion_range:" + str(comm_range_moving)+"---------------")
+    print("---------------" + "user:"+str(users), "moving_workers:"+str(w) , "association_range:" + str(comm_range_moving)+"---------------")
     for i in range(1,inner_size+1):
         print("---------------" + "[A_" + str(i)+"]"+"---------------")
         commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],comm_range_moving = comm_range_moving)      
