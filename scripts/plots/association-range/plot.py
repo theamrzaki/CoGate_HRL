@@ -7,8 +7,8 @@ from tqdm import tqdm
 
 
 users = 60
-perception_range = [10,15,20,25,30,35,45,50]
-num_moving_workers = 15
+perception_range = [10,15,20,25,35,40,45,50,55,60]
+num_moving_workers = 0
 
 moving_workers = []
 
@@ -260,7 +260,7 @@ def confidence_level(a):
 
 cpuFreq = "cpu_freq[22,23]"
 for perc_range in tqdm(perception_range):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/assocation-even-rsu-0.5-15worker-sensor10m-perception10m/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/assocation-0.5-normal-RSU-70-50-0w/"+\
              "(U_"+str(users)+")"+"(W_"+str(num_moving_workers)+")"+"("+str(perc_range)+"m)"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')

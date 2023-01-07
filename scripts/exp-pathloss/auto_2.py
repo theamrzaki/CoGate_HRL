@@ -10,14 +10,15 @@ args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 users = 60
 Moving_Workers = [10]
 comm_range_moving = 40  
-Solve_Method_List = ["DELAY_ONLY","DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY_PATHLOSS","DELAY_PERCEPTION_QUALITY_PathLoss_MTHG"]
+Solve_Method_List = ["DELAY_PERCEPTION","Delay_Perception_Quality_PathLoss_simple","DELAY_PERCEPTION_QUALITY_PATHLOSS","DELAY_PERCEPTION_QUALITY_PathLoss_MTHG"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5,20]
 batch_size = 1
 inner_size = 30
-experiment_name = "pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----55threshold"
+experiment_name = "pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----70threshold-deadline"
+trajectories = "Intersection"
 
 
 def delete_folder_except_for_random(folder_path):
@@ -32,6 +33,7 @@ def delete_folder_except_for_random(folder_path):
 
 def prepare_command_foldername(command,user,w,solve_method,system_model,priority,i,perception_limit = perception_limit_list[0],quality_limit = quality_limit_list[0],quality_memory = quality_memory_list[0],comm_range_moving = comm_range_moving):
     command += " --" + "experiment_name" + " " + str(experiment_name)
+    command += " --" + "trajectories" + " " + str(trajectories)
     command += " --" + "users" + " " + str(user)
     command += " --" + "moving_workers"+ " " + str(w)
     command += " --" + "Solve_Method"+ " "  + str(solve_method)

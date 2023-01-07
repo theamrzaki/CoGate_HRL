@@ -7,9 +7,9 @@ import shutil
 command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
-users = 110
+users = 50
 Moving_Workers = [15]
-comm_range_moving = 30
+comm_range_moving = 25
 Solve_Method_List = ["DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
@@ -17,7 +17,8 @@ quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5,20]
 batch_size = 1
 inner_size = 30
-
+experiment_name = "users-0.5-even-RSU-70-50-15w"
+trajectories = "Intersection"
 
 
 def delete_folder_except_for_random(folder_path):
@@ -31,6 +32,8 @@ def delete_folder_except_for_random(folder_path):
 
 
 def prepare_command_foldername(command,user,w,solve_method,system_model,priority,i,perception_limit = perception_limit_list[0],quality_limit = quality_limit_list[0],quality_memory = quality_memory_list[0],comm_range_moving = comm_range_moving):
+    command += " --" + "experiment_name" + " " + str(experiment_name)
+    command += " --" + "trajectories" + " " + str(trajectories)
     command += " --" + "users" + " " + str(user)
     command += " --" + "moving_workers"+ " " + str(w)
     command += " --" + "Solve_Method"+ " "  + str(solve_method)

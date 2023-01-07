@@ -7,7 +7,7 @@ from tqdm import tqdm
 
 
 users = [40,60,80,100,120]
-patterns = [ "/" , "\\" , "|" , "-" , "+" , "xx", "o", "O", ".", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
+patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 10
 
 moving_workers = []
@@ -219,6 +219,36 @@ def confidence_level(a):
         result = st.t.interval(0.95, len(a)-1, loc=np.mean(a), scale=st.sem(a))
         return pd.Series(result)
 
+
+
+#------percentage of decrease delay---------#
+#https://getcalc.com/math-percent-change-800to500.htm
+"""
+(Difference/Initial Value) * 100
+percent_worker_not_found = []
+i=0
+for val in worker_not_found_coop_list_heuristic:
+    diff = abs(val - worker_not_found_coop_list[i])
+    percent_worker_not_found.append((diff/worker_not_found_coop_list[i])*100)
+    i+=1
+avg_worker_not_found = statistics.mean(confidence_level(percent_worker_not_found))
+
+
+(tarting Value−Final Value)/Starting Value|×100
+"""
+
+def get_diff(first_list,second_list):
+    percent = []
+    i=0
+    for val in first_list:
+        diff = abs(val - second_list[i])
+        percent.append((diff/val)*100)
+        i+=1
+    return statistics.mean(confidence_level(percent))
+    
+
+
+
 cpuFreq = "cpu_freq[22,23]"
 for u in tqdm(users):
     folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----55threshold/"+\
@@ -332,6 +362,9 @@ for u in tqdm(users):
 
 
 
+font = {
+        'size': 14,
+        }
 
 fig,ax = plt.subplots(1,1,squeeze=False)
 fig.set_tight_layout(True)
@@ -345,15 +378,15 @@ fig.subplots_adjust(
 )
 fig.tight_layout() 
 #---------------------------------------#
-ax[0,0].set_ylabel('Percentage of Offloading Messages (%)')
-ax[0,0].set_xlabel('Users')
+ax[0,0].set_ylabel('Percentage of Offloading Messages (%)', fontdict=font)
+ax[0,0].set_xlabel('No. of Users', fontdict=font)
 no_offloading = [p*100 for p in nlos_2_3]
 one_plus = [p*100 for p in olos_2_3]
 zero = [p*100 for p in los_2_3]
 ax[0,0].set_xticks(users)
-ax[0,0].bar(users, no_offloading,width=4,color="tab:grey", label='NLoS (CPTO)')
-ax[0,0].bar(users, one_plus, bottom = np.array(no_offloading),width=4,color="#069AF3" , label='OLoS (CPTO)')
-ax[0,0].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:green", label='LoS (CPTO)')
+ax[0,0].bar(users, no_offloading,width=4,color="tab:blue", hatch=patterns[5], label='NLoS (CPTO)')
+ax[0,0].bar(users, one_plus, bottom = np.array(no_offloading),width=4,color="tab:blue", hatch=patterns[1] , label='OLoS (CPTO)')
+ax[0,0].bar(users, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:blue", label='LoS (CPTO)')
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 7},bbox_to_anchor=(0, 0.15))
 no_offloading = None
@@ -365,9 +398,9 @@ no_offloading = [p*100 for p in nlos_pathloss]
 one_plus = [p*100 for p in olos_pathloss]
 zero = [p*100 for p in los_pathloss]
 ax[0,0].set_xticks(users)
-ax[0,0].bar(np.array(users)+4.5, no_offloading,width=4,color="tab:grey", label='NLoS (S-CPTO)', hatch=patterns[5],alpha=1)
-ax[0,0].bar(np.array(users)+4.5, one_plus, bottom = np.array(no_offloading),width=4,color="#069AF3", hatch=patterns[5],alpha=1, label='OLoS (S-CPTO)')
-ax[0,0].bar(np.array(users)+4.5, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:green", label='LoS (S-CPTO)', hatch=patterns[5],alpha=1)
+ax[0,0].bar(np.array(users)+4.5, no_offloading,width=4,color="tab:orange", label='NLoS (PLTO)', hatch=patterns[5],alpha=1)
+ax[0,0].bar(np.array(users)+4.5, one_plus, bottom = np.array(no_offloading),width=4,color="tab:orange", hatch=patterns[1],alpha=1, label='OLoS (PLTO)')
+ax[0,0].bar(np.array(users)+4.5, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:orange", label='LoS (PLTO)',alpha=1)
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 7},bbox_to_anchor=(0, 0.15))
 no_offloading = None
@@ -380,18 +413,26 @@ no_offloading = [p*100 for p in nlos_pathloss_MTHG]
 one_plus = [p*100 for p in olos_pathloss_MTHG]
 zero = [p*100 for p in los_pathloss_MTHG]
 ax[0,0].set_xticks(users)
-ax[0,0].bar(np.array(users)+9, no_offloading,width=4,color="tab:grey", label='NLoS (S-CPTO-MTHG)', hatch=patterns[6],alpha=1)
-ax[0,0].bar(np.array(users)+9, one_plus, bottom = np.array(no_offloading),width=4,color="#069AF3", hatch=patterns[6],alpha=1, label='OLoS (S-CPTO-MTHG)')
-ax[0,0].bar(np.array(users)+9, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:green", label='LoS (S-CPTO-MTHG)', hatch=patterns[6],alpha=1)
+ax[0,0].bar(np.array(users)+9, no_offloading,width=4,color="tab:green", label='NLoS (PLTO-H)', hatch=patterns[5],alpha=1)
+ax[0,0].bar(np.array(users)+9, one_plus, bottom = np.array(no_offloading),width=4,color="tab:green",alpha=1, hatch=patterns[1], label='OLoS (PLTO-H)')
+ax[0,0].bar(np.array(users)+9, zero, bottom = np.array(no_offloading) + np.array(one_plus),width=4,color="tab:green", label='LoS (PLTO-H)',alpha=1)
 ax[0,0].grid(True)
-ax[0,0].legend(loc="upper left", prop={'size': 7})
+ax[0,0].legend(loc='center left', bbox_to_anchor=(1, 0.5))
+#ax[0,0].legend(loc="upper left", prop={'size': 10})
 no_offloading = None
 one_plus = None
 zero = None
 
 #pathloss-delayonly-pathlosstrigger-20-20-40ar-10w
-plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----55threshold/out/" +'path-loss-breakdown.pdf')
+plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----55threshold/out/" +'path-loss-breakdown.png', dpi=800)
 plt.show()
 
 
 
+#packet success ratio
+nlos_2_3_100 = [p*100 for p in nlos_2_3]
+nlos_pathloss_100 = [p*100 for p in nlos_pathloss]
+nlos_pathloss_MTHG_100 = [p*100 for p in nlos_pathloss_MTHG]
+
+print("NLoS CPTO , R-CPTO: " + str(get_diff(nlos_2_3_100,nlos_pathloss_100)))
+print("NLoS CPTO , R-CPTO-MTHG: " + str(get_diff(nlos_pathloss_100,nlos_pathloss_MTHG_100)))

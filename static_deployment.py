@@ -25,14 +25,16 @@ DQN_Train = False
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
-perception_limit = [2,3]
+perception_limit = [1,2]
 quality_limit = [1,2]
+trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
 
 arguments= True
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
     parser.add_argument('--experiment_name',default="testing", help='Experiment Name', required=True)
+    parser.add_argument('--trajectories',default="Intersection", help='trajectories path', required=True)
     parser.add_argument('--users',default=50, help='Number of Users', required=True)
     parser.add_argument('--moving_workers',default=50, help='Number of Moving workers', required=True)
     parser.add_argument('--batch',default="[A_1]", help='batch NAME', required=True)
@@ -53,6 +55,13 @@ if arguments:
     num_moving_workers = int(args["moving_workers"])
     if args["comm_range_moving"] is not None:
         comm_range_moving = int(args["comm_range_moving"])
+
+    if args["trajectories"] is not None:
+        trajectories += args["trajectories"]
+    else:
+        trajectories += "Intersection"
+    trajectories += "/out"
+
     batch = args["batch"]
     if args["perception_limit"] is not None:
         perception_limit = ast.literal_eval(str(args["perception_limit"]).replace("_",","))
@@ -89,6 +98,8 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PATHLOSS
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_PathLoss_MTHG":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_MTHG
+    elif str(args["Solve_Method"]) == "Delay_Perception_Quality_PathLoss_simple":
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_simple
 
     #-------------System Model-----------------#
     if str(args["System_Model"]) == "ONE_LEVEL_OFFLOADING":
@@ -121,7 +132,6 @@ if arguments:
 
 
 
-trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate" + "/assets/paths/Intersection/out"
 cpuFreq_static_limit = [5,6,7]
 cpuFreq_moving_limit = [5,6,7] #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
 upBW_DSRC_limit = [20,21]

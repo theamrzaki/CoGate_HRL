@@ -4,23 +4,24 @@ from tqdm import tqdm
 
 def delete_folder_except_for_random(folder_path):
 
-    folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/assocation-varying-perception-sensor50m/"+ folder_path + "/*"
+    folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+exp+"/"+ folder_path + "/*"
     cleanupFiles = glob.glob(folder_path)
     for cleanupFile in cleanupFiles:
-        if cleanupFile.endswith('_Random_integers_1_10.txt'):
-            pass
+        #if cleanupFile.endswith('_Random_integers_1_10.txt'):
+        #    pass
         #elif cleanupFile.endswith('.png'):
         #    pass
-        else:
-            os.remove(cleanupFile)
+        #else:
+        os.remove(cleanupFile)
 
 
 
 
 
 import os
-rootdir = 'sims/pathloss'
-folders = ["(U_120)(W_15)(10m)","(U_120)(W_15)(20m)","(U_120)(W_15)(30m)","(U_120)(W_15)(40m)","(U_120)(W_15)(50m)"]
+exp = "pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----60threshold-var-constaraint -30-31"
+rootdir = 'sims/' + exp
+folders = ["(U_40)(W_10)(40m)","(U_60)(W_10)(40m)","(U_80)(W_10)(40m)","(U_100)(W_10)(40m)","(U_120)(W_10)(40m)"]
 exps = ["(AD_HOC)",
 "(NO_OFFLOADING)",
 "(DELAY_PERCEPTION_QUALITY_IN1OBJ)",    
@@ -34,7 +35,8 @@ exps = ["(AD_HOC)",
 "(DELAY_PERCEPTION)([[]5, 6[]])",
 "(DELAY_PERCEPTION)([[]2, 3[]])",
 "(DELAY_PERCEPTION_QUALITY_PATHLOSS)",
-"(DELAY_PERCEPTION_QUALITY_PathLoss_MTHG)"]
+"(DELAY_PERCEPTION_QUALITY_PathLoss_MTHG)",
+"(DELAY_PERCEPTION_QUALITY_PathLoss_simple)"]
 
 for f in folders:
     for a in tqdm(range(1,500)):
@@ -46,7 +48,7 @@ for f in folders:
             try:
                 delete_folder_except_for_random(folder_path\
                                             + "/" + e)
-                os.rmdir("/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "sims/assocation-varying-perception-sensor50m/"+ f + "/[A_"+str(a)+"]/"+e.replace("[]","")  )
+                os.rmdir("/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "sims/"+exp+"/"+ f + "/[A_"+str(a)+"]/"+e.replace("[]","")  )
                 print("del")
             except Exception as exc:
                 pass

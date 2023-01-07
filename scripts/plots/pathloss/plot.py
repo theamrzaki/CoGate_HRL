@@ -236,6 +236,30 @@ percentiles_95_awareness_level_list_pathloss = []
 packets_successful_list_pathloss = []
 rssi_list_pathloss = []
 
+migs_coop_list_pathloss_simple = []
+delays_coop_list_pathloss_simple = []
+exceed_deadline_coop_list_pathloss_simple = []
+worker_not_found_coop_list_pathloss_simple = []
+cooperation_coop_list_pathloss_simple = []
+execution_times_coop_list_pathloss_simple = []
+new_unique_sensed_cars_new_to_ego_list_pathloss_simple = []
+bad_offloading_new_to_ego_list_pathloss_simple = []
+no_offloading_new_to_ego_list_pathloss_simple = []
+effective_offloading_cars_new_to_ego_list_pathloss_simple = []
+messages_sec_sender_list_pathloss_simple = [] #messages/sec/sender
+new_unique_sensed_cars_new_to_ego_list_pathloss_simple = []
+energy_rsu_pathloss = []
+energy_mobile_pathloss = []
+total_cars_detected_by_ego_list_pathloss_simple = []
+avg_acc_by_ego_list_pathloss_simple = []
+largest_dist_list_pathloss_simple = []
+percentiles_25_awareness_level_list_pathloss_simple = []
+percentiles_50_awareness_level_list_pathloss_simple = []
+percentiles_75_awareness_level_list_pathloss_simple = []
+percentiles_95_awareness_level_list_pathloss_simple = []
+packets_successful_list_pathloss_simple = []
+rssi_list_pathloss_simple = []
+
 migs_coop_list_pathloss_MTHG = []
 delays_coop_list_pathloss_MTHG = []
 exceed_deadline_coop_list_pathloss_MTHG = []
@@ -289,10 +313,35 @@ def confidence_level(a):
         result = st.t.interval(0.95, len(a)-1, loc=np.mean(a), scale=st.sem(a))
         return pd.Series(result)
 
+
+#------percentage of decrease delay---------#
+#https://getcalc.com/math-percent-change-800to500.htm
+"""
+(Difference/Initial Value) * 100
+percent_worker_not_found = []
+i=0
+for val in worker_not_found_coop_list_heuristic:
+    diff = abs(val - worker_not_found_coop_list[i])
+    percent_worker_not_found.append((diff/worker_not_found_coop_list[i])*100)
+    i+=1
+avg_worker_not_found = statistics.mean(confidence_level(percent_worker_not_found))
+"""
+
+def get_diff(first_list,second_list):
+    percent = []
+    i=0
+    for val in first_list:
+        diff = abs(val - second_list[i])
+        percent.append((diff/val)*100)
+        i+=1
+    return statistics.mean(confidence_level(percent))
+    
+
+
 cpuFreq = "cpu_freq[22,23]"
 for u in tqdm(users):
     
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----55threshold/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----70threshold-deadline/"+\
              "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")(40m)/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -308,7 +357,7 @@ for u in tqdm(users):
     
 
 
-
+    """
     df_coop_no_offloading = df_filtered.loc[df_filtered["solve_method "]=="(NO_OFFLOADING)"]
     avg_acc_by_ego_list_no_offloading.append(confidence_level(df_coop_no_offloading["avg_awareness_level "]).mean())
     largest_dist_list_no_offloading.append(confidence_level(df_coop_no_offloading["largest_detected_dist "]).mean())
@@ -329,7 +378,7 @@ for u in tqdm(users):
     percentiles_75_awareness_level_ad_hoc.append(confidence_level(pd.to_numeric(df_coop_ad_hoc["75"])).mean())
     percentiles_95_awareness_level_ad_hoc.append(confidence_level(pd.to_numeric(df_coop_ad_hoc["95"])).mean())
     df_coop_ad_hoc = None #just to be sure that it is not used in the next sections
-   
+    """
     df_coop_2_3 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)") & (df_filtered["percpetion_limit "]=="[5/ 6]")]
     avg_acc_by_ego_list_2_3.append(confidence_level(df_coop_2_3["avg_awareness_level "]).mean())
     largest_dist_list_2_3.append(confidence_level(df_coop_2_3["largest_detected_dist "]).mean())
@@ -350,7 +399,7 @@ for u in tqdm(users):
     packets_successful_list_2_3.append(confidence_level(df_coop_2_3["packets_successful_% "]).mean())
     rssi_list_2_3.append(confidence_level(df_coop_2_3["path_loss "]).mean())
     df_coop_2_3 = None #just to be sure that it is not used in the next sections
-
+    """
     df_delay_only = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_ONLY)") ]
     avg_acc_by_ego_list_delay_only.append(confidence_level(df_delay_only["avg_awareness_level "]).mean())
     largest_dist_list_delay_only.append(confidence_level(df_delay_only["largest_detected_dist "]).mean())
@@ -371,6 +420,23 @@ for u in tqdm(users):
     packets_successful_list_delay_only.append(confidence_level(df_delay_only["packets_successful_% "]).mean())
     rssi_list_delay_only.append(confidence_level(df_delay_only["path_loss "]).mean())
     df_delay_only = None #just to be sure that it is not used in the next sections
+    """
+
+    df_coop_pathloss_simple = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_PathLoss_simple)")]
+    avg_acc_by_ego_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["avg_awareness_level "]).mean())
+    largest_dist_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["largest_detected_dist "]).mean())
+    migs_coop_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["avg_migrations "]).mean())
+    delays_coop_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["avg_delay "]).mean())
+    exceed_deadline_coop_list_pathloss_simple.append(confidence_level(100-df_coop_pathloss_simple["avg_exceed_deadline "]).mean())
+    worker_not_found_coop_list_pathloss_simple.append(confidence_level(100-df_coop_pathloss_simple["worker_not_found "]).mean())
+    cooperation_coop_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["avg_cooperation "]).mean())
+    execution_times_coop_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["execution_times"]).mean())
+    bad_offloading_new_to_ego_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["bad-offloading "]).mean())
+    no_offloading_new_to_ego_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["no-offloading "]).mean())
+    effective_offloading_cars_new_to_ego_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["goog-offloading "]).mean())
+    packets_successful_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["packets_successful_% "]).mean())
+    rssi_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["path_loss "]).mean())
+    df_coop_pathloss_simple = None #just to be sure that it is not used in the next sections
 
     df_coop_pathloss = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_PATHLOSS)")]
     avg_acc_by_ego_list_pathloss.append(confidence_level(df_coop_pathloss["avg_awareness_level "]).mean())
@@ -426,23 +492,26 @@ for u in tqdm(users):
 
 
 fig,ax = plt.subplots(1,1,squeeze=False)
-
+font = {
+        'size': 14,
+        }
 
 #---------detected accuracy---------------
 #ax[0,0].set_title('Detected Awareness')
-ax[0,0].set_ylabel('Avg. Detected Awareness (%)')
-ax[0,0].set_xlabel('Users')
+ax[0,0].set_ylabel('Average Detected Awareness (%)', fontdict=font)
+ax[0,0].set_xlabel('No. of Users', fontdict=font)
 ax[0,0].set_xticks(users)
 #--delay-perception---#
 ax[0,0].plot(users,avg_acc_by_ego_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--pathloss---#
 #ax[0,0].plot(users,avg_acc_by_ego_list_delay_only,marker='o',color="tab:green",label="SO-CPTO")
-ax[0,0].plot(users,avg_acc_by_ego_list_pathloss,marker='o',color="tab:pink",label="R-CPTO")
-ax[0,0].plot(users,avg_acc_by_ego_list_pathloss_MTHG,marker='o',color="tab:pink", linestyle='dashed',label="R-CPTO-MTHG")
+ax[0,0].plot(users,avg_acc_by_ego_list_pathloss_simple,marker='o',color="tab:red",label="PLTO-simple")
+ax[0,0].plot(users,avg_acc_by_ego_list_pathloss,marker='o',color="tab:orange",label="PLTO")
+ax[0,0].plot(users,avg_acc_by_ego_list_pathloss_MTHG,marker='o',color="tab:green", label="PLTO-H")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower right", prop={'size': 7})
+ax[0,0].legend(loc="lower right", prop={'size': 10})
 
-plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----55threshold/out/" + '/'+'Awareness.pdf')
+#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----70threshold/out/" + '/'+'Awareness.pdf')
 plt.show()
 
 
@@ -460,18 +529,19 @@ plt.show()
 fig,ax = plt.subplots(1,1,squeeze=False)
 #---------Avg Delay---------------
 #ax[0,0].set_title('Avg Delay')
-ax[0,0].set_ylabel('Avg. Delay (ms)')
-ax[0,0].set_xlabel('Users')
+ax[0,0].set_ylabel('Average Response Delay (ms)', fontdict=font)
+ax[0,0].set_xlabel('No. of Users', fontdict=font)
 ax[0,0].set_xticks(users)
 #--delay-perception---#
-ax[0,0].plot(users,delays_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].bar(users,delays_coop_list_2_3,width=4,color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 #ax[0,0].plot(users,delays_list_delay_only,marker='o',color="tab:green",label="SO-CPTO")
-ax[0,0].plot(users,delays_coop_list_pathloss,marker='o',color="tab:pink",label="R-CPTO")
-ax[0,0].plot(users,delays_coop_list_pathloss_MTHG,marker='o',color="tab:pink", linestyle='dashed',label="R-CPTO-MTHG")
+ax[0,0].bar(np.array(users)+4.5,delays_coop_list_pathloss_simple,width=4,color="tab:red",label="PLTO-simple")
+ax[0,0].bar(np.array(users)+9,delays_coop_list_pathloss,width=4,color="tab:orange",label="PLTO")
+ax[0,0].bar(np.array(users)+13.5,delays_coop_list_pathloss_MTHG,width=4,color="tab:green", label="PLTO-H")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 7})
-plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----55threshold/out/" + 'delay.pdf')
+ax[0,0].legend(loc="lower left", prop={'size': 10})
+#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----70threshold/out/" + 'delay.pdf')
 plt.show()
 
 
@@ -480,22 +550,23 @@ plt.show()
 fig,ax = plt.subplots(1,1,squeeze=False)
 
 #---------Avg cooperation---------------
-#ax[0,0].set_title('Avg. perception intensity')
-ax[0,0].set_ylabel('Avg. Perception Intensity')
-ax[0,0].set_xlabel('Users')
+#ax[0,0].set_title('Average perception intensity')
+ax[0,0].set_ylabel('Average Perception Intensity', fontdict=font)
+ax[0,0].set_xlabel('No. of Users', fontdict=font)
 ax[0,0].set_xticks(users)
 
 #--delay-only---#
 #--delay-perception---#
-ax[0,0].plot(users,cooperation_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].bar(users,cooperation_coop_list_2_3,width=4,color="tab:blue",label="CPTO")
 #--pathloss---#
 #ax[0,0].plot(users,cooperation_list_delay_only,marker='o',color="tab:green",label="SO-CPTO")
-ax[0,0].plot(users,cooperation_coop_list_pathloss,marker='o',color="tab:pink",label="R-CPTO")
-ax[0,0].plot(users,cooperation_coop_list_pathloss_MTHG,marker='o',color="tab:pink", linestyle='dashed',label="R-CPTO-MTHG")
+ax[0,0].bar(np.array(users)+4.5,cooperation_coop_list_pathloss_simple,width=4,color="tab:red",label="PLTO-simple")
+ax[0,0].bar(np.array(users)+9,cooperation_coop_list_pathloss,width=4,color="tab:orange",label="PLTO")
+ax[0,0].bar(np.array(users)+13.5,cooperation_coop_list_pathloss_MTHG,width=4,color="tab:green", label="PLTO-H")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 7})
+ax[0,0].legend(loc="lower left", prop={'size': 10})
 
-plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----55threshold/out/" + 'perception-intensity.pdf')
+#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----70threshold/out/" + 'perception-intensity.pdf')
 plt.show()
 
 
@@ -515,19 +586,20 @@ fig,ax = plt.subplots(1,1,squeeze=False)
 
 #---------RSSI---------------
 #ax[0,0].set_title('')
-ax[0,0].set_ylabel('Avg. RSSI (dbm)')
-ax[0,0].set_xlabel('Users')
+ax[0,0].set_ylabel('RSSI (dbm)', fontdict=font)
+ax[0,0].set_xlabel('No. of Users', fontdict=font)
 ax[0,0].set_xticks(users)
 #--delay-only---#
 #--delay-perception---#
 ax[0,0].plot(users,rssi_list_2_3,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 #ax[0,0].plot(users,rssi_list_delay_only,marker='o',color="tab:green",label="SO-CPTO")
-ax[0,0].plot(users,rssi_list_pathloss,marker='o',color="tab:pink",label="R-CPTO")
-ax[0,0].plot(users,rssi_list_pathloss_MTHG,marker='o',color="tab:pink", linestyle='dashed',label="R-CPTO-MTHG")
+ax[0,0].plot(users,rssi_list_pathloss_simple,marker='o',color="tab:red",label="PLTO-simple")
+ax[0,0].plot(users,rssi_list_pathloss,marker='o',color="tab:orange",label="PLTO")
+ax[0,0].plot(users,rssi_list_pathloss_MTHG,marker='o',color="tab:green", label="PLTO-H")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="center right", prop={'size': 7})
-plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----55threshold/out/" + 'rssi.pdf')
+ax[0,0].legend(loc="center right", prop={'size': 10})
+#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----70threshold/out/" + 'rssi.pdf')
 plt.show()
 
 
@@ -535,21 +607,39 @@ plt.show()
 fig,ax = plt.subplots(1,1,squeeze=False)
 #---------Avg Delay---------------
 #ax[0,0].set_title('')
-ax[0,0].set_ylabel('Packets Successful (%)')
-ax[0,0].set_xlabel('Users')
+ax[0,0].set_ylabel('Packets Delivery Ratio (%)', fontdict=font)
+ax[0,0].set_xlabel('No. of Users', fontdict=font)
 ax[0,0].set_xticks(users)
 #--delay-only---#
 #--delay-perception---#
 ax[0,0].plot(users,[p*100 for p in packets_successful_list_2_3],marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 #ax[0,0].plot(users,packets_successful_list_delay_only,marker='o',color="tab:green",label="SO-CPTO")
-ax[0,0].plot(users,[p*100 for p in packets_successful_list_pathloss],marker='o',color="tab:pink",label="R-CPTO-m5")
-ax[0,0].plot(users,[p*100 for p in packets_successful_list_pathloss_MTHG],marker='o',color="tab:pink", linestyle='dashed',label="R-CPTO-MTHG-m5")
+ax[0,0].plot(users,[p*100 for p in packets_successful_list_pathloss_simple],marker='o',color="tab:red",label="PLTO-simple")
+ax[0,0].plot(users,[p*100 for p in packets_successful_list_pathloss],marker='o',color="tab:orange",label="PLTO")
+ax[0,0].plot(users,[p*100 for p in packets_successful_list_pathloss_MTHG],marker='o',color="tab:green",label="PLTO-H")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="center right", prop={'size': 7})
+ax[0,0].legend(loc="center right", prop={'size': 10})
 #pathloss-delayonly-pathlosstrigger-20-20-40ar-10w
-plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----55threshold/out/" + 'Packets Successful.pdf')
+#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----70threshold/out/" + 'Packets Successful.pdf')
 plt.show()
 
 
 
+#------percentages---------#
+#awarness
+print("awarness CPTO , R-CPTO: " + str(get_diff(avg_acc_by_ego_list_2_3,avg_acc_by_ego_list_pathloss)))
+print("awarness CPTO , R-CPTO-MTHG: " + str(get_diff(avg_acc_by_ego_list_pathloss,avg_acc_by_ego_list_pathloss_MTHG)))
+
+#delay
+print("delay CPTO , R-CPTO: " + str(get_diff(delays_coop_list_2_3,delays_coop_list_pathloss)))
+print("delay CPTO , R-CPTO-MTHG: " + str(get_diff(delays_coop_list_pathloss,delays_coop_list_pathloss_MTHG)))
+
+#RSSI
+print("RSSI CPTO , R-CPTO: " + str(get_diff(rssi_list_2_3,rssi_list_pathloss)))
+print("RSSI CPTO , R-CPTO-MTHG: " + str(get_diff(rssi_list_pathloss,rssi_list_pathloss_MTHG)))
+
+
+#packet success ratio
+print("packet success ratio CPTO , R-CPTO: " + str(get_diff([p*100 for p in packets_successful_list_2_3],[p*100 for p in packets_successful_list_pathloss])))
+print("packet success ratio CPTO , R-CPTO-MTHG: " + str(get_diff([p*100 for p in packets_successful_list_pathloss],[p*100 for p in packets_successful_list_pathloss_MTHG])))

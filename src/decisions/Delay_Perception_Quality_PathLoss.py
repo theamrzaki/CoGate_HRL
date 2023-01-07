@@ -30,15 +30,15 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     names = 'service_at_one_node')
     
     #--------perception_constraint-----------#
-    #for i,u in enumerate(users_out_of_range):
-    #    for j,w in enumerate(workers):
-    #        if round(total_delay[i,j],2)!=0:
-    #            sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
-    #            vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
-    #
-    #            assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
-    #                                            + ((1-x[i,j]) *2*len(workers)/3)
-    #                                            >= len(workers)/3)
+    for i,u in enumerate(users_out_of_range):
+        for j,w in enumerate(workers):
+            if round(total_delay[i,j],2)!=0:
+                sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
+                vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
+    
+                assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
+                                                + ((1-x[i,j]) *2*u.perception_required)
+                                                >= u.perception_required)
 
 
 
@@ -99,30 +99,30 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #TODO --> 
     #         then sum all for users
     #         then multiply by p_uw
-    #if Constraints.deadline in sim.constraints:
-    #    for i,u in enumerate(users_out_of_range):
-    #        delay_for_user = 0
-    #        for j,w in enumerate(workers):
-    #            if round(total_delay[i,j],2)!=0:
-    #                sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
-    #                vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
-#
-    #                assignmnet_model.add_constraint(
-    #                            delays.transmission_delay(u,w)+
-    #                            ( 
-    #                                (users_out_of_range[i].service.computation_intensity * (sum_of_users_at_worker + vehicle_list_not_in_optimization)
-    #                                                    / 
-    #                                (converters.Ghz_cyclepersec(workers[j].cpuFreq)))
-    #                                *1000
-    #                            ) - ((1-x[i,j]) *2*u.service.deadline)
-    #                    <= u.service.deadline,
-    #                     ctname = 'deadline'
-    #                )
-    #
+    if False:#Constraints.deadline in sim.constraints:
+        for i,u in enumerate(users_out_of_range):
+            delay_for_user = 0
+            for j,w in enumerate(workers):
+                #if round(total_delay[i,j],2)!=0:
+                sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
+                #vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
+
+                assignmnet_model.add_constraint(
+                            delays.transmission_delay(u,w)+
+                            ( 
+                                (users_out_of_range[i].service.computation_intensity * (sum_of_users_at_worker )
+                                                    / 
+                                (converters.Ghz_cyclepersec(workers[j].cpuFreq)))
+                                *1000
+                            ) - ((1-x[i,j]) *2*u.service.deadline)
+                    <= u.service.deadline,
+                     ctname = 'deadline'
+                )
+
 
 
     obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users_shape) for j in range(workers_shape))
-    Cooperative_Perception = sum((x[i,j] ) * (sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id]) for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
+    #Cooperative_Perception = sum((x[i,j] ) * (sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id]) for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
     path_loss_OBJ = sum((x[i,j] ) * (sim.recieved_rssi[u.id][w.id]/sim.recieved_rssi_number_of_updates[u.id][w.id]) for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
 
     #Cooperative_Perception = sum(x[i,j] for i in range(users_shape) for j in range(workers_shape))
@@ -136,10 +136,10 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
 
      
 
-    #priorities=[1]
-    #weights=[sim.weights["beta"]]
-    #assignmnet_model.set_multi_objective('max',[path_loss_OBJ],priorities,weights)
-    assignmnet_model.set_objective('max',path_loss_OBJ)
+    priorities=[2,1]
+    weights=[sim.weights["beta"],sim.weights["beta"]]
+    assignmnet_model.set_multi_objective('max',[path_loss_OBJ,obj_fn],priorities,weights)
+    #assignmnet_model.set_objective('max',path_loss_OBJ)
 
     #if first_offlading_done:
     #    #assignmnet_model.print_information()
