@@ -1,0 +1,648 @@
+---------------------------
+---------migrations---------
+---------------------------
+user:0 migrations:5 visited_nodes:[(0, 1, 'Moving'), (9, 9, 'Moving'), (18, 6, 'Moving'), (19, 8, 'Moving'), (23, 13, 'static'), (26, 10, 'static')]
+user:1 migrations:6 visited_nodes:[(0, 1, 'Moving'), (8, 4, 'Moving'), (18, 3, 'Moving'), (20, 2, 'Moving'), (21, 13, 'static'), (22, 12, 'static'), (25, 10, 'static')]
+user:2 migrations:21 visited_nodes:[(0, 0, 'Moving'), (0, 3, 'Moving'), (1, 18, 'static'), (2, 6, 'Moving'), (9, 18, 'static'), (10, 23, 'static'), (11, 18, 'static'), (12, 23, 'static'), (14, 18, 'static'), (15, 23, 'static'), (16, 18, 'static'), (17, 23, 'static'), (18, 18, 'static'), (19, 23, 'static'), (20, 18, 'static'), (21, 23, 'static'), (22, 18, 'static'), (23, 23, 'static'), (24, 7, 'Moving'), (25, 23, 'static'), (26, 7, 'Moving'), (27, 23, 'static')]
+user:3 migrations:2 visited_nodes:[(0, 1, 'Moving'), (7, 25, 'static'), (24, 9, 'Moving')]
+user:4 migrations:8 visited_nodes:[(0, 2, 'Moving'), (0, 8, 'Moving'), (1, 10, 'static'), (2, 8, 'Moving'), (3, 2, 'Moving'), (11, 16, 'static'), (16, 5, 'Moving'), (20, 15, 'static'), (23, 14, 'static')]
+user:5 migrations:3 visited_nodes:[(0, 1, 'Moving'), (7, 25, 'static'), (23, 4, 'Moving'), (24, 9, 'Moving')]
+user:6 migrations:2 visited_nodes:[(0, 1, 'Moving'), (7, 25, 'static'), (11, 22, 'static')]
+user:7 migrations:6 visited_nodes:[(0, 2, 'Moving'), (2, 8, 'Moving'), (7, 12, 'static'), (14, 2, 'Moving'), (22, 8, 'Moving'), (23, 2, 'Moving'), (25, 8, 'Moving')]
+user:8 migrations:17 visited_nodes:[(0, 0, 'Moving'), (0, 3, 'Moving'), (1, 18, 'static'), (2, 6, 'Moving'), (10, 0, 'Moving'), (15, 17, 'static'), (16, 6, 'Moving'), (17, 17, 'static'), (18, 7, 'Moving'), (19, 6, 'Moving'), (20, 17, 'static'), (21, 3, 'Moving'), (22, 17, 'static'), (23, 6, 'Moving'), (24, 17, 'static'), (25, 6, 'Moving'), (27, 17, 'static'), (28, 0, 'Moving')]
+user:9 migrations:2 visited_nodes:[(0, 1, 'Moving'), (8, 4, 'Moving'), (15, 1, 'Moving')]
+user:10 migrations:11 visited_nodes:[(0, 2, 'Moving'), (0, 8, 'Moving'), (5, 2, 'Moving'), (13, 8, 'Moving'), (14, 2, 'Moving'), (15, 16, 'static'), (20, 17, 'static'), (21, 16, 'static'), (25, 8, 'Moving'), (26, 16, 'static'), (27, 17, 'static'), (28, 16, 'static')]
+user:11 migrations:8 visited_nodes:[(0, 5, 'Moving'), (9, 15, 'static'), (12, 21, 'static'), (21, 16, 'static'), (22, 17, 'static'), (23, 2, 'Moving'), (24, 17, 'static'), (25, 8, 'Moving'), (28, 13, 'static')]
+user:12 migrations:3 visited_nodes:[(0, 1, 'Moving'), (8, 4, 'Moving'), (20, 7, 'Moving'), (21, 3, 'Moving')]
+user:13 migrations:21 visited_nodes:[(0, 0, 'Moving'), (0, 3, 'Moving'), (3, 0, 'Moving'), (7, 23, 'static'), (9, 17, 'static'), (10, 3, 'Moving'), (11, 17, 'static'), (12, 18, 'static'), (13, 17, 'static'), (14, 0, 'Moving'), (15, 18, 'static'), (17, 0, 'Moving'), (18, 18, 'static'), (19, 6, 'Moving'), (20, 7, 'Moving'), (21, 6, 'Moving'), (22, 7, 'Moving'), (23, 6, 'Moving'), (24, 7, 'Moving'), (26, 0, 'Moving'), (27, 18, 'static'), (28, 0, 'Moving')]
+user:14 migrations:19 visited_nodes:[(0, 0, 'Moving'), (0, 18, 'static'), (2, 6, 'Moving'), (7, 18, 'static'), (8, 0, 'Moving'), (10, 3, 'Moving'), (11, 6, 'Moving'), (12, 18, 'static'), (13, 17, 'static'), (14, 0, 'Moving'), (15, 17, 'static'), (16, 18, 'static'), (17, 17, 'static'), (18, 18, 'static'), (19, 6, 'Moving'), (20, 17, 'static'), (21, 6, 'Moving'), (22, 18, 'static'), (26, 17, 'static'), (28, 0, 'Moving')]
+user:15 migrations:1 visited_nodes:[(0, 5, 'Moving'), (7, 20, 'static')]
+user:16 migrations:12 visited_nodes:[(0, 0, 'Moving'), (0, 3, 'Moving'), (1, 0, 'Moving'), (2, 6, 'Moving'), (3, 0, 'Moving'), (4, 3, 'Moving'), (5, 0, 'Moving'), (6, 3, 'Moving'), (16, 18, 'static'), (24, 7, 'Moving'), (25, 18, 'static'), (26, 7, 'Moving'), (27, 18, 'static'), (28, 7, 'Moving')]
+user:17 migrations:1 visited_nodes:[(0, 5, 'Moving'), (7, 20, 'static')]
+user:18 migrations:7 visited_nodes:[(0, 2, 'Moving'), (0, 8, 'Moving'), (1, 10, 'static'), (2, 8, 'Moving'), (3, 2, 'Moving'), (10, 8, 'Moving'), (11, 12, 'static'), (23, 2, 'Moving')]
+user:19 migrations:13 visited_nodes:[(0, 2, 'Moving'), (0, 8, 'Moving'), (1, 10, 'static'), (7, 12, 'static'), (10, 8, 'Moving'), (11, 12, 'static'), (12, 2, 'Moving'), (13, 8, 'Moving'), (15, 12, 'static'), (16, 8, 'Moving'), (17, 12, 'static'), (20, 2, 'Moving'), (27, 12, 'static'), (28, 16, 'static')]
+user:20 migrations:2 visited_nodes:[(0, 1, 'Moving'), (6, 25, 'static'), (11, 22, 'static')]
+user:21 migrations:10 visited_nodes:[(0, 2, 'Moving'), (0, 8, 'Moving'), (5, 2, 'Moving'), (8, 8, 'Moving'), (9, 16, 'static'), (14, 2, 'Moving'), (15, 16, 'static'), (20, 2, 'Moving'), (21, 16, 'static'), (25, 8, 'Moving'), (26, 16, 'static')]
+user:22 migrations:10 visited_nodes:[(0, 1, 'Moving'), (6, 26, 'static'), (10, 21, 'static'), (14, 0, 'Moving'), (16, 7, 'Moving'), (17, 0, 'Moving'), (18, 3, 'Moving'), (19, 0, 'Moving'), (25, 4, 'Moving'), (26, 0, 'Moving'), (27, 4, 'Moving')]
+user:23 migrations:18 visited_nodes:[(0, 0, 'Moving'), (0, 3, 'Moving'), (1, 0, 'Moving'), (2, 6, 'Moving'), (5, 23, 'static'), (6, 3, 'Moving'), (9, 17, 'static'), (12, 3, 'Moving'), (15, 17, 'static'), (16, 6, 'Moving'), (17, 0, 'Moving'), (18, 3, 'Moving'), (19, 0, 'Moving'), (20, 7, 'Moving'), (21, 4, 'Moving'), (22, 7, 'Moving'), (23, 6, 'Moving'), (24, 17, 'static'), (25, 4, 'Moving')]
+user:24 migrations:2 visited_nodes:[(0, 0, 'Moving'), (0, 3, 'Moving'), (5, 23, 'static')]
+user:25 migrations:7 visited_nodes:[(0, 1, 'Moving'), (8, 4, 'Moving'), (9, 9, 'Moving'), (17, 17, 'static'), (18, 2, 'Moving'), (19, 8, 'Moving'), (22, 12, 'static'), (25, 10, 'static')]
+user:26 migrations:6 visited_nodes:[(0, 1, 'Moving'), (9, 9, 'Moving'), (18, 7, 'Moving'), (19, 0, 'Moving'), (25, 4, 'Moving'), (26, 6, 'Moving'), (27, 23, 'static')]
+user:27 migrations:3 visited_nodes:[(0, 5, 'Moving'), (7, 20, 'static'), (27, 5, 'Moving'), (28, 16, 'static')]
+user:28 migrations:6 visited_nodes:[(0, 1, 'Moving'), (7, 25, 'static'), (11, 22, 'static'), (14, 0, 'Moving'), (16, 3, 'Moving'), (17, 12, 'static'), (21, 10, 'static')]
+user:29 migrations:17 visited_nodes:[(0, 0, 'Moving'), (0, 3, 'Moving'), (1, 0, 'Moving'), (5, 18, 'static'), (6, 3, 'Moving'), (7, 23, 'static'), (8, 0, 'Moving'), (9, 18, 'static'), (11, 0, 'Moving'), (12, 3, 'Moving'), (13, 17, 'static'), (14, 0, 'Moving'), (17, 17, 'static'), (22, 7, 'Moving'), (23, 6, 'Moving'), (25, 8, 'Moving'), (26, 0, 'Moving'), (27, 17, 'static')]
+user:30 migrations:6 visited_nodes:[(0, 1, 'Moving'), (6, 27, 'static'), (7, 25, 'static'), (18, 21, 'static'), (19, 4, 'Moving'), (20, 9, 'Moving'), (21, 3, 'Moving')]
+user:31 migrations:6 visited_nodes:[(0, 2, 'Moving'), (2, 8, 'Moving'), (3, 2, 'Moving'), (4, 10, 'static'), (7, 12, 'static'), (12, 2, 'Moving'), (17, 12, 'static')]
+user:32 migrations:22 visited_nodes:[(0, 2, 'Moving'), (0, 8, 'Moving'), (1, 2, 'Moving'), (2, 8, 'Moving'), (3, 2, 'Moving'), (4, 10, 'static'), (9, 8, 'Moving'), (11, 13, 'static'), (12, 2, 'Moving'), (13, 13, 'static'), (14, 2, 'Moving'), (15, 12, 'static'), (16, 13, 'static'), (17, 12, 'static'), (18, 2, 'Moving'), (19, 13, 'static'), (20, 2, 'Moving'), (21, 13, 'static'), (22, 12, 'static'), (25, 13, 'static'), (26, 12, 'static'), (27, 13, 'static'), (28, 2, 'Moving')]
+user:33 migrations:19 visited_nodes:[(0, 2, 'Moving'), (0, 8, 'Moving'), (1, 10, 'static'), (2, 8, 'Moving'), (3, 2, 'Moving'), (4, 10, 'static'), (5, 2, 'Moving'), (6, 12, 'static'), (9, 16, 'static'), (12, 8, 'Moving'), (14, 2, 'Moving'), (17, 8, 'Moving'), (18, 3, 'Moving'), (20, 7, 'Moving'), (21, 3, 'Moving'), (22, 21, 'static'), (23, 4, 'Moving'), (24, 25, 'static'), (27, 27, 'static'), (28, 25, 'static')]
+user:34 migrations:5 visited_nodes:[(0, 5, 'Moving'), (7, 20, 'static'), (9, 15, 'static'), (10, 21, 'static'), (11, 16, 'static'), (12, 21, 'static')]
+user:35 migrations:4 visited_nodes:[(0, 1, 'Moving'), (6, 26, 'static'), (10, 21, 'static'), (15, 1, 'Moving'), (27, 4, 'Moving')]
+user:36 migrations:2 visited_nodes:[(0, 1, 'Moving'), (7, 25, 'static'), (11, 22, 'static')]
+user:37 migrations:5 visited_nodes:[(0, 0, 'Moving'), (0, 6, 'Moving'), (14, 0, 'Moving'), (15, 16, 'static'), (17, 12, 'static'), (21, 10, 'static')]
+user:38 migrations:10 visited_nodes:[(0, 5, 'Moving'), (9, 15, 'static'), (12, 7, 'Moving'), (13, 5, 'Moving'), (15, 16, 'static'), (16, 7, 'Moving'), (17, 5, 'Moving'), (19, 16, 'static'), (20, 5, 'Moving'), (21, 16, 'static'), (22, 21, 'static')]
+user:39 migrations:2 visited_nodes:[(0, 1, 'Moving'), (7, 25, 'static'), (11, 22, 'static')]
+
+total avg number of migrations:8.25
+total number of migrations:330
+
+----------------------------------
+---------users_at_workers---------
+----------------------------------
+user:0 users_at_workers:1.8823529411764706
+user:1 users_at_workers:2.9
+user:2 users_at_workers:2.1666666666666665
+user:3 users_at_workers:2.0625
+user:4 users_at_workers:1.3855421686746987
+user:5 users_at_workers:2.2413793103448274
+user:6 users_at_workers:4.0
+user:7 users_at_workers:1.9166666666666667
+user:8 users_at_workers:2.073170731707317
+user:9 users_at_workers:2.0
+user:10 users_at_workers:2.5714285714285716
+user:11 users_at_workers:2.2325581395348837
+user:12 users_at_workers:2.4814814814814814
+user:13 users_at_workers:2.1458333333333335
+user:14 users_at_workers:2.0217391304347827
+user:15 users_at_workers:2.909090909090909
+user:16 users_at_workers:1.8108108108108107
+user:17 users_at_workers:2.909090909090909
+user:18 users_at_workers:2.2857142857142856
+user:19 users_at_workers:2.2
+user:20 users_at_workers:3.25
+user:21 users_at_workers:2.1951219512195124
+user:22 users_at_workers:2.3421052631578947
+user:23 users_at_workers:2.0714285714285716
+user:24 users_at_workers:1.4678899082568808
+user:25 users_at_workers:3.0476190476190474
+user:26 users_at_workers:2.4375
+user:27 users_at_workers:2.883720930232558
+user:28 users_at_workers:2.642857142857143
+user:29 users_at_workers:1.6896551724137931
+user:30 users_at_workers:2.259259259259259
+user:31 users_at_workers:2.4146341463414633
+user:32 users_at_workers:1.7058823529411764
+user:33 users_at_workers:1.6428571428571428
+user:34 users_at_workers:2.2452830188679247
+user:35 users_at_workers:2.2127659574468086
+user:36 users_at_workers:4.0
+user:37 users_at_workers:1.951219512195122
+user:38 users_at_workers:1.8703703703703705
+user:39 users_at_workers:4.0
+
+total avg users at worker:2.3631548950905317
+
+----------------------------------
+---------exceed deadlines---------
+----------------------------------
+user:0 exceed_deadlines:8
+user:1 exceed_deadlines:12
+user:2 exceed_deadlines:9
+user:3 exceed_deadlines:0
+user:4 exceed_deadlines:7
+user:5 exceed_deadlines:0
+user:6 exceed_deadlines:15
+user:7 exceed_deadlines:11
+user:8 exceed_deadlines:13
+user:9 exceed_deadlines:7
+user:10 exceed_deadlines:13
+user:11 exceed_deadlines:3
+user:12 exceed_deadlines:15
+user:13 exceed_deadlines:13
+user:14 exceed_deadlines:14
+user:15 exceed_deadlines:0
+user:16 exceed_deadlines:7
+user:17 exceed_deadlines:0
+user:18 exceed_deadlines:13
+user:19 exceed_deadlines:15
+user:20 exceed_deadlines:15
+user:21 exceed_deadlines:8
+user:22 exceed_deadlines:7
+user:23 exceed_deadlines:13
+user:24 exceed_deadlines:0
+user:25 exceed_deadlines:15
+user:26 exceed_deadlines:10
+user:27 exceed_deadlines:1
+user:28 exceed_deadlines:4
+user:29 exceed_deadlines:12
+user:30 exceed_deadlines:7
+user:31 exceed_deadlines:16
+user:32 exceed_deadlines:10
+user:33 exceed_deadlines:10
+user:34 exceed_deadlines:1
+user:35 exceed_deadlines:2
+user:36 exceed_deadlines:15
+user:37 exceed_deadlines:8
+user:38 exceed_deadlines:2
+user:39 exceed_deadlines:15
+
+total avg exceed deadlines:14.416666666666666
+
+----------------------------------
+---------failed optimizations-----
+----------------------------------
+
+failed optimizations percentage:0.0% 
+
+---------------------------
+---------delays---------
+---------------------------
+user:0 avg_delay:384.28318361233823
+user:1 avg_delay:565.7739219886886
+user:2 avg_delay:370.9326338186624
+user:3 avg_delay:372.0239009203078
+user:4 avg_delay:245.2767131581828
+user:5 avg_delay:408.962001840915
+user:6 avg_delay:807.4405829432652
+user:7 avg_delay:372.39590110743916
+user:8 avg_delay:422.07466906603787
+user:9 avg_delay:407.8125484872356
+user:10 avg_delay:480.77387963318614
+user:11 avg_delay:375.87912548068044
+user:12 avg_delay:504.10886939199094
+user:13 avg_delay:422.69353211940273
+user:14 avg_delay:412.16041252732447
+user:15 avg_delay:423.39704086233854
+user:16 avg_delay:369.97475834882664
+user:17 avg_delay:423.3970332002539
+user:18 avg_delay:426.8602074474718
+user:19 avg_delay:421.1459053371938
+user:20 avg_delay:649.4792814915805
+user:21 avg_delay:391.5523957181253
+user:22 avg_delay:410.0682428486578
+user:23 avg_delay:413.5629985316092
+user:24 avg_delay:225.8991136392
+user:25 avg_delay:596.7014891755178
+user:26 avg_delay:473.5119809881445
+user:27 avg_delay:427.30317793338537
+user:28 avg_delay:503.0506952766868
+user:29 avg_delay:339.8322709978661
+user:30 avg_delay:414.8672642187262
+user:31 avg_delay:435.4548399299051
+user:32 avg_delay:335.9171714183263
+user:33 avg_delay:300.4996580606797
+user:34 avg_delay:331.7119785222048
+user:35 avg_delay:389.5754878078001
+user:36 avg_delay:807.4405895934694
+user:37 avg_delay:380.17031671431374
+user:38 avg_delay:323.2446916241017
+user:39 avg_delay:807.8126322397912
+
+total avg delay:439.37557745054585
+
+------------------------------------
+---------worker_not_found---------
+-----------------------------------
+user:0 worker_not_found:0
+user:1 worker_not_found:0
+user:2 worker_not_found:0
+user:3 worker_not_found:0
+user:4 worker_not_found:0
+user:5 worker_not_found:0
+user:6 worker_not_found:0
+user:7 worker_not_found:0
+user:8 worker_not_found:0
+user:9 worker_not_found:0
+user:10 worker_not_found:0
+user:11 worker_not_found:0
+user:12 worker_not_found:0
+user:13 worker_not_found:0
+user:14 worker_not_found:0
+user:15 worker_not_found:0
+user:16 worker_not_found:9
+user:17 worker_not_found:0
+user:18 worker_not_found:0
+user:19 worker_not_found:0
+user:20 worker_not_found:0
+user:21 worker_not_found:0
+user:22 worker_not_found:0
+user:23 worker_not_found:0
+user:24 worker_not_found:0
+user:25 worker_not_found:0
+user:26 worker_not_found:0
+user:27 worker_not_found:0
+user:28 worker_not_found:4
+user:29 worker_not_found:0
+user:30 worker_not_found:0
+user:31 worker_not_found:0
+user:32 worker_not_found:0
+user:33 worker_not_found:0
+user:34 worker_not_found:0
+user:35 worker_not_found:0
+user:36 worker_not_found:0
+user:37 worker_not_found:4
+user:38 worker_not_found:0
+user:39 worker_not_found:0
+
+worker_not_found percentage:0.7083333333333333
+
+----------------------------------
+---------execution times----------
+----------------------------------
+
+avg execution times:0.10739968802663498 sec 
+
+----------------------------------
+---------unique_cars_sensed_by_ego_list---------
+----------------------------------
+user:0 unique_cars_sensed_by_ego:8.233333333333333
+user:1 unique_cars_sensed_by_ego:8.633333333333333
+user:2 unique_cars_sensed_by_ego:4.166666666666667
+user:3 unique_cars_sensed_by_ego:7.6
+user:4 unique_cars_sensed_by_ego:4.433333333333334
+user:5 unique_cars_sensed_by_ego:7.733333333333333
+user:6 unique_cars_sensed_by_ego:11.1
+user:7 unique_cars_sensed_by_ego:4.466666666666667
+user:8 unique_cars_sensed_by_ego:5.2
+user:9 unique_cars_sensed_by_ego:6.9
+user:10 unique_cars_sensed_by_ego:6.5
+user:11 unique_cars_sensed_by_ego:6.033333333333333
+user:12 unique_cars_sensed_by_ego:9.133333333333333
+user:13 unique_cars_sensed_by_ego:4.733333333333333
+user:14 unique_cars_sensed_by_ego:4.033333333333333
+user:15 unique_cars_sensed_by_ego:4.6
+user:16 unique_cars_sensed_by_ego:3.619047619047619
+user:17 unique_cars_sensed_by_ego:4.6
+user:18 unique_cars_sensed_by_ego:4.5
+user:19 unique_cars_sensed_by_ego:4.833333333333333
+user:20 unique_cars_sensed_by_ego:11.0
+user:21 unique_cars_sensed_by_ego:6.7
+user:22 unique_cars_sensed_by_ego:11.9
+user:23 unique_cars_sensed_by_ego:5.333333333333333
+user:24 unique_cars_sensed_by_ego:3.6
+user:25 unique_cars_sensed_by_ego:8.966666666666667
+user:26 unique_cars_sensed_by_ego:9.3
+user:27 unique_cars_sensed_by_ego:4.5
+user:28 unique_cars_sensed_by_ego:10.192307692307692
+user:29 unique_cars_sensed_by_ego:5.9
+user:30 unique_cars_sensed_by_ego:9.566666666666666
+user:31 unique_cars_sensed_by_ego:4.666666666666667
+user:32 unique_cars_sensed_by_ego:4.366666666666666
+user:33 unique_cars_sensed_by_ego:6.2
+user:34 unique_cars_sensed_by_ego:5.7
+user:35 unique_cars_sensed_by_ego:9.4
+user:36 unique_cars_sensed_by_ego:11.1
+user:37 unique_cars_sensed_by_ego:4.115384615384615
+user:38 unique_cars_sensed_by_ego:4.233333333333333
+user:39 unique_cars_sensed_by_ego:11.1
+
+total avg_unique_cars_sensed_by_ego:6.7223351648351635
+
+----------------------------------
+---------new_sensed_cars (not sensed by ego [new to ego])---------
+----------------------------------
+user:0 avg_new_sensed_cars:4.863333333333333
+user:1 avg_new_sensed_cars:4.2375
+user:2 avg_new_sensed_cars:-1.6183908045977011
+user:3 avg_new_sensed_cars:6.380000000000001
+user:4 avg_new_sensed_cars:-1.6589285714285715
+user:5 avg_new_sensed_cars:7.042222222222222
+user:6 avg_new_sensed_cars:6.421111111111111
+user:7 avg_new_sensed_cars:-0.8555555555555555
+user:8 avg_new_sensed_cars:-0.9896551724137932
+user:9 avg_new_sensed_cars:7.143333333333333
+user:10 avg_new_sensed_cars:-1.6066666666666665
+user:11 avg_new_sensed_cars:4.089080459770115
+user:12 avg_new_sensed_cars:4.879310344827585
+user:13 avg_new_sensed_cars:-1.7733333333333334
+user:14 avg_new_sensed_cars:-1.1666666666666667
+user:15 avg_new_sensed_cars:8.277777777777777
+user:16 avg_new_sensed_cars:-31.4
+user:17 avg_new_sensed_cars:6.364444444444445
+user:18 avg_new_sensed_cars:-1.308024691358025
+user:19 avg_new_sensed_cars:-0.9679487179487182
+user:20 avg_new_sensed_cars:8.15388888888889
+user:21 avg_new_sensed_cars:-1.604861111111111
+user:22 avg_new_sensed_cars:1.4028735632183909
+user:23 avg_new_sensed_cars:-1.5999999999999996
+user:24 avg_new_sensed_cars:-1.0999999999999999
+user:25 avg_new_sensed_cars:2.0695402298850576
+user:26 avg_new_sensed_cars:3.655747126436782
+user:27 avg_new_sensed_cars:2.3777777777777778
+user:28 avg_new_sensed_cars:-9.561666666666667
+user:29 avg_new_sensed_cars:-1.7395833333333333
+user:30 avg_new_sensed_cars:4.821666666666667
+user:31 avg_new_sensed_cars:0.4424242424242424
+user:32 avg_new_sensed_cars:-1.1969135802469135
+user:33 avg_new_sensed_cars:-1.14367816091954
+user:34 avg_new_sensed_cars:3.455357142857143
+user:35 avg_new_sensed_cars:1.6821839080459773
+user:36 avg_new_sensed_cars:2.3722222222222222
+user:37 avg_new_sensed_cars:-15.964
+user:38 avg_new_sensed_cars:-0.0036231884057970113
+user:39 avg_new_sensed_cars:6.906111111111111
+
+total avg_new_sensed_cars:0.4944602421425451
+
+----------------------------------
+---------energy_consumption---------
+----------------------------------
+worker:0 energy_used:625
+worker:1 energy_used:600
+worker:2 energy_used:725
+worker:3 energy_used:700
+worker:4 energy_used:450
+worker:5 energy_used:450
+worker:6 energy_used:550
+worker:7 energy_used:225
+worker:8 energy_used:575
+worker:9 energy_used:375
+worker:10 energy_used:1328
+worker:11 energy_used:0
+worker:12 energy_used:1909
+worker:13 energy_used:830
+worker:14 energy_used:498
+worker:15 energy_used:498
+worker:16 energy_used:1494
+worker:17 energy_used:1245
+worker:18 energy_used:1743
+worker:19 energy_used:0
+worker:20 energy_used:1826
+worker:21 energy_used:1577
+worker:22 energy_used:1494
+worker:23 energy_used:1992
+worker:24 energy_used:0
+worker:25 energy_used:1826
+worker:26 energy_used:332
+worker:27 energy_used:166
+
+avg_RSU_energy_used:1042.111111111111
+avg_moving_energy_used:527.5
+
+----------------------------------
+---------largest_detected_dist---------
+----------------------------------
+user:0 avg_largest_detected_dist:8.273569269294311
+user:1 avg_largest_detected_dist:11.534081950257214
+user:2 avg_largest_detected_dist:9.064127856078763
+user:3 avg_largest_detected_dist:3.100365965544867
+user:4 avg_largest_detected_dist:2.9544135057419405
+user:5 avg_largest_detected_dist:3.654778009145947
+user:6 avg_largest_detected_dist:6.564420044270433
+user:7 avg_largest_detected_dist:9.059962691272512
+user:8 avg_largest_detected_dist:11.828322453596027
+user:9 avg_largest_detected_dist:5.0878248494932015
+user:10 avg_largest_detected_dist:9.161683021632452
+user:11 avg_largest_detected_dist:10.615339267980493
+user:12 avg_largest_detected_dist:15.939453037023563
+user:13 avg_largest_detected_dist:14.205709045778358
+user:14 avg_largest_detected_dist:14.056819380678856
+user:15 avg_largest_detected_dist:4.280930864371126
+user:16 avg_largest_detected_dist:15.156931833912294
+user:17 avg_largest_detected_dist:4.359364957784459
+user:18 avg_largest_detected_dist:8.980791910548845
+user:19 avg_largest_detected_dist:9.568147891588076
+user:20 avg_largest_detected_dist:6.600867799356833
+user:21 avg_largest_detected_dist:6.344053914088527
+user:22 avg_largest_detected_dist:13.167274337379714
+user:23 avg_largest_detected_dist:16.253356430547438
+user:24 avg_largest_detected_dist:3.3247296273920828
+user:25 avg_largest_detected_dist:10.416233756158135
+user:26 avg_largest_detected_dist:8.329845560463722
+user:27 avg_largest_detected_dist:6.945221850074947
+user:28 avg_largest_detected_dist:10.390786358303513
+user:29 avg_largest_detected_dist:10.279989209675103
+user:30 avg_largest_detected_dist:15.565515894578656
+user:31 avg_largest_detected_dist:14.356700647475527
+user:32 avg_largest_detected_dist:10.694137870000313
+user:33 avg_largest_detected_dist:11.380796055415509
+user:34 avg_largest_detected_dist:11.207807353476005
+user:35 avg_largest_detected_dist:8.738575728315846
+user:36 avg_largest_detected_dist:7.2160036266256515
+user:37 avg_largest_detected_dist:10.509096177632872
+user:38 avg_largest_detected_dist:8.720350740137809
+user:39 avg_largest_detected_dist:7.132962466488222
+
+total avg_largest_detected_dist:9.375533580239502
+
+----------------------------------
+---------detection_accuracy---------
+----------------------------------
+user:0 avg_detection_accuracy:0.0
+user:1 avg_detection_accuracy:0.0
+user:2 avg_detection_accuracy:0.0
+user:3 avg_detection_accuracy:0.0
+user:4 avg_detection_accuracy:0.0
+user:5 avg_detection_accuracy:0.0
+user:6 avg_detection_accuracy:0.0
+user:7 avg_detection_accuracy:0.0
+user:8 avg_detection_accuracy:0.0
+user:9 avg_detection_accuracy:0.0
+user:10 avg_detection_accuracy:0.0
+user:11 avg_detection_accuracy:0.0
+user:12 avg_detection_accuracy:0.0
+user:13 avg_detection_accuracy:0.0
+user:14 avg_detection_accuracy:0.0
+user:15 avg_detection_accuracy:0.0
+user:16 avg_detection_accuracy:0.0
+user:17 avg_detection_accuracy:0.0
+user:18 avg_detection_accuracy:0.0
+user:19 avg_detection_accuracy:0.0
+user:20 avg_detection_accuracy:0.0
+user:21 avg_detection_accuracy:0.0
+user:22 avg_detection_accuracy:0.0
+user:23 avg_detection_accuracy:0.0
+user:24 avg_detection_accuracy:0.0
+user:25 avg_detection_accuracy:0.0
+user:26 avg_detection_accuracy:0.0
+user:27 avg_detection_accuracy:0.0
+user:28 avg_detection_accuracy:0.0
+user:29 avg_detection_accuracy:0.0
+user:30 avg_detection_accuracy:0.0
+user:31 avg_detection_accuracy:0.0
+user:32 avg_detection_accuracy:0.0
+user:33 avg_detection_accuracy:0.0
+user:34 avg_detection_accuracy:0.0
+user:35 avg_detection_accuracy:0.0
+user:36 avg_detection_accuracy:0.0
+user:37 avg_detection_accuracy:0.0
+user:38 avg_detection_accuracy:0.0
+user:39 avg_detection_accuracy:0.0
+
+total total_avg_detection_accuracy:0.0
+
+----------------------------------
+---------awareness_masks---------
+----------------------------------
+user:0 vertical:58.708333333333336
+user:1 horizontal:56.775
+user:2 vertical:32.46666666666667
+user:3 horizontal:68.01666666666667
+user:4 vertical:31.933333333333334
+user:5 horizontal:71.55
+user:6 vertical:69.61666666666666
+user:7 horizontal:35.016666666666666
+user:8 vertical:34.03333333333333
+user:9 horizontal:73.00833333333334
+user:10 vertical:30.775
+user:11 horizontal:56.041666666666664
+user:12 vertical:58.13333333333333
+user:13 horizontal:31.05
+user:14 vertical:33.458333333333336
+user:15 horizontal:79.4
+user:16 vertical:29.75
+user:17 horizontal:69.04166666666667
+user:18 vertical:33.7
+user:19 horizontal:33.708333333333336
+user:20 vertical:80.55833333333334
+user:21 horizontal:30.991666666666667
+user:22 vertical:42.416666666666664
+user:23 horizontal:30.716666666666665
+user:24 vertical:35.30833333333333
+user:25 horizontal:46.6
+user:26 vertical:51.916666666666664
+user:27 horizontal:43.025
+user:28 vertical:54.516666666666666
+user:29 horizontal:31.083333333333332
+user:30 vertical:60.84166666666667
+user:31 horizontal:38.291666666666664
+user:32 vertical:33.208333333333336
+user:33 horizontal:35.416666666666664
+user:34 vertical:55.30833333333333
+user:35 horizontal:43.516666666666666
+user:36 vertical:50.86666666666667
+user:37 horizontal:34.7
+user:38 vertical:32.84166666666667
+user:39 horizontal:74.0
+
+total vertical: 45.517916666666665
+total horizontal:49.097500000000004
+
+----------------------------------
+---------awareness_level---------
+----------------------------------
+user:0 avg_awareness_level:58.708333333333336
+user:1 avg_awareness_level:56.775
+user:2 avg_awareness_level:32.46666666666667
+user:3 avg_awareness_level:68.01666666666667
+user:4 avg_awareness_level:31.933333333333334
+user:5 avg_awareness_level:71.55
+user:6 avg_awareness_level:69.61666666666666
+user:7 avg_awareness_level:35.016666666666666
+user:8 avg_awareness_level:34.03333333333333
+user:9 avg_awareness_level:73.00833333333334
+user:10 avg_awareness_level:30.775
+user:11 avg_awareness_level:56.041666666666664
+user:12 avg_awareness_level:58.13333333333333
+user:13 avg_awareness_level:31.05
+user:14 avg_awareness_level:33.458333333333336
+user:15 avg_awareness_level:79.4
+user:16 avg_awareness_level:29.75
+user:17 avg_awareness_level:69.04166666666667
+user:18 avg_awareness_level:33.7
+user:19 avg_awareness_level:33.708333333333336
+user:20 avg_awareness_level:80.55833333333334
+user:21 avg_awareness_level:30.991666666666667
+user:22 avg_awareness_level:42.416666666666664
+user:23 avg_awareness_level:30.716666666666665
+user:24 avg_awareness_level:35.30833333333333
+user:25 avg_awareness_level:46.6
+user:26 avg_awareness_level:51.916666666666664
+user:27 avg_awareness_level:43.025
+user:28 avg_awareness_level:54.516666666666666
+user:29 avg_awareness_level:31.083333333333332
+user:30 avg_awareness_level:60.84166666666667
+user:31 avg_awareness_level:38.291666666666664
+user:32 avg_awareness_level:33.208333333333336
+user:33 avg_awareness_level:35.416666666666664
+user:34 avg_awareness_level:55.30833333333333
+user:35 avg_awareness_level:43.516666666666666
+user:36 avg_awareness_level:50.86666666666667
+user:37 avg_awareness_level:34.7
+user:38 avg_awareness_level:32.84166666666667
+user:39 avg_awareness_level:74.0
+
+total total_aavg_awareness_level:47.30770833333334
+
+----------------------------------
+---------path_loss---------
+----------------------------------
+user:0 avg_path_loss:-68.99557544217731
+user:1 avg_path_loss:-69.31687242359473
+user:2 avg_path_loss:-49.03800130480645
+user:3 avg_path_loss:-77.5445924443108
+user:4 avg_path_loss:-59.18252961803804
+user:5 avg_path_loss:-76.25229901704606
+user:6 avg_path_loss:-83.69920143676093
+user:7 avg_path_loss:-62.065388522039065
+user:8 avg_path_loss:-48.29475060062414
+user:9 avg_path_loss:-51.77596881098638
+user:10 avg_path_loss:-68.43258607298156
+user:11 avg_path_loss:-56.5448352309206
+user:12 avg_path_loss:-57.47717595675633
+user:13 avg_path_loss:-48.683619641071665
+user:14 avg_path_loss:-53.66731230119764
+user:15 avg_path_loss:-54.385113225807466
+user:16 avg_path_loss:-52.80695417346277
+user:17 avg_path_loss:-54.45503675170467
+user:18 avg_path_loss:-75.60403990296011
+user:19 avg_path_loss:-77.39760013389458
+user:20 avg_path_loss:-81.80275392609039
+user:21 avg_path_loss:-73.95650511812588
+user:22 avg_path_loss:-77.3409775272451
+user:23 avg_path_loss:-56.309887112429394
+user:24 avg_path_loss:-52.4734119640249
+user:25 avg_path_loss:-68.82272737613398
+user:26 avg_path_loss:-56.59766190173573
+user:27 avg_path_loss:-51.94698951892695
+user:28 avg_path_loss:-84.82701974764183
+user:29 avg_path_loss:-54.29840702125083
+user:30 avg_path_loss:-73.22793012479593
+user:31 avg_path_loss:-84.75094691511883
+user:32 avg_path_loss:-77.80320238510004
+user:33 avg_path_loss:-77.01011155669342
+user:34 avg_path_loss:-53.37620541307285
+user:35 avg_path_loss:-64.96076617242848
+user:36 avg_path_loss:-85.98434776187351
+user:37 avg_path_loss:-77.68783701827599
+user:38 avg_path_loss:-50.38952049045811
+user:39 avg_path_loss:-80.43562355743298
+
+total total_avg_path_loss:-65.74055714049992
+
+----------------------------------
+---------packet_success_dropped---------
+----------------------------------
+user:0 avg_packet_success:0.43333333333333335
+user:1 avg_packet_success:0.4666666666666667
+user:2 avg_packet_success:0.9666666666666667
+user:3 avg_packet_success:0.36666666666666664
+user:4 avg_packet_success:0.7666666666666667
+user:5 avg_packet_success:0.3333333333333333
+user:6 avg_packet_success:0.2
+user:7 avg_packet_success:0.7333333333333333
+user:8 avg_packet_success:0.8666666666666667
+user:9 avg_packet_success:0.8333333333333334
+user:10 avg_packet_success:0.36666666666666664
+user:11 avg_packet_success:0.7333333333333333
+user:12 avg_packet_success:0.5666666666666667
+user:13 avg_packet_success:0.9333333333333333
+user:14 avg_packet_success:0.8666666666666667
+user:15 avg_packet_success:0.8
+user:16 avg_packet_success:0.8095238095238095
+user:17 avg_packet_success:0.8333333333333334
+user:18 avg_packet_success:0.4
+user:19 avg_packet_success:0.43333333333333335
+user:20 avg_packet_success:0.23333333333333334
+user:21 avg_packet_success:0.36666666666666664
+user:22 avg_packet_success:0.26666666666666666
+user:23 avg_packet_success:0.7666666666666667
+user:24 avg_packet_success:0.9666666666666667
+user:25 avg_packet_success:0.4666666666666667
+user:26 avg_packet_success:0.7333333333333333
+user:27 avg_packet_success:0.9333333333333333
+user:28 avg_packet_success:0.2692307692307692
+user:29 avg_packet_success:0.8666666666666667
+user:30 avg_packet_success:0.4
+user:31 avg_packet_success:0.23333333333333334
+user:32 avg_packet_success:0.4
+user:33 avg_packet_success:0.36666666666666664
+user:34 avg_packet_success:0.9
+user:35 avg_packet_success:0.6
+user:36 avg_packet_success:0.2
+user:37 avg_packet_success:0.46153846153846156
+user:38 avg_packet_success:0.9666666666666667
+user:39 avg_packet_success:0.16666666666666666
+
+total total_avg_packet_success:0.5818406593406593
+total total_avg_packet_dropped:0.41815934065934063
+

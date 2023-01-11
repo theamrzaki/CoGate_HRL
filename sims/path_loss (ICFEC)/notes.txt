@@ -1,26 +1,12 @@
-40ar --> no RSSI difference --> 30ar better
-10 workers --> more stable delay only --->
-
-i am trying now 
-10 workers
-    |--> 30ar with 10 workers
-            -avg delay/PI all schemes dec --> (not what is needed)
-            -RSSI/packet success for delay-only inc
-        (10 workers not enough)
-        (doesn't work for all schemes)
-
-    |--> 40ar with 10 workers   [used]
-            -detected-awarness in delay only dec
-            -avg-delay/PI delay only sinsodial 
-         (better than 30ar)
-         (doesn't work for Delay Only)
+30ar 
+    |--> (awarness) no difference between PLTO and CPTO
+    |--> delay dec as cars inc
 
 
-15 workers
-    |--> 30ar with 10 workers
-            - avg-delay/PI delay-only sinsodial
-            - RSSI/packet success for delay-only inc
-            (doesn't work for Delay Only)
+50ar 
+    |--> (awarness) small diff between PLTO & CPTO
 
+multi-obj best 
+    delay then pathloss
 
-
+one obj better than multiobj

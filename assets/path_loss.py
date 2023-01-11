@@ -114,9 +114,19 @@ def _NLoS_path_loss_dual_slope(dr , dt  ,wr  ,xt ):
 def log_path_loss(users:list[user],workers:list[worker],sim):
     for u in users:
         w = workers[u.worker_associated]
-        path_loss = get_path_loss(u,w,users,workers)
-        recieved_signal = 20- path_loss
-        u.add_path_loss(recieved_signal)
+        if u.worker_associated!=-1:
+            path_loss = get_path_loss(u,w,users,workers)
+            recieved_signal = 20- path_loss
+            u.add_path_loss(recieved_signal)
+            """
+                check if the recieved signal is less than the 
+                threshold of the reciever at the antena
+            """
+            ##rssi = 20-path_loss.get_path_loss(u,w,users,workers)
+            if recieved_signal < -60:
+                u.add_packet_dropped()
+            else:
+                u.add_packet_succed()
 
 
 

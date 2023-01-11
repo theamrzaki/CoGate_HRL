@@ -341,7 +341,7 @@ def get_diff(first_list,second_list):
 cpuFreq = "cpu_freq[22,23]"
 for u in tqdm(users):
     
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----70threshold-deadline/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-no-constraint-red-1objpathloss/"+\
              "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")(40m)/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -379,7 +379,7 @@ for u in tqdm(users):
     percentiles_95_awareness_level_ad_hoc.append(confidence_level(pd.to_numeric(df_coop_ad_hoc["95"])).mean())
     df_coop_ad_hoc = None #just to be sure that it is not used in the next sections
     """
-    df_coop_2_3 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)") & (df_filtered["percpetion_limit "]=="[5/ 6]")]
+    df_coop_2_3 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)") ]
     avg_acc_by_ego_list_2_3.append(confidence_level(df_coop_2_3["avg_awareness_level "]).mean())
     largest_dist_list_2_3.append(confidence_level(df_coop_2_3["largest_detected_dist "]).mean())
     migs_coop_list_2_3.append(confidence_level(df_coop_2_3["avg_migrations "]).mean())
@@ -511,7 +511,7 @@ ax[0,0].plot(users,avg_acc_by_ego_list_pathloss_MTHG,marker='o',color="tab:green
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 10})
 
-#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----70threshold/out/" + '/'+'Awareness.pdf')
+#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/50ar-simlpe(one obj)/out/" + '/'+'Awareness.pdf')
 plt.show()
 
 
@@ -541,7 +541,7 @@ ax[0,0].bar(np.array(users)+9,delays_coop_list_pathloss,width=4,color="tab:orang
 ax[0,0].bar(np.array(users)+13.5,delays_coop_list_pathloss_MTHG,width=4,color="tab:green", label="PLTO-H")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 10})
-#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----70threshold/out/" + 'delay.pdf')
+#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/50ar-simlpe(one obj)/out/" + 'delay.pdf')
 plt.show()
 
 
@@ -566,7 +566,7 @@ ax[0,0].bar(np.array(users)+13.5,cooperation_coop_list_pathloss_MTHG,width=4,col
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 10})
 
-#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----70threshold/out/" + 'perception-intensity.pdf')
+#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/50ar-simlpe(one obj)/out/" + 'perception-intensity.pdf')
 plt.show()
 
 
@@ -599,7 +599,7 @@ ax[0,0].plot(users,rssi_list_pathloss,marker='o',color="tab:orange",label="PLTO"
 ax[0,0].plot(users,rssi_list_pathloss_MTHG,marker='o',color="tab:green", label="PLTO-H")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="center right", prop={'size': 10})
-#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----70threshold/out/" + 'rssi.pdf')
+#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/50ar-simlpe(one obj)/out/" + 'rssi.pdf')
 plt.show()
 
 
@@ -620,26 +620,26 @@ ax[0,0].plot(users,[p*100 for p in packets_successful_list_pathloss],marker='o',
 ax[0,0].plot(users,[p*100 for p in packets_successful_list_pathloss_MTHG],marker='o',color="tab:green",label="PLTO-H")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="center right", prop={'size': 10})
-#pathloss-delayonly-pathlosstrigger-20-20-40ar-10w
-#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----70threshold/out/" + 'Packets Successful.pdf')
+#pathloss-delayonly-pathlosstrigger-20-20-30ar-10w
+#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/50ar-simlpe(one obj)/out/" + 'Packets Successful.pdf')
 plt.show()
 
 
 
 #------percentages---------#
 #awarness
-print("awarness CPTO , R-CPTO: " + str(get_diff(avg_acc_by_ego_list_2_3,avg_acc_by_ego_list_pathloss)))
-print("awarness CPTO , R-CPTO-MTHG: " + str(get_diff(avg_acc_by_ego_list_pathloss,avg_acc_by_ego_list_pathloss_MTHG)))
+print("awarness CPTO , R-CPTO: " + str(get_diff(avg_acc_by_ego_list_2_3,avg_acc_by_ego_list_pathloss_simple)))
+print("awarness CPTO , R-CPTO-MTHG: " + str(get_diff(avg_acc_by_ego_list_pathloss_simple,avg_acc_by_ego_list_pathloss_MTHG)))
 
 #delay
-print("delay CPTO , R-CPTO: " + str(get_diff(delays_coop_list_2_3,delays_coop_list_pathloss)))
-print("delay CPTO , R-CPTO-MTHG: " + str(get_diff(delays_coop_list_pathloss,delays_coop_list_pathloss_MTHG)))
+print("delay CPTO , R-CPTO: " + str(get_diff(delays_coop_list_2_3,delays_coop_list_pathloss_simple)))
+print("delay CPTO , R-CPTO-MTHG: " + str(get_diff(delays_coop_list_pathloss_simple,delays_coop_list_pathloss_MTHG)))
 
 #RSSI
-print("RSSI CPTO , R-CPTO: " + str(get_diff(rssi_list_2_3,rssi_list_pathloss)))
-print("RSSI CPTO , R-CPTO-MTHG: " + str(get_diff(rssi_list_pathloss,rssi_list_pathloss_MTHG)))
+print("RSSI CPTO , R-CPTO: " + str(get_diff(rssi_list_2_3,rssi_list_pathloss_simple)))
+print("RSSI CPTO , R-CPTO-MTHG: " + str(get_diff(rssi_list_pathloss_simple,rssi_list_pathloss_MTHG)))
 
 
 #packet success ratio
-print("packet success ratio CPTO , R-CPTO: " + str(get_diff([p*100 for p in packets_successful_list_2_3],[p*100 for p in packets_successful_list_pathloss])))
-print("packet success ratio CPTO , R-CPTO-MTHG: " + str(get_diff([p*100 for p in packets_successful_list_pathloss],[p*100 for p in packets_successful_list_pathloss_MTHG])))
+print("packet success ratio CPTO , R-CPTO: " + str(get_diff([p*100 for p in packets_successful_list_2_3],[p*100 for p in packets_successful_list_pathloss_simple])))
+print("packet success ratio CPTO , R-CPTO-MTHG: " + str(get_diff([p*100 for p in packets_successful_list_pathloss_simple],[p*100 for p in packets_successful_list_pathloss_MTHG])))

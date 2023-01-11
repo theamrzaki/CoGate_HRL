@@ -163,10 +163,10 @@ def _MTHG(workers:list[worker],users_out_of_range:list[user],total_delay,sim,fir
         
         if w_id == len(workers):
             w_id = -1
-        if sum_of_users_at_worker + vehicle_list_not_in_optimization  >= u.perception_required:#and delays.dist_between_2_devices(users_out_of_range[u_index],w) <= sim.comm_range_moving:
-            final_ouput.append(w_id)
-        else:
-            final_ouput.append(-1)
+        #if sum_of_users_at_worker + vehicle_list_not_in_optimization  >= u.perception_required:#and delays.dist_between_2_devices(users_out_of_range[u_index],w) <= sim.comm_range_moving:
+        final_ouput.append(w_id)
+        #else:
+        #    final_ouput.append(-1)
     return final_ouput
 
 def _diff_delay(users:list[user],workers:list[worker]):
@@ -192,7 +192,7 @@ def _diff_delay(users:list[user],workers:list[worker]):
             next_delay = prop_delay + trans_delay+ cpu_delay
             
             #--------total delay---------------#
-            total_delay[i][j] = current_delay - next_delay
+            total_delay[i][j] = (current_delay - next_delay)*0.05
     
     return np.array(total_delay)
 
@@ -203,10 +203,10 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     selected_workers_dict = {}
     for u in users:
         if first_offlading_done:
-            if u.worker_associated ==-1:
-                need_to_optimize = True
-                users_out_of_range.append(u)
-                continue
+            #if u.worker_associated ==-1:
+            #    need_to_optimize = True
+            #    users_out_of_range.append(u)
+            #    continue
             out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
             w = workers[u.worker_associated]
             if out_of_range:
@@ -223,9 +223,9 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     if need_to_optimize :
         total_delay = _diff_delay(users_out_of_range,workers)
         from sklearn.preprocessing import normalize
-        total_delay = normalize(total_delay, axis=1, norm='l1')
+        #total_delay = normalize(total_delay, axis=1, norm='l1')
         RSSI = [[(sim.recieved_rssi[u.id][w.id]/sim.recieved_rssi_number_of_updates[u.id][w.id])  for j,w in enumerate(workers)] for i,u in enumerate(users_out_of_range)]
-        RSSI = normalize(RSSI, axis=1, norm='l1')
+        #RSSI = normalize(RSSI, axis=1, norm='l1')
         selected_workers = _MTHG(workers,users_out_of_range,RSSI*total_delay,sim,first_offlading_done)
         
         for i,u in enumerate(users_out_of_range):

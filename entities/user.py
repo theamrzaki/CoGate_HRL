@@ -11,7 +11,7 @@ from scipy.ndimage.interpolation import rotate
 import math
 class user(vehicle):
 
-    def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,quality_limit=-4,perception_mask="",car_perception_range=0):
+    def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,rssi_required=-1,quality_limit=-4,perception_mask="",car_perception_range=0):
         super().__init__(id, type.user,upBW_DSRC_limit,upBW_LTE_limit,downBW)
         self.service = ""
         self.visited_nodes = []
@@ -22,6 +22,7 @@ class user(vehicle):
         self._num_worker_not_found = 0
         self.minutes = minutes
         self.perception_required = perception_required
+        self.rssi_required = rssi_required
         self.quality_limit = quality_limit
         self.number_adjacent_workers = [0]
         self.adjacent_workers_perception_intensity = [0]

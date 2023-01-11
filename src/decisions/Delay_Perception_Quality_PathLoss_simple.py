@@ -29,18 +29,24 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     for i in range(users_shape)),
                                     names = 'service_at_one_node')
     
-    #--------perception_constraint-----------#
+    ##--------perception_constraint-----------#
     #for i,u in enumerate(users_out_of_range):
     #    for j,w in enumerate(workers):
-    #        if round(total_delay[i,j],2)!=0:
+    #        #if round(total_delay[i,j],2)!=0:
     #            sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
     #            vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
     #
     #            assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
-    #                                            + ((1-x[i,j]) *2*len(workers)/3)
-    #                                            >= len(workers)/3)
+    #                                            + ((1-x[i,j]) *2*u.perception_required)
+    #                                            >= u.perception_required)
+#
 
-
+    #--------RSSI-----------#
+    #for i,u in enumerate(users_out_of_range):
+    #    for j,w in enumerate(workers):
+    #            assignmnet_model.add_constraint(x[i,j] * (sim.recieved_rssi[u.id][w.id]/sim.recieved_rssi_number_of_updates[u.id][w.id]) 
+    #                                            >= u.rssi_required)
+    #
 
     #--------delay more than x%-----------#
     #if first_offlading_done:
@@ -136,9 +142,9 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
 
      
 
-    #priorities=[1]
-    #weights=[sim.weights["beta"]]
-    #assignmnet_model.set_multi_objective('max',[path_loss_OBJ],priorities,weights)
+    #priorities=[1,2]
+    #weights=[sim.weights["beta"],sim.weights["beta"]]
+    #assignmnet_model.set_multi_objective('max',[path_loss_OBJ,obj_fn],priorities,weights)
     assignmnet_model.set_objective('max',path_loss_OBJ)
 
     #if first_offlading_done:

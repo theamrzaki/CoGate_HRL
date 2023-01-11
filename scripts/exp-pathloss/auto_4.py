@@ -10,14 +10,14 @@ args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 users = 100
 Moving_Workers = [10]
 comm_range_moving = 40
-Solve_Method_List = ["DELAY_PERCEPTION","Delay_Perception_Quality_PathLoss_simple","DELAY_PERCEPTION_QUALITY_PATHLOSS","DELAY_PERCEPTION_QUALITY_PathLoss_MTHG"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_PathLoss_MTHG"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5,20]
 batch_size = 1
 inner_size = 30
-experiment_name = "pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----70threshold-deadline"
+experiment_name = "pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-no-constraint-red-1objpathloss"
 trajectories = "Intersection"
 
 
@@ -40,7 +40,7 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
     command += " --" + "System_Model"+ " "  + str(system_model)
     command += " --" + "priorities" + " " + str(priority)
     command += " --" + "batch" + " " + " [A_" + str(i)+"]"
-    command += " --" + "perception_limit" + " " + str(perception_limit)
+    command += " --" + "perception_limit" + " " + str(perception_limit_list[0])
     command += " --" + "quality_limit" + " " + str(quality_limit)
     command += " --" + "quality_memory" + " " + str(quality_memory)
     command += " --" + "comm_range_moving" + " " + str(comm_range_moving)

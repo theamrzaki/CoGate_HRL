@@ -18,15 +18,7 @@ def run_migration_if_needed(users:list[user],workers:list[worker],selected_worke
         u.worker_associated_no_offloading = -1 #reset the worker assocaition when offloading
         if selected_workers[u] != -1:
 
-            """
-                check if the recieved signal is less than the 
-                threshold of the reciever at the antena
-            """
-            rssi = 20-path_loss.get_path_loss(u,workers[selected_workers[u]],users,workers)
-            if rssi < -55:
-                u.add_packet_dropped()
-            else:
-                u.add_packet_succed()
+            
 
             # first offloading 
             if u.worker_associated == -1:

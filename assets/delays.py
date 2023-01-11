@@ -174,7 +174,7 @@ def cars_within_sensor(users):
             rotate_masks_horizontal(u)
         #u.perception_view_matrix = grid_system.get_perception_views(u)
 
-        #lenght=4m , width=1.7
+        #lenght=5m , width=1.8
         """
             a-----b
             |     |
@@ -182,10 +182,10 @@ def cars_within_sensor(users):
             |     |
             c-----d
         """
-        p_a = (p_orign[0] -0.85, p_orign[1] + 2)
-        p_b = (p_orign[0] +0.85, p_orign[1] + 2)
-        p_c = (p_orign[0] -0.85, p_orign[1] - 2)
-        p_d = (p_orign[0] +0.85, p_orign[1] - 2)
+        p_a = (p_orign[0] -0.9, p_orign[1] + 2.5)
+        p_b = (p_orign[0] +0.9, p_orign[1] + 2.5)
+        p_c = (p_orign[0] -0.9, p_orign[1] - 2.5)
+        p_d = (p_orign[0] +0.9, p_orign[1] - 2.5)
 
         p_a = rotate(p_orign,p_a,u.dir_rad)
         p_b = rotate(p_orign,p_b,u.dir_rad)
@@ -228,7 +228,7 @@ def workers_recatngle_size(workers):
         p_left = rotate(p_orign,p_left,w.dir_rad)
         p_right = rotate(p_orign,p_right,w.dir_rad)
 
-        #lenght=4m , width=1.7
+        #lenght=12m , width=2.5
         """
             a-----b
             |     |
@@ -236,10 +236,10 @@ def workers_recatngle_size(workers):
             |     |
             c-----d
         """
-        p_a = (p_orign[0] -0.85, p_orign[1] + 2)
-        p_b = (p_orign[0] +0.85, p_orign[1] + 2)
-        p_c = (p_orign[0] -0.85, p_orign[1] - 2)
-        p_d = (p_orign[0] +0.85, p_orign[1] - 2)
+        p_a = (p_orign[0] -1.25, p_orign[1] + 6)
+        p_b = (p_orign[0] +1.25, p_orign[1] + 6)
+        p_c = (p_orign[0] -1.25, p_orign[1] - 6)
+        p_d = (p_orign[0] +1.25, p_orign[1] - 6)
 
         p_a = rotate(p_orign,p_a,w.dir_rad)
         p_b = rotate(p_orign,p_b,w.dir_rad)

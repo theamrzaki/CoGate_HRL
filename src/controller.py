@@ -153,7 +153,8 @@ class simulation:
         users = [] 
         workers = []
 
-        perception_limit = [int(num_users/30),int(num_users/31)]
+        #perception_limit = [int(num_users/30),int(num_users/31)]
+        rssi_limit = [-1,-2,-3]
         u_id = 0
         w_id = 0
         while True:
@@ -161,6 +162,7 @@ class simulation:
                 u = user(id=u_id, upBW_DSRC_limit=upBW_DSRC_limit[rands[u_id]%len(upBW_DSRC_limit)], 
                                   upBW_LTE_limit=upBW_LTE_limit[rands[u_id]%len(upBW_LTE_limit)], downBW=15, minutes=minutes,
                          perception_required=perception_limit[rands[u_id]%len(perception_limit)],
+                         rssi_required = rssi_limit[rands[u_id]%len(perception_limit)],
                          quality_limit = quality_limit[rands[u_id]%len(quality_limit)],
                          perception_mask = perception_mask[u_id%len(perception_mask)],
                          car_perception_range = car_perception_range)

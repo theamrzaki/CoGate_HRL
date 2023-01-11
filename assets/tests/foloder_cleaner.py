@@ -19,7 +19,7 @@ def delete_folder_except_for_random(folder_path):
 
 
 import os
-exp = "pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----60threshold-var-constaraint -30-31"
+exp = "pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-no-constraint-red-1objpathloss"
 rootdir = 'sims/' + exp
 folders = ["(U_40)(W_10)(40m)","(U_60)(W_10)(40m)","(U_80)(W_10)(40m)","(U_100)(W_10)(40m)","(U_120)(W_10)(40m)"]
 exps = ["(AD_HOC)",
@@ -34,9 +34,7 @@ exps = ["(AD_HOC)",
 "(DELAY_PERCEPTION_QUALITY_AWARNESS)",
 "(DELAY_PERCEPTION)([[]5, 6[]])",
 "(DELAY_PERCEPTION)([[]2, 3[]])",
-"(DELAY_PERCEPTION_QUALITY_PATHLOSS)",
-"(DELAY_PERCEPTION_QUALITY_PathLoss_MTHG)",
-"(DELAY_PERCEPTION_QUALITY_PathLoss_simple)"]
+"(DELAY_PERCEPTION_QUALITY_PATHLOSS)"]
 
 for f in folders:
     for a in tqdm(range(1,500)):

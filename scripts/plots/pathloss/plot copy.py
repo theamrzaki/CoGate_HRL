@@ -251,7 +251,7 @@ def get_diff(first_list,second_list):
 
 cpuFreq = "cpu_freq[22,23]"
 for u in tqdm(users):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----55threshold/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-no-constraint-red-1objpathloss/"+\
              "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")(40m)/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -279,7 +279,7 @@ for u in tqdm(users):
     largest_dist_list_ad_hoc.append(confidence_level(df_coop_ad_hoc["largest_detected_dist "]).mean())
     df_coop_ad_hoc = None #just to be sure that it is not used in the next sections
    
-    df_coop_2_3 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)") & (df_filtered["percpetion_limit "]=="[5/ 6]")]
+    df_coop_2_3 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)")]
     avg_acc_by_ego_list_2_3.append(confidence_level(df_coop_2_3["avg_awareness_level "]).mean())
     largest_dist_list_2_3.append(confidence_level(df_coop_2_3["largest_detected_dist "]).mean())
     migs_coop_list_2_3.append(confidence_level(df_coop_2_3["avg_migrations "]).mean())
@@ -424,7 +424,7 @@ one_plus = None
 zero = None
 
 #pathloss-delayonly-pathlosstrigger-20-20-40ar-10w
-plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-delayonly-pathlosstrigger-20-20-40ar-10w----55threshold/out/" +'path-loss-breakdown.png', dpi=800)
+#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/" +'path-loss-breakdown.png', dpi=800)
 plt.show()
 
 
@@ -434,5 +434,5 @@ nlos_2_3_100 = [p*100 for p in nlos_2_3]
 nlos_pathloss_100 = [p*100 for p in nlos_pathloss]
 nlos_pathloss_MTHG_100 = [p*100 for p in nlos_pathloss_MTHG]
 
-print("NLoS CPTO , R-CPTO: " + str(get_diff(nlos_2_3_100,nlos_pathloss_100)))
-print("NLoS CPTO , R-CPTO-MTHG: " + str(get_diff(nlos_pathloss_100,nlos_pathloss_MTHG_100)))
+print("NLoS CPTO , PLTO: " + str(get_diff(nlos_2_3_100,nlos_pathloss_100)))
+print("NLoS CPTO , PLTO-MTHG: " + str(get_diff(nlos_pathloss_100,nlos_pathloss_MTHG_100)))
