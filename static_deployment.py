@@ -6,14 +6,14 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 119
-num_moving_workers = 15
+num_users = 40
+num_moving_workers = 20
 
 comm_range_static = 40 #meter #range of RSU
 comm_range_moving = 40 #meter  #association range
 interferance_range = 500
 
-quality_memory = 5
+quality_memory = 10
 vel_thr = 5.0
 moving_workers = True
 batch = "[A_00]"
@@ -130,7 +130,9 @@ if arguments:
 #endregion
 
 
-
+if arguments== False:
+    trajectories += "Intersection"
+    trajectories += "/out"
 
 cpuFreq_static_limit = [5,6,7]
 cpuFreq_moving_limit = [5,6,7] #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html

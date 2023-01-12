@@ -29,7 +29,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     for i in range(users_shape)),
                                     names = 'service_at_one_node')
     
-    ##--------perception_constraint-----------#
+    #--------perception_constraint-----------#
     #for i,u in enumerate(users_out_of_range):
     #    for j,w in enumerate(workers):
     #        #if round(total_delay[i,j],2)!=0:
@@ -127,7 +127,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
 
 
 
-    #obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users_shape) for j in range(workers_shape))
+    obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users_shape) for j in range(workers_shape))
     #Cooperative_Perception = sum((x[i,j] ) * (sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id]) for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
     path_loss_OBJ = sum((x[i,j] ) * (sim.recieved_rssi[u.id][w.id]/sim.recieved_rssi_number_of_updates[u.id][w.id]) for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
 
@@ -142,10 +142,10 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
 
      
 
-    #priorities=[1,2]
-    #weights=[sim.weights["beta"],sim.weights["beta"]]
-    #assignmnet_model.set_multi_objective('max',[path_loss_OBJ,obj_fn],priorities,weights)
-    assignmnet_model.set_objective('max',path_loss_OBJ)
+    priorities=[2,1]
+    weights=[sim.weights["beta"],sim.weights["beta"]]
+    assignmnet_model.set_multi_objective('max',[path_loss_OBJ,obj_fn],priorities,weights)
+    #assignmnet_model.set_objective('max',path_loss_OBJ)
 
     #if first_offlading_done:
     #    #assignmnet_model.print_information()

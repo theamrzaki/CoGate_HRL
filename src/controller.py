@@ -8,12 +8,16 @@ from os import listdir
 from os.path import isfile, join
 import random
 from timeit import default_timer as timer
-
+import torch
+import torch.nn as nn
+import torch.optim as optim
+import torch.nn.functional as F
+import torchvision.transforms as T
 
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,DQN
 from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -154,7 +158,7 @@ class simulation:
         workers = []
 
         #perception_limit = [int(num_users/30),int(num_users/31)]
-        rssi_limit = [-1,-2,-3]
+        rssi_limit = [-0.5]
         u_id = 0
         w_id = 0
         while True:
@@ -162,7 +166,7 @@ class simulation:
                 u = user(id=u_id, upBW_DSRC_limit=upBW_DSRC_limit[rands[u_id]%len(upBW_DSRC_limit)], 
                                   upBW_LTE_limit=upBW_LTE_limit[rands[u_id]%len(upBW_LTE_limit)], downBW=15, minutes=minutes,
                          perception_required=perception_limit[rands[u_id]%len(perception_limit)],
-                         rssi_required = rssi_limit[rands[u_id]%len(perception_limit)],
+                         rssi_required = rssi_limit[rands[u_id]%len(rssi_limit)],
                          quality_limit = quality_limit[rands[u_id]%len(quality_limit)],
                          perception_mask = perception_mask[u_id%len(perception_mask)],
                          car_perception_range = car_perception_range)
@@ -200,6 +204,8 @@ class simulation:
             self._no_offloading()
         elif self.System_Model == SystemModel.AD_HOC:
             self._ad_hoc()
+        elif self.System_Model == SystemModel.DQN:
+            self._DQN_offloading()
 
     def _one_level_offloading(self):
         first_offlading = False
@@ -304,7 +310,92 @@ class simulation:
                     )
 
 
+    def _DQN_offloading(self):
+        self._init_DQN()
+        self.first_offlading = False
+        last_screen = DQN.get_state_image(self.users,self.workers,self)
+        current_screen = DQN.get_state_image(self.users,self.workers,self)
+        state = current_screen - last_screen
+        
+        minutes = self.minutes 
+        if self.DQN_Train:
+            minutes = self.train_minutes
 
+        for sec in tqdm(range(30), position=0, leave=True): #each second
+            
+            for u in self.users:
+                u.update_x_y_dir_speed()
+            for w in self.workers:
+                if w.Worker_Type == Worker_Type.Moving:
+                    w.update_x_y_dir_speed()
+
+            # Select and perform an action
+            action = DQN.select_action(state,self)[0]
+            reward_float = DQN.env_step(action,self.users,self.workers,self)[2]
+            reward = torch.tensor([reward_float], device=self.device)
+
+            # Observe new state
+            last_screen = current_screen
+            current_screen = DQN.get_state_image(self.users,self.workers)
+            next_state = current_screen - last_screen
+
+            # Store the transition in memory
+            self.memory.push(state, action, next_state, reward)
+
+            # Move to the next state
+            state = next_state
+            self.simulation_sec = sec
+
+            if self.DQN_Train:
+                # Perform one step of the optimization (on the policy network)
+                DQN.optimize_model(self)
+
+            self.log.simulation_state_DQN(action,reward_float)
+
+        # Update the target network, copying all weights and biases in DQN
+        self.target_net.load_state_dict(self.policy_net.state_dict())
+        if self.DQN_Train:
+            DQN.save(self)
+
+    def _init_DQN(self):
+        self.BATCH_SIZE = 10
+        self.GAMMA = 0.999
+        self.EPS_START = 0.9
+        self.EPS_END = 0.05
+        self.EPS_DECAY = 200
+        self.TARGET_UPDATE = 10
+
+        # Get screen size so that we can initialize layers correctly based on shape
+        # returned from AI gym. Typical dimensions at this point are close to 3x40x90
+        # which is the result of a clamped and down-scaled render buffer in get_screen()
+        screen_height, screen_width = self.num_users,3
+
+        # Get number of actions from gym action space
+        self.n_actions = len(self.users) * len(self.workers)
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+        self.policy_net = DQN.DQN_network(screen_height, screen_width, self.n_actions).to(self.device)
+        self.target_net = DQN.DQN_network(screen_height, screen_width, self.n_actions).to(self.device)
+        
+        continue_training = False
+        if self.DQN_Train and DQN.load_exists(self):
+            continue_training = True
+
+        if self.DQN_Train and not continue_training:
+            self.target_net.load_state_dict(self.policy_net.state_dict())
+            self.target_net.eval()
+        else:
+            if continue_training:
+                print("continue_training")
+
+            self.target_net = DQN.load(self)['model']
+            self.target_net.eval()
+            self.policy_net.load_state_dict(self.target_net.state_dict())
+
+        self.optimizer = optim.RMSprop(self.policy_net.parameters())
+        self.memory = DQN.ReplayMemory(10000)
+
+        self.steps_done = 0
 
 
     def print_trajectories(self):

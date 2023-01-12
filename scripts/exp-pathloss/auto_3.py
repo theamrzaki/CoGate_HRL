@@ -10,14 +10,14 @@ args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 users = 80
 Moving_Workers = [10]
 comm_range_moving = 40
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_PathLoss_MTHG"]
+Solve_Method_List = ["DELAY_PERCEPTION","Delay_Perception_Quality_PathLoss_simple","DELAY_PERCEPTION_QUALITY_PATHLOSS","DELAY_PERCEPTION_QUALITY_PathLoss_MTHG"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[3_4]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5,20]
 batch_size = 1
 inner_size = 30
-experiment_name = "pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-no-constraint-red-1objpathloss"
+experiment_name = "pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-awarness-constraint-red-noconstraints"
 trajectories = "Intersection"
 
 def delete_folder_except_for_random(folder_path):

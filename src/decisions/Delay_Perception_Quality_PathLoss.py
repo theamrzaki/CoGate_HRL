@@ -29,6 +29,14 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     for i in range(users_shape)),
                                     names = 'service_at_one_node')
     
+    for i,u in enumerate(users_out_of_range):
+        for j,w in enumerate(workers):
+                assignmnet_model.add_constraint((sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])*x[i,j]
+                                                + ((1-x[i,j]) *2)
+                                                >= u.rssi_required)
+
+
+
     #--------perception_constraint-----------#
     #for i,u in enumerate(users_out_of_range):
     #    for j,w in enumerate(workers):
@@ -257,7 +265,11 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
                 need_to_optimize = True
                 users_out_of_range.append(u)
 
-            if sim.recieved_rssi[u.id][w.id]/sim.recieved_rssi_number_of_updates[u.id][w.id] <-1:
+            elif sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <-1:
+                need_to_optimize = True
+                users_out_of_range.append(u)
+
+            elif sim.recieved_rssi[u.id][w.id]/sim.recieved_rssi_number_of_updates[u.id][w.id] <-1:
                 need_to_optimize = True
                 users_out_of_range.append(u)
         else:

@@ -52,6 +52,7 @@ class SystemModel(Enum):
     HYBRID_DQN = 3
     NO_OFFLOADING = 4
     AD_HOC = 5
+    DQN = 6
 
 
 class Constraints(Enum):

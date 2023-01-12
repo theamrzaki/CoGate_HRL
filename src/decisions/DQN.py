@@ -8,9 +8,8 @@ from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
 
-from src.decisions import Delay_Perception_heuristic,Delay_Perception_multi_tier_heuristic
-from src.migration import run_migration_if_needed,run_migration_if_needed_no_offloading,log_redundancy_with_perception_intensity,log_redundancy_with_perception_intensity_multi_tier
-from src.sender import users_send_data,users_send_data_no_offloading,workers_send_data,workers_send_data_no_offloading
+from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity
+from src.sender import users_send_data
 
 
 #region state and reward
@@ -29,12 +28,12 @@ def get_state_image(users,workers,sim):
         else:
             dist_worker_associated_to_ego = 0
             next_delay = 0
-            rssi = sim.recieved_rssi[u.id][w.id]     
+            rssi = 0 
         image.append((dist_worker_associated_to_ego,next_delay,rssi))
     image = np.array(image)
     image = normalize(image, axis=0, norm='max')  
     image = torch.Tensor(image)
-    image = torch.reshape(image, (1,1,len(users), 6))
+    image = torch.reshape(image, (1,1,len(users), 3))
     return image
 
 def get_reward(users,workers,sim):
@@ -117,14 +116,15 @@ def select_action(state,sim):
     eps_threshold = sim.EPS_END + (sim.EPS_START - sim.EPS_END) * \
         math.exp(-1. * sim.steps_done / sim.EPS_DECAY)
     sim.steps_done += 1
-    if sample > eps_threshold:
-        with torch.no_grad():
-            # t.max(1) will return largest column value of each row.
-            # second column on max result is index of where max element was
-            # found, so we pick action with the larger expected reward.
-            return sim.policy_net(state).max(1)[1].view(1, 1)
-    else:
-        return torch.tensor([[random.randrange(sim.n_actions)]], device=sim.device, dtype=torch.long)
+    #if sample > eps_threshold:
+    with torch.no_grad():
+        # t.max(1) will return largest column value of each row.
+        # second column on max result is index of where max element was
+        # found, so we pick action with the larger expected reward.
+        return sim.policy_net(state)#.max(1)[1].view(1, 1)
+    #else:
+    #    return torch.tensor([[random.randrange(sim.n_actions)]], device=sim.device, dtype=torch.long)
+
 
 
 
@@ -142,29 +142,29 @@ Transition = namedtuple('Transition',
 class ReplayMemory(object):
 
     def __init__(self, capacity):
-        memory = deque([],maxlen=capacity)
+        self.memory = deque([],maxlen=capacity)
 
     def push(self, *args):
         """Save a transition"""
-        memory.append(Transition(*args))
+        self.memory.append(Transition(*args))
 
     def sample(self, batch_size):
-        return random.sample(memory, batch_size)
+        return random.sample(self.memory, batch_size)
 
     def __len__(self):
-        return len(memory)
+        return len(self.memory)
 
 class DQN_network(nn.Module):
 
     def __init__(self, h, w, outputs):
         super(DQN_network, self).__init__()
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        conv1 = nn.Conv2d(1, 8, kernel_size=1, stride=2)
-        bn1 = nn.BatchNorm2d(8)
-        conv2 = nn.Conv2d(8, 16, kernel_size=1, stride=2)
-        bn2 = nn.BatchNorm2d(16)
-        conv3 = nn.Conv2d(16, 32, kernel_size=1, stride=2)
-        bn3 = nn.BatchNorm2d(32)
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.conv1 = nn.Conv2d(1, 8, kernel_size=1, stride=2)
+        self.bn1 = nn.BatchNorm2d(8)
+        self.conv2 = nn.Conv2d(8, 16, kernel_size=1, stride=2)
+        self.bn2 = nn.BatchNorm2d(16)
+        self.conv3 = nn.Conv2d(16, 32, kernel_size=1, stride=2)
+        self.bn3 = nn.BatchNorm2d(32)
 
         # Number of Linear input connections depends on output of conv2d layers
         # and therefore the input image size, so compute it.
@@ -173,16 +173,16 @@ class DQN_network(nn.Module):
         convw = conv2d_size_out(conv2d_size_out(conv2d_size_out(w)))
         convh = conv2d_size_out(conv2d_size_out(conv2d_size_out(h)))
         linear_input_size = convw * convh * 32
-        head = nn.Linear(linear_input_size, outputs)
+        self.head = nn.ReLU(linear_input_size, outputs)
 
     # Called with either one element to determine next action, or a batch
     # during optimization. Returns tensor([[left0exp,right0exp]...]).
     def forward(self, x):
-        x = x.to(device)
-        x = F.relu(bn1(conv1(x)))
-        x = F.relu(bn2(conv2(x)))
-        x = F.relu(bn3(conv3(x)))
-        return head(x.view(x.size(0), -1))
+        x = x.to(self.device)
+        x = F.relu(self.bn1(self.conv1(x)))
+        x = F.relu(self.bn2(self.conv2(x)))
+        x = F.relu(self.bn3(self.conv3(x)))
+        return self.head(x.view(x.size(0), -1))
 
 
 def save(sim):
