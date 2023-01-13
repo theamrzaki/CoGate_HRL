@@ -11,8 +11,8 @@ def delete_folder_except_for_random(folder_path):
             pass
         #elif cleanupFile.endswith('.png'):
         #    pass
-        #else:
-        os.remove(cleanupFile)
+        else:
+            os.remove(cleanupFile)
 
 
 

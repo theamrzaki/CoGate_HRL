@@ -6,7 +6,7 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = [40,60,80,100,120 ]
+users = [40,60,80,100,120]
 num_moving_workers = 10
 
 moving_workers = []
