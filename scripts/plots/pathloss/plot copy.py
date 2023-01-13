@@ -251,7 +251,7 @@ def get_diff(first_list,second_list):
 
 cpuFreq = "cpu_freq[22,23]"
 for u in tqdm(users):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-no-constraint-red-1objpathloss/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-awarness-constraint-red-noconstraints/"+\
              "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")(40m)/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -424,7 +424,7 @@ one_plus = None
 zero = None
 
 #pathloss-delayonly-pathlosstrigger-20-20-40ar-10w
-plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-no-constraint-red-1objpathloss/out/" +'path-loss-breakdown.png', dpi=800)
+#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-no-constraint-red-1objpathloss/out/" +'path-loss-breakdown.png', dpi=800)
 plt.show()
 
 

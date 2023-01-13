@@ -37,6 +37,8 @@ class logger():
         self.total_avg_path_loss = []
         self.total_avg_packet_success = []
         self.total_avg_packet_dropped = []
+        self.total_avg_perception_success = []
+        self.total_avg_perception_failed = []
         self.counters = []
         self.no_offloading_counter = 0
         self.one_tier_counter = 0
@@ -302,6 +304,7 @@ class logger():
             self._print_out_awareness_level_list()
             self._print_out_path_loss_list()
             self._print_out_packet_success_dropped()
+            self._print_out_perception_success_dropped()
             self._print_results()
         elif self.sim.System_Model== SystemModel.NO_OFFLOADING or self.sim.System_Model== SystemModel.AD_HOC:
             self._print_out_unique_cars_sensed_by_ego_list()
@@ -600,6 +603,21 @@ class logger():
             fd.write("\n")
 
 
+    def _print_out_perception_success_dropped(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            fd.write("----------------------------------\n")
+            fd.write("---------perception_success_dropped---------"+ "\n")
+            fd.write("----------------------------------\n")
+            for u in self.sim.users:
+                avg_perception_success = u.get_perception_success_percentage()
+                fd.write("user:" + str(u.id) + " avg_perception_success:" + str(avg_perception_success)+ "\n")
+                self.total_avg_perception_success.append(avg_perception_success)
+                self.total_avg_perception_failed.append(1-avg_perception_success)
+            fd.write("\n")
+            fd.write("total total_avg_packet_success:"+str(sorters.get_avg(self.total_avg_packet_success)) + "\n")
+            fd.write("total total_avg_packet_dropped:"+str(sorters.get_avg(self.total_avg_packet_dropped)) + "\n")
+            fd.write("\n")
+
     def _print_results(self):
         path = self.sim.sim_folder_results+'/'+'results.csv'
 
@@ -620,6 +638,7 @@ class logger():
                  +" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
                  " ,path_loss"+
                  " ,packets_successful_%"+" ,packets_dropped_%"+
+                 " ,percpetion_successful_%"+" ,percpetion_failed_%"+
                  " ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
@@ -648,6 +667,9 @@ class logger():
 
                         str(sorters.get_avg(self.total_avg_packet_success)) +","+
                         str(sorters.get_avg(self.total_avg_packet_dropped)) +","+
+
+                        str(sorters.get_avg(self.total_avg_perception_success)) +","+
+                        str(sorters.get_avg(self.total_avg_perception_failed)) +","+
 
                         str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
                         str(sorters.get_avg(self.total_avg_delays))  +","+  
@@ -681,6 +703,7 @@ class logger():
                  +" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
                  " ,path_loss"+
                  " ,packets_successful_%"+" ,packets_dropped_%"+
+                 " ,percpetion_successful_%"+" ,percpetion_failed_%"+
                  " ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
@@ -709,7 +732,8 @@ class logger():
                         str(sorters.get_avg(self.total_avg_packet_success)) +","+
                         str(sorters.get_avg(self.total_avg_packet_dropped)) +","+
 
-                        
+                        str(sorters.get_avg(self.total_avg_perception_success)) +","+
+                        str(sorters.get_avg(self.total_avg_perception_failed)) +","+
                         
                         ","+  
                         ","+ 

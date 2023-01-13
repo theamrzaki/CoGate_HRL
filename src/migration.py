@@ -160,6 +160,11 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                     sim.recieved_rssi[u.id][w.id] += sorters.range_converter_rssi( 20-path_loss.get_path_loss(u,w,users,workers) )
                     sim.recieved_rssi_number_of_updates[u.id][w.id] += 1
                     
+                if sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <u.rssi_required:
+                    u.add_perception_failed()
+                else:
+                    u.add_perception_succed()
+
                 u.add_new_sensed_cars(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])
             else:
                 helper_vehicles = [u]

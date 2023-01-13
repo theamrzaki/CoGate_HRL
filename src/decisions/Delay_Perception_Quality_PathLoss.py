@@ -32,8 +32,8 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     for i,u in enumerate(users_out_of_range):
         for j,w in enumerate(workers):
                 assignmnet_model.add_constraint((sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])*x[i,j]
-                                                + ((1-x[i,j]) *2*u.rssi_required)
-                                                >= u.rssi_required)
+                                                + ((1-x[i,j]) *2*u.rssi_required)#saved
+                                                >= x[i,j] * u.rssi_required)
 
 
 

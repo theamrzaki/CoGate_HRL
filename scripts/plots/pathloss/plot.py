@@ -158,6 +158,7 @@ percentiles_50_awareness_level_list_quality_1_2_m20 = []
 percentiles_75_awareness_level_list_quality_1_2_m20 = []
 percentiles_95_awareness_level_list_quality_1_2_m20 = []
 packets_successful_list_2_3 = []
+perception_successful_list_2_3 = []
 rssi_list_2_3 = []
 
 migs_coop_list_delay_only = []
@@ -184,6 +185,7 @@ percentiles_50_awareness_level_list_delay_only = []
 percentiles_75_awareness_level_list_delay_only = []
 percentiles_95_awareness_level_list_delay_only = []
 packets_successful_list_delay_only = []
+perception_successful_list_delay_only = []
 rssi_list_delay_only = []
 
 migs_coop_list_quality_2_3_m20 = []
@@ -210,6 +212,7 @@ percentiles_50_awareness_level_list_quality_2_3_m20 = []
 percentiles_75_awareness_level_list_quality_2_3_m20 = []
 percentiles_95_awareness_level_list_quality_2_3_m20 = []
 packets_successful_list_quality_2_3_m20 = []
+perception_successful_list_quality_2_3_m20 = []
 rssi_list_quality_2_3_m20 = []
 
 migs_coop_list_pathloss = []
@@ -234,6 +237,7 @@ percentiles_50_awareness_level_list_pathloss = []
 percentiles_75_awareness_level_list_pathloss = []
 percentiles_95_awareness_level_list_pathloss = []
 packets_successful_list_pathloss = []
+perception_successful_list_pathloss = []
 rssi_list_pathloss = []
 
 migs_coop_list_pathloss_simple = []
@@ -258,6 +262,7 @@ percentiles_50_awareness_level_list_pathloss_simple = []
 percentiles_75_awareness_level_list_pathloss_simple = []
 percentiles_95_awareness_level_list_pathloss_simple = []
 packets_successful_list_pathloss_simple = []
+perception_successful_list_pathloss_simple = []
 rssi_list_pathloss_simple = []
 
 migs_coop_list_pathloss_MTHG = []
@@ -282,6 +287,7 @@ percentiles_50_awareness_level_list_pathloss_MTHG = []
 percentiles_75_awareness_level_list_pathloss_MTHG = []
 percentiles_95_awareness_level_list_pathloss_MTHG = []
 packets_successful_list_pathloss_MTHG = []
+perception_successful_list_pathloss_MTHG = []
 rssi_list_pathloss_MTHG = []
 
 adjacent_workers_list = []
@@ -397,6 +403,7 @@ for u in tqdm(users):
     percentiles_75_awareness_level_list_2_3.append(confidence_level(pd.to_numeric(df_coop_2_3["75"])).mean())
     percentiles_95_awareness_level_list_2_3.append(confidence_level(pd.to_numeric(df_coop_2_3["95"])).mean())
     packets_successful_list_2_3.append(confidence_level(df_coop_2_3["packets_successful_% "]).mean())
+    perception_successful_list_2_3.append(confidence_level(df_coop_2_3["percpetion_successful_% "]).mean())
     rssi_list_2_3.append(confidence_level(df_coop_2_3["path_loss "]).mean())
     df_coop_2_3 = None #just to be sure that it is not used in the next sections
     """
@@ -435,6 +442,7 @@ for u in tqdm(users):
     no_offloading_new_to_ego_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["goog-offloading "]).mean())
     packets_successful_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["packets_successful_% "]).mean())
+    perception_successful_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["percpetion_successful_% "]).mean())
     rssi_list_pathloss_simple.append(confidence_level(df_coop_pathloss_simple["path_loss "]).mean())
     df_coop_pathloss_simple = None #just to be sure that it is not used in the next sections
 
@@ -456,6 +464,7 @@ for u in tqdm(users):
     percentiles_75_awareness_level_list_pathloss.append(confidence_level(pd.to_numeric(df_coop_pathloss["75"])).mean())
     percentiles_95_awareness_level_list_pathloss.append(confidence_level(pd.to_numeric(df_coop_pathloss["95"])).mean())
     packets_successful_list_pathloss.append(confidence_level(df_coop_pathloss["packets_successful_% "]).mean())
+    perception_successful_list_pathloss.append(confidence_level(df_coop_pathloss["percpetion_successful_% "]).mean())
     rssi_list_pathloss.append(confidence_level(df_coop_pathloss["path_loss "]).mean())
     df_coop_pathloss = None #just to be sure that it is not used in the next sections
 
@@ -477,6 +486,7 @@ for u in tqdm(users):
     #percentiles_75_awareness_level_list_pathloss_MTHG.append(confidence_level(pd.to_numeric(df_coop_pathloss_MTHG["75"])).mean())
     #percentiles_95_awareness_level_list_pathloss_MTHG.append(confidence_level(pd.to_numeric(df_coop_pathloss_MTHG["95"])).mean())
     packets_successful_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["packets_successful_% "]).mean())
+    perception_successful_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["percpetion_successful_% "]).mean())
     rssi_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["path_loss "]).mean())
     df_coop_pathloss_MTHG = None #just to be sure that it is not used in the next sections
 
@@ -624,6 +634,27 @@ ax[0,0].legend(loc="center right", prop={'size': 10})
 #plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-no-constraint-red-1objpathloss/out/" + 'Packets Successful.pdf')
 plt.show()
 
+
+
+fig,ax = plt.subplots(1,1,squeeze=False)
+#---------Avg Delay---------------
+#ax[0,0].set_title('')
+ax[0,0].set_ylabel('Perception Success Ratio (%)', fontdict=font)
+ax[0,0].set_xlabel('No. of Users', fontdict=font)
+ax[0,0].set_xticks(users)
+#--delay-only---#
+#--delay-perception---#
+ax[0,0].plot(users,[p*100 for p in perception_successful_list_2_3],marker='o',color="tab:blue",label="CPTO")
+#--delay-perception-quality---#
+#ax[0,0].plot(users,packets_successful_list_delay_only,marker='o',color="tab:green",label="SO-CPTO")
+ax[0,0].plot(users,[p*100 for p in perception_successful_list_pathloss_simple],marker='o',color="tab:red",label="PLTO-simple")
+ax[0,0].plot(users,[p*100 for p in perception_successful_list_pathloss],marker='o',color="tab:orange",label="PLTO")
+ax[0,0].plot(users,[p*100 for p in perception_successful_list_pathloss_MTHG],marker='o',color="tab:green",label="PLTO-H")
+ax[0,0].grid(True)
+ax[0,0].legend(loc="center right", prop={'size': 10})
+#pathloss-delayonly-pathlosstrigger-20-20-30ar-10w
+#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-no-constraint-red-1objpathloss/out/" + 'Packets Successful.pdf')
+plt.show()
 
 
 #------percentages---------#

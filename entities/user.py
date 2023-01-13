@@ -54,6 +54,10 @@ class user(vehicle):
 
         self.packet_succeed = 0
         self.packet_dropped = 0
+
+        self.perception_succeed = 0
+        self.perception_failed = 0
+
         self.masked_perception_matrix  = np.zeros([20,20])
 
     def set_service(self,service:service):
@@ -216,6 +220,19 @@ class user(vehicle):
             return 0
     #endregion
 
+    #region perception_succed/failed
+    def add_perception_succed(self):
+        self.perception_succeed += 1
+
+    def add_perception_failed(self):
+        self.perception_failed += 1
+
+    def get_perception_success_percentage(self):
+        try:
+            return (self.perception_succeed / (self.perception_succeed+self.perception_failed))
+        except:
+            return 0
+    #endregion
 
     #region largest_dist
     def add_largest_detected_dist(self,largest_dist):
