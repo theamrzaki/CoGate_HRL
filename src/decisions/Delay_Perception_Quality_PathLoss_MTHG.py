@@ -46,7 +46,7 @@ def _convert_delays_to_str(users_out_of_range:list[user],workers:list[worker],to
         line_delays = ""
         for i,u in enumerate(users_out_of_range):
             value = 0
-            if(delays.dist_between_2_devices(u,w) <= sim.comm_range_moving) :#and round(total_delay[i,j],2)!=0:
+            if(delays.dist_between_2_devices(u,w) <= sim.comm_range_moving) and sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] >= u.rssi_required:#and round(total_delay[i,j],2)!=0:
                 value = (int) (total_delay[i][j]*-1)
             else:
                 value = 10
@@ -192,7 +192,7 @@ def _diff_delay(users:list[user],workers:list[worker]):
             next_delay = prop_delay + trans_delay+ cpu_delay
             
             #--------total delay---------------#
-            total_delay[i][j] = (current_delay - next_delay)*0.05
+            total_delay[i][j] = (current_delay - next_delay)*0.02
     
     return np.array(total_delay)
 
@@ -213,7 +213,11 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
                 need_to_optimize = True
                 users_out_of_range.append(u)
 
-            if sim.recieved_rssi[u.id][w.id]/sim.recieved_rssi_number_of_updates[u.id][w.id] <-1:
+            elif sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <u.rssi_required:
+                need_to_optimize = True
+                users_out_of_range.append(u)
+                
+            elif sim.recieved_rssi[u.id][w.id]/sim.recieved_rssi_number_of_updates[u.id][w.id] <-1:
                 need_to_optimize = True
                 users_out_of_range.append(u)
         else:

@@ -139,6 +139,8 @@ def range_converter(Value, OldMax=60, OldMin=0, NewMax=10, NewMin = -2):
     NewValue = 1
   return NewValue
 
+#print(range_converter(10))#--> 1 (cold start) in controller.py & migration.py 
+#print(range_converter(7.5))#--> -1constraint 
 
 def range_converter_rssi(Value, OldMax=-40, OldMin=-100, NewMax=10, NewMin = -5):
   OldRange = (OldMax - OldMin)  

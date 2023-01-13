@@ -32,7 +32,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     for i,u in enumerate(users_out_of_range):
         for j,w in enumerate(workers):
                 assignmnet_model.add_constraint((sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])*x[i,j]
-                                                + ((1-x[i,j]) *2)
+                                                + ((1-x[i,j]) *2*u.rssi_required)
                                                 >= u.rssi_required)
 
 
@@ -265,7 +265,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
                 need_to_optimize = True
                 users_out_of_range.append(u)
 
-            elif sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <-1:
+            elif sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <u.rssi_required:
                 need_to_optimize = True
                 users_out_of_range.append(u)
 

@@ -92,7 +92,7 @@ class simulation:
         return
 
     def init_association_quality(self):
-        self.association_quality = np.full(shape=(len(self.users),len(self.workers)),fill_value=1)
+        self.association_quality = np.full(shape=(len(self.users),len(self.workers)),fill_value=10)#--> 1 score
         self.association_quality_number_of_updates = np.full(shape=(len(self.users),len(self.workers)),fill_value=1)
         return
 
@@ -158,7 +158,7 @@ class simulation:
         workers = []
 
         #perception_limit = [int(num_users/30),int(num_users/31)]
-        rssi_limit = [-0.5]
+        rssi_limit = [7.5]#--> -0.5 score
         u_id = 0
         w_id = 0
         while True:

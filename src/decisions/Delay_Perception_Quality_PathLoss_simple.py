@@ -257,7 +257,11 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
                 need_to_optimize = True
                 users_out_of_range.append(u)
 
-            if sim.recieved_rssi[u.id][w.id]/sim.recieved_rssi_number_of_updates[u.id][w.id] <-1:
+            elif sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <u.rssi_required:
+                need_to_optimize = True
+                users_out_of_range.append(u)
+                
+            elif sim.recieved_rssi[u.id][w.id]/sim.recieved_rssi_number_of_updates[u.id][w.id] <-1:
                 need_to_optimize = True
                 users_out_of_range.append(u)
         else:

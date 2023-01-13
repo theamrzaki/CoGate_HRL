@@ -6,7 +6,7 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = [40,60,80,100,120]
+users = [40,60,80,100,120 ]
 num_moving_workers = 10
 
 moving_workers = []
@@ -471,11 +471,11 @@ for u in tqdm(users):
     bad_offloading_new_to_ego_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["bad-offloading "]).mean())
     no_offloading_new_to_ego_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["goog-offloading "]).mean())
-    df_coop_pathloss_MTHG[['25','50','75','95']] = df_coop_pathloss_MTHG["percentiles_awareness_level "].str.split('/',expand=True)
-    percentiles_25_awareness_level_list_pathloss_MTHG.append(confidence_level(pd.to_numeric(df_coop_pathloss_MTHG["25"])).mean())
-    percentiles_50_awareness_level_list_pathloss_MTHG.append(confidence_level(pd.to_numeric(df_coop_pathloss_MTHG["50"])).mean())
-    percentiles_75_awareness_level_list_pathloss_MTHG.append(confidence_level(pd.to_numeric(df_coop_pathloss_MTHG["75"])).mean())
-    percentiles_95_awareness_level_list_pathloss_MTHG.append(confidence_level(pd.to_numeric(df_coop_pathloss_MTHG["95"])).mean())
+    #df_coop_pathloss_MTHG[['25','50','75','95']] = df_coop_pathloss_MTHG["percentiles_awareness_level "].str.split('/',expand=True)
+    #percentiles_25_awareness_level_list_pathloss_MTHG.append(confidence_level(pd.to_numeric(df_coop_pathloss_MTHG["25"])).mean())
+    #percentiles_50_awareness_level_list_pathloss_MTHG.append(confidence_level(pd.to_numeric(df_coop_pathloss_MTHG["50"])).mean())
+    #percentiles_75_awareness_level_list_pathloss_MTHG.append(confidence_level(pd.to_numeric(df_coop_pathloss_MTHG["75"])).mean())
+    #percentiles_95_awareness_level_list_pathloss_MTHG.append(confidence_level(pd.to_numeric(df_coop_pathloss_MTHG["95"])).mean())
     packets_successful_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["packets_successful_% "]).mean())
     rssi_list_pathloss_MTHG.append(confidence_level(df_coop_pathloss_MTHG["path_loss "]).mean())
     df_coop_pathloss_MTHG = None #just to be sure that it is not used in the next sections
