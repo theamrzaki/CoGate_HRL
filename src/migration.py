@@ -145,7 +145,7 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 if w.new_sensed_cars == 0:
                     new_sensed_cars = 1
                 
-                if sim.association_quality[u.id][w.id] == 30:
+                if sim.association_quality[u.id][w.id] == 40:
                     sim.association_quality[u.id][w.id] =  non_zero_percentage_all
                     sim.association_quality_number_of_updates[u.id][w.id] = 1
                 else:
