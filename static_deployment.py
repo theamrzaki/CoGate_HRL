@@ -20,7 +20,7 @@ batch = "[A_00]"
 experiment_name = "test"
 
 Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PATHLOSS
-System_Model = SystemModel.ONE_LEVEL_OFFLOADING
+System_Model = SystemModel.DQN
 DQN_Train = False
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 

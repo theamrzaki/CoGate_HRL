@@ -1,3 +1,4 @@
+"""
 import os
 import numpy as np
 from sklearn.preprocessing import normalize
@@ -23,7 +24,7 @@ def get_state_image(users,workers,sim):
             prop_delay = delays.propagation_delay(dist_worker_associated_to_ego)
             trans_delay = delays.transmission_delay(u,w)
             cpu_delay = delays.computation_delay(u,w)
-            next_delay = prop_delay + trans_delay+ cpu_delay
+            next_delay = (prop_delay + trans_delay+ cpu_delay)*0.02
             rssi = sim.recieved_rssi[u.id][w.id]
         else:
             dist_worker_associated_to_ego = 0
@@ -36,6 +37,32 @@ def get_state_image(users,workers,sim):
     image = torch.reshape(image, (1,1,len(users), 3))
     return image
 
+def _diff_delay(users:list[user],workers:list[worker]):
+    total_delay = [ [0.0]*len(workers) for i in users]
+
+    for i,u in enumerate(users):
+        #------------current step------------------#
+        current_worker = workers[u.worker_associated]
+        dist = delays.dist_between_2_devices(u,current_worker)
+        prop_delay = delays.propagation_delay(dist)
+        trans_delay = delays.transmission_delay(u,current_worker)
+        cpu_delay = delays.computation_delay(u,current_worker)
+        current_delay = prop_delay + trans_delay+ cpu_delay
+
+        for j,w in enumerate(workers):
+            next_delay = 0
+            
+            #------------next step-------------#
+            dist = delays.dist_between_2_devices(u,w)
+            prop_delay = delays.propagation_delay(dist)
+            trans_delay = delays.transmission_delay(u,w)
+            cpu_delay = delays.computation_delay(u,w)
+            next_delay = prop_delay + trans_delay+ cpu_delay
+            
+            #--------total delay---------------#
+            total_delay[i][j] = (current_delay - next_delay)*0.02
+    
+    return np.array(total_delay)
 def get_reward(users,workers,sim):
     delay_list = []
     for u in users:
@@ -127,122 +154,148 @@ def select_action(state,sim):
 
 
 
+import tensorflow.compat.v1 as tf
+tf.disable_v2_behavior()
+import numpy as np
+import time
 
-import torch
-import torch.nn as nn
-import torch.optim as optim
-import torch.nn.functional as F
-import torchvision.transforms as T
-from collections import namedtuple, deque
-import random
+#####################  hyper parameters  ####################
+LR_A = 0.0001    # learning rate for actor
+LR_C = 0.0002    # learning rate for critic
+GAMMA = 0.9     # reward discount
+TAU = 0.01      # soft replacement
+BATCH_SIZE = 32
+OUTPUT_GRAPH = False
 
-Transition = namedtuple('Transition',
-                        ('state', 'action', 'next_state', 'reward'))
+###############################  DDPG  ####################################
 
-class ReplayMemory(object):
+class DDPG(object):
+    def __init__(self, s_dim, r_dim, b_dim, o_dim, r_bound, b_bound):
+        self.memory_capacity = 10000
+        # dimension
+        self.s_dim = s_dim
+        self.a_dim = o_dim#r_dim + b_dim + o_dim
+        self.r_dim = r_dim
+        self.b_dim = b_dim
+        self.o_dim = o_dim
+        # self.a_bound
+        self.r_bound = r_bound
+        self.b_bound = b_bound
+        # S, S_, R
+        self.S = tf.placeholder(tf.float32, [None, s_dim], 's')
+        self.S_ = tf.placeholder(tf.float32, [None, s_dim], 's_')
+        self.R = tf.placeholder(tf.float32, [None, 1], 'r')
+        # memory
+        self.memory = np.zeros((self.memory_capacity, s_dim * 2 + self.a_dim + 1), dtype=np.float32)  # s_dim + a_dim + r + s_dim
+        self.pointer = 0
+        # session
+        self.sess = tf.Session()
 
-    def __init__(self, capacity):
-        self.memory = deque([],maxlen=capacity)
+        # define the input and output
+        self.a = self._build_a(self.S,)
+        q = self._build_c(self.S, self.a, )
 
-    def push(self, *args):
-        """Save a transition"""
-        self.memory.append(Transition(*args))
+        # replaced target parameters with the trainning  parameters for every step
+        a_params = tf.get_collection(tf.GraphKeys.TRAINABLE_VARIABLES, scope='Actor')
+        c_params = tf.get_collection(tf.GraphKeys.TRAINABLE_VARIABLES, scope='Critic')
+        ema = tf.train.ExponentialMovingAverage(decay=1 - TAU)          # soft replacement
+        def ema_getter(getter, name, *args, **kwargs):
+            return ema.average(getter(name, *args, **kwargs))
+        # update the weight for every step
+        target_update = [ema.apply(a_params), ema.apply(c_params)]      # soft update operation
+        a_ = self._build_a(self.S_, reuse=True, custom_getter=ema_getter)   # replaced target parameters
+        q_ = self._build_c(self.S_, a_, reuse=True, custom_getter=ema_getter)
 
-    def sample(self, batch_size):
-        return random.sample(self.memory, batch_size)
+        # Actor learn()
+        a_loss = - tf.reduce_mean(q)  # maximize the q
+        self.atrain = tf.train.AdamOptimizer(LR_A).minimize(a_loss, var_list=a_params)
 
-    def __len__(self):
-        return len(self.memory)
+        # Critic learn()
+        with tf.control_dependencies(target_update):    # soft replacement happened at here
+            q_target = self.R + GAMMA * q_
+            td_error = tf.losses.mean_squared_error(labels=q_target, predictions=q)
+            self.ctrain = tf.train.AdamOptimizer(LR_C).minimize(td_error, var_list=c_params)
 
-class DQN_network(nn.Module):
+        self.sess.run(tf.global_variables_initializer())
 
-    def __init__(self, h, w, outputs):
-        super(DQN_network, self).__init__()
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        self.conv1 = nn.Conv2d(1, 8, kernel_size=1, stride=2)
-        self.bn1 = nn.BatchNorm2d(8)
-        self.conv2 = nn.Conv2d(8, 16, kernel_size=1, stride=2)
-        self.bn2 = nn.BatchNorm2d(16)
-        self.conv3 = nn.Conv2d(16, 32, kernel_size=1, stride=2)
-        self.bn3 = nn.BatchNorm2d(32)
+        if OUTPUT_GRAPH:
+            tf.summary.FileWriter("logs/", self.sess.graph)
 
-        # Number of Linear input connections depends on output of conv2d layers
-        # and therefore the input image size, so compute it.
-        def conv2d_size_out(size, kernel_size = 1, stride = 2):
-            return (size - (kernel_size - 1) - 1) // stride  + 1
-        convw = conv2d_size_out(conv2d_size_out(conv2d_size_out(w)))
-        convh = conv2d_size_out(conv2d_size_out(conv2d_size_out(h)))
-        linear_input_size = convw * convh * 32
-        self.head = nn.ReLU(linear_input_size, outputs)
+    def choose_action(self, s):
+        return self.sess.run(self.a, {self.S: s[np.newaxis, :]})[0]
 
-    # Called with either one element to determine next action, or a batch
-    # during optimization. Returns tensor([[left0exp,right0exp]...]).
-    def forward(self, x):
-        x = x.to(self.device)
-        x = F.relu(self.bn1(self.conv1(x)))
-        x = F.relu(self.bn2(self.conv2(x)))
-        x = F.relu(self.bn3(self.conv3(x)))
-        return self.head(x.view(x.size(0), -1))
+    def learn(self):
+        indices = np.random.choice(self.memory_capacity, size=BATCH_SIZE)
+        bt = self.memory[indices, :]
+        bs = bt[:, :self.s_dim]
+        ba = bt[:, self.s_dim: self.s_dim + self.a_dim]
+        br = bt[:, -self.s_dim - 1: -self.s_dim]
+        bs_ = bt[:, -self.s_dim:]
 
+        self.sess.run(self.atrain, {self.S: bs})
+        self.sess.run(self.ctrain, {self.S: bs, self.a: ba, self.R: br, self.S_: bs_})
 
-def save(sim):
-    save_path = (
-        sim.sim_folder_results+'/' + f"DQN.chkpt"
-    )
-    torch.save(
-        dict(model=sim.target_net),
-        save_path,
-    )
-    print(f"DQN saved to {save_path}")
+    def store_transition(self, s, a, r, s_):
+        transition = np.hstack((s, a, [r], s_))
+        index = self.pointer % self.memory_capacity  # replace the old memory with new memory
+        self.memory[index, :] = transition
+        self.pointer += 1
 
-def load(sim):
-    return torch.load(sim.sim_folder_results+'/' f"DQN.chkpt")
+    def _build_a(self, s, reuse=None, custom_getter=None):
+        trainable = True if reuse is None else False
+        with tf.variable_scope('Actor', reuse=reuse, custom_getter=custom_getter):
+            n_l = 50
+            net = tf.layers.dense(s, n_l, activation=tf.nn.relu, name='l1', trainable=trainable)
+            ## resource ( 0 - r_bound)
+            #layer_r0 = tf.layers.dense(net, n_l, activation=tf.nn.relu, name='r_0', trainable=trainable)
+            #layer_r1 = tf.layers.dense(layer_r0, n_l, activation=tf.nn.relu, name='r_1', trainable=trainable)
+            #layer_r2 = tf.layers.dense(layer_r1, n_l, activation=tf.nn.relu, name='r_2', trainable=trainable)
+            #layer_r3 = tf.layers.dense(layer_r2, n_l, activation=tf.nn.relu, name='r_3', trainable=trainable)
+            #layer_r4 = tf.layers.dense(layer_r3, self.r_dim, activation=tf.nn.relu, name='r_4', trainable=trainable)
 
-def load_exists(sim):
-    return os.path.isfile(sim.sim_folder_results+'/' f"DQN.chkpt")
+            ## bandwidth ( 0 - b_bound)
+            #layer_b0 = tf.layers.dense(net, n_l, activation=tf.nn.relu, name='b_0', trainable=trainable)
+            #layer_b1 = tf.layers.dense(layer_b0, n_l, activation=tf.nn.relu, name='b_1', trainable=trainable)
+            #layer_b2 = tf.layers.dense(layer_b1, n_l, activation=tf.nn.relu, name='b_2', trainable=trainable)
+            #layer_b3 = tf.layers.dense(layer_b2, n_l, activation=tf.nn.relu, name='b_3', trainable=trainable)
+            #layer_b4 = tf.layers.dense(layer_b3, self.b_dim, activation=tf.nn.relu, name='b_4', trainable=trainable)
 
-def optimize_model(sim):
-    if len(sim.memory) < sim.BATCH_SIZE:
-        return
-    transitions = sim.memory.sample(sim.BATCH_SIZE)
-    # Transpose the batch (see https://stackoverflow.com/a/19343/3343043 for
-    # detailed explanation). This converts batch-array of Transitions
-    # to Transition of batch-arrays.
-    batch = Transition(*zip(*transitions))
+            # offloading (probability: 0 - 1)
+            # layer
+            layer = [["layer"+str(user_id)+str(layer) for layer in range(4)] for user_id in range(self.r_dim)]
+            # name
+            name = [["layer"+str(user_id) + str(layer) for layer in range(4)] for user_id in range(self.r_dim)]
+            # user
+            user = ["user"+str(user_id) for user_id in range(self.r_dim)]
+            # softmax
+            softmax = ["softmax"+str(user_id) for user_id in range(self.r_dim)]
+            for user_id in range(self.r_dim):
+                layer[user_id][0] = tf.layers.dense(net, n_l, activation=tf.nn.relu, name=name[user_id][0], trainable=trainable)
+                layer[user_id][1] = tf.layers.dense(layer[user_id][0], n_l, activation=tf.nn.relu, name=name[user_id][1], trainable=trainable)
+                layer[user_id][2] = tf.layers.dense(layer[user_id][1], n_l, activation=tf.nn.relu, name=name[user_id][2], trainable=trainable)
+                layer[user_id][3] = tf.layers.dense(layer[user_id][2], (self.o_dim/self.r_dim), activation=tf.nn.relu, name=name[user_id][3], trainable=trainable)
+                user[user_id] = tf.nn.softmax(layer[user_id][3], name=softmax[user_id])
 
-    # Compute a mask of non-final states and concatenate the batch elements
-    # (a final state would've been the one after which simulation ended)
-    non_final_mask = torch.tensor(tuple(map(lambda s: s is not None,
-                                          batch.next_state)), device=sim.device, dtype=torch.bool)
-    non_final_next_states = torch.cat([s for s in batch.next_state
-                                                if s is not None])
-    state_batch  = torch.cat(batch.state)
-    action_batch = torch.cat(batch.action)
-    reward_batch = torch.cat(batch.reward)
+            # concate
+            #a = tf.concat([layer_r4, layer_b4], 1)
+            for user_id in range(self.r_dim):
+                if user_id == 0:
+                    a = user[user_id]
+                else:
+                    a = tf.concat([a, user[user_id]], 1)
+            return a
 
-    # Compute Q(s_t, a) - the model computes Q(s_t), then we select the
-    # columns of actions taken. These are the actions which would've been taken
-    # for each batch state according to policy_net
-    state_action_values = sim.policy_net(state_batch).gather(1, action_batch)
-
-    # Compute V(s_{t+1}) for all next states.
-    # Expected values of actions for non_final_next_states are computed based
-    # on the "older" target_net; selecting their best reward with max(1)[0].
-    # This is merged based on the mask, such that we'll have either the expected
-    # state value or 0 in case the state was final.
-    next_state_values = torch.zeros(sim.BATCH_SIZE, device=sim.device)
-    next_state_values[non_final_mask] = sim.target_net(non_final_next_states).max(1)[0].detach()
-    # Compute the expected Q values
-    expected_state_action_values = (next_state_values * sim.GAMMA) + reward_batch
-
-    # Compute Huber loss
-    criterion = nn.SmoothL1Loss()
-    loss = criterion(state_action_values, expected_state_action_values.unsqueeze(1))
-
-    # Optimize the model
-    sim.optimizer.zero_grad()
-    loss.backward()
-    for param in sim.policy_net.parameters():
-        param.grad.data.clamp_(-1, 1)
-    sim.optimizer.step()
-#endregion
+    def _build_c(self, s, a, reuse=None, custom_getter=None):
+        trainable = True if reuse is None else False
+        # Q value (0 - inf)
+        with tf.variable_scope('Critic', reuse=reuse, custom_getter=custom_getter):
+            n_l = 50
+            w1_s = tf.get_variable('w1_s', [self.s_dim, n_l], trainable=trainable)
+            w1_a = tf.get_variable('w1_a', [self.a_dim, n_l], trainable=trainable)
+            b1 = tf.get_variable('b1', [1, n_l], trainable=trainable)
+            net_1 = tf.nn.relu(tf.matmul(s, w1_s) + tf.matmul(a, w1_a) + b1)
+            net_2 = tf.layers.dense(net_1, n_l, activation=tf.nn.relu, trainable=trainable)
+            net_3 = tf.layers.dense(net_2, n_l, activation=tf.nn.relu, trainable=trainable)
+            net_4 = tf.layers.dense(net_3, n_l, activation=tf.nn.relu, trainable=trainable)
+            return tf.layers.dense(net_4, 1, activation=tf.nn.relu, trainable=trainable)  # Q(s,a)
+"""

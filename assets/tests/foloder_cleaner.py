@@ -7,12 +7,12 @@ def delete_folder_except_for_random(folder_path):
     folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+exp+"/"+ folder_path + "/*"
     cleanupFiles = glob.glob(folder_path)
     for cleanupFile in cleanupFiles:
-        if cleanupFile.endswith('_Random_integers_1_10.txt'):
-            pass
+        #if cleanupFile.endswith('_Random_integers_1_10.txt'):
+        #    pass
         #elif cleanupFile.endswith('.png'):
         #    pass
-        else:
-            os.remove(cleanupFile)
+        #else:
+        os.remove(cleanupFile)
 
 
 

@@ -152,3 +152,4 @@ def range_converter_rssi(Value, OldMax=-40, OldMin=-100, NewMax=10, NewMin = -5)
 
 #print(range_converter_rssi(-100)) #for 120 --> -5
 #print(range_converter_rssi(-40)) #for 60 --> 10
+#print(range_converter_rssi(-84)) 
