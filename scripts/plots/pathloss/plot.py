@@ -665,22 +665,27 @@ print("awarness CPTO , R-CPTO-MTHG: " + str(get_diff(avg_acc_by_ego_list_pathlos
 #delay
 print("delay CPTO , R-CPTO: " + str(get_diff(delays_coop_list_2_3,delays_coop_list_pathloss)))
 print("delay CPTO , R-CPTO-MTHG: " + str(get_diff(delays_coop_list_pathloss,delays_coop_list_pathloss_MTHG)))
-
+print()
 
 #PI
+print("PI CPTO , R-CPTO-MTHG: " + str(get_diff(cooperation_coop_list_2_3,cooperation_coop_list_pathloss_MTHG)))
 print("PI CPTO , R-CPTO: " + str(get_diff(cooperation_coop_list_2_3,cooperation_coop_list_pathloss)))
-print("PI CPTO , R-CPTO-MTHG: " + str(get_diff(cooperation_coop_list_pathloss,cooperation_coop_list_pathloss_MTHG)))
+print("PI R-CPTO , R-CPTO-MTHG: " + str(get_diff(cooperation_coop_list_pathloss,cooperation_coop_list_pathloss_MTHG)))
+print()
 
 #RSSI
+print("RSSI CPTO , R-CPTO-MTHG: " + str(get_diff(rssi_list_2_3,rssi_list_pathloss_MTHG)))
 print("RSSI CPTO , R-CPTO: " + str(get_diff(rssi_list_2_3,rssi_list_pathloss)))
-print("RSSI CPTO , R-CPTO-MTHG: " + str(get_diff(rssi_list_pathloss,rssi_list_pathloss_MTHG)))
-
+print("RSSI R-CPTO , R-CPTO-MTHG: " + str(get_diff(rssi_list_pathloss,rssi_list_pathloss_MTHG)))
+print()
 
 #packet success ratio
+print("packet success ratio CPTO , R-CPTO-MTHG: " + str(get_diff([p*100 for p in packets_successful_list_2_3],[p*100 for p in packets_successful_list_pathloss_MTHG])))
 print("packet success ratio CPTO , R-CPTO: " + str(get_diff([p*100 for p in packets_successful_list_2_3],[p*100 for p in packets_successful_list_pathloss])))
-print("packet success ratio CPTO , R-CPTO-MTHG: " + str(get_diff([p*100 for p in packets_successful_list_pathloss],[p*100 for p in packets_successful_list_pathloss_MTHG])))
-
+print("packet success ratio R-CPTO , R-CPTO-MTHG: " + str(get_diff([p*100 for p in packets_successful_list_pathloss],[p*100 for p in packets_successful_list_pathloss_MTHG])))
+print()
 
 #Satisfaction Ratio
+print("Satisfaction Ratio CPTO , R-CPTO-MTHG: " + str(get_diff([p*100 for p in perception_successful_list_2_3],[p*100 for p in perception_successful_list_pathloss_MTHG])))
 print("Satisfaction Ratio CPTO , R-CPTO: " + str(get_diff([p*100 for p in perception_successful_list_2_3],[p*100 for p in perception_successful_list_pathloss])))
-print("Satisfaction Ratio CPTO , R-CPTO-MTHG: " + str(get_diff([p*100 for p in perception_successful_list_pathloss],[p*100 for p in perception_successful_list_pathloss_MTHG])))
+print("Satisfaction Ratio R-CPTO , R-CPTO-MTHG: " + str(get_diff([p*100 for p in perception_successful_list_pathloss],[p*100 for p in perception_successful_list_pathloss_MTHG])))
