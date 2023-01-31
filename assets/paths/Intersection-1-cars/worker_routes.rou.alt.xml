@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2022-12-27 07:42:48 by Eclipse SUMO duarouter Version 1.11.0
+<!-- generated on 2023-01-29 12:37:34 by Eclipse SUMO duarouter Version 1.11.0
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/duarouterConfiguration.xsd">
 
     <input>
@@ -31,102 +31,102 @@
     <vType id="bus" vClass="bus" color="179,223,183"/>
     <vehicle id="0" type="bus" depart="0.00">
         <routeDistribution last="0">
-            <route cost="25.35" probability="1.00000000" edges="southbound1 eastbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="1" type="bus" depart="3.00">
         <routeDistribution last="0">
-            <route cost="25.66" probability="1.00000000" edges="northbound1 eastbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="2" type="bus" depart="6.00">
         <routeDistribution last="0">
-            <route cost="22.32" probability="1.00000000" edges="southbound1 southbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="3" type="bus" depart="9.00">
         <routeDistribution last="0">
-            <route cost="28.18" probability="1.00000000" edges="westbound1 eastbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="4" type="bus" depart="12.00">
         <routeDistribution last="0">
-            <route cost="25.66" probability="1.00000000" edges="northbound1 eastbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="5" type="bus" depart="15.00">
         <routeDistribution last="0">
-            <route cost="24.94" probability="1.00000000" edges="eastbound1 southbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="6" type="bus" depart="18.00">
         <routeDistribution last="0">
-            <route cost="26.64" probability="1.00000000" edges="eastbound1 eastbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="7" type="bus" depart="21.00">
         <routeDistribution last="0">
-            <route cost="22.32" probability="1.00000000" edges="southbound1 southbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="8" type="bus" depart="24.00">
         <routeDistribution last="0">
-            <route cost="24.94" probability="1.00000000" edges="eastbound1 southbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="9" type="bus" depart="27.00">
         <routeDistribution last="0">
-            <route cost="28.18" probability="1.00000000" edges="westbound1 eastbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="10" type="bus" depart="30.00">
         <routeDistribution last="0">
-            <route cost="23.18" probability="1.00000000" edges="westbound1 southbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="11" type="bus" depart="33.00">
         <routeDistribution last="0">
-            <route cost="25.66" probability="1.00000000" edges="northbound1 eastbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="12" type="bus" depart="36.00">
         <routeDistribution last="0">
-            <route cost="27.83" probability="1.00000000" edges="westbound1 northbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="13" type="bus" depart="39.00">
         <routeDistribution last="0">
-            <route cost="26.64" probability="1.00000000" edges="eastbound1 eastbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="14" type="bus" depart="42.00">
         <routeDistribution last="0">
-            <route cost="23.18" probability="1.00000000" edges="westbound1 southbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="15" type="bus" depart="45.00">
         <routeDistribution last="0">
-            <route cost="23.18" probability="1.00000000" edges="westbound1 southbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="16" type="bus" depart="48.00">
         <routeDistribution last="0">
-            <route cost="27.11" probability="1.00000000" edges="southbound1 westbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="17" type="bus" depart="51.00">
         <routeDistribution last="0">
-            <route cost="20.97" probability="1.00000000" edges="northbound1 southbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="18" type="bus" depart="54.00">
         <routeDistribution last="0">
-            <route cost="23.18" probability="1.00000000" edges="westbound1 southbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
     <vehicle id="19" type="bus" depart="57.00">
         <routeDistribution last="0">
-            <route cost="23.18" probability="1.00000000" edges="westbound1 southbound2"/>
+            <route cost="20.08" probability="1.00000000" edges="E1 E0"/>
         </routeDistribution>
     </vehicle>
 </routes>

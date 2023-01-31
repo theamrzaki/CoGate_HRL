@@ -113,14 +113,14 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
         for u in users:
             if u.worker_associated != -1:
                 w = workers[u.worker_associated]
-                if len(w.vehicle_list)>0:
-                    w.unique_cars_sensed = delays.unique_cars_sensed(w.vehicle_list)
-                    w.new_sensed_cars, new_sensed_cars_list    = delays.new_sensed_cars(u.users_in_sensor_range_objs,w.vehicle_list)
-                all_detcted_vehicles = set(u.users_in_sensor_range_objs).union(new_sensed_cars_list)
+                #if len(w.vehicle_list)>0:
+                #    w.unique_cars_sensed = delays.unique_cars_sensed(w.vehicle_list)
+                #    w.new_sensed_cars, new_sensed_cars_list    = delays.new_sensed_cars(u.users_in_sensor_range_objs,w.vehicle_list)
+                #all_detcted_vehicles = set(u.users_in_sensor_range_objs).union(new_sensed_cars_list)
                 
 
                 helper_vehicles = copy.deepcopy(w.vehicle_list)
-                u.add_unique_cars_sensed_by_ego(len(all_detcted_vehicles))
+                #u.add_unique_cars_sensed_by_ego(len(all_detcted_vehicles))
                 if len(helper_vehicles)>0:
                     non_zero_percentage_all = u.add_relative_perception_view(helper_vehicles,sim.perception_range)
                 else:
@@ -188,7 +188,7 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
             for potential_user in users:
                 if delays.dist_between_2_devices(u,potential_user) <= sim.comm_range_moving and potential_user not in already_transmitted_before and u!= potential_user:
                     helper_vehicles.append(potential_user)
-                    already_transmitted_before.append(potential_user)
+                    #already_transmitted_before.append(potential_user)
             helper_vehicles.append(u)
             u.add_relative_perception_view(helper_vehicles,sim.perception_range)
             u.add_largest_detected_dist(delays.avg_dist(u,helper_vehicles))

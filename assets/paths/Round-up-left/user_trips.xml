@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- generated on 2023-01-30 01:34:07.189355 by randomTrips.py UNKNOWN
+  options: -n map.net.xml -r user_routes.rou.xml -o user_trips.xml -e 60 -p 50 <doubleminus>vehicle-class passenger <doubleminus>trip-attributes=color="255,255,255" <doubleminus>min-distance=250
+-->
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <vType id="passenger" vClass="passenger" color="255,255,255"/>
+    <trip id="0" depart="0.00" from="-E2" to="E0" type="passenger"/>
+    <trip id="1" depart="50.00" from="-E2" to="E0" type="passenger"/>
+</routes>

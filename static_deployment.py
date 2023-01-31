@@ -6,8 +6,8 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 40
-num_moving_workers = 20
+num_users = 1
+num_moving_workers = 10
 
 comm_range_static = 40 #meter #range of RSU
 comm_range_moving = 40 #meter  #association range
@@ -19,9 +19,9 @@ moving_workers = True
 batch = "[A_00]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PATHLOSS
-System_Model = SystemModel.DQN
-DQN_Train = False
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
+System_Model = SystemModel.ONE_LEVEL_OFFLOADING
+DQN_Train = True
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
 constraints = [Constraints.range,Constraints.deadline]
@@ -29,7 +29,7 @@ perception_limit = [1,2]
 quality_limit = [1,2]
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -54,12 +54,12 @@ if arguments:
     num_users = int(args["users"])
     num_moving_workers = int(args["moving_workers"])
     if args["comm_range_moving"] is not None:
-        comm_range_moving = int(args["comm_range_moving"])
+        comm_range_moving = 40#int(args["comm_range_moving"])
 
-    if args["trajectories"] is not None:
-        trajectories += args["trajectories"]
-    else:
-        trajectories += "Intersection"
+    #if args["trajectories"] is not None:
+    #    trajectories += args["trajectories"]
+    #else:
+    trajectories += "Intersection-more-buses"
     trajectories += "/out"
 
     batch = args["batch"]
@@ -131,7 +131,7 @@ if arguments:
 
 
 if arguments== False:
-    trajectories += "Intersection"
+    trajectories += "Round-postive"
     trajectories += "/out"
 
 cpuFreq_static_limit = [5,6,7]
@@ -141,8 +141,8 @@ upBW_LTE_limit = [20,21]
 perception_mask = ["vertical","horizontal"]
 power_static = 83 #Thermal Design Power (TDP) Joules/sec
 power_moving = 25 #Thermal Design Power (TDP) Joules/sec
-car_sensor_range = 20 #car traiangular sensor range
-perception_range = 20 #area of interset around vehicle
+car_sensor_range = 50 #car traiangular sensor range
+perception_range = 50 #area of interset around vehicle
 
 sim = simulation(
     experiment_name = experiment_name,
@@ -183,4 +183,4 @@ sim = simulation(
 )
 sim.run_simulation()
 sim.print_stats()
-#sim.print_trajectories()
+sim.print_trajectories()

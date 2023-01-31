@@ -7,9 +7,9 @@ import shutil
 command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
-users = 60
-Moving_Workers = [20]
-comm_range_moving = 35
+users = 120
+Moving_Workers = [30]
+comm_range_moving = 30
 Solve_Method_List = ["DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]

@@ -5,7 +5,7 @@ SIM_TIME=60
 SUMO_HOME=/usr/share/sumo/
 
 #Generate a White passenger car every 1 second
-USER_PARAMS=-e $(SIM_TIME) -p 0.3 --vehicle-class passenger --trip-attributes="color=\"255,255,255\""
+USER_PARAMS=-e $(SIM_TIME) -p 60 --vehicle-class passenger --trip-attributes="color=\"255,255,255\""
 #Generate a worker every 30 seconds that has acceleration 0.8 m/s^2
 WORKER_PARAMS=-e $(SIM_TIME) -p 3 --vehicle-class bus --trip-attributes="color=\"179,223,183\""
 

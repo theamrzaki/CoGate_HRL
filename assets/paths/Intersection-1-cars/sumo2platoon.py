@@ -3,8 +3,8 @@ from tqdm import tqdm
 import math
 import pandas as pd 
 
-paths_dir = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/Intersection-0.3-cars/out/"
-tree = ET.parse('/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/Intersection-0.3-cars/sumoTrace.xml')
+paths_dir = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/Intersection-1-cars/out/"
+tree = ET.parse('/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/Intersection-1-cars/sumoTrace.xml')
 
 
 timesteps = tree.getroot()

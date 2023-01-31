@@ -9,6 +9,7 @@ from assets import delays,grid_system
 import numpy as np
 from scipy.ndimage.interpolation import rotate
 import math
+import matplotlib.pyplot as plt
 class user(vehicle):
 
     def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,rssi_required=-1,quality_limit=-4,perception_mask="",car_perception_range=0):
@@ -30,6 +31,9 @@ class user(vehicle):
         self.triangular_sensor_range_tri = None
         self.triangular_sensor_range = None
         self.perception_view_matrix = np.full(shape=(50,50),fill_value=1)
+        self.straight_list = []
+        self.left_list = []
+        self.right_list = []
         
         self.area_intersection = {}
         self.acc_list = []
@@ -49,8 +53,9 @@ class user(vehicle):
         self.helper_vehicles = [] #used in Ad-Hoc
         self.path_loss = []
         
-        self.mask_rombus_A = 0
-        self.mask_rombus_B = 0
+        self.left_mask = np.array([[10,17],[2,10],[10,2]])
+        self.right_mask = np.array([[10,17],[17,10],[10,2]])
+        self.current_mask = 0
 
         self.packet_succeed = 0
         self.packet_dropped = 0
@@ -338,53 +343,33 @@ class user(vehicle):
                 if add:
                     self.awareness_level_list.append(0)
                 return 0
-            #rasterize mask
-            #tri = self.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
-            #tri = tri / 10
-            #current_perception = grid_system.rasterize_triangle(tri.astype(int))
-            #pointsA = grid_system.rasterize_triangle(self.mask_rombus_A)
-            #pointsB = grid_system.rasterize_triangle(self.mask_rombus_B)
-            #array = np.zeros([20,20])
-            #array[pointsA[:,1], pointsA[:,0]] = 1
-            #array[pointsB[:,1], pointsB[:,0]] = 1
-            #array[current_perception[:,1], current_perception[:,0]] = 2
-            #
-            #multiply_result = array * total_perception_view_matrix_sum
-            #matrix_result = np.count_nonzero(multiply_result)
-            non_zero_percentage = (non_zero_count/total_perception_view_matrix_sum.size)*100
-
-
-            #just to test
-            #np.count_nonzero(sum(np.array([[1,0,1],[1,0,1]])))
-            #if self.perception_mask == "upper_left":
-            import matplotlib.pyplot as plt
-            #if len(helper_vehicles) > 0:
             
-            if math.degrees(self.dir_rad) == 180 :
-                #if len(helper_vehicles) > 0:
-                #    plt.imshow(total_perception_view_matrix_sum, interpolation='none')
-                #    plt.show()
-                self.masked_perception_matrix += total_perception_view_matrix_sum
-
-            elif math.degrees(self.dir_rad) == 0 :
-                #if len(helper_vehicles) > 0:
-                #    plt.imshow(rotate(total_perception_view_matrix_sum, angle=-180, reshape=False), interpolation='none')
-                #    plt.show()
-                self.masked_perception_matrix += rotate(total_perception_view_matrix_sum, angle=-180, reshape=False)
-
+            if self.current_mask!= 0:
+                current_mask = 0
+                if self.current_mask == "left":
+                    current_mask = self.left_mask
+                elif self.current_mask == "right":
+                    current_mask = self.right_mask
+                #plt.imshow(total_perception_view_matrix_sum, interpolation='none',origin='lower')
+                #plt.show()
+                pointsA = grid_system.rasterize_triangle(current_mask)
+                array = np.zeros([20,20])
+                array[pointsA[:,1], pointsA[:,0]] = 1
+                ##plt.imshow(array, interpolation='none',origin='lower')
+                ##plt.show()
+                multiply_result = array * total_perception_view_matrix_sum
+                matrix_result = np.count_nonzero(multiply_result)
+                non_zero_percentage = (matrix_result/np.count_nonzero(array))*100
             else:
-                #if len(helper_vehicles) > 0:
-                #    plt.imshow(rotate(total_perception_view_matrix_sum, angle=-math.degrees(self.dir_rad), reshape=False), interpolation='none')
-                #    plt.show()
-                self.masked_perception_matrix += rotate(total_perception_view_matrix_sum, angle=-math.degrees(self.dir_rad), reshape=False)#https://stackoverflow.com/a/9877360#https://stackoverflow.com/a/53171601
-            
+                non_zero_percentage = -1#(non_zero_count/total_perception_view_matrix_sum.size)*100
+
             if add:
                 self.awareness_level_list.append(non_zero_percentage)
             return non_zero_percentage
 
 
     def get_avg_awareness_level(self):
-        return sorters.get_avg(self.awareness_level_list)
+        return sorters.get_avg_no_neg_one(self.awareness_level_list)
     #endregion
 
 

@@ -3,11 +3,12 @@ from math import sqrt
 from entities.type import Worker_Type
 from shapely.geometry import Polygon
 import numpy as np
+from matplotlib import pyplot as plt
 
 from entities.vehicle import vehicle
 from entities.worker import worker
 from assets import grid_system
-from .helpers import converters,sorters
+from .helpers import converters,sorters,kalman_filter
 
 """
 Energy Efficient and Delay Aware Vehicular Edge Cloud (eq1 p.6)
@@ -98,24 +99,31 @@ def rotate(origin, point, angle):
     qy = oy + math.sin(angle) * (px - ox) + math.cos(angle) * (py - oy)
     return qx, qy
 
-def rotate_masks_vertical(u):
-    dir_rad = u.dir_rad
+def rotate_masks(u):
+    dir_rad = u.dir_rad_anti
 
-    triangleA = np.array([[5,10],[10,18],[15,10]])
-    triangleB = np.array([[5,10],[15,10],[10,2]])
-    
-    p_1 = rotate([10,10],triangleA[1],dir_rad)
-    p_2 = rotate([10,10],triangleA[1],dir_rad)
-    p_3 = rotate([10,10],triangleA[2],dir_rad)
-    triangleA_mask = np.array([p_1,p_2,p_3])
+    left = np.array([[10,17],[2,10],[10,2]])
+    right = np.array([[10,17],[17,10],[10,2]])
 
-    p_1 = rotate([10,10],triangleB[1],dir_rad)
-    p_2 = rotate([10,10],triangleB[1],dir_rad)
-    p_3 = rotate([10,10],triangleB[2],dir_rad)
-    triangleB_mask = np.array([p_1,p_2,p_3])
+    p_1 = rotate([10,10],left[0],dir_rad)
+    p_2 = rotate([10,10],left[1],dir_rad)
+    p_3 = rotate([10,10],left[2],dir_rad)
+    left_mask = np.array([p_1,p_2,p_3])
 
-    u.mask_rombus_A  = triangleA_mask
-    u.mask_rombus_B  = triangleB_mask
+    p_1 = rotate([10,10],right[0],dir_rad)
+    p_2 = rotate([10,10],right[1],dir_rad)
+    p_3 = rotate([10,10],right[2],dir_rad)
+    right_mask = np.array([p_1,p_2,p_3])
+
+    u.left_mask   = left_mask
+    u.right_mask  = right_mask
+
+    #pointsA = grid_system.rasterize_triangle(u.left_mask)
+    #array = np.zeros([20,20])
+    #array[pointsA[:,1], pointsA[:,0]] = 1
+    #plt.imshow(array, interpolation='none',origin='lower')
+    #plt.show()
+    return
     
 
 def rotate_masks_horizontal(u):
@@ -136,6 +144,8 @@ def rotate_masks_horizontal(u):
 
     u.mask_rombus_A  = triangleA_mask
     u.mask_rombus_B  = triangleB_mask
+
+
     
 
 """
@@ -152,6 +162,15 @@ for area intersections
 for car dimentions
     https://www.smartmotorist.com/average-car-length#:~:text=The%20dimension%20is%20as%20follows,and%20width%201.7%2D1.9%20meters.
 """
+
+#https://stackoverflow.com/a/58956483
+def getAngle(a, b, c):
+    ang = math.degrees(math.atan2(c[1]-b[1], c[0]-b[0]) - math.atan2(a[1]-b[1], a[0]-b[0]))
+    return ang + 360 if ang < 0 else ang
+
+import numpy as np
+
+    
 def cars_within_sensor(users):
     
     #first get all triangle ranges
@@ -161,22 +180,18 @@ def cars_within_sensor(users):
         p_middle  = [p_orign[0] , p_orign[1] + u.car_perception_range]
         p_left    = [p_orign[0] -u.car_perception_range , p_orign[1] + u.car_perception_range]
         p_right   = [p_orign[0] +u.car_perception_range , p_orign[1] + u.car_perception_range]
-
-        p_left = rotate(p_orign,p_left,u.dir_rad)
-        p_right = rotate(p_orign,p_right,u.dir_rad)
-
+        
+        p_left = rotate(p_orign,p_left,u.dir_rad_anti)
+        p_right = rotate(p_orign,p_right,u.dir_rad_anti)
+        
         u.triangular_sensor_range_tri = np.array([p_orign,p_left,p_right])
         u.triangular_sensor_range =  Polygon([p_orign , p_left , p_right])
         
-        if u.perception_mask == "vertical":
-            rotate_masks_vertical(u)
-        if u.perception_mask == "horizontal":
-            rotate_masks_horizontal(u)
         #u.perception_view_matrix = grid_system.get_perception_views(u)
 
         #lenght=5m , width=1.8
         """
-            a-----b
+            a--y--b
             |     |
             |  .  |
             |     |
@@ -186,35 +201,70 @@ def cars_within_sensor(users):
         p_b = (p_orign[0] +0.9, p_orign[1] + 2.5)
         p_c = (p_orign[0] -0.9, p_orign[1] - 2.5)
         p_d = (p_orign[0] +0.9, p_orign[1] - 2.5)
+        p_y = (p_orign[0]     , p_orign[1] + 10)
 
-        p_a = rotate(p_orign,p_a,u.dir_rad)
-        p_b = rotate(p_orign,p_b,u.dir_rad)
-        p_c = rotate(p_orign,p_c,u.dir_rad)
-        p_d = rotate(p_orign,p_d,u.dir_rad)
+        p_a = rotate(p_orign,p_a,u.dir_rad_anti)
+        p_b = rotate(p_orign,p_b,u.dir_rad_anti)
+        p_c = rotate(p_orign,p_c,u.dir_rad_anti)
+        p_d = rotate(p_orign,p_d,u.dir_rad_anti)
+        p_y = rotate(p_orign,p_y,u.dir_rad_anti)
         u.rectangualr_car_size    =  Polygon([p_a , p_b ,p_d, p_c])
         u.rectangualr_car_size_sympy = (p_a , p_b ,p_d, p_c)
+       
+        #--rotate left and right mask--
+        rotate_masks(u)
 
-        #empty the sensor rnage
-        u.area_intersection = {}
-        u.users_in_sensor_range = []
-        u.users_in_sensor_range_objs = []
-        u.users_in_sensor_range_with_location = []
+        if len(u.x_visted) > 10:
+            
+            #import matplotlib.pyplot as plt
+            #pointsA = grid_system.rasterize_triangle(u.triangular_sensor_range_tri)
+            #array = np.zeros([20,20])
+            #array[pointsA[:,1], pointsA[:,0]] = 1
+            #plt.imshow(array, interpolation='none')
+            #plt.show()
+            #u.left_mask 
+            #u.right_mask
 
-    #get triangular intersections between them
-    for u in users:
-        for u_check_if_seen_by_sensor in users:
-            if u != u_check_if_seen_by_sensor:
-                intersect = u.triangular_sensor_range.intersects(u_check_if_seen_by_sensor.rectangualr_car_size)
-                if intersect:
-                    area = (u_check_if_seen_by_sensor.rectangualr_car_size.intersection(u.triangular_sensor_range).area/u_check_if_seen_by_sensor.rectangualr_car_size.area)*100
-                    u.area_intersection[u_check_if_seen_by_sensor.id] = area
-                    u.users_in_sensor_range.append(u_check_if_seen_by_sensor.id)
-                    u.users_in_sensor_range_objs.append(u_check_if_seen_by_sensor)
-                    u.users_in_sensor_range_with_location.append(
-                                                                    (u_check_if_seen_by_sensor.id,
-                                                                    (u_check_if_seen_by_sensor.x,u_check_if_seen_by_sensor.y))
-                                                                )
-
+            #--predict next point (1sec)--
+            previous_5_points_x = u.x_visted
+            previous_5_points_y = u.y_visted
+            kf = kalman_filter.KalmanFilter()
+            for x,y in zip(previous_5_points_x,previous_5_points_y):
+                predicted = kf.predict(x, y)
+            #try:
+            #    predicted = (u.x_list[u.time_step],u.y_list[u.time_step])
+            #except:
+            #    pass
+            
+            
+            angle_degrees = round(getAngle(p_orign,p_y,predicted),-1)
+            if angle_degrees == 360 or angle_degrees == 350:
+                angle_degrees=0
+            elif angle_degrees == 0 or angle_degrees == 10:
+                angle_degrees=360
+            original_degree = math.degrees(u.dir_rad_anti)
+            
+            #https://math.stackexchange.com/a/1366960
+            angle_diff = (angle_degrees-original_degree)
+            if angle_diff>-90 or angle_diff<= 90:
+                angle_diff = angle_diff
+            elif angle_diff>90:
+                angle_diff = angle_diff-360
+            elif angle_diff<=-90:
+                angle_diff = angle_diff+360
+            
+            if angle_diff==0 or abs(int(angle_diff)) == 180 or abs(int(angle_diff)) == 90 or abs(int(angle_diff)) == 270 or abs(int(angle_diff)) == 360  :
+                u.straight_list.append(predicted)
+                u.current_mask = 0 
+            else:
+                if angle_diff>0: #left
+                    u.current_mask = "left"
+                    u.left_list.append(predicted)
+                else: #right
+                    u.current_mask = "right"
+                    u.right_list.append(predicted)
+                
+            
     return
 
 def workers_recatngle_size(workers):
@@ -249,14 +299,12 @@ def workers_recatngle_size(workers):
         w.rectangualr_car_size_sympy = (p_a , p_b ,p_d, p_c)
 
 
-
 def unique_cars_sensed(users_in_worker):
     cars_sensed = [u.users_in_sensor_range for u in users_in_worker]
     cars_sensed = sorters.flatten(cars_sensed)
     cars_sensed_with_repeations_counted = sorters.count_repeations(cars_sensed)
 
     return len(cars_sensed_with_repeations_counted)
-
 
 def unique_cars_sensed_multi_tier(associated_worker,second_offloaded_workers:list[worker]):
     #first append all workers (primary associate worker) with the 2nd offloaded workers

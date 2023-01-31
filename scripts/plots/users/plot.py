@@ -260,7 +260,7 @@ def confidence_level(a):
 cpuFreq = "cpu_freq[22,23]"
 for u in tqdm(users):
     folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-0.5-even-RSU-70-50-15w/"+\
-             "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")(25m)/"
+             "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")(40m)/"
 
     df = pd.read_csv(folder+ 'results.csv')
     
@@ -396,138 +396,6 @@ plt.show()
 
 
 
-
-fig,ax = plt.subplots(2,2,squeeze=False)
-fig.subplots_adjust(
-    top=4,
-    bottom=0.099,
-    left=0.102,
-    right=0.981,
-    hspace=1,
-    wspace=0.2
-)
-fig.tight_layout() 
-
-#---------25 percentile---------------
-ax[0,0].set_title('Awareness (lowest 25%)')
-ax[0,0].set_ylabel('Awareness of 50m around ego (%)')
-ax[0,0].set_xlabel('Users')
-ax[0,0].set_xticks(users)
-#--baselines---#
-ax[0,0].plot(users,percentiles_25_awareness_level_no_offloading,marker='o',color="tab:red",label="no-offloading")
-ax[0,0].plot(users,percentiles_25_awareness_level_ad_hoc,marker='o',color="tab:orange",label="ad_hoc")
-#--delay-perception---#
-ax[0,0].plot(users,percentiles_25_awareness_level_list_2_3,marker='o',color="tab:blue",label="CPTO")
-#--delay-perception-quality---#
-ax[0,0].plot(users,percentiles_25_awareness_level_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[0,0].plot(users,percentiles_25_awareness_level_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
-ax[0,0].grid(True)
-ax[0,0].legend(loc="lower right", prop={'size': 7})
-
-
-
-
-#---------50 percentile---------------
-ax[0,1].set_title('Awareness (median 50%)')
-ax[0,1].set_ylabel('Awareness of 50m around ego (%)')
-ax[0,1].set_xlabel('Users')
-ax[0,1].set_xticks(users)
-#--baselines---#
-ax[0,1].plot(users,percentiles_50_awareness_level_no_offloading,marker='o',color="tab:red",label="no-offloading")
-ax[0,1].plot(users,percentiles_50_awareness_level_ad_hoc,marker='o',color="tab:orange",label="ad_hoc")
-#--delay-perception---#
-ax[0,1].plot(users,percentiles_50_awareness_level_list_2_3,marker='o',color="tab:blue",label="CPTO")
-#--delay-perception-quality---#
-ax[0,1].plot(users,percentiles_50_awareness_level_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[0,1].plot(users,percentiles_50_awareness_level_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
-ax[0,1].grid(True)
-ax[0,1].legend(loc="lower right", prop={'size': 7})
-
-
-#---------75 percentile---------------
-ax[1,0].set_title('Awareness (top 25%)')
-ax[1,0].set_ylabel('Awareness of 50m around ego (%)')
-ax[1,0].set_xlabel('Users')
-ax[1,0].set_xticks(users)
-#--baselines---#
-ax[1,0].plot(users,percentiles_75_awareness_level_no_offloading,marker='o',color="tab:red",label="no-offloading")
-ax[1,0].plot(users,percentiles_75_awareness_level_ad_hoc,marker='o',color="tab:orange",label="ad_hoc")
-#--delay-perception---#
-ax[1,0].plot(users,percentiles_75_awareness_level_list_2_3,marker='o',color="tab:blue",label="CPTO")
-#--delay-perception-quality---#
-ax[1,0].plot(users,percentiles_75_awareness_level_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[1,0].plot(users,percentiles_75_awareness_level_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
-ax[1,0].grid(True)
-ax[1,0].legend(loc="lower right", prop={'size': 7})
-
-
-#---------95 percentile---------------
-ax[1,1].set_title('Awareness (top 5%)')
-ax[1,1].set_ylabel('Awareness of 50m around ego (%)')
-ax[1,1].set_xlabel('Users')
-ax[1,1].set_xticks(users)
-#--baselines---#
-ax[1,1].plot(users,percentiles_95_awareness_level_no_offloading,marker='o',color="tab:red",label="no-offloading")
-ax[1,1].plot(users,percentiles_95_awareness_level_ad_hoc,marker='o',color="tab:orange",label="ad_hoc")
-#--delay-perception---#
-ax[1,1].plot(users,percentiles_95_awareness_level_list_2_3,marker='o',color="tab:blue",label="CPTO")
-#--delay-perception-quality---#
-ax[1,1].plot(users,percentiles_95_awareness_level_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[1,1].plot(users,percentiles_95_awareness_level_list_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
-
-ax[1,1].grid(True)
-ax[1,1].legend(loc="lower right", prop={'size': 7})
-
-#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out" + '/'+str(users)+'-users-coop-delay-delayonly.pdf')
-plt.show()
-
-
-
-
-
-fig, ax = plt.subplots(nrows=1, ncols=2)
-fig.subplots_adjust(
-    top=4,
-    bottom=0.099,
-    left=0.102,
-    right=0.981,
-    hspace=1,
-    wspace=0.2
-)
-fig.tight_layout() 
-
-
-#---------Throughput---------------
-ax[0].set_title('Energy static workers')
-ax[0].set_ylabel('avg. energy consumption of static workers (Joules)')
-ax[0].set_xlabel('Users')
-ax[0].set_xticks(users)
-#--delay-only---#
-#--delay-perception---#
-ax[0].plot(users,energy_rsu_2_3,marker='o',color="tab:blue",label="CPTO")
-#--delay-perception-quality---#
-ax[0].plot(users,energy_rsu_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[0].plot(users,energy_rsu_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
-ax[0].grid(True)
-ax[0].legend(loc="lower left", prop={'size': 7})
-
-
-#---------detected accuracy---------------
-ax[1].set_title('Energy moving workers')
-ax[1].set_ylabel('avg. energy consumption of moving workers (Joules)')
-ax[1].set_xlabel('Users')
-ax[1].set_xticks(users)
-#--delay-only---#
-#--delay-perception---#
-ax[1].plot(users,energy_mobile_2_3,marker='o',color="tab:blue",label="CPTO")
-#--delay-perception-quality---#
-ax[1].plot(users,energy_mobile_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[1].plot(users,energy_mobile_quality_2_3_m20,marker='o',color="tab:green",label="Quality-m20")
-ax[1].grid(True)
-ax[1].legend(loc="lower left", prop={'size': 7})
-
-#fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
-plt.show()
 
 
 

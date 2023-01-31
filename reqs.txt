@@ -6,3 +6,4 @@ tqdm
 Pillow
 descartes
 sklearn
+opencv-python

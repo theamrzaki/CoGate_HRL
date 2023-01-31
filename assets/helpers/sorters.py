@@ -131,7 +131,7 @@ best was found
   -new_min = -2
   -new_max = 10 or 5
 """
-def range_converter(Value, OldMax=60, OldMin=0, NewMax=10, NewMin = -2):
+def range_converter(Value, OldMax=100, OldMin=30, NewMax=10, NewMin = -5):
   OldRange = (OldMax - OldMin)  
   NewRange = (NewMax - NewMin)  
   NewValue = (((Value - OldMin) * NewRange) / OldRange) + NewMin

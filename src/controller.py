@@ -17,7 +17,7 @@ import torchvision.transforms as T
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,DQN
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,DDPG_RL
 from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -62,6 +62,8 @@ class simulation:
         self.perception_limit = perception_limit
         self.quality_limit = quality_limit
 
+        self.last_reward = 0
+        self.last_state = 0
 
         self.batch = batch
         self.timestr = time.strftime("%d-%h-(%H#%M#%S)")
@@ -92,7 +94,7 @@ class simulation:
         return
 
     def init_association_quality(self):
-        self.association_quality = np.full(shape=(len(self.users),len(self.workers)),fill_value=40)#--> 1 score
+        self.association_quality = np.full(shape=(len(self.users),len(self.workers)),fill_value=60)#--> 1 score
         self.association_quality_number_of_updates = np.full(shape=(len(self.users),len(self.workers)),fill_value=1)
         return
 
@@ -158,7 +160,18 @@ class simulation:
         workers = []
 
         #perception_limit = [int(num_users/30),int(num_users/31)]
-        rssi_limit = [35]#--> -0.5 score
+        #if num_moving_workers == 10:
+        #    rssi_limit = [50]#--> -0.5 score
+        #elif num_moving_workers == 15:
+        #    rssi_limit = [55]
+        #elif num_moving_workers == 20:
+        #    rssi_limit = [60]
+        #elif num_moving_workers == 25:
+        #    rssi_limit = [65]
+        #elif num_moving_workers == 30:
+        #    rssi_limit = [70]
+        rssi_limit = [12]#--> -0.5 score
+
         u_id = 0
         w_id = 0
         while True:
@@ -206,10 +219,10 @@ class simulation:
             self._ad_hoc()
         elif self.System_Model == SystemModel.DQN:
             self._DQN_offloading()
-
+        
     def _one_level_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(30), position=0, leave=True): #each second
+        for sec in tqdm(range(60), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -311,10 +324,111 @@ class simulation:
 
 
     def _DQN_offloading(self):
-        self._init_DQN()
-        self.first_offlading = False
-        last_screen = DQN.get_state_image(self.users,self.workers,self)
-        current_screen = DQN.get_state_image(self.users,self.workers,self)
+        first_offlading = False
+        for sec in tqdm(range(30), position=0, leave=True): #each second
+            
+            last_screen = DDPG_RL.get_state_image(self.users,self.workers,self)
+            ddpg = DDPG_RL.DDPG(last_screen.size, len(self.users), len(self.workers)*len(self.users))
+            self.first_offlading = False
+
+            #####################  hyper parameters  ####################
+            CHECK_EPISODE = 4
+            LEARNING_MAX_EPISODE = 10
+            MAX_EP_STEPS = 1000
+            TEXT_RENDER = False
+            SCREEN_RENDER = False
+            CHANGE = False
+            SLEEP_TIME = 0.1
+            #############################################################
+
+            r_var = 1  # control exploration
+            b_var = 1
+            ep_reward = []
+            r_v, b_v = [], []
+            var_reward = []
+            max_rewards = 0
+            episode = 0
+            var_counter = 0
+            epoch_inf = []
+            while var_counter < LEARNING_MAX_EPISODE:
+                # initialize
+                s = DDPG_RL.get_state_image(self.users,self.workers,self)
+                ep_reward.append(0)
+                
+                for j in range(MAX_EP_STEPS):
+                    
+                    for u in self.users:
+                        #move vehicle according to its file
+                        u.update_x_y_dir_speed()
+
+                    for w in self.workers:
+                        if w.Worker_Type == Worker_Type.Moving:
+                            #move moving worker according to its file
+                            w.update_x_y_dir_speed()
+                    delays.cars_within_sensor(self.users)
+
+                    # DDPG
+                    # choose action according to state
+                    a = ddpg.choose_action(s)  # a = [R B O]
+                    # add randomness to action selection for exploration
+                    #a = exploration(a, r_dim, b_dim, r_var, b_var)
+                    # store the transition parameter
+                    r = DDPG_RL.env_step(a, self.users,self.workers,self)
+                    s_ = DDPG_RL.get_state_image(self.users,self.workers,self) 
+                    ddpg.store_transition(s, a, r , s_)
+                    # learn
+                    if ddpg.pointer == ddpg.memory_capacity:
+                        print("start learning")
+                    if ddpg.pointer > ddpg.memory_capacity:
+                        ddpg.learn()
+                        if CHANGE:
+                            r_var *= .99999
+                            b_var *= .99999
+                    # replace the state
+                    s = s_
+                    # sum up the reward
+                    ep_reward[episode] += r
+                    # in the end of the episode
+                    if j == MAX_EP_STEPS - 1:
+                        var_reward.append(ep_reward[episode])
+                        r_v.append(r_var)
+                        b_v.append(b_var)
+                        print('Episode:%3d' % episode, ' Reward: %5d' % ep_reward[episode], '###  r_var: %.2f ' % r_var,'b_var: %.2f ' % b_var, )
+                        string = 'Episode:%3d' % episode + ' Reward: %5d' % ep_reward[episode] + '###  r_var: %.2f ' % r_var + 'b_var: %.2f ' % b_var
+                        epoch_inf.append(string)
+                        # variation change
+                        if var_counter >= CHECK_EPISODE and np.mean(var_reward[-CHECK_EPISODE:]) >= max_rewards:
+                            CHANGE = True
+                            var_counter = 0
+                            max_rewards = np.mean(var_reward[-CHECK_EPISODE:])
+                            var_reward = []
+                        else:
+                            CHANGE = False
+                            var_counter += 1
+
+                ## end the episode
+                #if SCREEN_RENDER:
+                #    env.canvas.tk.destroy()
+                episode += 1
+                print("-----------------")
+            
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+    def _DQN_offloading_old(self):
+        last_screen = DDPG_RL.get_state_image(self.users,self.workers,self)
+        current_screen = DDPG_RL.get_state_image(self.users,self.workers,self)
         state = current_screen - last_screen
         
         minutes = self.minutes 
@@ -330,13 +444,13 @@ class simulation:
                     w.update_x_y_dir_speed()
 
             # Select and perform an action
-            action = DQN.select_action(state,self)[0]
-            reward_float = DQN.env_step(action,self.users,self.workers,self)[2]
+            action = DDPG_RL.select_action(state,self)[0]
+            reward_float = DDPG_RL.env_step(action,self.users,self.workers,self)[2]
             reward = torch.tensor([reward_float], device=self.device)
 
             # Observe new state
             last_screen = current_screen
-            current_screen = DQN.get_state_image(self.users,self.workers)
+            current_screen = DDPG_RL.get_state_image(self.users,self.workers)
             next_state = current_screen - last_screen
 
             # Store the transition in memory
@@ -348,76 +462,62 @@ class simulation:
 
             if self.DQN_Train:
                 # Perform one step of the optimization (on the policy network)
-                DQN.optimize_model(self)
+                DDPG_RL.optimize_model(self)
 
             self.log.simulation_state_DQN(action,reward_float)
 
         # Update the target network, copying all weights and biases in DQN
         self.target_net.load_state_dict(self.policy_net.state_dict())
         if self.DQN_Train:
-            DQN.save(self)
-
-    def _init_DQN(self):
-        self.BATCH_SIZE = 10
-        self.GAMMA = 0.999
-        self.EPS_START = 0.9
-        self.EPS_END = 0.05
-        self.EPS_DECAY = 200
-        self.TARGET_UPDATE = 10
-
-        # Get screen size so that we can initialize layers correctly based on shape
-        # returned from AI gym. Typical dimensions at this point are close to 3x40x90
-        # which is the result of a clamped and down-scaled render buffer in get_screen()
-        screen_height, screen_width = self.num_users,3
-
-        # Get number of actions from gym action space
-        self.n_actions = len(self.users) * len(self.workers)
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-        self.policy_net = DQN.DQN_network(screen_height, screen_width, self.n_actions).to(self.device)
-        self.target_net = DQN.DQN_network(screen_height, screen_width, self.n_actions).to(self.device)
-        
-        continue_training = False
-        if self.DQN_Train and DQN.load_exists(self):
-            continue_training = True
-
-        if self.DQN_Train and not continue_training:
-            self.target_net.load_state_dict(self.policy_net.state_dict())
-            self.target_net.eval()
-        else:
-            if continue_training:
-                print("continue_training")
-
-            self.target_net = DQN.load(self)['model']
-            self.target_net.eval()
-            self.policy_net.load_state_dict(self.target_net.state_dict())
-
-        self.optimizer = optim.RMSprop(self.policy_net.parameters())
-        self.memory = DQN.ReplayMemory(10000)
-
-        self.steps_done = 0
-
+            DDPG_RL.save(self)
 
     def print_trajectories(self):
-        colors = cm.rainbow(np.linspace(0, 1, len(self.users)))
-        
-        plts = []
-        plts_names = []
-        for w in self.workers:
-            if w.Worker_Type == Worker_Type.Moving:
-                a = plt.scatter(w.x_list[:20],w.y_list[:20],color='black',s=10)
-                plts.append(a)
-                plts_names.append("moving-worker"+str(w.id))
-            else:
-                a = plt.scatter(w.x,w.y,color='black',s=10,marker="D")
-                plts.append(a)
-                plts_names.append("RSU"+str(w.id))
-        for i,v in enumerate(self.users):
-            a = plt.scatter(v.x_list[:20],v.y_list[:20], color=colors[i],s=3,alpha=0.2)
-            plts.append(a)
-            plts_names.append("user"+str(v.id))
-        plt.legend(plts,plts_names,ncol=5,fontsize=4)
-        plt.show()
+        #colors = cm.rainbow(np.linspace(0, 1, len(self.users)))
+        #
+        #plts = []
+        #plts_names = []
+        #for w in self.workers:
+        #    if w.Worker_Type == Worker_Type.Moving:
+        #        a = plt.scatter(w.x_list[:20],w.y_list[:20],color='black',s=10)
+        #        plts.append(a)
+        #        plts_names.append("moving-worker"+str(w.id))
+        #    else:
+        #        a = plt.scatter(w.x,w.y,color='black',s=10,marker="D")
+        #        plts.append(a)
+        #        plts_names.append("RSU"+str(w.id))
+        #for i,v in enumerate(self.users):
+        #    a = plt.scatter(v.x_list[:20],v.y_list[:20], color=colors[i],s=3,alpha=0.2)
+        #    plts.append(a)
+        #    plts_names.append("user"+str(v.id))
+        #plt.legend(plts,plts_names,ncol=5,fontsize=4)
+        #plt.show()
+        from matplotlib import pyplot as plta
+        u = self.users[0]
+        plta.scatter(u.x_list,u.y_list,color="black")
+        try:
+            data = np.array(u.straight_list)
+            x, y = data.T
+            plta.scatter(x,y,color="gray")
+        except:
+            pass
+
+        try:
+            data = np.array(u.left_list)
+            x, y = data.T
+            plta.scatter(x,y,color="blue",label="left")
+        except:
+            pass
+
+        try:
+            data = np.array(u.right_list)
+            x, y = data.T
+            plta.scatter(x,y,color="green",label="right")
+        except:
+            pass
+
+        plta.legend()
+        plta.show()
+        print()
 
     def print_stats(self):
         self.log.migration_per_user()

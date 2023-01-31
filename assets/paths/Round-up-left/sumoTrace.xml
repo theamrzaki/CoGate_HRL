@@ -1,0 +1,1078 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2023-01-30 01:34:07 by Eclipse SUMO sumo Version 1.11.0
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
+
+    <input>
+        <net-file value="map.net.xml"/>
+        <route-files value="user_routes.rou.xml,worker_routes.rou.xml"/>
+    </input>
+
+    <output>
+        <fcd-output value="sumoTrace.xml"/>
+    </output>
+
+    <gui_only>
+        <gui-settings-file value="settings.xml"/>
+    </gui_only>
+
+</configuration>
+-->
+
+<fcd-export xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/fcd_file.xsd">
+    <timestep time="0.00">
+        <vehicle id="bus0" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="141.38" y="157.54" angle="187.13" type="passenger" speed="0.00" pos="5.10" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="1.00">
+        <vehicle id="bus0" x="26.61" y="43.37" angle="83.94" type="bus" speed="1.16" pos="13.26" lane="E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="141.10" y="156.26" angle="189.46" type="passenger" speed="1.34" pos="6.44" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="2.00">
+        <vehicle id="bus0" x="28.77" y="43.74" angle="82.79" type="bus" speed="2.13" pos="15.39" lane="E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="140.22" y="153.07" angle="194.45" type="passenger" speed="3.40" pos="9.84" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="3.00">
+        <vehicle id="bus0" x="31.53" y="44.29" angle="81.26" type="bus" speed="2.75" pos="18.14" lane="E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="138.56" y="148.50" angle="199.93" type="passenger" speed="5.00" pos="14.84" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="4.00">
+        <vehicle id="bus0" x="35.03" y="45.08" angle="79.47" type="bus" speed="3.50" pos="21.65" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="135.76" y="142.44" angle="205.48" type="passenger" speed="6.86" pos="21.69" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="5.00">
+        <vehicle id="bus0" x="39.13" y="46.13" angle="77.39" type="bus" speed="4.13" pos="25.78" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="139.25" y="150.24" angle="193.38" type="bus" speed="0.81" pos="12.91" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="131.21" y="134.51" angle="211.11" type="passenger" speed="9.39" pos="31.08" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="6.00">
+        <vehicle id="bus0" x="44.15" y="47.62" angle="75.04" type="bus" speed="5.11" pos="30.89" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="138.65" y="148.72" angle="195.62" type="bus" speed="1.68" pos="14.59" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="125.03" y="125.58" angle="215.95" type="passenger" speed="11.16" pos="42.24" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="7.00">
+        <vehicle id="bus0" x="50.05" y="49.63" angle="72.41" type="bus" speed="6.09" pos="36.98" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="26.07" y="43.28" angle="84.24" type="bus" speed="0.62" pos="12.72" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="137.67" y="146.41" angle="198.49" type="bus" speed="2.58" pos="17.17" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="116.63" y="115.33" angle="220.80" type="passenger" speed="13.61" pos="55.86" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="8.00">
+        <vehicle id="bus0" x="56.63" y="52.22" angle="69.58" type="bus" speed="6.90" pos="43.88" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="27.69" y="43.55" angle="83.38" type="bus" speed="1.60" pos="14.32" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="136.22" y="143.34" angle="201.76" type="bus" speed="3.49" pos="20.66" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="107.07" y="105.33" angle="225.09" type="passenger" speed="14.21" pos="70.07" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="9.00">
+        <vehicle id="bus0" x="63.65" y="55.36" angle="66.71" type="bus" speed="7.51" pos="51.38" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="30.02" y="43.98" angle="82.10" type="bus" speed="2.31" pos="16.63" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="134.36" y="139.80" angle="204.99" type="bus" speed="4.11" pos="24.76" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="97.33" y="96.45" angle="228.86" type="passenger" speed="13.53" pos="83.60" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="10.00">
+        <vehicle id="bus0" x="71.12" y="59.14" angle="63.84" type="bus" speed="8.18" pos="59.56" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="33.15" y="44.64" angle="80.40" type="bus" speed="3.13" pos="19.76" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="131.83" y="135.50" angle="208.38" type="bus" speed="5.13" pos="29.89" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="86.33" y="87.70" angle="232.89" type="passenger" speed="14.44" pos="98.04" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="11.00">
+        <vehicle id="bus0" x="79.22" y="63.74" angle="60.89" type="bus" speed="9.09" pos="68.65" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="37.45" y="45.68" angle="78.26" type="bus" speed="4.32" pos="24.08" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="128.76" y="130.77" angle="211.53" type="bus" speed="5.79" pos="35.68" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="139.18" y="150.07" angle="193.64" type="bus" speed="1.00" pos="13.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="74.91" y="79.86" angle="236.79" type="passenger" speed="14.23" pos="112.27" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="12.00">
+        <vehicle id="bus0" x="87.79" y="69.17" angle="57.91" type="bus" speed="9.90" pos="78.56" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="42.70" y="47.17" angle="75.72" type="bus" speed="5.33" pos="29.41" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="124.97" y="125.49" angle="214.52" type="bus" speed="6.68" pos="42.36" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="138.53" y="148.42" angle="195.99" type="bus" speed="1.82" pos="14.92" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="63.21" y="73.05" angle="241.24" type="passenger" speed="13.91" pos="126.18" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="13.00">
+        <vehicle id="bus0" x="96.75" y="75.51" angle="54.87" type="bus" speed="10.72" pos="89.28" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="48.80" y="49.19" angle="72.93" type="bus" speed="6.27" pos="35.68" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="120.36" y="119.67" angle="217.54" type="bus" speed="7.63" pos="49.98" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="137.47" y="145.98" angle="199.01" type="bus" speed="2.73" pos="17.66" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="26.17" y="43.30" angle="84.18" type="bus" speed="0.72" pos="12.82" lane="E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="50.98" y="67.21" angle="246.11" type="passenger" speed="13.93" pos="140.10" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="14.00">
+        <vehicle id="bus0" x="106.24" y="83.03" angle="51.64" type="bus" speed="11.82" pos="101.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="55.57" y="51.78" angle="70.01" type="bus" speed="7.08" pos="42.76" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="114.97" y="113.48" angle="220.44" type="bus" speed="8.43" pos="58.41" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="135.93" y="142.75" angle="202.35" type="bus" speed="3.68" pos="21.33" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="27.80" y="43.57" angle="83.32" type="bus" speed="1.61" pos="14.43" lane="E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="37.61" y="62.35" angle="251.99" type="passenger" speed="14.61" pos="154.71" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="15.00">
+        <vehicle id="bus0" x="116.11" y="91.82" angle="48.21" type="bus" speed="12.91" pos="114.01" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="62.94" y="55.03" angle="66.98" type="bus" speed="7.86" pos="50.62" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="108.51" y="106.74" angle="223.44" type="bus" speed="9.59" pos="68.00" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="133.70" y="138.63" angle="205.98" type="bus" speed="4.80" pos="26.14" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="30.07" y="43.99" angle="82.07" type="bus" speed="2.25" pos="16.68" lane="E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="24.06" y="59.17" angle="259.22" type="passenger" speed="14.31" pos="169.02" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="16.00">
+        <vehicle id="bus0" x="125.74" y="101.54" angle="44.55" type="bus" speed="13.36" pos="127.36" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="70.99" y="59.06" angle="63.89" type="bus" speed="8.79" pos="59.41" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="100.86" y="99.53" angle="226.53" type="bus" speed="10.79" pos="78.79" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="130.68" y="133.65" angle="209.62" type="bus" speed="5.99" pos="32.12" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="33.32" y="44.68" angle="80.32" type="bus" speed="3.25" pos="19.93" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="10.94" y="58.00" angle="267.88" type="passenger" speed="13.63" pos="1.35" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="17.00">
+        <vehicle id="bus0" x="134.76" y="112.02" angle="40.49" type="bus" speed="13.51" pos="140.87" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="79.49" y="63.89" angle="60.80" type="bus" speed="9.55" pos="68.96" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="92.13" y="92.15" angle="229.75" type="bus" speed="11.74" pos="90.53" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="126.81" y="127.99" angle="213.15" type="bus" speed="7.05" pos="39.17" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="37.37" y="45.66" angle="78.30" type="bus" speed="4.06" pos="24.00" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="139.31" y="150.43" angle="193.12" type="bus" speed="0.61" pos="12.71" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="-3.14" y="58.00" angle="270.00" type="passenger" speed="14.08" pos="15.43" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="18.00">
+        <vehicle id="bus0" x="142.88" y="123.10" angle="35.98" type="bus" speed="13.41" pos="154.27" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="88.50" y="69.65" angle="57.68" type="bus" speed="10.44" pos="79.39" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="82.09" y="84.65" angle="233.37" type="bus" speed="12.87" pos="103.40" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="122.06" y="121.75" angle="216.51" type="bus" speed="8.05" pos="47.22" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="42.26" y="47.03" angle="75.94" type="bus" speed="4.96" pos="28.96" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="138.81" y="149.12" angle="195.03" type="bus" speed="1.44" pos="14.15" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="-17.75" y="58.00" angle="270.00" type="passenger" speed="14.61" pos="30.04" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="19.00">
+        <vehicle id="bus0" x="150.04" y="135.23" angle="30.14" type="bus" speed="13.76" pos="168.03" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="98.01" y="76.45" angle="54.48" type="bus" speed="11.42" pos="90.81" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="70.78" y="77.33" angle="237.34" type="bus" speed="13.84" pos="117.25" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="116.48" y="115.16" angle="219.73" type="bus" speed="8.87" pos="56.09" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="47.70" y="48.80" angle="73.41" type="bus" speed="5.58" pos="34.54" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="26.13" y="43.29" angle="84.21" type="bus" speed="0.68" pos="12.78" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="137.98" y="147.12" angle="197.66" type="bus" speed="2.23" pos="16.38" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="-31.25" y="58.00" angle="270.00" type="passenger" speed="13.50" pos="43.54" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="20.00">
+        <vehicle id="bus0" x="155.45" y="148.16" angle="22.13" type="bus" speed="13.71" pos="181.74" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="107.61" y="84.19" angle="51.13" type="bus" speed="12.05" pos="102.86" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="58.94" y="70.85" angle="241.65" type="bus" speed="13.86" pos="131.11" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="109.98" y="108.22" angle="222.80" type="bus" speed="9.77" pos="65.85" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="53.91" y="51.11" angle="70.70" type="bus" speed="6.47" pos="41.01" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="27.66" y="43.54" angle="83.39" type="bus" speed="1.52" pos="14.30" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="136.60" y="144.10" angle="200.99" type="bus" speed="3.40" pos="19.78" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="-45.76" y="58.00" angle="270.00" type="passenger" speed="14.51" pos="58.05" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="21.00">
+        <vehicle id="bus0" x="157.98" y="161.76" angle="9.75" type="bus" speed="13.54" pos="195.28" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus1" x="117.23" y="92.89" angle="47.79" type="bus" speed="12.66" pos="115.52" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="46.80" y="65.52" angle="246.53" type="bus" speed="13.62" pos="144.73" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="102.63" y="101.13" angle="225.85" type="bus" speed="10.49" pos="76.35" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="60.81" y="54.05" angle="67.83" type="bus" speed="7.32" pos="48.33" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="30.22" y="44.02" angle="81.98" type="bus" speed="2.54" pos="16.84" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="134.74" y="140.49" angle="204.37" type="bus" speed="4.17" pos="23.95" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="-59.32" y="58.00" angle="270.00" type="passenger" speed="13.56" pos="71.61" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="22.00">
+        <vehicle id="bus0" x="157.99" y="175.67" angle="0.02" type="bus" speed="13.78" pos="13.11" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus1" x="126.85" y="102.75" angle="44.08" type="bus" speed="13.45" pos="128.97" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="34.19" y="61.38" angle="252.20" type="bus" speed="13.64" pos="158.37" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="94.29" y="93.90" angle="228.97" type="bus" speed="11.34" pos="87.68" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="68.19" y="57.61" angle="64.95" type="bus" speed="8.00" pos="56.33" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="33.38" y="44.69" angle="80.30" type="bus" speed="3.15" pos="19.99" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="132.33" y="136.32" angle="207.78" type="bus" speed="4.95" pos="28.90" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="-72.85" y="58.00" angle="270.00" type="passenger" speed="13.53" pos="85.14" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="23.00">
+        <vehicle id="bus0" x="158.00" y="189.51" angle="0.02" type="bus" speed="13.85" pos="26.95" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus1" x="135.74" y="113.25" angle="40.01" type="bus" speed="13.43" pos="142.40" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="21.27" y="58.75" angle="258.91" type="bus" speed="13.55" pos="171.92" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="84.62" y="86.45" angle="232.46" type="bus" speed="12.53" pos="100.21" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="76.40" y="62.08" angle="61.91" type="bus" speed="9.13" pos="65.46" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="37.35" y="45.65" angle="78.31" type="bus" speed="3.99" pos="23.98" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="129.37" y="131.67" angle="210.94" type="bus" speed="5.66" pos="34.56" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="139.26" y="150.27" angle="193.34" type="bus" speed="0.78" pos="12.88" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass0" x="-87.04" y="58.00" angle="270.00" type="passenger" speed="14.19" pos="99.33" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="24.00">
+        <vehicle id="bus1" x="143.99" y="124.79" angle="35.24" type="bus" speed="13.85" pos="156.25" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="8.01" y="58.00" angle="267.31" type="bus" speed="13.67" pos="4.28" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus3" x="73.99" y="79.29" angle="236.20" type="bus" speed="13.17" pos="113.38" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="85.08" y="67.38" angle="58.85" type="bus" speed="9.93" pos="75.39" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="41.90" y="46.92" angle="76.12" type="bus" speed="4.61" pos="28.59" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="125.52" y="126.23" angle="214.14" type="bus" speed="6.85" pos="41.41" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="138.72" y="148.89" angle="195.38" type="bus" speed="1.52" pos="14.41" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="25.00">
+        <vehicle id="bus1" x="150.94" y="137.03" angle="29.18" type="bus" speed="13.75" pos="170.00" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="-5.88" y="58.00" angle="270.00" type="bus" speed="13.89" pos="18.17" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus3" x="62.64" y="72.75" angle="240.28" type="bus" speed="13.46" pos="126.84" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="94.04" y="73.51" angle="55.83" type="bus" speed="10.60" pos="85.99" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="47.43" y="48.71" angle="73.52" type="bus" speed="5.67" pos="34.26" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="120.69" y="120.07" angle="217.36" type="bus" speed="8.04" pos="49.45" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="26.46" y="43.34" angle="84.03" type="bus" speed="1.00" pos="13.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="137.87" y="146.86" angle="197.98" type="bus" speed="2.26" pos="16.66" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="26.00">
+        <vehicle id="bus1" x="156.05" y="150.20" angle="20.54" type="bus" speed="13.81" pos="183.81" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="-19.51" y="58.00" angle="270.00" type="bus" speed="13.63" pos="31.80" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus3" x="50.82" y="67.14" angle="244.88" type="bus" speed="13.44" pos="140.28" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="103.19" y="80.53" angle="52.64" type="bus" speed="11.26" pos="97.25" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="53.80" y="51.07" angle="70.74" type="bus" speed="6.64" pos="40.90" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="114.84" y="113.33" angle="220.51" type="bus" speed="9.16" pos="58.62" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="28.26" y="43.65" angle="83.07" type="bus" speed="1.79" pos="14.89" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="136.56" y="144.03" angle="201.08" type="bus" speed="3.21" pos="19.87" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="27.00">
+        <vehicle id="bus1" x="157.99" y="163.93" angle="7.17" type="bus" speed="13.50" pos="1.37" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus2" x="-32.85" y="58.00" angle="270.00" type="bus" speed="13.34" pos="45.14" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus3" x="38.57" y="62.64" angle="250.16" type="bus" speed="13.41" pos="153.69" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="112.85" y="88.80" angle="49.36" type="bus" speed="12.41" pos="109.66" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="60.74" y="54.01" angle="67.86" type="bus" speed="7.36" pos="48.25" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="108.03" y="106.27" angle="223.64" type="bus" speed="10.07" pos="68.69" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="31.21" y="44.22" angle="81.41" type="bus" speed="2.93" pos="17.82" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="134.75" y="140.50" angle="204.36" type="bus" speed="4.07" pos="23.94" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="28.00">
+        <vehicle id="bus1" x="157.99" y="177.25" angle="0.02" type="bus" speed="13.33" pos="14.69" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus10" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="-46.35" y="58.00" angle="270.00" type="bus" speed="13.49" pos="58.64" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus3" x="25.91" y="59.49" angle="256.40" type="bus" speed="13.41" pos="167.09" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="122.63" y="98.25" angle="45.78" type="bus" speed="13.28" pos="122.94" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="68.37" y="57.70" angle="64.88" type="bus" speed="8.28" pos="56.53" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="100.24" y="98.98" angle="226.77" type="bus" speed="10.96" pos="79.65" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="35.06" y="45.09" angle="79.46" type="bus" speed="3.86" pos="21.68" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="132.32" y="136.30" angle="207.80" type="bus" speed="4.98" pos="28.93" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="29.00">
+        <vehicle id="bus1" x="158.00" y="191.04" angle="0.02" type="bus" speed="13.79" pos="28.48" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus10" x="139.18" y="150.07" angle="193.64" type="bus" speed="1.00" pos="13.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="-60.23" y="58.00" angle="270.00" type="bus" speed="13.88" pos="72.52" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus3" x="12.51" y="58.00" angle="264.23" type="bus" speed="13.85" pos="180.95" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus4" x="131.81" y="108.40" angle="41.93" type="bus" speed="13.37" pos="136.31" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="76.53" y="62.15" angle="61.87" type="bus" speed="9.07" pos="65.61" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="91.19" y="91.40" angle="230.07" type="bus" speed="12.12" pos="91.77" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="39.91" y="46.35" angle="77.04" type="bus" speed="4.89" pos="26.56" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="129.10" y="131.28" angle="211.19" type="bus" speed="6.12" pos="35.04" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="30.00">
+        <vehicle id="bus10" x="138.49" y="148.33" angle="196.10" type="bus" speed="1.92" pos="15.02" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus2" x="-73.85" y="58.00" angle="270.00" type="bus" speed="13.62" pos="86.14" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus3" x="-0.89" y="58.00" angle="270.00" type="bus" speed="13.53" pos="13.18" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus4" x="140.25" y="119.29" angle="37.58" type="bus" speed="13.46" pos="149.76" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="85.22" y="67.47" angle="58.80" type="bus" speed="9.94" pos="75.55" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="81.13" y="83.99" angle="233.71" type="bus" speed="12.83" pos="104.60" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="45.44" y="48.04" angle="74.43" type="bus" speed="5.65" pos="32.21" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="125.23" y="125.84" angle="214.34" type="bus" speed="6.86" pos="41.90" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="31.00">
+        <vehicle id="bus10" x="137.31" y="145.63" angle="199.39" type="bus" speed="3.02" pos="18.05" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="-14.72" y="58.00" angle="270.00" type="bus" speed="13.83" pos="27.01" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus4" x="147.82" y="131.10" angle="32.28" type="bus" speed="13.69" pos="163.46" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="94.21" y="73.63" angle="55.78" type="bus" speed="10.64" pos="86.19" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="69.88" y="76.79" angle="237.67" type="bus" speed="13.72" pos="118.32" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="51.50" y="50.18" angle="71.73" type="bus" speed="6.27" pos="38.48" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="26.17" y="43.30" angle="84.18" type="bus" speed="0.72" pos="12.82" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="120.52" y="119.86" angle="217.45" type="bus" speed="7.82" pos="49.72" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="32.00">
+        <vehicle id="bus10" x="135.64" y="142.20" angle="202.91" type="bus" speed="3.92" pos="21.97" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="-28.22" y="58.00" angle="270.00" type="bus" speed="13.50" pos="40.51" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus4" x="153.83" y="143.58" angle="25.26" type="bus" speed="13.54" pos="177.00" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="103.40" y="80.70" angle="52.57" type="bus" speed="11.32" pos="97.51" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="58.12" y="70.46" angle="242.00" type="bus" speed="13.71" pos="132.04" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="58.40" y="52.98" angle="68.85" type="bus" speed="7.27" pos="45.76" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="27.63" y="43.54" angle="83.41" type="bus" speed="1.44" pos="14.27" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="114.95" y="113.45" angle="220.45" type="bus" speed="8.73" pos="58.45" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="33.00">
+        <vehicle id="bus10" x="133.48" y="138.25" angle="206.30" type="bus" speed="4.63" pos="26.60" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="-41.74" y="58.00" angle="270.00" type="bus" speed="13.52" pos="54.03" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus4" x="157.51" y="156.94" angle="14.77" type="bus" speed="13.55" pos="190.55" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="112.86" y="88.81" angle="49.36" type="bus" speed="12.17" pos="109.68" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="45.89" y="65.17" angle="246.90" type="bus" speed="13.70" pos="145.73" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="66.00" y="56.50" angle="65.80" type="bus" speed="8.17" pos="53.93" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="29.99" y="43.98" angle="82.11" type="bus" speed="2.34" pos="16.61" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="108.48" y="106.71" angle="223.45" type="bus" speed="9.59" pos="68.04" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="34.00">
+        <vehicle id="bus10" x="130.64" y="133.59" angle="209.66" type="bus" speed="5.60" pos="32.20" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus11" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="-55.42" y="58.00" angle="270.00" type="bus" speed="13.68" pos="67.71" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus4" x="157.99" y="170.63" angle="1.31" type="bus" speed="13.47" pos="8.07" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus5" x="122.44" y="98.06" angle="45.86" type="bus" speed="13.01" pos="122.69" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="33.38" y="61.16" angle="252.60" type="bus" speed="13.50" pos="159.23" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="74.17" y="60.80" angle="62.75" type="bus" speed="9.01" pos="62.95" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="33.14" y="44.64" angle="80.41" type="bus" speed="3.14" pos="19.75" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="100.85" y="99.52" angle="226.53" type="bus" speed="10.77" pos="78.81" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="35.00">
+        <vehicle id="bus10" x="127.25" y="128.60" angle="212.82" type="bus" speed="6.20" pos="38.39" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus11" x="139.22" y="150.17" angle="193.50" type="bus" speed="0.90" pos="13.00" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="-69.19" y="58.00" angle="270.00" type="bus" speed="13.77" pos="81.48" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus4" x="158.00" y="184.15" angle="0.02" type="bus" speed="13.52" pos="21.59" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus5" x="131.96" y="108.59" angle="41.85" type="bus" speed="13.86" pos="136.55" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="20.62" y="58.67" angle="259.30" type="bus" speed="13.36" pos="172.58" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="82.67" y="65.85" angle="59.66" type="bus" speed="9.65" pos="72.60" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="37.21" y="45.62" angle="78.37" type="bus" speed="4.09" pos="23.84" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="92.35" y="92.33" angle="229.67" type="bus" speed="11.44" pos="90.25" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="36.00">
+        <vehicle id="bus10" x="122.95" y="122.87" angle="215.96" type="bus" speed="7.36" pos="45.75" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus11" x="138.52" y="148.40" angle="196.01" type="bus" speed="1.95" pos="14.94" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus3" x="-82.72" y="58.00" angle="270.00" type="bus" speed="13.53" pos="95.01" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus4" x="158.00" y="197.76" angle="0.02" type="bus" speed="13.61" pos="35.20" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus5" x="140.45" y="119.57" angle="37.48" type="bus" speed="13.54" pos="150.09" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="7.64" y="58.00" angle="267.52" type="bus" speed="13.36" pos="4.65" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus7" x="91.71" y="71.86" angle="56.61" type="bus" speed="10.60" pos="83.20" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="42.12" y="46.99" angle="76.01" type="bus" speed="4.98" pos="28.81" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="82.86" y="85.19" angle="233.06" type="bus" speed="12.19" pos="102.44" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="37.00">
+        <vehicle id="bus10" x="117.70" y="116.55" angle="219.06" type="bus" speed="8.44" pos="54.19" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus11" x="137.39" y="145.80" angle="199.20" type="bus" speed="2.91" pos="17.86" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="26.24" y="43.31" angle="84.15" type="bus" speed="0.78" pos="12.88" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="147.92" y="131.28" angle="32.20" type="bus" speed="13.57" pos="163.66" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="-6.20" y="58.00" angle="270.00" type="bus" speed="13.84" pos="18.49" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus7" x="101.01" y="78.79" angle="53.41" type="bus" speed="11.33" pos="94.53" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="47.63" y="48.78" angle="73.44" type="bus" speed="5.65" pos="34.47" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="72.43" y="78.32" angle="236.75" type="bus" speed="12.83" pos="115.26" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="38.00">
+        <vehicle id="bus10" x="111.38" y="109.65" angle="222.18" type="bus" speed="9.61" pos="63.80" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus11" x="135.83" y="142.57" angle="202.53" type="bus" speed="3.68" pos="21.54" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="28.01" y="43.60" angle="83.21" type="bus" speed="1.75" pos="14.64" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="154.00" y="144.04" angle="24.94" type="bus" speed="13.81" pos="177.47" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="-19.58" y="58.00" angle="270.00" type="bus" speed="13.39" pos="31.87" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus7" x="110.52" y="86.70" angle="50.20" type="bus" speed="12.07" pos="106.60" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="53.71" y="51.03" angle="70.77" type="bus" speed="6.34" pos="40.80" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="60.96" y="71.87" angle="240.89" type="bus" speed="13.52" pos="128.79" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="39.00">
+        <vehicle id="bus10" x="104.09" y="102.48" angle="225.27" type="bus" speed="10.50" pos="74.30" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus11" x="133.76" y="138.72" angle="205.89" type="bus" speed="4.49" pos="26.03" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="30.77" y="44.13" angle="81.66" type="bus" speed="2.75" pos="17.38" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="157.62" y="157.68" angle="14.04" type="bus" speed="13.81" pos="191.28" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="-32.95" y="58.00" angle="270.00" type="bus" speed="13.37" pos="45.24" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus7" x="120.10" y="95.70" angle="46.70" type="bus" speed="12.84" pos="119.44" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="60.56" y="53.93" angle="67.94" type="bus" speed="7.26" pos="48.07" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="48.92" y="66.35" angle="245.66" type="bus" speed="13.60" pos="142.39" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="40.00">
+        <vehicle id="bus10" x="95.98" y="95.30" angle="228.37" type="bus" speed="11.13" pos="85.43" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus11" x="131.16" y="134.43" angle="209.12" type="bus" speed="5.15" pos="31.18" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="34.31" y="44.91" angle="79.84" type="bus" speed="3.54" pos="20.92" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="157.99" y="171.76" angle="0.71" type="bus" speed="13.87" pos="9.20" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus6" x="-46.25" y="58.00" angle="270.00" type="bus" speed="13.30" pos="58.54" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus7" x="129.47" y="105.68" angle="42.96" type="bus" speed="13.37" pos="132.80" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="68.35" y="57.69" angle="64.89" type="bus" speed="8.44" pos="56.50" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="36.29" y="61.96" angle="251.17" type="bus" speed="13.73" pos="156.13" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="41.00">
+        <vehicle id="bus10" x="87.01" y="88.21" angle="231.62" type="bus" speed="11.74" pos="97.17" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus11" x="128.05" y="129.74" angle="212.17" type="bus" speed="5.78" pos="36.96" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="38.98" y="46.09" angle="77.47" type="bus" speed="4.71" pos="25.63" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="139.16" y="150.02" angle="193.73" type="bus" speed="1.06" pos="13.16" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="158.00" y="185.48" angle="0.02" type="bus" speed="13.72" pos="22.92" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus6" x="-59.70" y="58.00" angle="270.00" type="bus" speed="13.45" pos="71.99" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus7" x="138.23" y="116.51" angle="38.69" type="bus" speed="13.60" pos="146.40" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="76.50" y="62.13" angle="61.88" type="bus" speed="9.07" pos="65.57" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="23.54" y="59.08" angle="257.62" type="bus" speed="13.43" pos="169.56" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="42.00">
+        <vehicle id="bus10" x="76.69" y="81.00" angle="235.22" type="bus" speed="12.93" pos="110.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus11" x="124.36" y="124.68" angle="214.97" type="bus" speed="6.44" pos="43.40" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="44.77" y="47.82" angle="74.75" type="bus" speed="5.90" pos="31.52" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="138.45" y="148.24" angle="196.22" type="bus" speed="1.96" pos="15.13" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus5" x="158.00" y="199.34" angle="0.02" type="bus" speed="13.86" pos="36.78" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus6" x="-73.01" y="58.00" angle="270.00" type="bus" speed="13.31" pos="85.30" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus7" x="146.16" y="128.26" angle="33.68" type="bus" speed="13.85" pos="160.25" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="85.41" y="67.60" angle="58.73" type="bus" speed="10.21" pos="75.78" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="10.54" y="58.00" angle="265.72" type="bus" speed="13.49" pos="1.75" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="43.00">
+        <vehicle id="bus10" x="65.36" y="74.21" angle="239.29" type="bus" speed="13.57" pos="123.67" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus11" x="120.04" y="119.28" angle="217.74" type="bus" speed="7.10" pos="50.50" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="51.07" y="50.01" angle="71.93" type="bus" speed="6.51" pos="38.03" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="26.19" y="43.30" angle="84.18" type="bus" speed="0.74" pos="12.84" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="137.41" y="145.83" angle="199.17" type="bus" speed="2.69" pos="17.82" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus6" x="-86.72" y="58.00" angle="270.00" type="bus" speed="13.71" pos="99.01" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus7" x="152.49" y="140.35" angle="27.28" type="bus" speed="13.33" pos="173.58" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="94.62" y="73.94" angle="55.62" type="bus" speed="10.92" pos="86.70" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="-3.13" y="58.00" angle="270.00" type="bus" speed="13.68" pos="15.42" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="44.00">
+        <vehicle id="bus10" x="53.29" y="68.21" angle="243.89" type="bus" speed="13.84" pos="137.51" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus11" x="115.09" y="113.60" angle="220.38" type="bus" speed="7.74" pos="58.23" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="58.11" y="52.85" angle="68.97" type="bus" speed="7.42" pos="45.45" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="27.82" y="43.57" angle="83.31" type="bus" speed="1.62" pos="14.45" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="135.80" y="142.50" angle="202.60" type="bus" speed="3.80" pos="21.62" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="156.88" y="153.51" angle="17.85" type="bus" speed="13.56" pos="187.15" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="104.12" y="81.27" angle="52.35" type="bus" speed="11.71" pos="98.41" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="-16.58" y="58.00" angle="270.00" type="bus" speed="13.45" pos="28.87" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="45.00">
+        <vehicle id="bus10" x="41.09" y="63.45" angle="248.94" type="bus" speed="13.45" pos="150.97" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus11" x="109.18" y="107.41" angle="223.13" type="bus" speed="8.79" pos="67.02" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="65.67" y="56.34" angle="65.92" type="bus" speed="8.12" pos="53.58" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="30.42" y="44.06" angle="81.86" type="bus" speed="2.58" pos="17.03" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="133.52" y="138.32" angle="206.24" type="bus" speed="4.89" pos="26.51" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="157.99" y="167.07" angle="3.94" type="bus" speed="13.32" pos="4.51" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus8" x="113.70" y="89.57" angle="49.04" type="bus" speed="12.38" pos="110.79" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="-29.94" y="58.00" angle="270.00" type="bus" speed="13.36" pos="42.23" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="46.00">
+        <vehicle id="bus10" x="28.60" y="60.02" angle="254.95" type="bus" speed="13.30" pos="164.27" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus11" x="102.40" y="100.93" angle="225.94" type="bus" speed="9.63" pos="76.65" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="74.11" y="60.77" angle="62.77" type="bus" speed="9.31" pos="62.89" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="33.96" y="44.83" angle="80.02" type="bus" speed="3.54" pos="20.57" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="130.57" y="133.49" angle="209.74" type="bus" speed="5.81" pos="32.33" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="157.99" y="180.53" angle="0.02" type="bus" speed="13.46" pos="17.97" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus8" x="123.23" y="98.87" angle="45.54" type="bus" speed="13.00" pos="123.78" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="-43.51" y="58.00" angle="270.00" type="bus" speed="13.57" pos="55.80" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="47.00">
+        <vehicle id="bus10" x="15.35" y="58.15" angle="262.48" type="bus" speed="13.76" pos="178.03" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus11" x="94.56" y="94.12" angle="228.88" type="bus" speed="10.67" pos="87.32" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="83.20" y="66.18" angle="59.49" type="bus" speed="10.33" pos="73.21" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="38.48" y="45.96" angle="77.74" type="bus" speed="4.55" pos="25.12" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="126.96" y="128.20" angle="213.03" type="bus" speed="6.58" pos="38.90" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="139.24" y="150.23" angle="193.40" type="bus" speed="0.82" pos="12.92" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus7" x="158.00" y="194.15" angle="0.02" type="bus" speed="13.61" pos="31.59" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus8" x="132.56" y="109.32" angle="41.55" type="bus" speed="13.68" pos="137.46" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="-57.31" y="58.00" angle="270.00" type="bus" speed="13.80" pos="69.60" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="48.00">
+        <vehicle id="bus10" x="2.08" y="58.00" angle="269.68" type="bus" speed="13.48" pos="10.21" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus11" x="85.74" y="87.27" angle="232.08" type="bus" speed="11.47" pos="98.79" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="92.55" y="72.44" angle="56.35" type="bus" speed="10.99" pos="84.20" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="43.61" y="47.45" angle="75.29" type="bus" speed="5.21" pos="30.33" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="122.55" y="122.37" angle="216.21" type="bus" speed="7.50" pos="46.41" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="138.66" y="148.74" angle="195.60" type="bus" speed="1.65" pos="14.57" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="141.12" y="120.52" angle="37.10" type="bus" speed="13.77" pos="151.23" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="-71.00" y="58.00" angle="270.00" type="bus" speed="13.69" pos="83.29" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="49.00">
+        <vehicle id="bus10" x="-11.60" y="58.00" angle="270.00" type="bus" speed="13.68" pos="23.89" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus11" x="75.98" y="80.55" angle="235.46" type="bus" speed="12.17" pos="110.96" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="102.38" y="79.87" angle="52.90" type="bus" speed="12.03" pos="96.23" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="49.78" y="49.53" angle="72.52" type="bus" speed="6.36" pos="36.69" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="26.54" y="43.36" angle="83.98" type="bus" speed="1.08" pos="13.18" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="117.43" y="116.23" angle="219.23" type="bus" speed="8.22" pos="54.62" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="137.79" y="146.68" angle="198.18" type="bus" speed="2.29" pos="16.87" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="148.49" y="132.31" angle="31.70" type="bus" speed="13.58" pos="164.81" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus9" x="-84.47" y="58.00" angle="270.00" type="bus" speed="13.47" pos="96.76" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="50.00">
+        <vehicle id="bus10" x="-25.09" y="58.00" angle="270.00" type="bus" speed="13.49" pos="37.38" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus11" x="64.89" y="73.96" angle="239.47" type="bus" speed="13.25" pos="124.21" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="112.55" y="88.53" angle="49.47" type="bus" speed="13.04" pos="109.27" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="56.68" y="52.24" angle="69.56" type="bus" speed="7.24" pos="43.93" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="28.76" y="43.74" angle="82.79" type="bus" speed="2.21" pos="15.39" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="111.53" y="109.82" angle="222.11" type="bus" speed="8.94" pos="63.57" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="136.35" y="143.60" angle="201.50" type="bus" speed="3.48" pos="20.35" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="154.40" y="145.13" angle="24.23" type="bus" speed="13.80" pos="178.61" lane="E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="51.00">
+        <vehicle id="bus10" x="-38.50" y="58.00" angle="270.00" type="bus" speed="13.40" pos="50.79" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus11" x="53.28" y="68.21" angle="243.89" type="bus" speed="13.31" pos="137.52" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="122.67" y="98.30" angle="45.76" type="bus" speed="13.74" pos="123.01" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="64.14" y="55.60" angle="66.53" type="bus" speed="7.99" pos="51.92" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="32.08" y="44.41" angle="80.97" type="bus" speed="3.31" pos="18.69" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="104.73" y="103.08" angle="225.02" type="bus" speed="9.83" pos="73.40" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="134.36" y="139.80" angle="204.99" type="bus" speed="4.41" pos="24.76" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="157.76" y="158.87" angle="12.84" type="bus" speed="13.84" pos="192.45" lane="E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="52.00">
+        <vehicle id="bus10" x="-51.94" y="58.00" angle="270.00" type="bus" speed="13.44" pos="64.23" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus11" x="41.08" y="63.45" angle="248.95" type="bus" speed="13.46" pos="150.98" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="132.18" y="108.85" angle="41.74" type="bus" speed="13.86" pos="136.87" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="72.10" y="59.66" angle="63.50" type="bus" speed="8.73" pos="60.64" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="36.54" y="45.45" angle="78.72" type="bus" speed="4.47" pos="23.16" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="96.98" y="96.15" angle="228.03" type="bus" speed="10.67" pos="84.08" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="131.67" y="135.25" angle="208.56" type="bus" speed="5.43" pos="30.19" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="157.99" y="172.77" angle="0.34" type="bus" speed="13.71" pos="10.21" lane="-E1_0" slope="0.00"/>
+    </timestep>
+    <timestep time="53.00">
+        <vehicle id="bus10" x="-65.52" y="58.00" angle="270.00" type="bus" speed="13.58" pos="77.81" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus11" x="28.46" y="59.99" angle="255.01" type="bus" speed="13.44" pos="164.42" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="140.74" y="119.97" angle="37.33" type="bus" speed="13.70" pos="150.58" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="80.72" y="64.65" angle="60.30" type="bus" speed="9.73" pos="70.37" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="41.68" y="46.86" angle="76.21" type="bus" speed="5.20" pos="28.37" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="87.97" y="88.93" angle="231.26" type="bus" speed="11.87" pos="95.94" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="128.28" y="130.08" angle="211.97" type="bus" speed="6.35" pos="36.54" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="139.12" y="149.91" angle="193.89" type="bus" speed="1.18" pos="13.28" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus8" x="158.00" y="186.36" angle="0.02" type="bus" speed="13.59" pos="23.80" lane="-E1_0" slope="0.00"/>
+    </timestep>
+    <timestep time="54.00">
+        <vehicle id="bus10" x="-79.35" y="58.00" angle="270.00" type="bus" speed="13.83" pos="91.64" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus11" x="15.29" y="58.15" angle="262.51" type="bus" speed="13.67" pos="178.09" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus12" x="148.30" y="131.97" angle="31.87" type="bus" speed="13.86" pos="164.43" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="89.91" y="70.60" angle="57.20" type="bus" speed="10.69" pos="81.05" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="47.45" y="48.72" angle="73.51" type="bus" speed="5.91" pos="34.28" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="26.06" y="43.28" angle="84.25" type="bus" speed="0.61" pos="12.71" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="77.69" y="81.67" angle="234.88" type="bus" speed="12.92" pos="108.87" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="124.17" y="124.43" angle="215.11" type="bus" speed="7.18" pos="43.72" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="138.32" y="147.91" angle="196.62" type="bus" speed="2.21" pos="15.49" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="55.00">
+        <vehicle id="bus11" x="1.96" y="58.00" angle="269.71" type="bus" speed="13.54" pos="10.33" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus12" x="154.15" y="144.44" angle="24.68" type="bus" speed="13.46" pos="177.89" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="99.32" y="77.46" angle="54.03" type="bus" speed="11.37" pos="92.42" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="54.20" y="51.23" angle="70.58" type="bus" speed="7.04" pos="41.31" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="27.79" y="43.57" angle="83.32" type="bus" speed="1.71" pos="14.42" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="66.32" y="74.74" angle="238.93" type="bus" speed="13.67" pos="122.54" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="119.19" y="118.27" angle="218.21" type="bus" speed="8.13" pos="51.85" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="137.02" y="144.99" angle="200.12" type="bus" speed="3.28" pos="18.77" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="56.00">
+        <vehicle id="bus11" x="-11.62" y="58.00" angle="270.00" type="bus" speed="13.58" pos="23.91" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus12" x="157.67" y="158.05" angle="13.67" type="bus" speed="13.75" pos="191.64" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus13" x="109.02" y="85.40" angle="50.66" type="bus" speed="12.24" pos="104.66" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="61.89" y="54.54" angle="67.39" type="bus" speed="8.18" pos="49.49" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="30.14" y="44.01" angle="82.02" type="bus" speed="2.33" pos="16.76" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="54.75" y="68.87" angle="243.31" type="bus" speed="13.33" pos="135.87" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="113.33" y="111.70" angle="221.24" type="bus" speed="9.05" pos="60.89" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="135.12" y="141.20" angle="203.79" type="bus" speed="4.35" pos="23.13" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="57.00">
+        <vehicle id="bus11" x="-25.30" y="58.00" angle="270.00" type="bus" speed="13.68" pos="37.59" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus12" x="157.99" y="171.77" angle="0.71" type="bus" speed="13.52" pos="9.21" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus13" x="118.73" y="94.33" angle="47.24" type="bus" speed="12.88" pos="117.54" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="70.46" y="58.78" angle="64.12" type="bus" speed="9.33" pos="58.82" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="33.18" y="44.65" angle="80.39" type="bus" speed="3.03" pos="19.79" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="42.72" y="64.02" angle="248.29" type="bus" speed="13.33" pos="149.19" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="106.70" y="104.96" angle="224.19" type="bus" speed="9.72" pos="70.61" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="132.46" y="136.52" angle="207.63" type="bus" speed="5.53" pos="28.66" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="58.00">
+        <vehicle id="bus11" x="-38.82" y="58.00" angle="270.00" type="bus" speed="13.52" pos="51.11" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus12" x="158.00" y="185.21" angle="0.02" type="bus" speed="13.44" pos="22.65" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus13" x="128.47" y="104.55" angle="43.39" type="bus" speed="13.79" pos="131.33" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="79.60" y="63.96" angle="60.75" type="bus" speed="10.26" pos="69.08" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="37.33" y="45.65" angle="78.31" type="bus" speed="4.17" pos="23.96" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="29.88" y="60.30" angle="254.30" type="bus" speed="13.73" pos="162.93" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="99.03" y="97.91" angle="227.24" type="bus" speed="10.69" pos="81.30" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="129.09" y="131.26" angle="211.20" type="bus" speed="6.41" pos="35.07" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="139.26" y="150.28" angle="193.33" type="bus" speed="0.77" pos="12.87" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="59.00">
+        <vehicle id="bus11" x="-52.18" y="58.00" angle="270.00" type="bus" speed="13.36" pos="64.47" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus12" x="158.00" y="198.98" angle="0.02" type="bus" speed="13.77" pos="36.42" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus13" x="137.46" y="115.49" angle="39.13" type="bus" speed="13.83" pos="145.16" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="89.26" y="70.16" angle="57.42" type="bus" speed="11.21" pos="80.29" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="42.58" y="47.13" angle="75.78" type="bus" speed="5.32" pos="29.28" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="16.83" y="58.26" angle="261.56" type="bus" speed="13.57" pos="176.50" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus17" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="90.48" y="90.85" angle="230.33" type="bus" speed="11.39" pos="92.69" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="125.10" y="125.67" angle="214.43" type="bus" speed="7.06" pos="42.12" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="138.56" y="148.50" angle="195.89" type="bus" speed="1.96" pos="14.83" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="60.00">
+        <vehicle id="bus11" x="-65.83" y="58.00" angle="270.00" type="bus" speed="13.65" pos="78.12" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus13" x="145.26" y="126.80" angle="34.32" type="bus" speed="13.42" pos="158.57" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="99.29" y="77.43" angle="54.04" type="bus" speed="12.09" pos="92.39" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="48.87" y="49.21" angle="72.90" type="bus" speed="6.47" pos="35.75" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="3.38" y="58.00" angle="269.31" type="bus" speed="13.71" pos="8.91" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus17" x="26.63" y="43.37" angle="83.93" type="bus" speed="1.17" pos="13.27" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="80.80" y="83.76" angle="233.83" type="bus" speed="12.33" pos="105.02" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="120.30" y="119.60" angle="217.58" type="bus" speed="7.95" pos="50.07" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="137.50" y="146.04" angle="198.94" type="bus" speed="2.75" pos="17.59" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="61.00">
+        <vehicle id="bus11" x="-79.70" y="58.00" angle="270.00" type="bus" speed="13.87" pos="91.99" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus13" x="151.88" y="139.00" angle="28.07" type="bus" speed="13.56" pos="172.14" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="109.72" y="86.01" angle="50.46" type="bus" speed="13.18" pos="105.57" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="56.10" y="52.00" angle="69.81" type="bus" speed="7.57" pos="43.31" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="-10.25" y="58.00" angle="270.00" type="bus" speed="13.63" pos="22.54" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus17" x="28.66" y="43.72" angle="82.85" type="bus" speed="2.01" pos="15.28" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="70.18" y="76.97" angle="237.56" type="bus" speed="12.94" pos="117.96" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="114.44" y="112.90" angle="220.70" type="bus" speed="9.14" pos="59.21" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="135.90" y="142.70" angle="202.40" type="bus" speed="3.81" pos="21.39" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="62.00">
+        <vehicle id="bus13" x="156.53" y="152.01" angle="19.12" type="bus" speed="13.50" pos="185.64" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus14" x="119.88" y="95.48" angle="46.79" type="bus" speed="13.56" pos="119.13" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="64.09" y="55.57" angle="66.56" type="bus" speed="8.54" pos="51.86" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="-23.86" y="58.00" angle="270.00" type="bus" speed="13.61" pos="36.15" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus17" x="31.42" y="44.27" angle="81.31" type="bus" speed="2.75" pos="18.03" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="58.51" y="70.65" angle="241.83" type="bus" speed="13.64" pos="131.60" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="107.63" y="105.87" angle="223.83" type="bus" speed="10.06" pos="69.27" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="133.69" y="138.61" angle="206.00" type="bus" speed="4.77" pos="26.16" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="63.00">
+        <vehicle id="bus13" x="157.99" y="165.58" angle="5.35" type="bus" speed="13.33" pos="3.02" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus14" x="129.45" y="105.66" angle="42.97" type="bus" speed="13.65" pos="132.78" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="72.90" y="60.10" angle="63.20" type="bus" speed="9.68" pos="61.53" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="-37.32" y="58.00" angle="270.00" type="bus" speed="13.46" pos="49.61" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus17" x="35.32" y="45.15" angle="79.33" type="bus" speed="3.90" pos="21.93" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="46.20" y="65.28" angle="246.77" type="bus" speed="13.79" pos="145.39" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="99.82" y="98.61" angle="226.93" type="bus" speed="10.94" pos="80.22" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="130.84" y="133.91" angle="209.47" type="bus" speed="5.65" pos="31.81" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="64.00">
+        <vehicle id="bus13" x="157.99" y="178.91" angle="0.02" type="bus" speed="13.32" pos="16.35" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus14" x="138.10" y="116.33" angle="38.76" type="bus" speed="13.41" pos="146.19" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="82.33" y="65.64" angle="59.77" type="bus" speed="10.68" pos="72.21" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="-51.16" y="58.00" angle="270.00" type="bus" speed="13.84" pos="63.45" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus17" x="40.15" y="46.42" angle="76.92" type="bus" speed="4.88" pos="26.81" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="33.45" y="61.18" angle="252.57" type="bus" speed="13.76" pos="159.16" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="90.80" y="91.10" angle="230.21" type="bus" speed="12.05" pos="92.27" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="127.39" y="128.80" angle="212.72" type="bus" speed="6.33" pos="38.14" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus21" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="139.28" y="150.34" angle="193.24" type="bus" speed="0.71" pos="12.81" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="65.00">
+        <vehicle id="bus13" x="158.00" y="192.31" angle="0.02" type="bus" speed="13.40" pos="29.75" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus14" x="146.06" y="128.09" angle="33.77" type="bus" speed="13.86" pos="160.05" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="92.38" y="72.32" angle="56.42" type="bus" speed="11.78" pos="83.99" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="-64.71" y="58.00" angle="270.00" type="bus" speed="13.55" pos="77.00" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus17" x="45.71" y="48.13" angle="74.32" type="bus" speed="5.68" pos="32.49" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="20.61" y="58.66" angle="259.31" type="bus" speed="13.44" pos="172.60" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="80.85" y="83.80" angle="233.81" type="bus" speed="12.68" pos="104.95" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="123.09" y="123.06" angle="215.86" type="bus" speed="7.37" pos="45.51" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus21" x="26.28" y="43.32" angle="84.12" type="bus" speed="0.83" pos="12.93" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="138.75" y="148.96" angle="195.27" type="bus" speed="1.51" pos="14.32" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="66.00">
+        <vehicle id="bus14" x="152.43" y="140.23" angle="27.37" type="bus" speed="13.40" pos="173.45" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="102.83" y="80.23" angle="52.76" type="bus" speed="12.80" pos="96.79" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus16" x="-78.25" y="58.00" angle="270.00" type="bus" speed="13.54" pos="90.54" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus17" x="51.79" y="50.29" angle="71.61" type="bus" speed="6.31" pos="38.79" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="7.37" y="58.00" angle="267.66" type="bus" speed="13.62" pos="4.92" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus19" x="69.86" y="76.78" angle="237.67" type="bus" speed="13.39" pos="118.34" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="118.09" y="116.98" angle="218.83" type="bus" speed="8.09" pos="53.59" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus21" x="27.85" y="43.58" angle="83.29" type="bus" speed="1.55" pos="14.48" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="137.90" y="146.93" angle="197.89" type="bus" speed="2.26" pos="16.58" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="67.00">
+        <vehicle id="bus14" x="156.81" y="153.21" angle="18.11" type="bus" speed="13.39" pos="186.84" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus15" x="113.39" y="89.29" angle="49.15" type="bus" speed="13.59" pos="110.38" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus17" x="58.47" y="53.01" angle="68.82" type="bus" speed="7.04" pos="45.83" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="-6.50" y="58.00" angle="270.00" type="bus" speed="13.87" pos="18.79" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus19" x="58.14" y="70.47" angle="241.99" type="bus" speed="13.68" pos="132.02" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="112.08" y="110.39" angle="221.85" type="bus" speed="9.16" pos="62.76" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus21" x="30.26" y="44.03" angle="81.96" type="bus" speed="2.39" pos="16.87" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="136.61" y="144.13" angle="200.97" type="bus" speed="3.18" pos="19.76" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="141.38" y="157.54" angle="187.13" type="passenger" speed="0.00" pos="5.10" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="68.00">
+        <vehicle id="bus14" x="157.99" y="167.19" angle="3.83" type="bus" speed="13.74" pos="4.63" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus15" x="123.42" y="99.08" angle="45.47" type="bus" speed="13.68" pos="124.06" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus17" x="65.69" y="56.35" angle="65.91" type="bus" speed="7.77" pos="53.60" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="-19.99" y="58.00" angle="270.00" type="bus" speed="13.48" pos="32.28" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus19" x="45.80" y="65.13" angle="246.94" type="bus" speed="13.82" pos="145.83" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="104.97" y="103.30" angle="224.92" type="bus" speed="10.31" pos="73.07" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus21" x="33.75" y="44.78" angle="80.12" type="bus" speed="3.49" pos="20.36" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="134.70" y="140.42" angle="204.42" type="bus" speed="4.28" pos="24.03" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="141.35" y="157.39" angle="187.40" type="passenger" speed="0.15" pos="5.25" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="69.00">
+        <vehicle id="bus14" x="157.99" y="180.81" angle="0.02" type="bus" speed="13.61" pos="18.25" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus15" x="132.70" y="109.48" angle="41.48" type="bus" speed="13.61" pos="137.67" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus17" x="73.61" y="60.49" angle="62.97" type="bus" speed="8.72" pos="62.33" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="-33.28" y="58.00" angle="270.00" type="bus" speed="13.30" pos="45.57" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus19" x="33.31" y="61.14" angle="252.64" type="bus" speed="13.47" pos="159.30" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="96.83" y="96.03" angle="228.08" type="bus" speed="11.21" pos="84.28" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus21" x="37.99" y="45.82" angle="78.00" type="bus" speed="4.26" pos="24.62" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="132.31" y="136.28" angle="207.81" type="bus" speed="4.91" pos="28.94" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="141.04" y="155.99" angle="189.92" type="passenger" speed="1.48" pos="6.73" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="70.00">
+        <vehicle id="bus14" x="158.00" y="194.12" angle="0.02" type="bus" speed="13.31" pos="31.56" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus15" x="141.12" y="120.52" angle="37.10" type="bus" speed="13.56" pos="151.23" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus17" x="81.85" y="65.34" angle="59.94" type="bus" speed="9.34" pos="71.66" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="-46.86" y="58.00" angle="270.00" type="bus" speed="13.57" pos="59.15" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus19" x="20.31" y="58.63" angle="259.50" type="bus" speed="13.61" pos="172.91" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="87.76" y="88.77" angle="231.34" type="bus" speed="11.93" pos="96.21" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus21" x="43.25" y="47.34" angle="75.45" type="bus" speed="5.35" pos="29.97" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="129.18" y="131.40" angle="211.12" type="bus" speed="5.96" pos="34.91" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="140.19" y="152.98" angle="194.55" type="passenger" speed="3.21" pos="9.94" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="71.00">
+        <vehicle id="bus15" x="148.48" y="132.29" angle="31.71" type="bus" speed="13.56" pos="164.79" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus17" x="90.83" y="71.24" angle="56.91" type="bus" speed="10.49" pos="82.15" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="-60.38" y="58.00" angle="270.00" type="bus" speed="13.53" pos="72.67" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus19" x="7.15" y="58.00" angle="267.77" type="bus" speed="13.53" pos="5.14" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus20" x="77.31" y="81.42" angle="235.01" type="bus" speed="13.12" pos="109.33" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus21" x="49.54" y="49.45" angle="72.60" type="bus" speed="6.47" pos="36.44" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="26.17" y="43.30" angle="84.19" type="bus" speed="0.72" pos="12.82" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="125.42" y="126.09" angle="214.21" type="bus" speed="6.68" pos="41.58" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="138.26" y="147.76" angle="200.65" type="passenger" speed="5.71" pos="15.66" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="72.00">
+        <vehicle id="bus15" x="154.36" y="145.01" angle="24.31" type="bus" speed="13.69" pos="178.49" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus17" x="100.36" y="78.27" angle="53.64" type="bus" speed="11.56" pos="93.71" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus18" x="-73.82" y="58.00" angle="270.00" type="bus" speed="13.44" pos="86.11" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus19" x="-6.62" y="58.00" angle="270.00" type="bus" speed="13.78" pos="18.91" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus20" x="66.20" y="74.68" angle="238.97" type="bus" speed="13.35" pos="122.68" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus21" x="56.81" y="52.30" angle="69.50" type="bus" speed="7.63" pos="44.07" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="27.72" y="43.55" angle="83.37" type="bus" speed="1.53" pos="14.35" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="120.92" y="120.35" angle="217.22" type="bus" speed="7.49" pos="49.07" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="135.14" y="141.26" angle="206.39" type="passenger" speed="7.41" pos="23.07" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="73.00">
+        <vehicle id="bus15" x="157.75" y="158.73" angle="12.98" type="bus" speed="13.83" pos="192.32" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus17" x="110.37" y="86.58" angle="50.24" type="bus" speed="12.71" pos="106.42" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="-20.04" y="58.00" angle="270.00" type="bus" speed="13.42" pos="32.33" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus20" x="54.25" y="68.64" angle="243.51" type="bus" speed="13.76" pos="136.44" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus21" x="64.50" y="55.77" angle="66.38" type="bus" speed="8.24" pos="52.31" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="30.16" y="44.01" angle="82.01" type="bus" speed="2.43" pos="16.77" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="115.58" y="114.15" angle="220.13" type="bus" speed="8.41" pos="57.48" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="139.28" y="150.33" angle="193.26" type="bus" speed="0.72" pos="12.82" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="133.90" y="132.76" angle="211.10" type="passenger" speed="8.91" pos="31.98" lane="-E2_1" slope="0.00"/>
+    </timestep>
+    <timestep time="74.00">
+        <vehicle id="bus15" x="157.99" y="172.54" angle="0.43" type="bus" speed="13.61" pos="9.98" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus17" x="120.72" y="96.31" angle="46.50" type="bus" speed="13.87" pos="120.28" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="-33.80" y="58.00" angle="270.00" type="bus" speed="13.76" pos="46.09" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus20" x="42.10" y="63.80" angle="248.54" type="bus" speed="13.43" pos="149.87" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus21" x="72.60" y="59.94" angle="63.31" type="bus" speed="8.90" pos="61.20" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="33.57" y="44.73" angle="80.22" type="bus" speed="3.41" pos="20.18" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="109.26" y="107.49" angle="223.10" type="bus" speed="9.43" pos="66.91" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="138.70" y="148.85" angle="195.44" type="bus" speed="1.63" pos="14.45" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="127.86" y="124.02" angle="215.81" type="passenger" speed="10.63" pos="42.60" lane="-E2_1" slope="0.00"/>
+    </timestep>
+    <timestep time="75.00">
+        <vehicle id="bus15" x="158.00" y="185.99" angle="0.02" type="bus" speed="13.45" pos="23.43" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus17" x="130.06" y="106.36" angle="42.70" type="bus" speed="13.40" pos="133.69" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="-47.18" y="58.00" angle="270.00" type="bus" speed="13.37" pos="59.47" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus20" x="29.43" y="60.20" angle="254.56" type="bus" speed="13.54" pos="163.41" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus21" x="81.25" y="64.97" angle="60.15" type="bus" speed="9.77" pos="70.97" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="37.85" y="45.78" angle="78.07" type="bus" speed="4.30" pos="24.48" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="102.02" y="100.58" angle="226.10" type="bus" speed="10.27" pos="77.19" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="137.75" y="146.59" angle="198.28" type="bus" speed="2.52" pos="16.97" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="119.92" y="114.21" angle="220.30" type="passenger" speed="12.63" pos="55.23" lane="-E2_1" slope="0.00"/>
+    </timestep>
+    <timestep time="76.00">
+        <vehicle id="bus15" x="158.00" y="199.80" angle="0.02" type="bus" speed="13.81" pos="37.24" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus17" x="138.71" y="117.17" angle="38.42" type="bus" speed="13.52" pos="147.20" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="-60.96" y="58.00" angle="270.00" type="bus" speed="13.78" pos="73.25" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus20" x="16.34" y="58.22" angle="261.86" type="bus" speed="13.60" pos="177.01" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus21" x="90.52" y="71.02" angle="57.02" type="bus" speed="10.80" pos="81.78" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="42.85" y="47.22" angle="75.65" type="bus" speed="5.07" pos="29.56" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="93.62" y="93.36" angle="229.22" type="bus" speed="11.37" pos="88.56" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus24" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="136.40" y="143.70" angle="201.40" type="bus" speed="3.28" pos="20.24" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="111.82" y="105.52" angle="223.97" type="passenger" speed="11.88" pos="67.11" lane="-E2_1" slope="0.00"/>
+    </timestep>
+    <timestep time="77.00">
+        <vehicle id="bus17" x="146.34" y="128.56" angle="33.53" type="bus" speed="13.39" pos="160.59" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus19" x="-74.65" y="58.00" angle="270.00" type="bus" speed="13.69" pos="86.94" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus20" x="2.73" y="58.00" angle="269.50" type="bus" speed="13.85" pos="9.56" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus21" x="100.20" y="78.15" angle="53.70" type="bus" speed="11.74" pos="93.52" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="48.93" y="49.23" angle="72.87" type="bus" speed="6.26" pos="35.82" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="84.34" y="86.25" angle="232.56" type="bus" speed="12.02" pos="100.58" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus24" x="26.47" y="43.35" angle="84.02" type="bus" speed="1.01" pos="13.11" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="134.45" y="139.95" angle="204.85" type="bus" speed="4.34" pos="24.58" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="103.23" y="97.36" angle="227.49" type="passenger" speed="11.85" pos="78.96" lane="-E2_1" slope="0.00"/>
+    </timestep>
+    <timestep time="78.00">
+        <vehicle id="bus17" x="152.72" y="140.89" angle="26.95" type="bus" speed="13.56" pos="174.15" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="-10.98" y="58.00" angle="270.00" type="bus" speed="13.71" pos="23.27" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus21" x="110.22" y="86.44" angle="50.29" type="bus" speed="12.70" pos="106.21" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="55.68" y="51.83" angle="69.97" type="bus" speed="7.06" pos="42.88" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="74.03" y="79.31" angle="236.18" type="bus" speed="12.76" pos="113.34" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus24" x="28.49" y="43.69" angle="82.94" type="bus" speed="2.00" pos="15.12" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="131.92" y="135.64" angle="208.27" type="bus" speed="5.13" pos="29.72" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus26" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="93.28" y="88.98" angle="230.98" type="passenger" speed="13.00" pos="91.97" lane="-E2_1" slope="0.00"/>
+    </timestep>
+    <timestep time="79.00">
+        <vehicle id="bus17" x="157.05" y="154.35" angle="17.10" type="bus" speed="13.83" pos="187.99" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus20" x="-24.77" y="58.00" angle="270.00" type="bus" speed="13.79" pos="37.06" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus21" x="120.43" y="96.02" angle="46.60" type="bus" speed="13.68" pos="119.89" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="63.36" y="55.23" angle="66.81" type="bus" speed="8.20" pos="51.08" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="62.59" y="72.72" angle="240.29" type="bus" speed="13.55" pos="126.89" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus24" x="31.49" y="44.28" angle="81.28" type="bus" speed="2.98" pos="18.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="128.80" y="130.83" angle="211.48" type="bus" speed="5.89" pos="35.60" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus26" x="139.25" y="150.27" angle="193.35" type="bus" speed="0.79" pos="12.89" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="82.86" y="81.29" angle="234.69" type="passenger" speed="12.96" pos="104.92" lane="-E2_1" slope="0.00"/>
+    </timestep>
+    <timestep time="80.00">
+        <vehicle id="bus17" x="157.99" y="168.16" angle="3.02" type="bus" speed="13.57" pos="5.60" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus20" x="-38.32" y="58.00" angle="270.00" type="bus" speed="13.55" pos="50.61" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus21" x="129.86" y="106.13" angle="42.79" type="bus" speed="13.49" pos="133.38" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="71.92" y="59.57" angle="63.57" type="bus" speed="9.37" pos="60.45" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="50.85" y="67.16" angle="244.87" type="bus" speed="13.35" pos="140.24" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus24" x="35.10" y="45.10" angle="79.44" type="bus" speed="3.62" pos="21.71" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="125.07" y="125.63" angle="214.45" type="bus" speed="6.57" pos="42.18" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus26" x="138.63" y="148.66" angle="195.70" type="bus" speed="1.77" pos="14.66" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="72.88" y="74.86" angle="238.23" type="passenger" speed="11.87" pos="116.79" lane="-E2_1" slope="0.00"/>
+    </timestep>
+    <timestep time="81.00">
+        <vehicle id="bus17" x="158.00" y="181.52" angle="0.02" type="bus" speed="13.36" pos="18.96" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus20" x="-52.02" y="58.00" angle="270.00" type="bus" speed="13.71" pos="64.31" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus21" x="138.61" y="117.03" angle="38.48" type="bus" speed="13.65" pos="147.03" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="80.79" y="64.69" angle="60.28" type="bus" speed="10.00" pos="70.45" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="38.66" y="62.67" angle="250.12" type="bus" speed="13.35" pos="153.59" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus24" x="39.49" y="46.23" angle="77.22" type="bus" speed="4.43" pos="26.15" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="120.49" y="119.82" angle="217.47" type="bus" speed="7.60" pos="49.78" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus26" x="137.61" y="146.28" angle="198.65" type="bus" speed="2.66" pos="17.32" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="62.33" y="68.98" angle="242.08" type="passenger" speed="12.09" pos="128.88" lane="-E2_1" slope="0.00"/>
+    </timestep>
+    <timestep time="82.00">
+        <vehicle id="bus17" x="158.00" y="194.94" angle="0.02" type="bus" speed="13.43" pos="32.38" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus20" x="-65.44" y="58.00" angle="270.00" type="bus" speed="13.42" pos="77.73" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus21" x="146.32" y="128.52" angle="33.55" type="bus" speed="13.52" pos="160.55" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="90.39" y="70.93" angle="57.06" type="bus" speed="11.18" pos="81.62" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="26.02" y="59.51" angle="256.33" type="bus" speed="13.39" pos="166.98" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus24" x="44.55" y="47.75" angle="74.85" type="bus" speed="5.16" pos="31.30" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="115.06" y="113.58" angle="220.39" type="bus" speed="8.50" pos="58.27" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus26" x="136.10" y="143.09" angle="202.01" type="bus" speed="3.62" pos="20.94" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="25.44" y="43.18" angle="84.58" type="bus" speed="0.00" pos="12.10" lane="E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="50.86" y="63.68" angle="246.57" type="passenger" speed="12.63" pos="141.51" lane="-E2_1" slope="0.00"/>
+    </timestep>
+    <timestep time="83.00">
+        <vehicle id="bus20" x="-78.93" y="58.00" angle="270.00" type="bus" speed="13.49" pos="91.22" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus21" x="152.83" y="141.16" angle="26.80" type="bus" speed="13.89" pos="174.43" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="100.39" y="78.29" angle="53.63" type="bus" speed="12.12" pos="93.75" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="12.78" y="58.02" angle="264.08" type="bus" speed="13.69" pos="180.67" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus24" x="50.55" y="49.82" angle="72.17" type="bus" speed="6.20" pos="37.50" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="108.86" y="107.09" angle="223.28" type="bus" speed="9.21" pos="67.48" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus26" x="133.97" y="139.09" angle="205.56" type="bus" speed="4.66" pos="25.59" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="26.22" y="43.31" angle="84.16" type="bus" speed="0.77" pos="12.87" lane="E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="39.41" y="59.55" angle="251.71" type="passenger" speed="12.18" pos="153.69" lane="-E2_1" slope="0.00"/>
+    </timestep>
+    <timestep time="84.00">
+        <vehicle id="bus21" x="157.08" y="154.48" angle="16.98" type="bus" speed="13.68" pos="188.12" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus22" x="110.69" y="86.85" angle="50.14" type="bus" speed="13.08" pos="106.82" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="-0.41" y="58.00" angle="270.00" type="bus" speed="13.33" pos="12.70" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus24" x="57.37" y="52.54" angle="69.25" type="bus" speed="7.17" pos="44.66" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="101.52" y="100.12" angle="226.28" type="bus" speed="10.40" pos="77.89" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus26" x="131.09" y="134.31" angle="209.21" type="bus" speed="5.74" pos="31.33" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="27.81" y="43.57" angle="83.32" type="bus" speed="1.57" pos="14.44" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="27.89" y="56.61" angle="257.43" type="passenger" speed="11.90" pos="165.59" lane="-E2_1" slope="0.00"/>
+    </timestep>
+    <timestep time="85.00">
+        <vehicle id="bus21" x="157.99" y="168.33" angle="2.88" type="bus" speed="13.60" pos="5.77" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus22" x="120.66" y="96.25" angle="46.52" type="bus" speed="13.38" pos="120.21" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="-14.09" y="58.00" angle="270.00" type="bus" speed="13.68" pos="26.38" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus24" x="65.12" y="56.07" angle="66.12" type="bus" speed="8.31" pos="52.98" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="93.28" y="93.08" angle="229.35" type="bus" speed="11.13" pos="89.02" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus26" x="127.56" y="129.04" angle="212.60" type="bus" speed="6.51" pos="37.84" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="30.30" y="44.04" angle="81.93" type="bus" speed="2.48" pos="16.91" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="139.18" y="150.08" angle="193.63" type="bus" speed="0.99" pos="13.09" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="15.28" y="54.94" angle="264.78" type="passenger" speed="12.72" pos="178.31" lane="-E2_1" slope="0.00"/>
+    </timestep>
+    <timestep time="86.00">
+        <vehicle id="bus21" x="158.00" y="182.14" angle="0.02" type="bus" speed="13.81" pos="19.58" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus22" x="129.96" y="106.25" angle="42.74" type="bus" speed="13.33" pos="133.53" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="-27.78" y="58.00" angle="270.00" type="bus" speed="13.69" pos="40.07" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus24" x="73.50" y="60.43" angle="63.00" type="bus" speed="9.22" pos="62.20" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="83.76" y="85.83" angle="232.76" type="bus" speed="12.29" pos="101.31" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus26" x="123.29" y="123.30" angle="215.73" type="bus" speed="7.35" pos="45.19" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="33.88" y="44.81" angle="80.06" type="bus" speed="3.58" pos="20.49" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="138.53" y="148.43" angle="195.99" type="bus" speed="1.83" pos="14.92" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="2.37" y="54.80" angle="270.00" type="passenger" speed="12.91" pos="9.92" lane="E0_1" slope="0.00"/>
+    </timestep>
+    <timestep time="87.00">
+        <vehicle id="bus21" x="158.00" y="195.80" angle="0.02" type="bus" speed="13.66" pos="33.24" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus22" x="138.79" y="117.27" angle="38.38" type="bus" speed="13.79" pos="147.32" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="-41.41" y="58.00" angle="270.00" type="bus" speed="13.63" pos="53.70" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus24" x="82.55" y="65.78" angle="59.69" type="bus" speed="10.27" pos="72.47" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="73.20" y="78.80" angle="236.49" type="bus" speed="13.03" pos="114.34" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus26" x="118.29" y="117.22" angle="218.71" type="bus" speed="8.08" pos="53.27" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="38.54" y="45.97" angle="77.71" type="bus" speed="4.69" pos="25.18" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="137.38" y="145.78" angle="199.23" type="bus" speed="2.97" pos="17.89" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="-10.26" y="54.80" angle="270.00" type="passenger" speed="12.63" pos="22.55" lane="E0_1" slope="0.00"/>
+    </timestep>
+    <timestep time="88.00">
+        <vehicle id="bus22" x="146.56" y="128.93" angle="33.36" type="bus" speed="13.68" pos="161.01" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="-55.26" y="58.00" angle="270.00" type="bus" speed="13.85" pos="67.55" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus24" x="92.12" y="72.14" angle="56.49" type="bus" speed="11.22" pos="83.69" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="61.69" y="72.25" angle="240.62" type="bus" speed="13.61" pos="127.94" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus26" x="112.56" y="110.88" angle="221.62" type="bus" speed="8.78" pos="62.05" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="44.11" y="47.61" angle="75.06" type="bus" speed="5.67" pos="30.85" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="135.77" y="142.46" angle="202.65" type="bus" speed="3.79" pos="21.67" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="-22.71" y="54.80" angle="270.00" type="passenger" speed="12.45" pos="35.00" lane="E0_1" slope="0.00"/>
+    </timestep>
+    <timestep time="89.00">
+        <vehicle id="bus22" x="153.02" y="141.58" angle="26.55" type="bus" speed="13.88" pos="174.89" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="-68.60" y="58.00" angle="270.00" type="bus" speed="13.34" pos="80.89" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus24" x="102.07" y="79.63" angle="53.00" type="bus" speed="12.16" pos="95.85" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="49.55" y="66.61" angle="245.38" type="bus" speed="13.75" pos="141.69" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus26" x="105.73" y="104.03" angle="224.59" type="bus" speed="9.94" pos="71.99" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="50.58" y="49.83" angle="72.16" type="bus" speed="6.68" pos="37.53" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="133.66" y="138.56" angle="206.04" type="bus" speed="4.55" pos="26.23" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="-35.73" y="54.80" angle="270.00" type="passenger" speed="13.02" pos="48.02" lane="E0_1" slope="0.00"/>
+    </timestep>
+    <timestep time="90.00">
+        <vehicle id="bus22" x="157.15" y="154.83" angle="16.67" type="bus" speed="13.57" pos="188.46" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus23" x="-82.01" y="58.00" angle="270.00" type="bus" speed="13.41" pos="94.30" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus24" x="112.50" y="88.48" angle="49.49" type="bus" speed="13.35" pos="109.20" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="37.02" y="62.17" angle="250.81" type="bus" speed="13.66" pos="155.35" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus26" x="97.82" y="96.87" angle="227.73" type="bus" speed="10.95" pos="82.94" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="57.82" y="52.73" angle="69.08" type="bus" speed="7.61" pos="45.14" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="130.84" y="133.91" angle="209.47" type="bus" speed="5.58" pos="31.81" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus29" x="139.51" y="150.99" angle="192.28" type="bus" speed="0.00" pos="12.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="-48.34" y="54.80" angle="270.00" type="passenger" speed="12.61" pos="60.63" lane="E0_1" slope="0.00"/>
+    </timestep>
+    <timestep time="91.00">
+        <vehicle id="bus22" x="157.99" y="168.46" angle="2.77" type="bus" speed="13.40" pos="5.90" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus24" x="122.44" y="98.06" angle="45.86" type="bus" speed="13.48" pos="122.68" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="24.37" y="59.22" angle="257.17" type="bus" speed="13.35" pos="168.70" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus26" x="88.63" y="89.43" angle="231.01" type="bus" speed="12.14" pos="95.08" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="66.00" y="56.50" angle="65.80" type="bus" speed="8.79" pos="53.94" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="127.44" y="128.87" angle="212.68" type="bus" speed="6.25" pos="38.06" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus29" x="139.22" y="150.17" angle="193.50" type="bus" speed="0.90" pos="13.00" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="-60.71" y="54.80" angle="270.00" type="passenger" speed="12.37" pos="73.00" lane="E0_1" slope="0.00"/>
+    </timestep>
+    <timestep time="92.00">
+        <vehicle id="bus22" x="158.00" y="182.21" angle="0.02" type="bus" speed="13.75" pos="19.65" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus24" x="131.92" y="108.54" angle="41.87" type="bus" speed="13.80" pos="136.48" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="11.17" y="58.00" angle="265.29" type="bus" speed="13.72" pos="1.12" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus26" x="78.52" y="82.22" angle="234.60" type="bus" speed="12.76" pos="107.84" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="74.93" y="61.23" angle="62.44" type="bus" speed="9.87" pos="63.80" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="123.43" y="123.48" angle="215.63" type="bus" speed="6.91" pos="44.96" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus29" x="138.65" y="148.71" angle="195.63" type="bus" speed="1.60" pos="14.60" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="-73.45" y="54.80" angle="270.00" type="passenger" speed="12.73" pos="85.74" lane="E0_1" slope="0.00"/>
+    </timestep>
+    <timestep time="93.00">
+        <vehicle id="bus22" x="158.00" y="195.64" angle="0.02" type="bus" speed="13.43" pos="33.08" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus24" x="140.26" y="119.30" angle="37.58" type="bus" speed="13.29" pos="149.77" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="-2.27" y="58.00" angle="270.00" type="bus" speed="13.44" pos="14.56" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus26" x="67.04" y="75.15" angle="238.66" type="bus" speed="13.85" pos="121.69" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="84.48" y="67.00" angle="59.02" type="bus" speed="10.88" pos="74.69" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="118.43" y="117.39" angle="218.64" type="bus" speed="8.09" pos="53.05" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus29" x="137.61" y="146.28" angle="198.66" type="bus" speed="2.72" pos="17.32" lane="-E2_0" slope="0.00"/>
+        <vehicle id="pass1" x="-85.41" y="54.80" angle="270.00" type="passenger" speed="11.96" pos="97.70" lane="E0_1" slope="0.00"/>
+    </timestep>
+    <timestep time="94.00">
+        <vehicle id="bus24" x="147.83" y="131.12" angle="32.27" type="bus" speed="13.71" pos="163.48" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="-15.94" y="58.00" angle="270.00" type="bus" speed="13.67" pos="28.23" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus26" x="55.43" y="69.18" angle="243.05" type="bus" speed="13.41" pos="135.10" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="94.35" y="73.74" angle="55.73" type="bus" speed="11.67" pos="86.36" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="112.64" y="110.97" angle="221.58" type="bus" speed="8.88" pos="61.93" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus29" x="136.16" y="143.22" angle="201.88" type="bus" speed="3.47" pos="20.79" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="95.00">
+        <vehicle id="bus24" x="153.95" y="143.92" angle="25.02" type="bus" speed="13.87" pos="177.35" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="-29.66" y="58.00" angle="270.00" type="bus" speed="13.72" pos="41.95" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus26" x="43.25" y="64.20" angle="248.05" type="bus" speed="13.52" pos="148.62" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="104.52" y="81.60" angle="52.24" type="bus" speed="12.55" pos="98.91" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="105.87" y="104.16" angle="224.53" type="bus" speed="9.86" pos="71.79" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus29" x="134.14" y="139.40" angle="205.32" type="bus" speed="4.44" pos="25.23" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="96.00">
+        <vehicle id="bus24" x="157.56" y="157.29" angle="14.42" type="bus" speed="13.55" pos="190.90" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus25" x="-43.03" y="58.00" angle="270.00" type="bus" speed="13.37" pos="55.32" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus26" x="30.41" y="60.43" angle="254.02" type="bus" speed="13.75" pos="162.37" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="114.99" y="90.77" angle="48.60" type="bus" speed="13.60" pos="112.51" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="97.98" y="97.01" angle="227.66" type="bus" speed="10.93" pos="82.72" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus29" x="131.39" y="134.79" angle="208.87" type="bus" speed="5.52" pos="30.75" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="97.00">
+        <vehicle id="bus24" x="157.99" y="171.36" angle="0.91" type="bus" speed="13.85" pos="8.80" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus25" x="-56.72" y="58.00" angle="270.00" type="bus" speed="13.68" pos="69.01" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus26" x="17.21" y="58.29" angle="261.31" type="bus" speed="13.74" pos="176.11" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus27" x="124.75" y="100.48" angle="44.94" type="bus" speed="13.44" pos="125.94" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="89.05" y="89.75" angle="230.85" type="bus" speed="11.82" pos="94.54" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus29" x="127.81" y="129.40" angle="212.37" type="bus" speed="6.63" pos="37.39" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="98.00">
+        <vehicle id="bus24" x="158.00" y="184.76" angle="0.02" type="bus" speed="13.40" pos="22.20" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus25" x="-70.24" y="58.00" angle="270.00" type="bus" speed="13.52" pos="82.53" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus26" x="3.67" y="58.00" angle="269.22" type="bus" speed="13.81" pos="8.62" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus27" x="133.89" y="110.93" angle="40.92" type="bus" speed="13.56" pos="139.50" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="79.11" y="82.61" angle="234.40" type="bus" speed="12.58" pos="107.12" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus29" x="123.61" y="123.72" angle="215.50" type="bus" speed="7.26" pos="44.65" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="99.00">
+        <vehicle id="bus24" x="158.00" y="198.06" angle="0.02" type="bus" speed="13.31" pos="35.50" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus25" x="-84.04" y="58.00" angle="270.00" type="bus" speed="13.80" pos="96.33" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus26" x="-9.76" y="58.00" angle="270.00" type="bus" speed="13.43" pos="22.05" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus27" x="142.26" y="122.18" angle="36.35" type="bus" speed="13.69" pos="153.20" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="67.94" y="75.66" angle="238.32" type="bus" speed="13.51" pos="120.63" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus29" x="118.62" y="117.60" angle="218.54" type="bus" speed="8.11" pos="52.76" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="100.00">
+        <vehicle id="bus26" x="-23.44" y="58.00" angle="270.00" type="bus" speed="13.67" pos="35.73" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus27" x="149.32" y="133.84" angle="30.87" type="bus" speed="13.31" pos="166.51" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="55.96" y="69.43" angle="242.86" type="bus" speed="13.86" pos="134.49" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus29" x="112.90" y="111.24" angle="221.44" type="bus" speed="8.78" pos="61.54" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="101.00">
+        <vehicle id="bus26" x="-37.23" y="58.00" angle="270.00" type="bus" speed="13.79" pos="49.52" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus27" x="154.88" y="146.44" angle="23.36" type="bus" speed="13.46" pos="179.97" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="43.49" y="64.29" angle="247.95" type="bus" speed="13.87" pos="148.36" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus29" x="106.34" y="104.61" angle="224.33" type="bus" speed="9.59" pos="71.12" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="102.00">
+        <vehicle id="bus26" x="-50.52" y="58.00" angle="270.00" type="bus" speed="13.29" pos="62.81" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus27" x="157.89" y="160.28" angle="11.37" type="bus" speed="13.86" pos="193.83" lane="E2_0" slope="0.00"/>
+        <vehicle id="bus28" x="31.00" y="60.57" angle="253.72" type="bus" speed="13.39" pos="161.75" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus29" x="98.87" y="97.78" angle="227.30" type="bus" speed="10.39" pos="81.51" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="103.00">
+        <vehicle id="bus26" x="-63.96" y="58.00" angle="270.00" type="bus" speed="13.44" pos="76.25" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus27" x="157.99" y="174.28" angle="0.04" type="bus" speed="13.83" pos="11.72" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus28" x="18.05" y="58.37" angle="260.82" type="bus" speed="13.50" pos="175.25" lane="-E2_0" slope="0.00"/>
+        <vehicle id="bus29" x="90.49" y="90.86" angle="230.33" type="bus" speed="11.17" pos="92.68" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="104.00">
+        <vehicle id="bus26" x="-77.34" y="58.00" angle="270.00" type="bus" speed="13.39" pos="89.63" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus27" x="158.00" y="187.59" angle="0.02" type="bus" speed="13.32" pos="25.03" lane="-E1_0" slope="0.00"/>
+        <vehicle id="bus28" x="4.95" y="58.00" angle="268.77" type="bus" speed="13.39" pos="7.34" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus29" x="81.14" y="83.99" angle="233.71" type="bus" speed="11.92" pos="104.60" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="105.00">
+        <vehicle id="bus28" x="-8.45" y="58.00" angle="270.00" type="bus" speed="13.40" pos="20.74" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus29" x="70.42" y="77.11" angle="237.47" type="bus" speed="13.08" pos="117.67" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="106.00">
+        <vehicle id="bus28" x="-21.87" y="58.00" angle="270.00" type="bus" speed="13.42" pos="34.16" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus29" x="58.77" y="70.77" angle="241.72" type="bus" speed="13.63" pos="131.30" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="107.00">
+        <vehicle id="bus28" x="-35.42" y="58.00" angle="270.00" type="bus" speed="13.54" pos="47.71" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus29" x="46.46" y="65.38" angle="246.67" type="bus" speed="13.81" pos="145.11" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="108.00">
+        <vehicle id="bus28" x="-48.90" y="58.00" angle="270.00" type="bus" speed="13.48" pos="61.19" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus29" x="33.74" y="61.26" angle="252.41" type="bus" speed="13.73" pos="158.84" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="109.00">
+        <vehicle id="bus28" x="-62.28" y="58.00" angle="270.00" type="bus" speed="13.39" pos="74.57" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus29" x="20.77" y="58.68" angle="259.21" type="bus" speed="13.59" pos="172.43" lane="-E2_0" slope="0.00"/>
+    </timestep>
+    <timestep time="110.00">
+        <vehicle id="bus28" x="-76.05" y="58.00" angle="270.00" type="bus" speed="13.77" pos="88.34" lane="E0_0" slope="0.00"/>
+        <vehicle id="bus29" x="7.36" y="58.00" angle="267.67" type="bus" speed="13.80" pos="4.93" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="111.00">
+        <vehicle id="bus29" x="-6.52" y="58.00" angle="270.00" type="bus" speed="13.88" pos="18.81" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="112.00">
+        <vehicle id="bus29" x="-20.27" y="58.00" angle="270.00" type="bus" speed="13.75" pos="32.56" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="113.00">
+        <vehicle id="bus29" x="-33.76" y="58.00" angle="270.00" type="bus" speed="13.49" pos="46.05" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="114.00">
+        <vehicle id="bus29" x="-47.63" y="58.00" angle="270.00" type="bus" speed="13.88" pos="59.92" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="115.00">
+        <vehicle id="bus29" x="-61.29" y="58.00" angle="270.00" type="bus" speed="13.66" pos="73.58" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="116.00">
+        <vehicle id="bus29" x="-75.00" y="58.00" angle="270.00" type="bus" speed="13.71" pos="87.29" lane="E0_0" slope="0.00"/>
+    </timestep>
+    <timestep time="117.00"/>
+</fcd-export>

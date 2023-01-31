@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2023-01-30 17:16:08 by Eclipse SUMO duarouter Version 1.11.0
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/duarouterConfiguration.xsd">
+
+    <input>
+        <net-file value="map.net.xml"/>
+        <route-files value="worker_trips.xml"/>
+    </input>
+
+    <output>
+        <output-file value="worker_routes.rou.xml"/>
+        <alternatives-output value="worker_routes.rou.alt.xml"/>
+    </output>
+
+    <time>
+        <begin value="0"/>
+        <end value="60"/>
+    </time>
+
+    <report>
+        <no-warnings value="true"/>
+        <ignore-errors value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+</configuration>
+-->
+
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <vType id="bus" vClass="bus" color="179,223,183"/>
+    <vehicle id="bus0" type="bus" depart="0.00">
+        <route edges="E5 E4"/>
+    </vehicle>
+    <vehicle id="bus1" type="bus" depart="2.00">
+        <route edges="E3 E5 E4"/>
+    </vehicle>
+    <vehicle id="bus2" type="bus" depart="4.00">
+        <route edges="E5 E4"/>
+    </vehicle>
+    <vehicle id="bus3" type="bus" depart="6.00">
+        <route edges="E3 E5 E4"/>
+    </vehicle>
+    <vehicle id="bus4" type="bus" depart="8.00">
+        <route edges="E3 E5"/>
+    </vehicle>
+    <vehicle id="bus5" type="bus" depart="10.00">
+        <route edges="E3 E5 E4"/>
+    </vehicle>
+    <vehicle id="bus6" type="bus" depart="12.00">
+        <route edges="E3 E5"/>
+    </vehicle>
+    <vehicle id="bus7" type="bus" depart="14.00">
+        <route edges="E5 E4"/>
+    </vehicle>
+    <vehicle id="bus8" type="bus" depart="16.00">
+        <route edges="E3 E5 E4"/>
+    </vehicle>
+    <vehicle id="bus9" type="bus" depart="18.00">
+        <route edges="E5 E4"/>
+    </vehicle>
+    <vehicle id="bus10" type="bus" depart="20.00">
+        <route edges="E3 E5 E4"/>
+    </vehicle>
+    <vehicle id="bus11" type="bus" depart="22.00">
+        <route edges="E3 E5"/>
+    </vehicle>
+    <vehicle id="bus12" type="bus" depart="24.00">
+        <route edges="E5 E4"/>
+    </vehicle>
+    <vehicle id="bus13" type="bus" depart="26.00">
+        <route edges="E3 E5 E4"/>
+    </vehicle>
+    <vehicle id="bus14" type="bus" depart="28.00">
+        <route edges="E3 E5 E4"/>
+    </vehicle>
+    <vehicle id="bus15" type="bus" depart="30.00">
+        <route edges="E3 E5 E4"/>
+    </vehicle>
+    <vehicle id="bus16" type="bus" depart="32.00">
+        <route edges="E5 E4"/>
+    </vehicle>
+    <vehicle id="bus17" type="bus" depart="34.00">
+        <route edges="E3 E5 E4"/>
+    </vehicle>
+    <vehicle id="bus18" type="bus" depart="36.00">
+        <route edges="E3 E5"/>
+    </vehicle>
+    <vehicle id="bus19" type="bus" depart="38.00">
+        <route edges="E3 E5"/>
+    </vehicle>
+    <vehicle id="bus20" type="bus" depart="40.00">
+        <route edges="E3 E5 E4"/>
+    </vehicle>
+    <vehicle id="bus21" type="bus" depart="42.00">
+        <route edges="E3 E5 E4"/>
+    </vehicle>
+    <vehicle id="bus22" type="bus" depart="44.00">
+        <route edges="E3 E5 E4"/>
+    </vehicle>
+    <vehicle id="bus23" type="bus" depart="46.00">
+        <route edges="E3 E5"/>
+    </vehicle>
+    <vehicle id="bus24" type="bus" depart="48.00">
+        <route edges="E5 E4"/>
+    </vehicle>
+    <vehicle id="bus25" type="bus" depart="50.00">
+        <route edges="E5 E4"/>
+    </vehicle>
+    <vehicle id="bus26" type="bus" depart="52.00">
+        <route edges="E5 E4"/>
+    </vehicle>
+    <vehicle id="bus27" type="bus" depart="54.00">
+        <route edges="E3 E5 E4"/>
+    </vehicle>
+    <vehicle id="bus28" type="bus" depart="56.00">
+        <route edges="E5 E4"/>
+    </vehicle>
+    <vehicle id="bus29" type="bus" depart="58.00">
+        <route edges="E3 E5 E4"/>
+    </vehicle>
+</routes>

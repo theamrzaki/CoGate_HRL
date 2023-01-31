@@ -42,6 +42,7 @@ class vehicle:
             self.y = self.y_list[self.time_step]
             self.dir = self.dir_list[self.time_step]
             self.dir_rad = self.dir_rad_list[self.time_step]
+            self.dir_rad_anti = self.dir_rad_anti_list[self.time_step]
             self.speed = self.speed_list[self.time_step]
             self.x_visted.append(self.x)
             self.y_visted.append(self.y)
@@ -55,14 +56,21 @@ class vehicle:
         
         cols = ["time","direction","x","y","speed","type"]
         data.columns = cols
-        self.x_list=data["x"].to_list()
-        self.y_list=data["y"].to_list()
+        self.x_list=(data["x"]).to_list()
+        self.y_list=(data["y"]).to_list()
         self.x_y  = zip(self.x_list,self.y_list)
         self.dir_list=[directions.convertDirection(float(d)) for d in data["direction"].to_list()]
         self.dir_rad_list = [float(d) for d in data["direction"].to_list()]
+        self.dir_rad_anti_list = [self.to_anti(float(d)) for d in data["direction"].to_list()]
         self.speed_list=data["speed"].to_list()
         self.type_list=data["type"].to_list()
         self.update_x_y_dir_speed()
+
+    def to_anti(self,angle):
+        import math
+        a = math.degrees(angle)
+        new_angle = 360 - a
+        return math.radians(new_angle)
 
     def set_input_file_san(self,input_file,DQN_Train,minutes):
         data = pd.read_csv(input_file,delimiter=",")

@@ -9,7 +9,7 @@ args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
 users = 60
 Moving_Workers = [10]
-comm_range_moving = 15
+comm_range_moving = 45
 Solve_Method_List = ["DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]

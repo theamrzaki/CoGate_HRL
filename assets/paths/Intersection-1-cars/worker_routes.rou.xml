@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2022-12-27 07:42:48 by Eclipse SUMO duarouter Version 1.11.0
+<!-- generated on 2023-01-29 12:37:34 by Eclipse SUMO duarouter Version 1.11.0
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/duarouterConfiguration.xsd">
 
     <input>
@@ -30,63 +30,63 @@
 <routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
     <vType id="bus" vClass="bus" color="179,223,183"/>
     <vehicle id="bus0" type="bus" depart="0.00">
-        <route edges="southbound1 eastbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus1" type="bus" depart="3.00">
-        <route edges="northbound1 eastbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus2" type="bus" depart="6.00">
-        <route edges="southbound1 southbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus3" type="bus" depart="9.00">
-        <route edges="westbound1 eastbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus4" type="bus" depart="12.00">
-        <route edges="northbound1 eastbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus5" type="bus" depart="15.00">
-        <route edges="eastbound1 southbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus6" type="bus" depart="18.00">
-        <route edges="eastbound1 eastbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus7" type="bus" depart="21.00">
-        <route edges="southbound1 southbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus8" type="bus" depart="24.00">
-        <route edges="eastbound1 southbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus9" type="bus" depart="27.00">
-        <route edges="westbound1 eastbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus10" type="bus" depart="30.00">
-        <route edges="westbound1 southbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus11" type="bus" depart="33.00">
-        <route edges="northbound1 eastbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus12" type="bus" depart="36.00">
-        <route edges="westbound1 northbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus13" type="bus" depart="39.00">
-        <route edges="eastbound1 eastbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus14" type="bus" depart="42.00">
-        <route edges="westbound1 southbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus15" type="bus" depart="45.00">
-        <route edges="westbound1 southbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus16" type="bus" depart="48.00">
-        <route edges="southbound1 westbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus17" type="bus" depart="51.00">
-        <route edges="northbound1 southbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus18" type="bus" depart="54.00">
-        <route edges="westbound1 southbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
     <vehicle id="bus19" type="bus" depart="57.00">
-        <route edges="westbound1 southbound2"/>
+        <route edges="E1 E0"/>
     </vehicle>
 </routes>

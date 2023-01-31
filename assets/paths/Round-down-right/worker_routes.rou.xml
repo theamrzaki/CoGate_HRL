@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2023-01-30 00:48:49 by Eclipse SUMO duarouter Version 1.11.0
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/duarouterConfiguration.xsd">
+
+    <input>
+        <net-file value="map.net.xml"/>
+        <route-files value="worker_trips.xml"/>
+    </input>
+
+    <output>
+        <output-file value="worker_routes.rou.xml"/>
+        <alternatives-output value="worker_routes.rou.alt.xml"/>
+    </output>
+
+    <time>
+        <begin value="0"/>
+        <end value="60"/>
+    </time>
+
+    <report>
+        <no-warnings value="true"/>
+        <ignore-errors value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+</configuration>
+-->
+
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <vType id="bus" vClass="bus" color="179,223,183"/>
+    <vehicle id="bus6" type="bus" depart="12.00">
+        <route edges="E0 E2 -E3 E1"/>
+    </vehicle>
+    <vehicle id="bus9" type="bus" depart="18.00">
+        <route edges="-E1 E3 -E2 -E0"/>
+    </vehicle>
+    <vehicle id="bus12" type="bus" depart="24.00">
+        <route edges="E0 E2 -E3 E1"/>
+    </vehicle>
+    <vehicle id="bus13" type="bus" depart="26.00">
+        <route edges="-E1 E3 -E2 -E0"/>
+    </vehicle>
+    <vehicle id="bus14" type="bus" depart="28.00">
+        <route edges="-E1 E3 -E2 -E0"/>
+    </vehicle>
+    <vehicle id="bus16" type="bus" depart="32.00">
+        <route edges="E0 E2 -E3 E1"/>
+    </vehicle>
+    <vehicle id="bus25" type="bus" depart="50.00">
+        <route edges="E0 E2 -E3 E1"/>
+    </vehicle>
+    <vehicle id="bus27" type="bus" depart="54.00">
+        <route edges="-E1 E3 -E2 -E0"/>
+    </vehicle>
+    <vehicle id="bus28" type="bus" depart="56.00">
+        <route edges="E0 E2 -E3 E1"/>
+    </vehicle>
+</routes>

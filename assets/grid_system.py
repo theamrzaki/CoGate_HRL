@@ -176,26 +176,25 @@ def create_rhombus_horizontal():
 
 
 if __name__ == "__main__":
-    #triangleA = np.array([[10,10],[2,10],[10,2]])
+    #triangleA = np.array([[10,17],[2,10],[10,2]])
     #pointsA = rasterize_triangle(triangleA)
     #array = np.zeros([20,20])
     #array[pointsA[:,1], pointsA[:,0]] = 1
-    #with open('assets/pickles/masks/upper_left.npy', 'wb') as f:
+    #with open('assets/pickles/masks/left.npy', 'wb') as f:
     #    np.save(f, array)
     #plt.imshow(array, interpolation='none')
-    #plt.scatter(*triangleA.T, c='white')
     #plt.show()
 #
-    #triangleB = np.array([[10,10],[17,10],[10,2]])
-    #pointsB = rasterize_triangle(triangleB)
+    #triangleR = np.array([[10,17],[17,10],[10,2]])
+    #pointsR = rasterize_triangle(triangleR)
     #array = np.zeros([20,20])
-    #array[pointsB[:,1], pointsB[:,0]] = 1
-    #with open('assets/pickles/masks/upper_right.npy', 'wb') as f:
+    #array[pointsR[:,1], pointsR[:,0]] = 1
+    #with open('assets/pickles/masks/right.npy', 'wb') as f:
     #    np.save(f, array)
     #plt.imshow(array, interpolation='none')
-    #plt.scatter(*triangleB.T, c='white')
     #plt.show()
-#
+
+
     #triangleC = np.array([[10,10],[2,10],[10,17]])
     #pointsC = rasterize_triangle(triangleC)
     #array = np.zeros([20,20])
@@ -220,4 +219,5 @@ if __name__ == "__main__":
     ##    np.save(f, array)
     ##with open('assets/pickles/rombus_20_20.npy', 'rb') as f:
     ##    arrayarray = np.load(f)
-    create_rhombus_vertical()
+    #create_rhombus_vertical()
+    print()
