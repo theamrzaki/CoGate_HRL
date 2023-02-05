@@ -23,6 +23,7 @@ def run_migration_if_needed(users:list[user],workers:list[worker],selected_worke
             # first offloading 
             if u.worker_associated == -1:
                 u.worker_associated = selected_workers[u]
+                u.worker_associated_history.append((selected_workers[u],u.time_step))
                 u.visited_nodes.append((log.sim.simulation_sec,selected_workers[u],workers[selected_workers[u]].Worker_Type.name))
                 workers[selected_workers[u]].add_vehicle(u)
                 log.migration(u,selected_workers[u],workers[selected_workers[u]],"offloading")
@@ -32,6 +33,7 @@ def run_migration_if_needed(users:list[user],workers:list[worker],selected_worke
                     if u.worker_associated != selected_workers[u]: 
                         workers[u.worker_associated].remove_vehicle(u)
                         u.worker_associated = selected_workers[u]
+                        u.worker_associated_history.append((selected_workers[u],u.time_step))
                         u.visited_nodes.append((log.sim.simulation_sec,selected_workers[u],workers[selected_workers[u]].Worker_Type.name))
                         u.add_migration()
                         workers[selected_workers[u]].add_vehicle(u)
@@ -122,7 +124,7 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 helper_vehicles = copy.deepcopy(w.vehicle_list)
                 #u.add_unique_cars_sensed_by_ego(len(all_detcted_vehicles))
                 if len(helper_vehicles)>0:
-                    non_zero_percentage_all = u.add_relative_perception_view(helper_vehicles,sim.perception_range)
+                    non_zero_percentage_all = u.add_relative_perception_view(helper_vehicles,sim.perception_range,sim=sim)
                 else:
                     non_zero_percentage_all = 0
 
@@ -131,7 +133,7 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                     if h.id == u.id:
                         just_ego_vehicles.append(h)
                 if len(just_ego_vehicles)>0:
-                    non_zero_percentage_ego = u.add_relative_perception_view(just_ego_vehicles,sim.perception_range,False)
+                    non_zero_percentage_ego = u.add_relative_perception_view(just_ego_vehicles,sim.perception_range,False,sim=sim)
                     diff_non_zero_percentage = non_zero_percentage_all - non_zero_percentage_ego
                 else:#no new helper vehicles
                     diff_non_zero_percentage = 0
@@ -145,7 +147,7 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 if w.new_sensed_cars == 0:
                     new_sensed_cars = 1
                 
-                if sim.association_quality[u.id][w.id] == 40:
+                if sim.association_quality[u.id][w.id] == -100:
                     sim.association_quality[u.id][w.id] =  non_zero_percentage_all
                     sim.association_quality_number_of_updates[u.id][w.id] = 1
                 else:
@@ -160,16 +162,16 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                     sim.recieved_rssi[u.id][w.id] += sorters.range_converter_rssi( 20-path_loss.get_path_loss(u,w,users,workers) )
                     sim.recieved_rssi_number_of_updates[u.id][w.id] += 1
                     
-                if sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <u.rssi_required:
+                if sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <28:
                     u.add_perception_failed()
                 else:
                     u.add_perception_succed()
 
-                u.add_new_sensed_cars(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])
+                u.add_offloading_evaluation(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])
             else:
                 helper_vehicles = [u]
-                non_zero_percentage = u.add_relative_perception_view(helper_vehicles,sim.perception_range)
-                u.add_new_sensed_cars(-100)
+                non_zero_percentage = u.add_relative_perception_view(helper_vehicles,sim.perception_range,sim=sim)
+                u.add_offloading_evaluation(-100)
         #np.savetxt("test/association_quality_" +str(sim.simulation_sec)+".txt" , sim.association_quality)
 
     elif no_offloading:
@@ -179,7 +181,7 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
             u.add_unique_cars_sensed_by_ego(len(u.users_in_sensor_range))
             u.add_relative_perception_view([u],sim.perception_range)
 
-            u.add_new_sensed_cars(-100)
+            u.add_offloading_evaluation(-100)
 
     elif ad_hoc:
         already_transmitted_before = []
@@ -193,6 +195,6 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
             u.add_relative_perception_view(helper_vehicles,sim.perception_range)
             u.add_largest_detected_dist(delays.avg_dist(u,helper_vehicles))
 
-            u.add_new_sensed_cars(-100)
+            u.add_offloading_evaluation(-100)
     return
         

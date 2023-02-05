@@ -43,6 +43,11 @@ def transmission_delay(user,worker:worker):
     total_trans_delay = trans_delay_1 #+ trans_delay_2
     return converters.sec_msec(total_trans_delay)
 
+def transmission_delay_cluster(message_size,upBW_DSRC,worker:worker):
+    trans_delay_1 = message_size/converters.Mbps_bps(upBW_DSRC)
+    total_trans_delay = trans_delay_1
+    return converters.sec_msec(total_trans_delay)
+
 def transmission_delay_second_offloading(w:worker):
     trans_delay_1 = w._message_size_fusion/converters.Mbps_bps(w.upBW)
     #trans_delay_2 = user.service.message_size/converters.Mbps_bps(worker.downBW)
@@ -62,6 +67,14 @@ def computation_delay(u,w:worker):
     # computation_intensity --> cycle/sec
     cpu_delay = (u.service.computation_intensity) / converters.Ghz_cyclepersec(w.getcpuFreq())
     return converters.sec_msec(cpu_delay)
+
+
+
+def computation_delay_cluster(computation_intensity,w:worker):
+    cpu_delay = (computation_intensity) / converters.Ghz_cyclepersec(w.getcpuFreq())
+    return converters.sec_msec(cpu_delay)
+
+
 
 def computation_delay_second_offloading(worker_sink:worker):
     # computation_intensity --> cycle/bit
@@ -214,7 +227,7 @@ def cars_within_sensor(users):
         #--rotate left and right mask--
         rotate_masks(u)
 
-        if len(u.x_visted) > 10:
+        if len(u.x_visted) > 5:
             
             #import matplotlib.pyplot as plt
             #pointsA = grid_system.rasterize_triangle(u.triangular_sensor_range_tri)

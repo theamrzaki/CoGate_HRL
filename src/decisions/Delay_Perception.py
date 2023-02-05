@@ -6,7 +6,7 @@ from entities.user import user
 from entities.worker import worker
 from assets import delays
 from src.decisions import filters
-from assets.helpers import converters,vehicle_in_worker
+from assets.helpers import converters,vehicle_in_worker,sorters
 
 
 def optimization_problem(users_out_of_range:list[user],workers:list[worker],total_delay,dec_percentage,first_offlading_done,sim):
@@ -29,15 +29,14 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     names = 'service_at_one_node')
     
     #--------perception_constraint-----------#
-    for i,u in enumerate(users_out_of_range):
-        for j,w in enumerate(workers):
-            if round(total_delay[i,j],2)!=0:
-                sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
-                vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
-    
-                assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
-                                                + ((1-x[i,j]) *2*u.rssi_required)
-                                                >= u.rssi_required)
+    #for i,u in enumerate(users_out_of_range):
+    #    for j,w in enumerate(workers):
+    #        if round(total_delay[i,j],2)!=0:
+    #            sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
+    #            vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
+    #
+    #            assignmnet_model.add_constraint((sum_of_users_at_worker)
+    #                                            <= 10)
 
 
 
@@ -131,11 +130,12 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #assignmnet_model.set_objective('max',obj_fn)
 
     #if first_offlading_done:
-    #    #assignmnet_model.print_information()
-    #    output = assignmnet_model.export_as_lp_string()
-    #    f = open("demofile2.txt", "w")
-    #    f.write(output)
-    #    f.close()
+     #assignmnet_model.print_information()
+    #output = assignmnet_model.export_as_lp_string()
+    #f = open("demofile2.txt", "w")
+    #f.write(output)
+    #f.close()
+#
 
     solution = assignmnet_model.solve()
     #print(solution)
@@ -215,19 +215,27 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     users_out_of_range = [] 
     selected_workers_dict = {}
     for u in users:
-        if first_offlading_done:
-            out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
-            w = workers[u.worker_associated]
-            if out_of_range:
-                need_to_optimize = True
-                users_out_of_range.append(u)
-            
-            elif sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <u.rssi_required:
-                need_to_optimize = True
-                users_out_of_range.append(u)
-        else:
-            need_to_optimize = True
-            users_out_of_range.append(u)
+        #if first_offlading_done:
+        #    if u.current_mask != 0:
+        #        need_to_optimize = True
+        #        users_out_of_range.append(u)
+#
+        #    w = workers[u.worker_associated]
+        #    if sorters.range_converter(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id]) <-1:
+        #        need_to_optimize = True
+        #        users_out_of_range.append(u)
+        #else:
+        #    need_to_optimize = True
+        #    users_out_of_range.append(u)
+            if u.current_mask != 0:
+                if first_offlading_done:
+                    need_to_optimize = True
+                    users_out_of_range.append(u)
+                else:
+                    w = workers[u.worker_associated]
+                    if sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <28:
+                            need_to_optimize = True
+                            users_out_of_range.append(u)
 
     if need_to_optimize :
         total_delay,dec_percentage = diff_delay(users_out_of_range,workers)
@@ -236,6 +244,17 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         for i,u in enumerate(users_out_of_range):
             selected_workers_dict[u] = selected_workers[i]
         
+        #import matplotlib.pyplot as plt
+        #import matplotlib.cm as cm
+        #colors = cm.rainbow(np.linspace(0, 1, len(workers)+1))
+        #fig, ax = plt.subplots()
+        #for i,w in enumerate(workers):
+        #    ax.scatter(w.x,w.y,color=colors[i],marker='X')
+        #for u in users_out_of_range:
+        #    ax.scatter(u.x,u.y,color=colors[selected_workers_dict[u]])
+        #for w in workers:
+        #    ax.annotate(w.id, (w.x,w.y))
+        #plt.show()
     else:
         for i,u in enumerate(users):
             selected_workers_dict[u] = u.worker_associated

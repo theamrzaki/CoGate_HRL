@@ -6,14 +6,14 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 1
-num_moving_workers = 10
+num_users = 120
+num_moving_workers = 0
 
-comm_range_static = 40 #meter #range of RSU
-comm_range_moving = 40 #meter  #association range
+comm_range_static = 20 #meter #range of RSU
+comm_range_moving = 100 #meter  #association range
 interferance_range = 500
 
-quality_memory = 10
+quality_memory = 20
 vel_thr = 5.0
 moving_workers = True
 batch = "[A_00]"
@@ -131,7 +131,7 @@ if arguments:
 
 
 if arguments== False:
-    trajectories += "Round-postive"
+    trajectories += "RoundPostive-small"
     trajectories += "/out"
 
 cpuFreq_static_limit = [5,6,7]

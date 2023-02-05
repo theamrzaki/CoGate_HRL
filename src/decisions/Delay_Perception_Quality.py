@@ -1,5 +1,6 @@
 import numpy as np
 from docplex.mp.model import Model
+from scipy.cluster.hierarchy import fclusterdata
 
 from entities.type import Worker_Type,Constraints
 from entities.user import user
@@ -9,142 +10,95 @@ from src.decisions import filters
 from assets.helpers import converters,vehicle_in_worker,sorters
 
 
-def optimization_problem(users_out_of_range:list[user],workers:list[worker],total_delay,dec_percentage,first_offlading_done,sim):
+def optimization_problem(users_out_of_range,cluster_list,cluster_centers,workers:list[worker],total_delay,first_offlading_done,sim):
     assignmnet_model = Model('Assignment')
 
-    users_shape   = total_delay.shape[0]
+    cluster_shape   = total_delay.shape[0]
     workers_shape = total_delay.shape[1]
 
-    x = assignmnet_model.binary_var_matrix(users_shape,
+    x = assignmnet_model.binary_var_matrix(cluster_shape,
                                            workers_shape,
                                            name="x")
 
-    result = np.full(shape=(users_shape,workers_shape),fill_value=-1)
-    selected_workers = np.full(shape=(users_shape),fill_value=-1)
+    result = np.full(shape=(cluster_shape,workers_shape),fill_value=-1)
+    selected_workers = np.full(shape=(cluster_shape),fill_value=-1)
     selected_workers = selected_workers.astype(int)
 
     #--------service_at_one_node--------------#
-    assignmnet_model.add_constraints((sum(x[i,j] for j in range(workers_shape)) <= 1
-                                    for i in range(users_shape)),
+    assignmnet_model.add_constraints((sum(x[i,j] for j in range(workers_shape)) == 1
+                                    for i in range(cluster_shape)),
                                     names = 'service_at_one_node')
+
+    #--------service_at_one_node--------------#
+    #assignmnet_model.add_constraints((sum(x[i,j] for i in range(cluster_shape)) <=1
+    #                                for j in range(workers_shape)),
+    #                                names = 'each_cluster_to_one_worker')
     
-    #--------perception_constraint-----------#
-    for i,u in enumerate(users_out_of_range):
-        for j,w in enumerate(workers):
-            if round(total_delay[i,j],2)!=0:
-                sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
-                vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
-    
-                assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
-                                                + ((1-x[i,j]) *2*u.rssi_required)
-                                                >= u.rssi_required)
-
-
-
-    #--------delay more than x%-----------#
-    #if first_offlading_done:
-    #    for i,u in enumerate(users_out_of_range):
-    #        for j,w in enumerate(workers):
-    #            if round(total_delay[i,j],2)!=0:
-    #                assignmnet_model.add_constraint(
-    #                    (x[i,j] * dec_percentage[i,j])+ 
-    #                    ((1-x[i,j]) *2*50)
-    #                                >= 50)
-
-
-    #--------U(LTE) limit--------------------#
-    #T = 1000#ms
-    #if Constraints.LTE_Limit in sim.constraints:
-    #    sum_of_tasks_size_in_the_system_per_sec = 0
-    #    for i,u in enumerate(users_out_of_range):
-    #        for j,w in enumerate(workers):
-    #            worker_type = 0
-    #            if w.Worker_Type == Worker_Type.static:
-    #                worker_type = 1
-    #            else:
-    #                worker_type =0
-    #
-    #            #number_of_tasks_per_user = (T / (total_delay[i,j]))
-    #            sum_of_tasks_size_in_the_system_per_sec += x[i,j] * worker_type * u.service.message_size*(T / (total_delay[i,j]))
-    #
-    #    assignmnet_model.add_constraint((sum_of_tasks_size_in_the_system_per_sec)
-    #                                        <= 10*1024*1024*8) #24Mb/sec
-
-    #--------direction constraint--------------#
-    #if Constraints.dir_vel in sim.constraints:
-    #    for i,u in enumerate(users_out_of_range):
-    #        for j,w in enumerate(workers):
-    #            if w.Worker_Type == Worker_Type.Moving:
-    #                if round(total_delay[i,j],2)!=0:
-    #                    assignmnet_model.add_constraint(x[i,j]*(u.dir.value - w.dir.value) == 0 )
-    
-    
-    #--------relative velocity constraint--------------#
-    #if Constraints.dir_vel in sim.constraints:
-    #    for i,u in enumerate(users_out_of_range):
-    #        for j,w in enumerate(workers):
-    #            if w.Worker_Type == Worker_Type.Moving:
-    #                if round(total_delay[i,j],2)!=0:
-    #                    assignmnet_model.add_constraint(x[i,j]*(abs(u.speed - w.speed)) <= sim.vel_thr )
-    #for i,u in enumerate(users_out_of_range):
-    #    for j,w in enumerate(workers):
-    #            assignmnet_model.add_constraint((sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])*x[i,j]
-    #                                            + ((1-x[i,j]) *2*50)#saved
-    #                                            >= x[i,j] * 50)
-
     #-----communication range constraint-------#
     if Constraints.range in sim.constraints:
-        for i,u in enumerate(users_out_of_range):
+        for i,p in enumerate(cluster_centers):
             for j,w in enumerate(workers):
-                    assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
+                    assignmnet_model.add_constraint(x[i,j]*delays.dist_between_device_to_point(w,cluster_centers[p]) <= sim.comm_range_moving )
+  
+    obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(cluster_shape) for j in range(workers_shape))
+
+    """
+    #https://stackoverflow.com/a/33727152
+    platoon_score = np.full(shape=(users_shape,users_shape),fill_value=0.0)
+    x_y_points = np.full(shape=(users_shape,2),fill_value=0.0)
+    list_x_y = {}
+    for i_a,u_a in enumerate(users_out_of_range):
+        x_y_points[i_a] = np.array([u_a.x,u_a.y])
+        for i_b,u_b in enumerate(users_out_of_range):
+            platoon_score[i_a][i_b]=delays.dist_between_2_devices(u_b,u_a)#u_a.get_utility_user_user(u_b)*u_b.get_utility_user_user(u_a)
+           
+            list_x_y[str(str(u_a.x)+","+str(u_a.y)+","+str(u_b.x)+","+str(u_b.y))] = platoon_score[i_a][i_b]
+
+    a=1
     
-    #-----deadline constraint-----------------#
-    #TODO --> 
-    #         then sum all for users
-    #         then multiply by p_uw
-    #if Constraints.deadline in sim.constraints:
-    #    for i,u in enumerate(users_out_of_range):
-    #        delay_for_user = 0
-    #        for j,w in enumerate(workers):
-    #            if round(total_delay[i,j],2)!=0:
-    #                sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
-    #                vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
-#
-    #                assignmnet_model.add_constraint(
-    #                            delays.transmission_delay(u,w)+
-    #                            ( 
-    #                                (users_out_of_range[i].service.computation_intensity * (sum_of_users_at_worker + vehicle_list_not_in_optimization)
-    #                                                    / 
-    #                                (converters.Ghz_cyclepersec(workers[j].cpuFreq)))
-    #                                *1000
-    #                            ) - ((1-x[i,j]) *2*u.service.deadline)
-    #                    <= u.service.deadline,
-    #                     ctname = 'deadline'
-    #                )
-    #
+    def mydist(p1, p2):
+        val = list_x_y[str(str(p1[0])+","+str(p1[1])+","+str(p2[0])+","+str(p2[1]))]
+        return round(val,2)
+
+    fclust1 = fclusterdata(x_y_points, 1.0, metric=mydist,method="average")
 
 
-    obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users_shape) for j in range(workers_shape))
-    Cooperative_Perception = sum((x[i,j] )*sorters.range_converter( sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id]) for i,u in enumerate(users_out_of_range) for j,w in enumerate(workers))
+    from matplotlib import pyplot as plt
+    import matplotlib.cm as cm
+    fig, ax = plt.subplots()
+    colors = cm.rainbow(np.linspace(0, 1, max(fclust1)+1))
+    for i,u in enumerate(users_out_of_range):
+        plt.scatter(u.x,u.y,color=colors[fclust1[i]],label=str(u.id))
+    for i, u in enumerate(users_out_of_range):
+        ax.annotate(fclust1[i], (u.x,u.y))
+    plt.legend()
+    plt.show()
 
-    #Cooperative_Perception = sum(x[i,j] for i in range(users_shape) for j in range(workers_shape))
-    #"""
-    #    Cooperative_Perception = sum(np.count_nonzero(sum(x[i,j]*u.perception_view_matrix for i,u in enumerate(users_out_of_range))) for j,w in enumerate(workers))
-    #"""
-    #if first_offlading_done:
-    #    Cooperative_Perception = sum(     x[i,j]*sorters.range_converter(w.perceptions_matrix) for i in range(users_shape)     for j,w in enumerate(workers))
-    #else:
-    #    Cooperative_Perception = sum(x[i,j] for i in range(users_shape) for j in range(workers_shape))
 
-     
+    cluster_list = {}
+    cluster_list_x = {}
+    cluster_list_y = {}
+    for i,cluster in enumerate(fclust1):
+        users_out_of_range[i].cluster = cluster
+        if cluster not in cluster_list.keys():
+            cluster_list[cluster] = []
+            cluster_list_x[cluster] = []
+            cluster_list_y[cluster] = []
+        cluster_list[cluster].append(users_out_of_range[i])
+        cluster_list_x[cluster].append(users_out_of_range[i].x)
+        cluster_list_y[cluster].append(users_out_of_range[i].x)
 
-    priorities=[1,2]
-    weights=[sim.weights["alpha"],sim.weights["beta"]]
-    assignmnet_model.set_multi_objective('max',[obj_fn,Cooperative_Perception],priorities,weights)
-    #assignmnet_model.set_objective('max',Cooperative_Perception)
+    cluster_centers = {}
+    for k,_ in cluster_list_x.items():
+        cluster_centers[k] = (sorters.get_avg(cluster_list_x[k]),sorters.get_avg(cluster_list_y[k]))
+    """
+    #priorities=[1,2]
+    #weights=[sim.weights["alpha"],sim.weights["beta"]]
+    #assignmnet_model.set_multi_objective('max',[obj_fn,Cooperative_Perception],priorities,weights)
+    assignmnet_model.set_objective('min',obj_fn)
 
     #if first_offlading_done:
-    #    #assignmnet_model.print_information()
+    #    assignmnet_model.print_information()
     #    output = assignmnet_model.export_as_lp_string()
     #    f = open("demofile2.txt", "w")
     #    f.write(output)
@@ -152,39 +106,26 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
 
     solution = assignmnet_model.solve()
     #print(solution)
-    for i in range(users_shape):
+    for i in range(cluster_shape):
         for j in range(workers_shape):
             result[i][j] = x[(i,j)].solution_value
-    
-    if Constraints.LTE_Limit in sim.constraints:
-        sum_of_tasks_size_in_the_system_per_sec = 0
-        for i,u in enumerate(users_out_of_range):
-            for j,w in enumerate(workers):
-                worker_type = 0
-                if w.Worker_Type == Worker_Type.static:
-                    worker_type = 1
-                else:
-                    worker_type =0
+        ##for ii in range(users_shape):
+        ##    result_platoon[i][ii] = y[(i,ii)].solution_value
 
-                number_of_tasks_per_user = (T / (total_delay[i,j]))
-                current_sum = x[i,j].solution_value * u.service.message_size*(T / (total_delay[i,j]))
-                sum_of_tasks_size_in_the_system_per_sec += current_sum
-                if current_sum!= 0:
-                    if w.Worker_Type == Worker_Type.static:
-                        a = 1
-                    else:
-                        a = 0
-        a=1
-
-
-
-    for i in range(users_shape):
+    for i in range(cluster_shape):
         try:
             selected_workers[i] = np.where(result[i]==1)[0][0]
         except: #if not found #TODO we can find a better condition
             selected_workers[i] = -1
 
-    return selected_workers
+    selected_workers_individual_users = {}
+    i=0
+    
+    for _,worker_selected in enumerate(selected_workers):
+        for user_in_cluster in cluster_list[list(cluster_list.keys())[i]]:
+            selected_workers_individual_users[user_in_cluster]=worker_selected
+        i+=1
+    return selected_workers_individual_users
 
 def diff_delay(users:list[user],workers:list[worker]):
     total_delay = [ [0.0]*len(workers) for i in users]
@@ -223,21 +164,82 @@ def diff_delay(users:list[user],workers:list[worker]):
     return np.array(total_delay), np.array(dec_percentage)
 
 
-def perception_views(users:list[user],workers:list[worker]):
-    #perceptions_matrix = [ [None]*len(users) for i in workers]
-    for j,w in enumerate(workers):
-        perceptions_matrix_list = []
-        for i,u in enumerate(w.vehicle_list):
-            tri_global = u.triangular_sensor_range_tri
-            try:
-                perception_view_matrix = w.get_relative_perception_view(tri_global)
-                perceptions_matrix_list.append(perception_view_matrix)
-            except Exception as e:
-                print(e)
+def cluster_perception_views(users_out_of_range:list[user],workers:list[worker]):
+    #https://stackoverflow.com/a/33727152
+    users_shape   = len(users_out_of_range)
+    platoon_score = np.full(shape=(users_shape,users_shape),fill_value=0.0)
+    x_y_points = np.full(shape=(users_shape,2),fill_value=0.0)
+    list_x_y = {}
+    for i_a,u_a in enumerate(users_out_of_range):
+        x_y_points[i_a] = np.array([u_a.x,u_a.y])
+        for i_b,u_b in enumerate(users_out_of_range):
+            #platoon_score[i_a][i_b]=delays.dist_between_2_devices(u_b,u_a)
+            platoon_score[i_a][i_b]=u_a.get_utility_user_user(u_b)*u_b.get_utility_user_user(u_a)
+            list_x_y[str(str(u_a.x)+","+str(u_a.y)+","+str(u_b.x)+","+str(u_b.y))] = platoon_score[i_a][i_b]
 
-        if len(perceptions_matrix_list)>0:
-            w.perceptions_matrix = np.count_nonzero(sum(np.array(perceptions_matrix_list)))
-    return 
+    
+    def mydist(p1, p2):
+        val = list_x_y[str(str(p1[0])+","+str(p1[1])+","+str(p2[0])+","+str(p2[1]))]
+        return round(val,2)
+
+    fclust1 = fclusterdata(x_y_points, 1.0, metric=mydist,method="average")
+
+
+    cluster_list = {}
+    cluster_list_x = {}
+    cluster_list_y = {}
+    cluster_list_upLink = {}
+    cluster_list_message_size = {}
+    cluster_list_computation_intensity = {}
+    for i,cluster in enumerate(fclust1):
+        users_out_of_range[i].cluster = cluster
+        if cluster not in cluster_list.keys():
+            cluster_list[cluster] = []
+            cluster_list_x[cluster] = []
+            cluster_list_y[cluster] = []
+            cluster_list_upLink[cluster] = []
+            cluster_list_message_size[cluster] = []
+            cluster_list_computation_intensity[cluster] = []
+        cluster_list[cluster].append(users_out_of_range[i])
+        cluster_list_x[cluster].append(users_out_of_range[i].x)
+        cluster_list_y[cluster].append(users_out_of_range[i].y)
+        cluster_list_upLink[cluster].append(users_out_of_range[i].upBW_DSRC)
+        cluster_list_message_size[cluster].append(users_out_of_range[i].service.message_size)
+        cluster_list_computation_intensity[cluster].append(users_out_of_range[i].service.computation_intensity)
+
+    cluster_centers = {}
+    for k,_ in cluster_list_x.items():
+        cluster_centers[k] = (sorters.get_avg(cluster_list_x[k]),sorters.get_avg(cluster_list_y[k]))     
+
+
+    #from matplotlib import pyplot as plt
+    #import matplotlib.cm as cm
+    #fig, ax = plt.subplots()
+    #colors = cm.rainbow(np.linspace(0, 1, max(fclust1)+1))
+    #for i,u in enumerate(users_out_of_range):
+    #    plt.scatter(u.x,u.y,color=colors[fclust1[i]],label=str(u.id))
+    #for k,v in cluster_centers.items():
+    #    plt.scatter(v[0],v[1],marker="x",color=colors[k],label=str(k))
+    #for i, u in enumerate(users_out_of_range):
+    #    ax.annotate(fclust1[i], (u.x,u.y))
+    #for k,v in cluster_centers.items():
+    #    ax.annotate(k, (v[0],v[1]))
+    #plt.legend()
+    #plt.show()
+
+    total_delay = [ [0.0]*len(workers) for i in cluster_centers]
+    i=0
+    for k,v in cluster_centers.items():
+        for j,w in enumerate(workers):
+            dist = delays.dist_between_device_to_point(w,v)
+            prop_delay = delays.propagation_delay(dist)
+            trans_delay = delays.transmission_delay_cluster(sorters.get_avg(cluster_list_message_size[k]),sorters.get_avg(cluster_list_upLink[k]),w)
+            cpu_delay = delays.computation_delay_cluster(sorters.get_avg(cluster_list_computation_intensity[k]),w)
+            next_delay = prop_delay + trans_delay+ cpu_delay
+
+            total_delay[i][j] = next_delay
+        i+=1
+    return np.array(total_delay),cluster_list,cluster_centers
 
 
 def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
@@ -246,29 +248,34 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     users_out_of_range = [] 
     selected_workers_dict = {}
     for u in users:
-        if first_offlading_done:
-            out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
-            w = workers[u.worker_associated]
-            if out_of_range:
+        if u.current_mask != 0:
+            if first_offlading_done:
                 need_to_optimize = True
                 users_out_of_range.append(u)
+            else:
+                w = workers[u.worker_associated]
+                if sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <28:
+                        need_to_optimize = True
+                        users_out_of_range.append(u)
 
-            if sorters.range_converter(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id]) <-1:
-                need_to_optimize = True
-                users_out_of_range.append(u)
-        else:
-            need_to_optimize = True
-            users_out_of_range.append(u)
 
     if need_to_optimize :
-        total_delay,dec_percentage = diff_delay(users_out_of_range,workers)
-        #perceptions_matrix = perception_views(users_out_of_range,workers)
-        selected_workers = optimization_problem(users_out_of_range,workers,total_delay,dec_percentage,first_offlading_done,sim)
-        
-        for i,u in enumerate(users_out_of_range):
-            selected_workers_dict[u] = selected_workers[i]
-        
+        total_delay,cluster_list,cluster_centers = cluster_perception_views(users_out_of_range,workers)
+        selected_workers_dict = optimization_problem(users_out_of_range,cluster_list,cluster_centers,workers,total_delay,first_offlading_done,sim)
+        #import matplotlib.pyplot as plt
+        #import matplotlib.cm as cm
+        #colors = cm.rainbow(np.linspace(0, 1, len(workers)+1))
+        #fig, ax = plt.subplots()
+        #for i,w in enumerate(workers):
+        #    ax.scatter(w.x,w.y,color=colors[i],marker='X')
+        #for u in users_out_of_range:
+        #    ax.scatter(u.x,u.y,color=colors[selected_workers_dict[u]])
+        #for w in workers:
+        #    ax.annotate(w.id, (w.x,w.y))
+        #plt.show()
     else:
         for i,u in enumerate(users):
             selected_workers_dict[u] = u.worker_associated
+
+    
     return selected_workers_dict

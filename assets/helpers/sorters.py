@@ -88,7 +88,7 @@ def sort_list_by_dict(list:list,dict:dict):
   return result
 
 def get_avg(list):
-  if len(list)>1:
+  if len(list)>=1:
     return sum(list) / len(list)
   else:
     return 0.0
@@ -131,7 +131,7 @@ best was found
   -new_min = -2
   -new_max = 10 or 5
 """
-def range_converter(Value, OldMax=100, OldMin=30, NewMax=10, NewMin = -5):
+def range_converter(Value, OldMax=100, OldMin=10, NewMax=10, NewMin = -1):
   OldRange = (OldMax - OldMin)  
   NewRange = (NewMax - NewMin)  
   NewValue = (((Value - OldMin) * NewRange) / OldRange) + NewMin

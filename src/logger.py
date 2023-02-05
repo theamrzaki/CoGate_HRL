@@ -296,7 +296,7 @@ class logger():
             self._print_worker_not_found()
             self._print_execution_times()
             self._print_out_unique_cars_sensed_by_ego_list()
-            self._print_out_new_sensed_cars_list()
+            self._print_out_offloading_evaluation()
             self._print_energy_consumption()
             self._print_out_largest_detected_dist_list()
             self._print_out_detection_accuracy_list()
@@ -352,7 +352,7 @@ class logger():
                 fd.write("user:" + str(u.id) + " users_at_workers:" + str(avg_users_at_worker)+ "\n")
                 self.total_avg_users_at_worker.append(avg_users_at_worker)
             fd.write("\n")
-            fd.write("total avg users at worker:"+str(sorters.get_avg(self.total_avg_users_at_worker)) + "\n")
+            fd.write("total avg users at worker:"+str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker)) + "\n")
             fd.write("\n")
 
     def _print_out_avg_delays(self):
@@ -364,7 +364,7 @@ class logger():
                 fd.write("user:" + str(u.id) + " avg_delay:" + str(u.get_avg_delay())+ "\n")
                 self.total_avg_delays.append(u.get_avg_delay())
             fd.write("\n")
-            fd.write("total avg delay:"+str(sorters.get_avg(self.total_avg_delays)) + "\n")
+            fd.write("total avg delay:"+str(sorters.get_avg_with_no_zero(self.total_avg_delays)) + "\n")
             fd.write("\n")
 
     def _print_exceed_deadline(self):
@@ -428,7 +428,7 @@ class logger():
             #    c_dict_output["0"] = c_dict[0]
             
             for k,v in c_dict.items():
-                if k<-1.5 and k!=-100:#ineffective
+                if k<28 and k!=-100:#ineffective
                     c_dict_output["bad"] += v
                 elif k==-100:#no offloading
                     c_dict_output["no_offloading"] += v
@@ -444,18 +444,15 @@ class logger():
         return bad,no_offloading, good
 
 
-    def _print_out_new_sensed_cars_list(self):
+    def _print_out_offloading_evaluation(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
             fd.write("----------------------------------\n")
-            fd.write("---------new_sensed_cars (not sensed by ego [new to ego])---------"+ "\n")
+            fd.write("---------offloading_evaluation---------"+ "\n")
             fd.write("----------------------------------\n")
             for u in self.sim.users:
-                avg_new_sensed_cars = u.get_new_sensed_cars()
-                self.counters.append(u.get_new_sensed_cars_counter())
-                fd.write("user:" + str(u.id) + " avg_new_sensed_cars:" + str(avg_new_sensed_cars)+ "\n")
-                self.total_avg_new_sensed_cars.append(avg_new_sensed_cars)
+                self.counters.append(u.get_offloading_evaluation_list_counter())
             fd.write("\n")
-            fd.write("total avg_new_sensed_cars:"+str(sorters.get_avg(self.total_avg_new_sensed_cars)) + "\n")
+            fd.write("counters:"+str(self.counters) + "\n")
             fd.write("\n")
 
     
@@ -634,7 +631,6 @@ class logger():
                 fd.write("batch"+" ,solve_method"+
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
                  " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
-                 " ,LoS_%"+" ,OLoS_%"+" ,NLoS_%"
                  +" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
                  " ,path_loss"+
                  " ,packets_successful_%"+" ,packets_dropped_%"+
@@ -656,9 +652,7 @@ class logger():
                         str(self.get_static_worker_percentage())  +","+
                         str(self.get_moving_worker_percentage())  +","+
                         str(self.get_not_used_worker_percentage())  +","+
-                        str(self.get_LoS_worker_percentage())  +","+
-                        str(self.get_OLoS_worker_percentage())  +","+
-                        str(self.get_NLoS_worker_percentage())  +","+
+                        
                         str(sorters.get_avg(self.total_avg_awareness_level))         +","+
                         str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))  +","+
@@ -672,9 +666,9 @@ class logger():
                         str(sorters.get_avg(self.total_avg_perception_failed)) +","+
 
                         str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
-                        str(sorters.get_avg(self.total_avg_delays))  +","+  
+                        str(sorters.get_avg_with_no_zero(self.total_avg_delays))  +","+  
                         str(self.get_percentage_exceed_deadline()*100)  +","+ 
-                        str(sorters.get_avg(self.total_avg_users_at_worker))+","+
+                        str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker))+","+
                         str(bad)+","+
                         str(no_offloading)+","+
                         str(good)+","+
@@ -701,8 +695,6 @@ class logger():
                  " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
                  " ,LoS_%"+" ,OLoS_%"+" ,NLoS_%"
                  +" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
-                 " ,path_loss"+
-                 " ,packets_successful_%"+" ,packets_dropped_%"+
                  " ,percpetion_successful_%"+" ,percpetion_failed_%"+
                  " ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
@@ -721,17 +713,10 @@ class logger():
                         ","+
                         ","+
                         ","+
-                        ","+
-                        ","+
-                        ","+
                         str(sorters.get_avg(self.total_avg_awareness_level))         +","+
                         str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))      +","+
                         
-                        str(sorters.get_avg(self.total_avg_path_loss)) +","+
-                        str(sorters.get_avg(self.total_avg_packet_success)) +","+
-                        str(sorters.get_avg(self.total_avg_packet_dropped)) +","+
-
                         str(sorters.get_avg(self.total_avg_perception_success)) +","+
                         str(sorters.get_avg(self.total_avg_perception_failed)) +","+
                         

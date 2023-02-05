@@ -34,7 +34,9 @@ class user(vehicle):
         self.straight_list = []
         self.left_list = []
         self.right_list = []
-        
+        self.worker_associated_history = []
+        self.user_user_utility = {}
+
         self.area_intersection = {}
         self.acc_list = []
         self.awareness_level_list = []
@@ -43,7 +45,7 @@ class user(vehicle):
         self.users_in_sensor_range_with_location = []
         self.unique_cars_sensed_list = []
         self.unique_cars_sensed_ego_list = []
-        self.new_sensed_cars_list = []
+        self.offloading_evaluation_list = []
         self.old_cars_sensed_again_list = []
         self.transmitters_interferance_list = []
         self.packet_success_prob_list = []
@@ -91,7 +93,7 @@ class user(vehicle):
         self._delays.append(delay)
 
     def get_avg_delay(self):
-        return sorters.get_avg(self._delays)
+        return sorters.get_avg_with_no_zero(self._delays)
     #endregion
 
 
@@ -100,7 +102,7 @@ class user(vehicle):
         self._users_at_worker.append(users_at_worker)
 
     def get_avg_users_at_worker(self):
-        return sorters.get_avg(self._users_at_worker)
+        return sorters.get_avg_with_no_zero(self._users_at_worker)
     #endregion
 
 
@@ -159,22 +161,15 @@ class user(vehicle):
         cars that were sensed bec of offloading
         and were not found by ego before (before offloading)
     """
-    def add_new_sensed_cars(self,new_sensed_cars):
-        self.new_sensed_cars_list.append(new_sensed_cars)
+    def add_offloading_evaluation(self,eval):
+        self.offloading_evaluation_list.append(eval)
 
-    def add_old_cars_sensed_again(self,old_cars_sensed_again):
-        #get amount of cars sensed by both ego and new workers
-        #this is to get minimized
-        self.old_cars_sensed_again_list.append(old_cars_sensed_again)
-
-    def get_new_sensed_cars_counter(self):
+    def get_offloading_evaluation_list_counter(self):
         #https://stackoverflow.com/a/24273934
-        detected_cars_counter = Counter(self.new_sensed_cars_list)
-        detected_cars_counter_percentage = [(i, detected_cars_counter[i] / len(self.new_sensed_cars_list) * 100.0) for i in detected_cars_counter]
-        return detected_cars_counter_percentage
+        eval_counter = Counter(self.offloading_evaluation_list)
+        eval_counter_percentage = [(i, eval_counter[i] / len(self.offloading_evaluation_list) * 100.0) for i in eval_counter]
+        return eval_counter_percentage
 
-    def get_new_sensed_cars(self):
-        return sorters.get_avg_no_neg_one(self.new_sensed_cars_list)
     #endregion
     
 
@@ -309,7 +304,7 @@ class user(vehicle):
     """
 
     #with masks
-    def add_relative_perception_view(self,helper_vehicles,perception_range,add=True):
+    def add_relative_perception_view(self,helper_vehicles,perception_range,add=True,sim=None):
             """
             1-  get perceptions of nearby vehicles
                 transltated to origin point (x-50,y-50)
@@ -323,7 +318,7 @@ class user(vehicle):
             """
             new_origin_x = self.x - perception_range/2 #25
             new_origin_y = self.y - perception_range/2 #25
-            total_perception_view_matrix = []
+            total_perception_view_matrix = {}
             for u in helper_vehicles:
                 if delays.dist_between_2_devices(u,self) <= perception_range: #50: #for now get the perception of ego vehicle
                     if u.id== self.id:
@@ -333,18 +328,14 @@ class user(vehicle):
                     divide_by = (float(perception_range)/float(20)) #2.5 --> as we need a matrix of size 20
                     tri = tri / divide_by
                     perception_view = grid_system.get_perception_views(tri.astype(int),max_x=int(perception_range/divide_by),max_y=int(perception_range/divide_by))
-                    total_perception_view_matrix.append(perception_view)
+                    total_perception_view_matrix[u]=(perception_view)
             
             
-
-            total_perception_view_matrix_sum = sum(np.array(total_perception_view_matrix))
-            non_zero_count = np.count_nonzero(total_perception_view_matrix_sum)
-            if non_zero_count == 0:
-                if add:
-                    self.awareness_level_list.append(0)
-                return 0
+            total_perception_view_matrix_sum = sum(np.array(list(total_perception_view_matrix.values())))
             
             if self.current_mask!= 0:
+                #if len(helper_vehicles) > 1:
+                #    print()
                 current_mask = 0
                 if self.current_mask == "left":
                     current_mask = self.left_mask
@@ -354,12 +345,24 @@ class user(vehicle):
                 #plt.show()
                 pointsA = grid_system.rasterize_triangle(current_mask)
                 array = np.zeros([20,20])
-                array[pointsA[:,1], pointsA[:,0]] = 1
+                #array[pointsA[:,1], pointsA[:,0]] = 1
+                for p in pointsA:
+                    x = p[1]
+                    y = p[0]
+                    if x<20 and y<20 and x>=0 and y>=0:
+                        array[x, y] = 1
                 ##plt.imshow(array, interpolation='none',origin='lower')
                 ##plt.show()
                 multiply_result = array * total_perception_view_matrix_sum
                 matrix_result = np.count_nonzero(multiply_result)
                 non_zero_percentage = (matrix_result/np.count_nonzero(array))*100
+
+                #for helper_vehicle,perception_view in total_perception_view_matrix.items():
+                #    multiply_result_user = array * perception_view
+                #    matrix_result_user = np.count_nonzero(multiply_result_user)
+                #    non_zero_percentage_user = (matrix_result_user/np.count_nonzero(array))*100
+                #    self.user_user_utility[helper_vehicle.id] = non_zero_percentage_user
+
             else:
                 non_zero_percentage = -1#(non_zero_count/total_perception_view_matrix_sum.size)*100
 
@@ -370,6 +373,21 @@ class user(vehicle):
 
     def get_avg_awareness_level(self):
         return sorters.get_avg_no_neg_one(self.awareness_level_list)
+    #endregion
+
+    #region utility_of_user_user
+    def get_utility_user_user(self,user_b):
+        if user_b.id in self.user_user_utility.keys():
+            if self.user_user_utility[user_b.id] != 0:
+                return 1/(self.user_user_utility[user_b.id])
+            else:
+                return 1
+        else:
+            #TODO --> change to comm range
+            if delays.dist_between_2_devices(self,user_b)<= 40:###################################
+                return 1/50
+            else:
+                return 1
     #endregion
 
 

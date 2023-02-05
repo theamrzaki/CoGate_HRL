@@ -94,7 +94,7 @@ class simulation:
         return
 
     def init_association_quality(self):
-        self.association_quality = np.full(shape=(len(self.users),len(self.workers)),fill_value=60)#--> 1 score
+        self.association_quality = np.full(shape=(len(self.users),len(self.workers)),fill_value=-100)#--> 1 score
         self.association_quality_number_of_updates = np.full(shape=(len(self.users),len(self.workers)),fill_value=1)
         return
 
@@ -154,7 +154,7 @@ class simulation:
                                     minutes,
                                     rands):
         trajectories = [join(trajectories_path,"user", f) for f in listdir(trajectories_path+"/user") if isfile(join(trajectories_path,"user", f))]
-        random.seed(10)
+        #random.seed(10)
         trajectories = random.sample(trajectories, num_users)   
         users = [] 
         workers = []
@@ -191,7 +191,7 @@ class simulation:
                 break
         
         trajectories = [join(trajectories_path,"worker", f) for f in listdir(trajectories_path+"/worker") if isfile(join(trajectories_path,"worker", f))]
-        random.seed(10)
+        #random.seed(10)
         trajectories = random.sample(trajectories, num_moving_workers)       
         while True:
             if moving_workers:
@@ -222,7 +222,7 @@ class simulation:
         
     def _one_level_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(60), position=0, leave=True): #each second
+        for sec in tqdm(range(30), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -272,7 +272,7 @@ class simulation:
 
             log_redundancy_with_perception_intensity(self.users,self.workers,self)
             log_used_workers(self.users,self.workers,self)
-            path_loss.log_path_loss(self.users,self.workers,self)
+            #path_loss.log_path_loss(self.users,self.workers,self)
                        
             for u in self.users:
                 self.log.sending_data_per_user_per_second_offloading(#per message
