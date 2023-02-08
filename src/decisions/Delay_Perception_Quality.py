@@ -30,9 +30,9 @@ def optimization_problem(users_out_of_range,cluster_list,cluster_centers,workers
                                     names = 'service_at_one_node')
 
     #--------service_at_one_node--------------#
-    #assignmnet_model.add_constraints((sum(x[i,j] for i in range(cluster_shape)) <=1
-    #                                for j in range(workers_shape)),
-    #                                names = 'each_cluster_to_one_worker')
+    assignmnet_model.add_constraints((sum(x[i,j] for i in range(cluster_shape)) <=1
+                                    for j in range(workers_shape)),
+                                    names = 'each_cluster_to_one_worker')
     
     #-----communication range constraint-------#
     if Constraints.range in sim.constraints:
@@ -173,16 +173,19 @@ def cluster_perception_views(users_out_of_range:list[user],workers:list[worker])
     for i_a,u_a in enumerate(users_out_of_range):
         x_y_points[i_a] = np.array([u_a.x,u_a.y])
         for i_b,u_b in enumerate(users_out_of_range):
-            #platoon_score[i_a][i_b]=delays.dist_between_2_devices(u_b,u_a)
-            platoon_score[i_a][i_b]=u_a.get_utility_user_user(u_b)*u_b.get_utility_user_user(u_a)
+            platoon_score[i_a][i_b]=delays.dist_between_2_devices(u_b,u_a)##*u_a.get_utility_user_user(u_b)
+            #platoon_score[i_a][i_b]=u_a.get_utility_user_user(u_b)*u_b.get_utility_user_user(u_a)
             list_x_y[str(str(u_a.x)+","+str(u_a.y)+","+str(u_b.x)+","+str(u_b.y))] = platoon_score[i_a][i_b]
 
     
     def mydist(p1, p2):
         val = list_x_y[str(str(p1[0])+","+str(p1[1])+","+str(p2[0])+","+str(p2[1]))]
-        return round(val,2)
+        return val
 
-    fclust1 = fclusterdata(x_y_points, 1.0, metric=mydist,method="average")
+    fclust1 = fclusterdata(x_y_points, 7, metric=mydist,criterion="maxclust")
+    #1.1 --> 100M ASSOCIATION RANGE
+    #fclust1 = fclusterdata(x_y_points, len(users_out_of_range)/6, metric=mydist,method="average",criterion="maxclust")
+
 
 
     cluster_list = {}
@@ -210,6 +213,17 @@ def cluster_perception_views(users_out_of_range:list[user],workers:list[worker])
     cluster_centers = {}
     for k,_ in cluster_list_x.items():
         cluster_centers[k] = (sorters.get_avg(cluster_list_x[k]),sorters.get_avg(cluster_list_y[k]))     
+
+    #import copy
+    #cluster_list_copy = copy.deepcopy(cluster_list)
+    #for k,v in cluster_list_copy.items():
+    #    if len(v) <= 2:
+    #        del cluster_list[k]
+    #        del cluster_list_x[k]
+    #        del cluster_list_y[k]
+    #        del cluster_list_upLink[k]
+    #        del cluster_list_message_size[k]
+    #        del cluster_list_computation_intensity[k]
 
 
     #from matplotlib import pyplot as plt
@@ -258,7 +272,6 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
                         need_to_optimize = True
                         users_out_of_range.append(u)
 
-
     if need_to_optimize :
         total_delay,cluster_list,cluster_centers = cluster_perception_views(users_out_of_range,workers)
         selected_workers_dict = optimization_problem(users_out_of_range,cluster_list,cluster_centers,workers,total_delay,first_offlading_done,sim)
@@ -267,7 +280,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         #colors = cm.rainbow(np.linspace(0, 1, len(workers)+1))
         #fig, ax = plt.subplots()
         #for i,w in enumerate(workers):
-        #    ax.scatter(w.x,w.y,color=colors[i],marker='X')
+        #    ax.scatter(w.x,w.y,color=colors[i],marker='x', alpha=0.5)
         #for u in users_out_of_range:
         #    ax.scatter(u.x,u.y,color=colors[selected_workers_dict[u]])
         #for w in workers:

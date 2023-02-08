@@ -300,7 +300,6 @@ class logger():
             self._print_energy_consumption()
             self._print_out_largest_detected_dist_list()
             self._print_out_detection_accuracy_list()
-            self._print_out_awareness_masks_list()
             self._print_out_awareness_level_list()
             self._print_out_path_loss_list()
             self._print_out_packet_success_dropped()
@@ -310,7 +309,6 @@ class logger():
             self._print_out_unique_cars_sensed_by_ego_list()
             self._print_out_largest_detected_dist_list()
             self._print_out_detection_accuracy_list()
-            self._print_out_awareness_masks_list()
             self._print_out_awareness_level_list()
             self._print_out_path_loss_list()
             self._print_results_no_offloading()
@@ -321,8 +319,9 @@ class logger():
             fd.write("---------worker_not_found---------"+ "\n")
             fd.write("-----------------------------------"+"\n")
             for u in self.sim.users:
-                fd.write("user:" + str(u.id) + " worker_not_found:" + str(u.get_num_worker_not_found())+"\n")
-                self.total_worker_not_found += u.get_num_worker_not_found()
+                if u.start:
+                    fd.write("user:" + str(u.id) + " worker_not_found:" + str(u.get_num_worker_not_found())+"\n")
+                    self.total_worker_not_found += u.get_num_worker_not_found()
             fd.write("\n")
             fd.write("worker_not_found percentage:"+str(self.get_percentage_total_worker_not_found()*100) + "\n")
             fd.write("\n")
@@ -334,9 +333,10 @@ class logger():
             fd.write("---------migrations---------"+ "\n")
             fd.write("---------------------------\n")
             for u in self.sim.users:
-                fd.write("user:" + str(u.id) + " migrations:" + str(u.get_num_migrations())+ " visited_nodes:"+ str(u.visited_nodes) +"\n")
-                self.total_avg_number_of_migs.append(u.get_num_migrations())
-                self.total_number_of_migs += u.get_num_migrations()
+                if u.start:
+                    fd.write("user:" + str(u.id) + " migrations:" + str(u.get_num_migrations())+ " visited_nodes:"+ str(u.visited_nodes) +"\n")
+                    self.total_avg_number_of_migs.append(u.get_num_migrations())
+                    self.total_number_of_migs += u.get_num_migrations()
             fd.write("\n")
             fd.write("total avg number of migrations:"+str(sorters.get_avg(self.total_avg_number_of_migs)) + "\n")
             fd.write("total number of migrations:"+str(self.total_number_of_migs) + "\n")
@@ -348,9 +348,10 @@ class logger():
             fd.write("---------users_at_workers---------"+ "\n")
             fd.write("----------------------------------\n")
             for u in self.sim.users:
-                avg_users_at_worker = u.get_avg_users_at_worker()
-                fd.write("user:" + str(u.id) + " users_at_workers:" + str(avg_users_at_worker)+ "\n")
-                self.total_avg_users_at_worker.append(avg_users_at_worker)
+                if u.start:
+                    avg_users_at_worker = u.get_avg_users_at_worker()
+                    fd.write("user:" + str(u.id) + " users_at_workers:" + str(avg_users_at_worker)+ "\n")
+                    self.total_avg_users_at_worker.append(avg_users_at_worker)
             fd.write("\n")
             fd.write("total avg users at worker:"+str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker)) + "\n")
             fd.write("\n")
@@ -361,8 +362,9 @@ class logger():
             fd.write("---------delays---------"+ "\n")
             fd.write("---------------------------\n")
             for u in self.sim.users:
-                fd.write("user:" + str(u.id) + " avg_delay:" + str(u.get_avg_delay())+ "\n")
-                self.total_avg_delays.append(u.get_avg_delay())
+                if u.start:
+                    fd.write("user:" + str(u.id) + " avg_delay:" + str(u.get_avg_delay())+ "\n")
+                    self.total_avg_delays.append(u.get_avg_delay())
             fd.write("\n")
             fd.write("total avg delay:"+str(sorters.get_avg_with_no_zero(self.total_avg_delays)) + "\n")
             fd.write("\n")
@@ -373,8 +375,9 @@ class logger():
             fd.write("---------exceed deadlines---------"+ "\n")
             fd.write("----------------------------------\n")
             for u in self.sim.users:
-                fd.write("user:" + str(u.id) + " exceed_deadlines:" + str(u.get_exceed_deadline()) +"\n")
-                self.total_exceed_deadlines += u.get_exceed_deadline()
+                if u.start:
+                    fd.write("user:" + str(u.id) + " exceed_deadlines:" + str(u.get_exceed_deadline()) +"\n")
+                    self.total_exceed_deadlines += u.get_exceed_deadline()
             fd.write("\n")
             fd.write("total avg exceed deadlines:"+str(self.get_percentage_exceed_deadline()*100)  + "\n")
             fd.write("\n")
@@ -403,9 +406,10 @@ class logger():
             fd.write("---------unique_cars_sensed_by_ego_list---------"+ "\n")
             fd.write("----------------------------------\n")
             for u in self.sim.users:
-                avg_unique_cars_sensed_by_ego = u.get_unique_cars_sensed_by_ego()
-                fd.write("user:" + str(u.id) + " unique_cars_sensed_by_ego:" + str(avg_unique_cars_sensed_by_ego)+ "\n")
-                self.total_avg_unique_cars_sensed_by_ego.append(avg_unique_cars_sensed_by_ego)
+                if u.start:
+                    avg_unique_cars_sensed_by_ego = u.get_unique_cars_sensed_by_ego()
+                    fd.write("user:" + str(u.id) + " unique_cars_sensed_by_ego:" + str(avg_unique_cars_sensed_by_ego)+ "\n")
+                    self.total_avg_unique_cars_sensed_by_ego.append(avg_unique_cars_sensed_by_ego)
             fd.write("\n")
             fd.write("total avg_unique_cars_sensed_by_ego:"+str(sorters.get_avg(self.total_avg_unique_cars_sensed_by_ego)) + "\n")
             fd.write("\n")
@@ -450,7 +454,8 @@ class logger():
             fd.write("---------offloading_evaluation---------"+ "\n")
             fd.write("----------------------------------\n")
             for u in self.sim.users:
-                self.counters.append(u.get_offloading_evaluation_list_counter())
+                if u.start:
+                    self.counters.append(u.get_offloading_evaluation_list_counter())
             fd.write("\n")
             fd.write("counters:"+str(self.counters) + "\n")
             fd.write("\n")
@@ -493,9 +498,10 @@ class logger():
             fd.write("---------largest_detected_dist---------"+ "\n")
             fd.write("----------------------------------\n")
             for u in self.sim.users:
-                avg_largest_detected_dist = u.get_avg_largest_detected_dist()
-                fd.write("user:" + str(u.id) + " avg_largest_detected_dist:" + str(avg_largest_detected_dist)+ "\n")
-                self.total_avg_largest_detected_dist.append(avg_largest_detected_dist)
+                if u.start:
+                    avg_largest_detected_dist = u.get_avg_largest_detected_dist()
+                    fd.write("user:" + str(u.id) + " avg_largest_detected_dist:" + str(avg_largest_detected_dist)+ "\n")
+                    self.total_avg_largest_detected_dist.append(avg_largest_detected_dist)
             fd.write("\n")
             fd.write("total avg_largest_detected_dist:"+str(sorters.get_avg(self.total_avg_largest_detected_dist)) + "\n")
             fd.write("\n")
@@ -507,55 +513,16 @@ class logger():
             fd.write("---------detection_accuracy---------"+ "\n")
             fd.write("----------------------------------\n")
             for u in self.sim.users:
-                avg_detection_accuracy = u.get_avg_detection_accuracy_dist()
-                fd.write("user:" + str(u.id) + " avg_detection_accuracy:" + str(avg_detection_accuracy)+ "\n")
-                self.total_avg_detection_accuracy.append(avg_detection_accuracy)
+                if u.start:
+                    avg_detection_accuracy = u.get_avg_detection_accuracy_dist()
+                    fd.write("user:" + str(u.id) + " avg_detection_accuracy:" + str(avg_detection_accuracy)+ "\n")
+                    self.total_avg_detection_accuracy.append(avg_detection_accuracy)
             fd.write("\n")
             fd.write("total total_avg_detection_accuracy:"+str(sorters.get_avg(self.total_avg_detection_accuracy)) + "\n")
             fd.write("\n")
 
 
-    def _print_out_awareness_masks_list(self):
-        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("----------------------------------\n")
-            fd.write("---------awareness_masks---------"+ "\n")
-            fd.write("----------------------------------\n")
-            for u in self.sim.users:
-                if u.perception_mask == "vertical":
-                    avg_awareness_level = u.get_avg_awareness_level()
-                    fd.write("user:" + str(u.id) + " vertical:" + str(avg_awareness_level)+ "\n")
-                    self.total_avg_awareness_level_vertical.append(avg_awareness_level)
-                    self.total_perception_matrix_vertical += u.masked_perception_matrix/len(u.awareness_level_list)
-                elif u.perception_mask == "horizontal":
-                    avg_awareness_level = u.get_avg_awareness_level()
-                    fd.write("user:" + str(u.id) + " horizontal:" + str(avg_awareness_level)+ "\n")
-                    self.total_avg_awareness_level_horizontal.append(avg_awareness_level)
-                    self.total_perception_matrix_horizontal += u.masked_perception_matrix/len(u.awareness_level_list)
-            #plt.subplot(1, 2, 1)
-            #plt.title('vertical')
-            #plt.imshow(self.total_perception_matrix_vertical/len(self.sim.users), interpolation='none')
-            #plt.colorbar()
-            #plt.imsave(self.sim.sim_folder+'/'+'out.png', self.total_perception_matrix_vertical/len(self.sim.users))
 
-            normalized_perception_coverage = self.total_perception_matrix_vertical/len(self.sim.users)
-            normalized_perception_coverage = normalized_perception_coverage/normalized_perception_coverage.max()
-            #fig = plt.figure() # Your image (W)idth and (H)eight in inches
-            # Stretch image to full figure, removing "grey region"
-            #im = plt.imshow(normalized_perception_coverage, interpolation='none')
-            #pos = fig.add_axes([0.93,0.1,0.02,0.35]) # Set colorbar position in fig
-            #plt.axis('off')
-            #fig.colorbar(im) # Create the colorbar
-            #plt.savefig(self.sim.sim_folder+'/'+'out.png')
-
-            #plt.subplot(1, 2, 2)
-            #plt.title('horizontal')
-            #plt.imshow(self.total_perception_matrix_horizontal/len(self.sim.users),vmin=0,vmax=0.15, interpolation='none')
-            #plt.colorbar()
-            #plt.show()
-            fd.write("\n")
-            fd.write("total vertical: "+str(sorters.get_avg(self.total_avg_awareness_level_vertical)) + "\n")
-            fd.write("total horizontal:"+str(sorters.get_avg(self.total_avg_awareness_level_horizontal)) + "\n")
-            fd.write("\n")
 
 
     def _print_out_awareness_level_list(self):
@@ -564,11 +531,13 @@ class logger():
             fd.write("---------awareness_level---------"+ "\n")
             fd.write("----------------------------------\n")
             for u in self.sim.users:
-                avg_awareness_level = u.get_avg_awareness_level()
-                fd.write("user:" + str(u.id) + " avg_awareness_level:" + str(avg_awareness_level)+ "\n")
-                self.total_avg_awareness_level.append(avg_awareness_level)
+                if u.start:
+                    avg_awareness_level = u.get_avg_awareness_level()
+                    if avg_awareness_level != 0:#--> user didn't enter the curve just yet
+                        fd.write("user:" + str(u.id) + " avg_awareness_level:" + str(avg_awareness_level)+ "\n")
+                        self.total_avg_awareness_level.append(avg_awareness_level)
             fd.write("\n")
-            fd.write("total total_aavg_awareness_level:"+str(sorters.get_avg(self.total_avg_awareness_level)) + "\n")
+            fd.write("total total_aavg_awareness_level:"+str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level)) + "\n")
             fd.write("\n")
 
     def _print_out_path_loss_list(self):
@@ -577,9 +546,10 @@ class logger():
             fd.write("---------path_loss---------"+ "\n")
             fd.write("----------------------------------\n")
             for u in self.sim.users:
-                avg_path_loss = u.get_avg_path_loss_dist()
-                fd.write("user:" + str(u.id) + " avg_path_loss:" + str(avg_path_loss)+ "\n")
-                self.total_avg_path_loss.append(avg_path_loss)
+                if u.start:
+                    avg_path_loss = u.get_avg_path_loss_dist()
+                    fd.write("user:" + str(u.id) + " avg_path_loss:" + str(avg_path_loss)+ "\n")
+                    self.total_avg_path_loss.append(avg_path_loss)
             fd.write("\n")
             fd.write("total total_avg_path_loss:"+str(sorters.get_avg(self.total_avg_path_loss)) + "\n")
             fd.write("\n")
@@ -590,10 +560,11 @@ class logger():
             fd.write("---------packet_success_dropped---------"+ "\n")
             fd.write("----------------------------------\n")
             for u in self.sim.users:
-                avg_packet_success = u.get_packet_success_percentage()
-                fd.write("user:" + str(u.id) + " avg_packet_success:" + str(avg_packet_success)+ "\n")
-                self.total_avg_packet_success.append(avg_packet_success)
-                self.total_avg_packet_dropped.append(1-avg_packet_success)
+                if u.start:
+                    avg_packet_success = u.get_packet_success_percentage()
+                    fd.write("user:" + str(u.id) + " avg_packet_success:" + str(avg_packet_success)+ "\n")
+                    self.total_avg_packet_success.append(avg_packet_success)
+                    self.total_avg_packet_dropped.append(1-avg_packet_success)
             fd.write("\n")
             fd.write("total total_avg_packet_success:"+str(sorters.get_avg(self.total_avg_packet_success)) + "\n")
             fd.write("total total_avg_packet_dropped:"+str(sorters.get_avg(self.total_avg_packet_dropped)) + "\n")
@@ -606,10 +577,11 @@ class logger():
             fd.write("---------perception_success_dropped---------"+ "\n")
             fd.write("----------------------------------\n")
             for u in self.sim.users:
-                avg_perception_success = u.get_perception_success_percentage()
-                fd.write("user:" + str(u.id) + " avg_perception_success:" + str(avg_perception_success)+ "\n")
-                self.total_avg_perception_success.append(avg_perception_success)
-                self.total_avg_perception_failed.append(1-avg_perception_success)
+                if u.start:
+                    avg_perception_success = u.get_perception_success_percentage()
+                    fd.write("user:" + str(u.id) + " avg_perception_success:" + str(avg_perception_success)+ "\n")
+                    self.total_avg_perception_success.append(avg_perception_success)
+                    self.total_avg_perception_failed.append(1-avg_perception_success)
             fd.write("\n")
             fd.write("total total_avg_packet_success:"+str(sorters.get_avg(self.total_avg_packet_success)) + "\n")
             fd.write("total total_avg_packet_dropped:"+str(sorters.get_avg(self.total_avg_packet_dropped)) + "\n")
@@ -653,7 +625,7 @@ class logger():
                         str(self.get_moving_worker_percentage())  +","+
                         str(self.get_not_used_worker_percentage())  +","+
                         
-                        str(sorters.get_avg(self.total_avg_awareness_level))         +","+
+                        str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
                         str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))  +","+
                         
@@ -693,8 +665,9 @@ class logger():
                 fd.write("batch"+" ,solve_method"+
                  " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
                  " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
-                 " ,LoS_%"+" ,OLoS_%"+" ,NLoS_%"
                  +" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
+                 " ,path_loss"+
+                 " ,packets_successful_%"+" ,packets_dropped_%"+
                  " ,percpetion_successful_%"+" ,percpetion_failed_%"+
                  " ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
@@ -713,7 +686,7 @@ class logger():
                         ","+
                         ","+
                         ","+
-                        str(sorters.get_avg(self.total_avg_awareness_level))         +","+
+                        str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
                         str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))      +","+
                         

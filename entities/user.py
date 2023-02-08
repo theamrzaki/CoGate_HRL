@@ -316,10 +316,16 @@ class user(vehicle):
                 sum then 
                 count nonzero 
             """
+            if self.start == False:
+                return
             new_origin_x = self.x - perception_range/2 #25
             new_origin_y = self.y - perception_range/2 #25
             total_perception_view_matrix = {}
-            for u in helper_vehicles:
+            total_perception_view_matrix_all = {}
+            helper_vehicles_ids = [a.id for a in helper_vehicles]
+            for u in sim.users:
+                if u.start == False:
+                    continue
                 if delays.dist_between_2_devices(u,self) <= perception_range: #50: #for now get the perception of ego vehicle
                     if u.id== self.id:
                         tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
@@ -328,7 +334,9 @@ class user(vehicle):
                     divide_by = (float(perception_range)/float(20)) #2.5 --> as we need a matrix of size 20
                     tri = tri / divide_by
                     perception_view = grid_system.get_perception_views(tri.astype(int),max_x=int(perception_range/divide_by),max_y=int(perception_range/divide_by))
-                    total_perception_view_matrix[u]=(perception_view)
+                    if u.id in helper_vehicles_ids:
+                        total_perception_view_matrix[u]=(perception_view)
+                    total_perception_view_matrix_all[u]=(perception_view)
             
             
             total_perception_view_matrix_sum = sum(np.array(list(total_perception_view_matrix.values())))
@@ -356,12 +364,12 @@ class user(vehicle):
                 multiply_result = array * total_perception_view_matrix_sum
                 matrix_result = np.count_nonzero(multiply_result)
                 non_zero_percentage = (matrix_result/np.count_nonzero(array))*100
-
-                #for helper_vehicle,perception_view in total_perception_view_matrix.items():
-                #    multiply_result_user = array * perception_view
-                #    matrix_result_user = np.count_nonzero(multiply_result_user)
-                #    non_zero_percentage_user = (matrix_result_user/np.count_nonzero(array))*100
-                #    self.user_user_utility[helper_vehicle.id] = non_zero_percentage_user
+                if add:
+                    for helper_vehicle,perception_view in total_perception_view_matrix_all.items():
+                        multiply_result_user = array * perception_view
+                        matrix_result_user = np.count_nonzero(multiply_result_user)
+                        non_zero_percentage_user = (matrix_result_user/np.count_nonzero(array))*100
+                        self.user_user_utility[helper_vehicle.id] = non_zero_percentage_user
 
             else:
                 non_zero_percentage = -1#(non_zero_count/total_perception_view_matrix_sum.size)*100
@@ -378,16 +386,19 @@ class user(vehicle):
     #region utility_of_user_user
     def get_utility_user_user(self,user_b):
         if user_b.id in self.user_user_utility.keys():
-            if self.user_user_utility[user_b.id] != 0:
-                return 1/(self.user_user_utility[user_b.id])
+            if self.user_user_utility[user_b.id] >40:
+                #if self.user_user_utility[user_b.id] < 25:
+                #    return 100
+                return 1#/(self.user_user_utility[user_b.id])
             else:
-                return 1
+                return 100
         else:
-            #TODO --> change to comm range
-            if delays.dist_between_2_devices(self,user_b)<= 40:###################################
-                return 1/50
-            else:
-                return 1
+            ####return delays.dist_between_2_devices(self,user_b)
+            ##TODO --> change to comm range
+            #if delays.dist_between_2_devices(self,user_b)<= 40:###################################
+            #    return 1/50
+            #else:
+            return 1
     #endregion
 
 

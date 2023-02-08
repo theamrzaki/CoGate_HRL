@@ -17,7 +17,7 @@ import torchvision.transforms as T
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,DDPG_RL
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,DDPG_RL,Delay_Perception_Quality_utilitycluster
 from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -113,7 +113,7 @@ class simulation:
             if self.Solve_Method == SolveMethod.DELAY_PERCEPTION or self.Solve_Method == SolveMethod.DELAY_PERCEPTION_HEURISTIC:        
                 self.sim_folder += "("+str(self.perception_limit)+")"
             
-            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY or  self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_HEURISTIC:   
+            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY or SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER or self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_HEURISTIC:   
                 self.sim_folder += "("+str(self.perception_limit)+")"+"("+str(self.quality_memory)+")"
 
             if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT:
@@ -129,7 +129,7 @@ class simulation:
         #users_movingworkers  folder
         if not os.path.exists(os.path.join(self.home_folder ,"sims", self.experiment_name)):
             os.mkdir(os.path.join(self.home_folder ,"sims", self.experiment_name))
-        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"(W_"+str(self.num_moving_workers)+")"+"("+str(self.comm_range_moving)+"m)")
+        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"(W_"+str(self.num_moving_workers)+")"+"("+str(self.perception_range)+"m)")
         if not os.path.exists(folder_with_users_movingworkers):
             os.mkdir(folder_with_users_movingworkers)
         
@@ -154,8 +154,9 @@ class simulation:
                                     minutes,
                                     rands):
         trajectories = [join(trajectories_path,"user", f) for f in listdir(trajectories_path+"/user") if isfile(join(trajectories_path,"user", f))]
+        trajectories = sorted(trajectories, key=lambda x: int(os.path.splitext(x.split('__')[1])[0]))
         #random.seed(10)
-        trajectories = random.sample(trajectories, num_users)   
+        #trajectories = random.sample(trajectories, num_users)   
         users = [] 
         workers = []
 
@@ -191,8 +192,9 @@ class simulation:
                 break
         
         trajectories = [join(trajectories_path,"worker", f) for f in listdir(trajectories_path+"/worker") if isfile(join(trajectories_path,"worker", f))]
+        trajectories = sorted(trajectories, key=lambda x: int(os.path.splitext(x.split('__')[1])[0]))
         #random.seed(10)
-        trajectories = random.sample(trajectories, num_moving_workers)       
+        #trajectories = random.sample(trajectories, num_moving_workers)       
         while True:
             if moving_workers:
                 if w_id < num_moving_workers:
@@ -254,6 +256,8 @@ class simulation:
                     selected_workers = Delay_Perception_Quality_PathLoss.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_simple:
                     selected_workers = Delay_Perception_Quality_PathLoss_simple.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER:
+                    selected_workers = Delay_Perception_Quality_utilitycluster.solve(self.users,self.workers,first_offlading,self)
             except Exception as e:
                 print("failed-" + str(e))
                 self.log.add_failed_optimizations()
@@ -491,33 +495,34 @@ class simulation:
         #    plts_names.append("user"+str(v.id))
         #plt.legend(plts,plts_names,ncol=5,fontsize=4)
         #plt.show()
-        from matplotlib import pyplot as plta
-        u = self.users[0]
-        plta.scatter(u.x_list,u.y_list,color="black")
-        try:
-            data = np.array(u.straight_list)
-            x, y = data.T
-            plta.scatter(x,y,color="gray")
-        except:
-            pass
-
-        try:
-            data = np.array(u.left_list)
-            x, y = data.T
-            plta.scatter(x,y,color="blue",label="left")
-        except:
-            pass
-
-        try:
-            data = np.array(u.right_list)
-            x, y = data.T
-            plta.scatter(x,y,color="green",label="right")
-        except:
-            pass
-
-        plta.legend()
-        plta.show()
-        print()
+        #from matplotlib import pyplot as plta
+        #u = self.users[0]
+        #plta.scatter(u.x_list,u.y_list,color="black")
+        #try:
+        #    data = np.array(u.straight_list)
+        #    x, y = data.T
+        #    plta.scatter(x,y,color="gray")
+        #except:
+        #    pass
+#
+        #try:
+        #    data = np.array(u.left_list)
+        #    x, y = data.T
+        #    plta.scatter(x,y,color="blue",label="left")
+        #except:
+        #    pass
+#
+        #try:
+        #    data = np.array(u.right_list)
+        #    x, y = data.T
+        #    plta.scatter(x,y,color="green",label="right")
+        #except:
+        #    pass
+#
+        #plta.legend()
+        #plta.show()
+        #print()
+        return
 
     def print_stats(self):
         self.log.migration_per_user()

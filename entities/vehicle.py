@@ -25,7 +25,8 @@ class vehicle:
         self.x_visted = []
         self.y_visted = []
         self.time_step = 0
-        
+        self.start = False
+
         self.rectangualr_car_size = None
         self.rectangualr_car_size_sympy = None
 
@@ -38,14 +39,21 @@ class vehicle:
 
     def update_x_y_dir_speed(self):
         if self.time_step < len(self.x_list):
-            self.x = self.x_list[self.time_step]
-            self.y = self.y_list[self.time_step]
-            self.dir = self.dir_list[self.time_step]
-            self.dir_rad = self.dir_rad_list[self.time_step]
-            self.dir_rad_anti = self.dir_rad_anti_list[self.time_step]
-            self.speed = self.speed_list[self.time_step]
-            self.x_visted.append(self.x)
-            self.y_visted.append(self.y)
+            if self.time_step >= self.time_index_start:
+                self.x = self.x_list[self.time_step]
+                self.y = self.y_list[self.time_step]
+                self.dir = self.dir_list[self.time_step]
+                self.dir_rad = self.dir_rad_list[self.time_step]
+                self.dir_rad_anti = self.dir_rad_anti_list[self.time_step]
+                self.speed = self.speed_list[self.time_step]
+                self.x_visted.append(self.x)
+                self.y_visted.append(self.y)
+                try:
+                    self.real_time_step = self.time_index[self.time_step]
+                except:
+                    pass
+                self.start = True
+
             self.time_step += 1
 
     def set_input_file(self,input_file,DQN_Train,minutes):
@@ -53,17 +61,19 @@ class vehicle:
         #if DQN_Train:
         #if for case of DQN train 
         #   --> skip the first 5 minutes + 30 seconds and then use the rest for training
-        thr = 5
+        thr = 0
         cols = ["time","direction","x","y","speed","type"]
         data.columns = cols
-        self.x_list=(data["x"][thr:]).to_list()
-        self.y_list=(data["y"][thr:]).to_list()
+        self.time_index = data["time"]
+        self.time_index_start = int(self.time_index[0])
+        self.x_list=[0 for a in range(self.time_index_start)] + (data["x"]).to_list()[thr:]
+        self.y_list=[0 for a in range(self.time_index_start)] +(data["y"]).to_list()[thr:]
         self.x_y  = zip(self.x_list,self.y_list)
-        self.dir_list=[directions.convertDirection(float(d)) for d in data["direction"][thr:].to_list()]
-        self.dir_rad_list = [float(d) for d in data["direction"][thr:].to_list()]
-        self.dir_rad_anti_list = [self.to_anti(float(d)) for d in data["direction"][thr:].to_list()]
-        self.speed_list=data["speed"][thr:].to_list()
-        self.type_list=data["type"][thr:].to_list()
+        self.dir_list=[0 for a in range(self.time_index_start)] +[directions.convertDirection(float(d)) for d in data["direction"].to_list()][thr:]
+        self.dir_rad_list = [0 for a in range(self.time_index_start)] +[float(d) for d in data["direction"].to_list()]
+        self.dir_rad_anti_list = [0 for a in range(self.time_index_start)] +[self.to_anti(float(d)) for d in data["direction"].to_list()][thr:]
+        self.speed_list=[0 for a in range(self.time_index_start)] +data["speed"].to_list()
+        self.type_list=[0 for a in range(self.time_index_start)] +data["type"].to_list()
         self.update_x_y_dir_speed()
 
     def to_anti(self,angle):

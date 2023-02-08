@@ -249,7 +249,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         #colors = cm.rainbow(np.linspace(0, 1, len(workers)+1))
         #fig, ax = plt.subplots()
         #for i,w in enumerate(workers):
-        #    ax.scatter(w.x,w.y,color=colors[i],marker='X')
+        #    ax.scatter(w.x,w.y,color=colors[i],marker='x', alpha=0.5)
         #for u in users_out_of_range:
         #    ax.scatter(u.x,u.y,color=colors[selected_workers_dict[u]])
         #for w in workers:

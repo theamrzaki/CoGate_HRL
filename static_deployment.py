@@ -6,20 +6,20 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 120
+num_users = 100
 num_moving_workers = 0
 
 comm_range_static = 20 #meter #range of RSU
-comm_range_moving = 100 #meter  #association range
+comm_range_moving = 40 #meter  #association range
 interferance_range = 500
 
 quality_memory = 20
 vel_thr = 5.0
 moving_workers = True
-batch = "[A_00]"
+batch = "[50_70]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = True
 priorities = [2,1]
@@ -28,6 +28,8 @@ constraints = [Constraints.range,Constraints.deadline]
 perception_limit = [1,2]
 quality_limit = [1,2]
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
+car_sensor_range = 50 ####70 #car traiangular sensor range
+perception_range = 20 #area of interset around vehicle
 
 arguments= False
 #region arguments
@@ -44,7 +46,7 @@ if arguments:
     parser.add_argument('--perception_limit',default="perception_limit", help='[1,2] or [2,3]', required=False)
     parser.add_argument('--quality_limit',default="quality_limit", help='[-3,-4] or [-2,-3]', required=False)
     parser.add_argument('--quality_memory',default="quality_memory", help='5 or 20', required=False)
-    parser.add_argument('--comm_range_moving',default="comm_range_moving", help='10,30,50,70,90', required=False)
+    parser.add_argument('--perception_range',default="perception_range", help='10,30,50,70', required=False)
 
     #parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
 
@@ -53,13 +55,13 @@ if arguments:
     experiment_name = str(args["experiment_name"])
     num_users = int(args["users"])
     num_moving_workers = int(args["moving_workers"])
-    if args["comm_range_moving"] is not None:
-        comm_range_moving = 40#int(args["comm_range_moving"])
+    if args["perception_range"] is not None:
+        perception_range = int(args["perception_range"])
 
-    #if args["trajectories"] is not None:
-    #    trajectories += args["trajectories"]
+    if args["trajectories"] is not None:
+        trajectories += args["trajectories"]
     #else:
-    trajectories += "Intersection-more-buses"
+    #trajectories += "Intersection-more-buses"
     trajectories += "/out"
 
     batch = args["batch"]
@@ -100,6 +102,8 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_MTHG
     elif str(args["Solve_Method"]) == "Delay_Perception_Quality_PathLoss_simple":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_simple
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER": 
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER
 
     #-------------System Model-----------------#
     if str(args["System_Model"]) == "ONE_LEVEL_OFFLOADING":
@@ -141,8 +145,7 @@ upBW_LTE_limit = [20,21]
 perception_mask = ["vertical","horizontal"]
 power_static = 83 #Thermal Design Power (TDP) Joules/sec
 power_moving = 25 #Thermal Design Power (TDP) Joules/sec
-car_sensor_range = 50 #car traiangular sensor range
-perception_range = 50 #area of interset around vehicle
+
 
 sim = simulation(
     experiment_name = experiment_name,

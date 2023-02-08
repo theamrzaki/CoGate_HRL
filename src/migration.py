@@ -113,7 +113,7 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
         sim.init_association_quality() #reset all quality bec we only look 1step back
     if not no_offloading and not ad_hoc:
         for u in users:
-            if u.worker_associated != -1:
+            if u.worker_associated != -1 and u.start:
                 w = workers[u.worker_associated]
                 #if len(w.vehicle_list)>0:
                 #    w.unique_cars_sensed = delays.unique_cars_sensed(w.vehicle_list)
@@ -167,19 +167,24 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 else:
                     u.add_perception_succed()
 
+                if sim.association_quality[u.id][w.id] == 0:
+                    print()
                 u.add_offloading_evaluation(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])
             else:
-                helper_vehicles = [u]
-                non_zero_percentage = u.add_relative_perception_view(helper_vehicles,sim.perception_range,sim=sim)
-                u.add_offloading_evaluation(-100)
+                if u.start:
+                    helper_vehicles = [u]
+                    non_zero_percentage = u.add_relative_perception_view(helper_vehicles,sim.perception_range,sim=sim)
+                    u.add_offloading_evaluation(-100)
         #np.savetxt("test/association_quality_" +str(sim.simulation_sec)+".txt" , sim.association_quality)
 
     elif no_offloading:
         for u in users:
+            if u.start == False:
+                continue
             #u.add_unique_cars_sensed(0)
             u.add_largest_detected_dist(delays.avg_dist(u,u.users_in_sensor_range_objs))
             u.add_unique_cars_sensed_by_ego(len(u.users_in_sensor_range))
-            u.add_relative_perception_view([u],sim.perception_range)
+            u.add_relative_perception_view([u],sim.perception_range,sim=sim)
 
             u.add_offloading_evaluation(-100)
 

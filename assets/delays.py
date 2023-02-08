@@ -188,6 +188,8 @@ def cars_within_sensor(users):
     
     #first get all triangle ranges
     for u in users:
+        if u.start == False:
+            continue
         p_orign  = [u.x,u.y]
         #----hyp=35----angle=45degrees
         p_middle  = [p_orign[0] , p_orign[1] + u.car_perception_range]

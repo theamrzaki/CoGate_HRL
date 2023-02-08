@@ -23,6 +23,8 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_
             total_data_delay = 0
             total_data_delay += prop_delay + trans_delay+ cpu_delay
             freq_message_sending = int(1000/total_data_delay)
+            if freq_message_sending == 0:
+                freq_message_sending = 1
             for message in range(freq_message_sending):
                 
             

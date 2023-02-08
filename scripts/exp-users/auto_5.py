@@ -8,17 +8,17 @@ command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deploymen
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
 users = 110
-Moving_Workers = [15]
-comm_range_moving = 25
-Solve_Method_List = ["DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY"]
+Moving_Workers = [0]
+comm_range_moving = 100
+Solve_Method_List = ["DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY","Delay_Perception_Quality_utilitycluster"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 batch_size = 1
-inner_size = 30
-experiment_name = "users-0.5-even-RSU-70-50-15w"
-trajectories = "Intersection"
+inner_size = 5
+experiment_name = "users-Quality-cluster"
+trajectories = "RoundPostive-small"
 
 
 def delete_folder_except_for_random(folder_path):

@@ -25,6 +25,6 @@ for t in tqdm(timesteps):
 
 for k,v in vehicles.items():
     if "bus" in k:
-        pd.DataFrame(vehicles[k]).to_csv(paths_dir + "worker/"+k+".csv",index=False,header=False,sep="\t")
+        pd.DataFrame(vehicles[k]).to_csv(paths_dir + "worker/"+k.replace("bus","bus__")+".csv",index=False,header=False,sep="\t")
     elif "pass" in k:
-        pd.DataFrame(vehicles[k]).to_csv(paths_dir + "user/"+k+".csv",index=False,header=False,sep="\t")
+        pd.DataFrame(vehicles[k]).to_csv(paths_dir + "user/"+k.replace("pass","pass__")+".csv",index=False,header=False,sep="\t")
