@@ -326,17 +326,19 @@ class user(vehicle):
             for u in sim.users:
                 if u.start == False:
                     continue
-                if delays.dist_between_2_devices(u,self) <= perception_range: #50: #for now get the perception of ego vehicle
-                    if u.id== self.id:
-                        tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
-                    else:
-                        tri = u.triangular_sensor_range_tri - np.array([self.x,self.y])
-                    divide_by = (float(perception_range)/float(20)) #2.5 --> as we need a matrix of size 20
-                    tri = tri / divide_by
-                    perception_view = grid_system.get_perception_views(tri.astype(int),max_x=int(perception_range/divide_by),max_y=int(perception_range/divide_by))
-                    if u.id in helper_vehicles_ids:
-                        total_perception_view_matrix[u]=(perception_view)
-                    total_perception_view_matrix_all[u]=(perception_view)
+                #if delays.dist_between_2_devices(u,self) <= perception_range: #50: #for now get the perception of ego vehicle
+                if u.id== self.id:
+                    tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
+                else:
+                    tri = u.triangular_sensor_range_tri - np.array([self.x,self.y])
+                divide_by = (float(perception_range)/float(20)) #2.5 --> as we need a matrix of size 20
+                tri = tri / divide_by
+                perception_view = grid_system.get_perception_views(tri.astype(int),max_x=int(perception_range/divide_by),max_y=int(perception_range/divide_by))
+                if u.id in helper_vehicles_ids:
+                    total_perception_view_matrix[u]=(perception_view)
+                total_perception_view_matrix_all[u]=(perception_view)
+                #else:
+                #    total_perception_view_matrix_all[u]=(0)
             
             
             total_perception_view_matrix_sum = sum(np.array(list(total_perception_view_matrix.values())))
@@ -384,9 +386,9 @@ class user(vehicle):
     #endregion
 
     #region utility_of_user_user
-    def get_utility_user_user(self,user_b):
+    def get_utility_user_user_distance(self,user_b):
         if user_b.id in self.user_user_utility.keys():
-            if self.user_user_utility[user_b.id] >40:
+            if self.user_user_utility[user_b.id] >20:
                 #if self.user_user_utility[user_b.id] < 25:
                 #    return 100
                 return 1#/(self.user_user_utility[user_b.id])
@@ -399,6 +401,15 @@ class user(vehicle):
             #    return 1/50
             #else:
             return 1
+
+    def get_utility_user_user(self,user_b):
+        if user_b.id in self.user_user_utility.keys():
+            if self.user_user_utility[user_b.id] >0:
+                return round(self.user_user_utility[user_b.id],-1)
+            else:
+                return 0
+        else:
+            return 0
     #endregion
 
 

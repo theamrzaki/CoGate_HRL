@@ -173,7 +173,7 @@ def cluster_perception_views(users_out_of_range:list[user],workers:list[worker])
     for i_a,u_a in enumerate(users_out_of_range):
         x_y_points[i_a] = np.array([u_a.x,u_a.y])
         for i_b,u_b in enumerate(users_out_of_range):
-            platoon_score[i_a][i_b]=delays.dist_between_2_devices(u_b,u_a)*u_a.get_utility_user_user(u_b)
+            platoon_score[i_a][i_b]=delays.dist_between_2_devices(u_b,u_a)*u_a.get_utility_user_user_distance(u_b)
             #platoon_score[i_a][i_b]=u_a.get_utility_user_user(u_b)*u_b.get_utility_user_user(u_a)
             list_x_y[str(str(u_a.x)+","+str(u_a.y)+","+str(u_b.x)+","+str(u_b.y))] = platoon_score[i_a][i_b]
 

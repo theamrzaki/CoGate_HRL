@@ -17,7 +17,7 @@ import torchvision.transforms as T
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,DDPG_RL,Delay_Perception_Quality_utilitycluster
+from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,DDPG_RL,Delay_Perception_Quality_utilitycluster,Delay_Perception_Quality_utility
 from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -25,7 +25,7 @@ from assets.helpers import random_folders
 from assets    import services,static_evenly_distributed,delays,path_loss
 
 class simulation:
-    def __init__(self,experiment_name,trajectories,moving_workers,num_users,num_moving_workers,
+    def __init__(self,experiment_name,trajectories,trajectories_title,moving_workers,num_users,num_moving_workers,
                 cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                 minutes,quality_memory,
                 comm_range_static,comm_range_moving,interferance_range,perception_mask,car_perception_range,perception_range,
@@ -67,6 +67,7 @@ class simulation:
 
         self.batch = batch
         self.timestr = time.strftime("%d-%h-(%H#%M#%S)")
+        self.trajectories_title = trajectories_title
 
         self.migrate = migrate
 
@@ -129,7 +130,7 @@ class simulation:
         #users_movingworkers  folder
         if not os.path.exists(os.path.join(self.home_folder ,"sims", self.experiment_name)):
             os.mkdir(os.path.join(self.home_folder ,"sims", self.experiment_name))
-        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"(W_"+str(self.num_moving_workers)+")"+"("+str(self.perception_range)+"m)")
+        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"("+str(self.comm_range_moving)+"m)"+"("+self.trajectories_title+")")
         if not os.path.exists(folder_with_users_movingworkers):
             os.mkdir(folder_with_users_movingworkers)
         
@@ -224,7 +225,7 @@ class simulation:
         
     def _one_level_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(30), position=0, leave=True): #each second
+        for sec in tqdm(range(25), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -258,6 +259,10 @@ class simulation:
                     selected_workers = Delay_Perception_Quality_PathLoss_simple.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER:
                     selected_workers = Delay_Perception_Quality_utilitycluster.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
+                    selected_workers = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
+           
+            
             except Exception as e:
                 print("failed-" + str(e))
                 self.log.add_failed_optimizations()

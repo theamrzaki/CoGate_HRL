@@ -16,10 +16,10 @@ interferance_range = 500
 quality_memory = 20
 vel_thr = 5.0
 moving_workers = True
-batch = "[50_70]"
+batch = "[50_30]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = True
 priorities = [2,1]
@@ -29,9 +29,9 @@ perception_limit = [1,2]
 quality_limit = [1,2]
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
 car_sensor_range = 50 ####70 #car traiangular sensor range
-perception_range = 20 #area of interset around vehicle
+perception_range = 30 #area of interset around vehicle
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -46,7 +46,7 @@ if arguments:
     parser.add_argument('--perception_limit',default="perception_limit", help='[1,2] or [2,3]', required=False)
     parser.add_argument('--quality_limit',default="quality_limit", help='[-3,-4] or [-2,-3]', required=False)
     parser.add_argument('--quality_memory',default="quality_memory", help='5 or 20', required=False)
-    parser.add_argument('--perception_range',default="perception_range", help='10,30,50,70', required=False)
+    parser.add_argument('--association_range',default="association_range", help='10,30,50,70', required=False)
 
     #parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
 
@@ -55,11 +55,14 @@ if arguments:
     experiment_name = str(args["experiment_name"])
     num_users = int(args["users"])
     num_moving_workers = int(args["moving_workers"])
+    if args["association_range"] is not None:
+        comm_range_moving = int(args["association_range"])
     if args["perception_range"] is not None:
         perception_range = int(args["perception_range"])
 
     if args["trajectories"] is not None:
         trajectories += args["trajectories"]
+        trajectories_title = args["trajectories"]
     #else:
     #trajectories += "Intersection-more-buses"
     trajectories += "/out"
@@ -104,6 +107,8 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_simple
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY": 
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 
     #-------------System Model-----------------#
     if str(args["System_Model"]) == "ONE_LEVEL_OFFLOADING":
@@ -135,8 +140,9 @@ if arguments:
 
 
 if arguments== False:
-    trajectories += "RoundPostive-small"
+    trajectories += "RoundPostive-small-0.3"
     trajectories += "/out"
+    trajectories_title = "RoundPostive-small-0.3"
 
 cpuFreq_static_limit = [5,6,7]
 cpuFreq_moving_limit = [5,6,7] #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
@@ -150,6 +156,7 @@ power_moving = 25 #Thermal Design Power (TDP) Joules/sec
 sim = simulation(
     experiment_name = experiment_name,
     trajectories = trajectories,
+    trajectories_title = trajectories_title,
     moving_workers = moving_workers,
     num_users = num_users,
     num_moving_workers = num_moving_workers,

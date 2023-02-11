@@ -228,14 +228,16 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         #    need_to_optimize = True
         #    users_out_of_range.append(u)
             if u.current_mask != 0:
-                if first_offlading_done:
-                    need_to_optimize = True
-                    users_out_of_range.append(u)
-                else:
-                    w = workers[u.worker_associated]
-                    if sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <28:
-                            need_to_optimize = True
-                            users_out_of_range.append(u)
+                need_to_optimize = True
+                users_out_of_range.append(u)
+                #if first_offlading_done:
+                #    need_to_optimize = True
+                #    users_out_of_range.append(u)
+                #else:
+                #    w = workers[u.worker_associated]
+                #    if sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <28:
+                #            need_to_optimize = True
+                #            users_out_of_range.append(u)
 
     if need_to_optimize :
         total_delay,dec_percentage = diff_delay(users_out_of_range,workers)

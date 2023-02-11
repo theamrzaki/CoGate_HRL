@@ -6,230 +6,50 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = [30,50,70,90,110]
+users = 50
+association_range = 50
+rate_range = [0.3,0.4,0.5,0.6,0.7]
+patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 0
 
 moving_workers = []
 
-avg_unique_cars_sensed_by_ego_list = []
 
-total_cars_detected_by_ego_list_no_offloading = []
-avg_acc_horizontal_by_ego_list_no_offloading = []
-avg_acc_vertical_by_ego_list_no_offloading = []
 avg_acc_by_ego_list_no_offloading = []
-largest_dist_list_no_offloading = []
-percentiles_25_awareness_level_no_offloading = []
-percentiles_50_awareness_level_no_offloading = []
-percentiles_75_awareness_level_no_offloading = []
-percentiles_95_awareness_level_no_offloading = []
 
 
-total_cars_detected_by_ego_list_ad_hoc = []
-avg_acc_horizontal_by_ego_list_ad_hoc = []
-avg_acc_vertical_by_ego_list_ad_hoc = []
-avg_acc_by_ego_list_ad_hoc = []
-largest_dist_list_ad_hoc = []
-percentiles_25_awareness_level_ad_hoc = []
-percentiles_50_awareness_level_ad_hoc = []
-percentiles_75_awareness_level_ad_hoc = []
-percentiles_95_awareness_level_ad_hoc = []
+migs_coop_cpto = []
+delays_coop_cpto = []
+exceed_deadline_coop_cpto = []
+worker_not_found_coop_cpto = []
+cooperation_coop_cpto = []
+execution_times_coop_cpto = []
+bad_offloading_new_to_ego_cpto = []
+no_offloading_new_to_ego_cpto = []
+effective_offloading_cars_new_to_ego_cpto = []
+avg_acc_by_ego_cpto = []
 
-migs_coop_list = []
-delays_coop_list = []
-exceed_deadline_coop_list = []
-worker_not_found_coop_list = []
-cooperation_coop_list = []
-execution_times_coop_list = []
-avg_unique_cars_sensed_by_offloading_list = []
-new_unique_sensed_cars_new_to_ego_list = []
-bad_offloading_new_to_ego_list = []
-no_offloading_new_to_ego_list = []
-effective_offloading_cars_new_to_ego_list = []
-messages_sec_sender_list = [] #messages/sec/sender
-new_unique_sensed_cars_new_to_ego_list = []
-energy_rsu = []
-energy_mobile = []
-total_cars_detected_by_ego_list = []
-avg_acc_horizontal_by_ego_list = []
-avg_acc_vertical_by_ego_list = []
-avg_acc_by_ego_list = []
-largest_dist_list = []
-percentiles_25_awareness_level_list = []
-percentiles_50_awareness_level_list = []
-percentiles_75_awareness_level_list = []
-percentiles_95_awareness_level_list = []
+migs_coop_quality_dist = []
+delays_coop_quality_dist = []
+exceed_deadline_coop_quality_dist = []
+worker_not_found_coop_quality_dist = []
+cooperation_coop_quality_dist = []
+execution_times_coop_quality_dist = []
+bad_offloading_new_to_ego_quality_dist = []
+no_offloading_new_to_ego_quality_dist = []
+effective_offloading_cars_new_to_ego_quality_dist = []
+avg_acc_by_ego_quality_dist = []
 
-migs_coop_list_2_3 = []
-delays_coop_list_2_3 = []
-exceed_deadline_coop_list_2_3 = []
-worker_not_found_coop_list_2_3 = []
-cooperation_coop_list_2_3 = []
-execution_times_coop_list_2_3 = []
-avg_unique_cars_sensed_by_offloading_list_2_3 = []
-new_unique_sensed_cars_new_to_ego_list_2_3 = []
-bad_offloading_new_to_ego_list_2_3 = []
-no_offloading_new_to_ego_list_2_3 = []
-effective_offloading_cars_new_to_ego_list_2_3 = []
-messages_sec_sender_list_2_3 = [] #messages/sec/sender
-new_unique_sensed_cars_new_to_ego_list_2_3 = []
-energy_rsu_2_3 = []
-energy_mobile_2_3 = []
-total_cars_detected_by_ego_list_2_3 = []
-avg_acc_horizontal_by_ego_list_2_3 = []
-avg_acc_vertical_by_ego_list_2_3 = []
-avg_acc_by_ego_list_2_3 = []
-largest_dist_list_2_3 = []
-percentiles_25_awareness_level_list_2_3 = []
-percentiles_50_awareness_level_list_2_3 = []
-percentiles_75_awareness_level_list_2_3 = []
-percentiles_95_awareness_level_list_2_3 = []
-
-migs_coop_list_delay_only = []
-delays_coop_list_delay_only = []
-exceed_deadline_coop_list_delay_only = []
-worker_not_found_coop_list_delay_only = []
-cooperation_coop_list_delay_only = []
-execution_times_coop_list_delay_only = []
-avg_unique_cars_sensed_by_offloading_list_delay_only = []
-new_unique_sensed_cars_new_to_ego_list_delay_only = []
-bad_offloading_new_to_ego_list_delay_only = []
-no_offloading_new_to_ego_list_delay_only = []
-effective_offloading_cars_new_to_ego_list_delay_only = []
-adjacent_workers_list_delay_only = []
-avg_unique_cars_sensed_by_ego_list_delay_only = []
-theoretical_perception_intensity_list_delay_only = []
-messages_sec_sender_list_delay_only = [] #messages/sec/sender
-new_unique_sensed_cars_new_to_ego_list_delay_only = []
-energy_rsu_delay_only = []
-energy_mobile_delay_only = []
-total_cars_detected_by_ego_list_delay_only = []
-avg_acc_by_ego_list_delay_only = []
-largest_dist_list_delay_only = []
-percentiles_25_awareness_level_list_delay_only = []
-percentiles_50_awareness_level_list_delay_only = []
-percentiles_75_awareness_level_list_delay_only = []
-percentiles_95_awareness_level_list_delay_only = []
-
-migs_coop_list_quality_1_2_m5 = []
-delays_coop_list_quality_1_2_m5 = []
-exceed_deadline_coop_list_quality_1_2_m5 = []
-worker_not_found_coop_list_quality_1_2_m5 = []
-cooperation_coop_list_quality_1_2_m5 = []
-execution_times_coop_list_quality_1_2_m5 = []
-new_unique_sensed_cars_new_to_ego_list_quality_1_2_m5 = []
-bad_offloading_new_to_ego_list_quality_1_2_m5 = []
-no_offloading_new_to_ego_list_quality_1_2_m5 = []
-effective_offloading_cars_new_to_ego_list_quality_1_2_m5 = []
-messages_sec_sender_list_quality_1_2_m5 = [] #messages/sec/sender
-new_unique_sensed_cars_new_to_ego_list_quality_1_2_m5 = []
-energy_rsu_quality_1_2_m5 = []
-energy_mobile_quality_1_2_m5 = []
-total_cars_detected_by_ego_list_quality_1_2_m5 = []
-avg_acc_horizontal_by_ego_list_quality_1_2_m5 = []
-avg_acc_vertical_by_ego_list_quality_1_2_m5 = []
-avg_acc_by_ego_list_quality_1_2_m5 = []
-largest_dist_list_quality_1_2_m5 = []
-percentiles_25_awareness_level_list_quality_1_2_m5 = []
-percentiles_50_awareness_level_list_quality_1_2_m5 = []
-percentiles_75_awareness_level_list_quality_1_2_m5 = []
-percentiles_95_awareness_level_list_quality_1_2_m5 = []
-
-migs_coop_list_quality_1_2_m20 = []
-delays_coop_list_quality_1_2_m20 = []
-exceed_deadline_coop_list_quality_1_2_m20 = []
-worker_not_found_coop_list_quality_1_2_m20 = []
-cooperation_coop_list_quality_1_2_m20 = []
-execution_times_coop_list_quality_1_2_m20 = []
-new_unique_sensed_cars_new_to_ego_list_quality_1_2_m20 = []
-bad_offloading_new_to_ego_list_quality_1_2_m20 = []
-no_offloading_new_to_ego_list_quality_1_2_m20 = []
-effective_offloading_cars_new_to_ego_list_quality_1_2_m20 = []
-messages_sec_sender_list_quality_1_2_m20 = [] #messages/sec/sender
-new_unique_sensed_cars_new_to_ego_list_quality_1_2_m20 = []
-energy_rsu_quality_1_2_m20 = []
-energy_mobile_quality_1_2_m20 = []
-total_cars_detected_by_ego_list_quality_1_2_m20 = []
-avg_acc_horizontal_by_ego_list_quality_1_2_m20 = []
-avg_acc_vertical_by_ego_list_quality_1_2_m20 = []
-avg_acc_by_ego_list_quality_1_2_m20 = []
-largest_dist_list_quality_1_2_m20 = []
-percentiles_25_awareness_level_list_quality_1_2_m20 = []
-percentiles_50_awareness_level_list_quality_1_2_m20 = []
-percentiles_75_awareness_level_list_quality_1_2_m20 = []
-percentiles_95_awareness_level_list_quality_1_2_m20 = []
-
-migs_coop_list_quality_2_3_m5 = []
-delays_coop_list_quality_2_3_m5 = []
-exceed_deadline_coop_list_quality_2_3_m5 = []
-worker_not_found_coop_list_quality_2_3_m5 = []
-cooperation_coop_list_quality_2_3_m5 = []
-execution_times_coop_list_quality_2_3_m5 = []
-new_unique_sensed_cars_new_to_ego_list_quality_2_3_m5 = []
-bad_offloading_new_to_ego_list_quality_2_3_m5 = []
-no_offloading_new_to_ego_list_quality_2_3_m5 = []
-effective_offloading_cars_new_to_ego_list_quality_2_3_m5 = []
-messages_sec_sender_list_quality_2_3_m5 = [] #messages/sec/sender
-new_unique_sensed_cars_new_to_ego_list_quality_2_3_m5 = []
-energy_rsu_quality_2_3_m5 = []
-energy_mobile_quality_2_3_m5 = []
-total_cars_detected_by_ego_list_quality_2_3_m5 = []
-avg_acc_horizontal_by_ego_list_quality_2_3_m5 = []
-avg_acc_vertical_by_ego_list_quality_2_3_m5 = []
-avg_acc_by_ego_list_quality_2_3_m5 = []
-largest_dist_list_quality_2_3_m5 = []
-percentiles_25_awareness_level_list_quality_2_3_m5 = []
-percentiles_50_awareness_level_list_quality_2_3_m5 = []
-percentiles_75_awareness_level_list_quality_2_3_m5 = []
-percentiles_95_awareness_level_list_quality_2_3_m5 = []
-
-migs_coop_list_quality_utility_cluster = []
-delays_coop_list_quality_utility_cluster = []
-exceed_deadline_coop_list_quality_utility_cluster = []
-worker_not_found_coop_list_quality_utility_cluster = []
-cooperation_coop_list_quality_utility_cluster = []
-execution_times_coop_list_quality_utility_cluster = []
-new_unique_sensed_cars_new_to_ego_list_quality_utility_cluster = []
-bad_offloading_new_to_ego_list_quality_utility_cluster = []
-no_offloading_new_to_ego_list_quality_utility_cluster = []
-effective_offloading_cars_new_to_ego_list_quality_utility_cluster = []
-messages_sec_sender_list_quality_utility_cluster = [] #messages/sec/sender
-new_unique_sensed_cars_new_to_ego_list_quality_utility_cluster = []
-energy_rsu_quality_utility_cluster = []
-energy_mobile_quality_utility_cluster = []
-total_cars_detected_by_ego_list_quality_utility_cluster = []
-avg_acc_horizontal_by_ego_list_quality_utility_cluster = []
-avg_acc_vertical_by_ego_list_quality_utility_cluster = []
-avg_acc_by_ego_list_quality_utility_cluster = []
-largest_dist_list_quality_utility_cluster = []
-percentiles_25_awareness_level_list_quality_utility_cluster = []
-percentiles_50_awareness_level_list_quality_utility_cluster = []
-percentiles_75_awareness_level_list_quality_utility_cluster = []
-percentiles_95_awareness_level_list_quality_utility_cluster = []
-
-migs_coop_list_quality_awareness_utility_cluster = []
-delays_coop_list_quality_awareness_utility_cluster = []
-exceed_deadline_coop_list_quality_awareness_utility_cluster = []
-worker_not_found_coop_list_quality_awareness_utility_cluster = []
-cooperation_coop_list_quality_awareness_utility_cluster = []
-execution_times_coop_list_quality_awareness_utility_cluster = []
-new_unique_sensed_cars_new_to_ego_list_quality_awareness_utility_cluster = []
-bad_offloading_new_to_ego_list_quality_awareness_utility_cluster = []
-no_offloading_new_to_ego_list_quality_awareness_utility_cluster = []
-effective_offloading_cars_new_to_ego_list_quality_awareness_utility_cluster = []
-messages_sec_sender_list_quality_awareness_utility_cluster = [] #messages/sec/sender
-new_unique_sensed_cars_new_to_ego_list_quality_awareness_utility_cluster = []
-energy_rsu_quality_awareness_utility_cluster = []
-energy_mobile_quality_awareness_utility_cluster = []
-total_cars_detected_by_ego_list_quality_awareness_utility_cluster = []
-avg_acc_by_ego_list_quality_awareness_utility_cluster = []
-largest_dist_list_quality_awareness_utility_cluster = []
-percentiles_25_awareness_level_list_quality_awareness_utility_cluster = []
-percentiles_50_awareness_level_list_quality_awareness_utility_cluster = []
-percentiles_75_awareness_level_list_quality_awareness_utility_cluster = []
-percentiles_95_awareness_level_list_quality_awareness_utility_cluster = []
-
-adjacent_workers_list = []
-theoretical_perception_intensity_list = []
+migs_coop_quality_utility = []
+delays_coop_quality_utility = []
+exceed_deadline_coop_quality_utility = []
+worker_not_found_coop_quality_utility = []
+cooperation_coop_quality_utility = []
+execution_times_coop_quality_utility = []
+bad_offloading_new_to_ego_quality_utility = []
+no_offloading_new_to_ego_quality_utility = []
+effective_offloading_cars_new_to_ego_quality_utility = []
+avg_acc_by_ego_quality_utility = []
 
 import numpy as np
 import scipy.stats as st
@@ -257,10 +77,33 @@ def confidence_level(a):
         result = st.t.interval(0.95, len(a)-1, loc=np.mean(a), scale=st.sem(a))
         return pd.Series(result)
 
-cpuFreq = "cpu_freq[22,23]"
-for u in tqdm(users):
+
+#------percentage of decrease delay---------#
+#https://getcalc.com/math-percent-change-800to500.htm
+"""
+(Difference/Initial Value) * 100
+percent_worker_not_found = []
+i=0
+for val in worker_not_found_coop_list_heuristic:
+    diff = abs(val - worker_not_found_coop_list[i])
+    percent_worker_not_found.append((diff/worker_not_found_coop_list[i])*100)
+    i+=1
+avg_worker_not_found = statistics.mean(confidence_level(percent_worker_not_found))
+"""
+
+def get_diff(first_list,second_list):
+    percent = []
+    i=0
+    for val in first_list:
+        diff = abs(val - second_list[i])
+        percent.append((diff/val)*100)
+        i+=1
+    return statistics.mean(confidence_level(percent))
+    
+
+for rate in tqdm(rate_range):
     folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster/"+\
-             "(U_"+str(u)+")"+"(W_"+str(num_moving_workers)+")(100m)/"
+             "(U_"+str(users)+")"+"("+str(association_range)+"m)"+"(RoundPostive-small-"+str(rate)+")"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
     
@@ -278,106 +121,64 @@ for u in tqdm(users):
 
     df_coop_no_offloading = df_filtered.loc[df_filtered["solve_method "]=="(NO_OFFLOADING)"]
     avg_acc_by_ego_list_no_offloading.append(confidence_level(df_coop_no_offloading["avg_awareness_level "]).mean())
-    largest_dist_list_no_offloading.append(confidence_level(df_coop_no_offloading["largest_detected_dist "]).mean())
     df_coop_no_offloading = None #just to be sure that it is not used in the next sections
 
-
-    df_coop_ad_hoc = df_filtered.loc[df_filtered["solve_method "]=="(AD_HOC)"]
-    avg_acc_by_ego_list_ad_hoc.append(confidence_level(df_coop_ad_hoc["avg_awareness_level "]).mean())
-    largest_dist_list_ad_hoc.append(confidence_level(df_coop_ad_hoc["largest_detected_dist "]).mean())
-    df_coop_ad_hoc = None #just to be sure that it is not used in the next sections
    
-    df_coop_2_3 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)") ]
-    avg_acc_by_ego_list_2_3.append(confidence_level(df_coop_2_3["avg_awareness_level "]).mean())
-    largest_dist_list_2_3.append(confidence_level(df_coop_2_3["largest_detected_dist "]).mean())
-    migs_coop_list_2_3.append(confidence_level(df_coop_2_3["avg_migrations "]).mean())
-    delays_coop_list_2_3.append(confidence_level(df_coop_2_3["avg_delay "]).mean())
-    exceed_deadline_coop_list_2_3.append(confidence_level(100-df_coop_2_3["avg_exceed_deadline "]).mean())
-    worker_not_found_coop_list_2_3.append(confidence_level(100-df_coop_2_3["worker_not_found "]).mean())
-    cooperation_coop_list_2_3.append(confidence_level(df_coop_2_3["avg_cooperation "]).mean())
-    execution_times_coop_list_2_3.append(confidence_level(df_coop_2_3["execution_times"]).mean())
-    bad_offloading_new_to_ego_list_2_3.append(confidence_level(df_coop_2_3["bad-offloading "]).mean())
-    no_offloading_new_to_ego_list_2_3.append(confidence_level(df_coop_2_3["no-offloading "]).mean())
-    effective_offloading_cars_new_to_ego_list_2_3.append(confidence_level(df_coop_2_3["goog-offloading "]).mean())
-    df_coop_2_3 = None #just to be sure that it is not used in the next sections
-
-    df_coop_quality_2_3_m5 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY)") ]
-    avg_acc_by_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["avg_awareness_level "]).mean())
-    largest_dist_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["largest_detected_dist "]).mean())
-    migs_coop_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["avg_migrations "]).mean())
-    delays_coop_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["avg_delay "]).mean())
-    exceed_deadline_coop_list_quality_2_3_m5.append(confidence_level(100-df_coop_quality_2_3_m5["avg_exceed_deadline "]).mean())
-    worker_not_found_coop_list_quality_2_3_m5.append(confidence_level(100-df_coop_quality_2_3_m5["worker_not_found "]).mean())
-    cooperation_coop_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["avg_cooperation "]).mean())
-    execution_times_coop_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["execution_times"]).mean())
-    bad_offloading_new_to_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["bad-offloading "]).mean())
-    no_offloading_new_to_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["no-offloading "]).mean())
-    effective_offloading_cars_new_to_ego_list_quality_2_3_m5.append(confidence_level(df_coop_quality_2_3_m5["goog-offloading "]).mean())
-    df_coop_quality_2_3_m5 = None #just to be sure that it is not used in the next sections
-
-    df_coop_quality_utility_cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER)") ]
-    avg_acc_by_ego_list_quality_utility_cluster.append(confidence_level(df_coop_quality_utility_cluster["avg_awareness_level "]).mean())
-    largest_dist_list_quality_utility_cluster.append(confidence_level(df_coop_quality_utility_cluster["largest_detected_dist "]).mean())
-    migs_coop_list_quality_utility_cluster.append(confidence_level(df_coop_quality_utility_cluster["avg_migrations "]).mean())
-    delays_coop_list_quality_utility_cluster.append(confidence_level(df_coop_quality_utility_cluster["avg_delay "]).mean())
-    exceed_deadline_coop_list_quality_utility_cluster.append(confidence_level(100-df_coop_quality_utility_cluster["avg_exceed_deadline "]).mean())
-    worker_not_found_coop_list_quality_utility_cluster.append(confidence_level(100-df_coop_quality_utility_cluster["worker_not_found "]).mean())
-    cooperation_coop_list_quality_utility_cluster.append(confidence_level(df_coop_quality_utility_cluster["avg_cooperation "]).mean())
-    execution_times_coop_list_quality_utility_cluster.append(confidence_level(df_coop_quality_utility_cluster["execution_times"]).mean())
-    bad_offloading_new_to_ego_list_quality_utility_cluster.append(confidence_level(df_coop_quality_utility_cluster["bad-offloading "]).mean())
-    no_offloading_new_to_ego_list_quality_utility_cluster.append(confidence_level(df_coop_quality_utility_cluster["no-offloading "]).mean())
-    effective_offloading_cars_new_to_ego_list_quality_utility_cluster.append(confidence_level(df_coop_quality_utility_cluster["goog-offloading "]).mean())
-    df_coop_quality_utility_cluster = None #just to be sure that it is not used in the next sections
+    df_coop_cpto = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)")]
+    avg_acc_by_ego_cpto.append(confidence_level(df_coop_cpto["avg_awareness_level "]).mean())
+    migs_coop_cpto.append(confidence_level(df_coop_cpto["avg_migrations "]).mean())
+    delays_coop_cpto.append(confidence_level(df_coop_cpto["avg_delay "]).mean())
+    exceed_deadline_coop_cpto.append(confidence_level(100-df_coop_cpto["avg_exceed_deadline "]).mean())
+    worker_not_found_coop_cpto.append(confidence_level(100-df_coop_cpto["worker_not_found "]).mean())
+    cooperation_coop_cpto.append(confidence_level(df_coop_cpto["avg_cooperation "]).mean())
+    execution_times_coop_cpto.append(confidence_level(df_coop_cpto["execution_times"]).mean())
+    bad_offloading_new_to_ego_cpto.append(confidence_level(df_coop_cpto["bad-offloading "]).mean())
+    no_offloading_new_to_ego_cpto.append(confidence_level(df_coop_cpto["no-offloading "]).mean())
+    effective_offloading_cars_new_to_ego_cpto.append(confidence_level(df_coop_cpto["goog-offloading "]).mean())
+    df_coop_cpto = None #just to be sure that it is not used in the next sections
 
 
-    moving_workers.append(confidence_level(df_filtered["moving_workers "]).mean())#no need for mean
+    df_coop_quality_utility = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY)")]
+    avg_acc_by_ego_quality_utility.append(confidence_level(df_coop_quality_utility["avg_awareness_level "]).mean())
+    migs_coop_quality_utility.append(confidence_level(df_coop_quality_utility["avg_migrations "]).mean())
+    delays_coop_quality_utility.append(confidence_level(df_coop_quality_utility["avg_delay "]).mean())
+    exceed_deadline_coop_quality_utility.append(confidence_level(100-df_coop_quality_utility["avg_exceed_deadline "]).mean())
+    worker_not_found_coop_quality_utility.append(confidence_level(100-df_coop_quality_utility["worker_not_found "]).mean())
+    cooperation_coop_quality_utility.append(confidence_level(df_coop_quality_utility["avg_cooperation "]).mean())
+    execution_times_coop_quality_utility.append(confidence_level(df_coop_quality_utility["execution_times"]).mean())
+    bad_offloading_new_to_ego_quality_utility.append(confidence_level(df_coop_quality_utility["bad-offloading "]).mean())
+    no_offloading_new_to_ego_quality_utility.append(confidence_level(df_coop_quality_utility["no-offloading "]).mean())
+    effective_offloading_cars_new_to_ego_quality_utility.append(confidence_level(df_coop_quality_utility["goog-offloading "]).mean())
+    df_coop_quality_utility = None #just to be sure that it is not used in the next sections
+
     print()
 
 
-#num_moving_workers = [n+112 for n in num_moving_workers]
 
 
-
-
-
-
-fig, ax = plt.subplots(nrows=1, ncols=2)
-fig.subplots_adjust(
-    top=4,
-    bottom=0.099,
-    left=0.102,
-    right=0.981,
-    hspace=1,
-    wspace=0.2
-)
-fig.tight_layout() 
+fig,ax = plt.subplots(1,1,squeeze=False)
+font = {
+        'size': 14,
+        }
 
 
 #---------detected accuracy---------------
-ax[0].set_title('Detected Awareness')
-ax[0].set_ylabel('avg. detected awareness')
-ax[0].set_xlabel('Users')
-ax[0].set_xticks(users)
-ax[0].plot(users,avg_acc_by_ego_list_no_offloading,marker='o',color="tab:red",label="no-offloading")
-ax[0].plot(users,avg_acc_by_ego_list_ad_hoc,marker='o',color="tab:orange",label="ad_hoc")
-#--delay-only---#
+ax[0,0].set_title('Detected Awareness')
+ax[0,0].set_ylabel('avg. detected awareness')
+ax[0,0].set_xlabel('Car arrival rate (sec)')
+ax[0,0].set_xticks(rate_range)
+ax[0,0].plot(rate_range,avg_acc_by_ego_list_no_offloading,marker='o',color="tab:red",label="no-offloading")
 #--delay-perception---#
-ax[0].plot(users,avg_acc_by_ego_list_2_3,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(rate_range,avg_acc_by_ego_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0].plot(users,avg_acc_by_ego_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[0].plot(users,avg_acc_by_ego_list_quality_utility_cluster,marker='o',color="tab:green",label="Quality-utility-cluster")
-ax[0].grid(True)
-ax[0].legend(loc="lower left", prop={'size': 7})
-
-
-
+#ax[0,0].plot(rate_range,avg_acc_by_ego_quality_dist,marker='o',color="tab:purple",label="Quality-dist")
+ax[0,0].plot(rate_range,avg_acc_by_ego_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[0,0].grid(True)
+ax[0,0].legend(loc="upper right", prop={'size': 7})
 
 
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
 plt.show()
-
-
-
 
 
 
@@ -402,14 +203,13 @@ fig.tight_layout()
 #---------Worker Not Found---------------
 ax[0,0].set_title('Service Capacity (Worker Found)')
 ax[0,0].set_ylabel('Service Capacity (%)')
-ax[0,0].set_xlabel('Users')
-ax[0,0].set_xticks(users)
-#--delay-only---#
+ax[0,0].set_xlabel('Car arrival rate (sec)')
+ax[0,0].set_xticks(rate_range)
+
 #--delay-perception---#
-ax[0,0].plot(users,worker_not_found_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(rate_range,worker_not_found_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,0].plot(users,worker_not_found_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[0,0].plot(users,worker_not_found_coop_list_quality_utility_cluster,marker='o',color="tab:green",label="Quality-m20")
+ax[0,0].plot(rate_range,worker_not_found_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 7})
 
@@ -420,14 +220,13 @@ ax[0,0].legend(loc="lower right", prop={'size': 7})
 #---------Avg Delay---------------
 ax[0,1].set_title('Avg Delay')
 ax[0,1].set_ylabel('Avg Delay (ms)')
-ax[0,1].set_xlabel('Users')
-ax[0,1].set_xticks(users)
-#--delay-only---#
+ax[0,1].set_xlabel('Car arrival rate (sec)')
+ax[0,1].set_xticks(rate_range)
+
 #--delay-perception---#
-ax[0,1].plot(users,delays_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
+ax[0,1].plot(rate_range,delays_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,1].plot(users,delays_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[0,1].plot(users,delays_coop_list_quality_utility_cluster,marker='o',color="tab:green",label="Quality-m20")
+ax[0,1].plot(rate_range,delays_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
 ax[0,1].grid(True)
 ax[0,1].legend(loc="lower left", prop={'size': 7})
 
@@ -435,33 +234,31 @@ ax[0,1].legend(loc="lower left", prop={'size': 7})
 
 
 #---------Avg within_deadline---------------
-#ax[1,0].set_title('Satisfaction Ratio (within_deadline)')
-#ax[1,0].set_ylabel('Satisfaction Ratio (%)')
-#ax[1,0].set_xlabel('Users')
-#ax[1,0].set_xticks(users)
-##--delay-only---#
-##--delay-perception---#
-#ax[1,0].plot(users,exceed_deadline_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
-##--delay-perception-quality---#
-#ax[1,0].plot(users,exceed_deadline_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-#ax[1,0].plot(users,exceed_deadline_coop_list_quality_utility_cluster,marker='o',color="tab:green",label="Quality-m20")
-#ax[1,0].grid(True)
-#ax[1,0].legend(loc="upper left", prop={'size': 7})
+ax[1,0].set_title('Satisfaction Ratio (within_deadline)')
+ax[1,0].set_ylabel('Satisfaction Ratio (%)')
+ax[1,0].set_xlabel('Car arrival rate (sec)')
+ax[1,0].set_xticks(rate_range)
+
+#--delay-perception---#
+ax[1,0].plot(rate_range,exceed_deadline_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+#--delay-perception-quality---#
+ax[1,0].plot(rate_range,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[1,0].grid(True)
+ax[1,0].legend(loc="upper left", prop={'size': 7})
 
 
 
 #---------Avg cooperation---------------
 ax[1,1].set_title('Avg. perception intensity')
 ax[1,1].set_ylabel('Average perception intensity')
-ax[1,1].set_xlabel('Users')
-ax[1,1].set_xticks(users)
+ax[1,1].set_xlabel('Car arrival rate (sec)')
+ax[1,1].set_xticks(rate_range)
 
-#--delay-only---#
+
 #--delay-perception---#
-ax[1,1].plot(users,cooperation_coop_list_2_3,marker='o',color="tab:blue",label="CPTO")
+ax[1,1].plot(rate_range,cooperation_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[1,1].plot(users,cooperation_coop_list_quality_2_3_m5,marker='o',color="tab:green", linestyle='dashed',label="Quality-m5")
-ax[1,1].plot(users,cooperation_coop_list_quality_utility_cluster,marker='o',color="tab:green",label="Quality-m20")
+ax[1,1].plot(rate_range,cooperation_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
 ax[1,1].grid(True)
 ax[1,1].legend(loc="upper right", prop={'size': 7})
 
@@ -470,3 +267,73 @@ plt.show()
 
 
 
+
+
+
+
+font = {
+        'size': 14,
+        }
+
+fig,ax = plt.subplots(1,1,squeeze=False)
+fig.set_tight_layout(True)
+fig.subplots_adjust(
+    top=4,
+    bottom=0.099,
+    left=0.102,
+    right=0.981,
+    hspace=1,
+    wspace=0.2
+)
+fig.tight_layout() 
+#---------------------------------------#
+ax[0,0].set_ylabel('Percentage of Offloading Messages (%)', fontdict=font)
+ax[0,0].set_xlabel('No. of Association_range', fontdict=font)
+no_offloading = [p for p in no_offloading_new_to_ego_cpto]
+good = [p for p in effective_offloading_cars_new_to_ego_cpto]
+bad = [p for p in bad_offloading_new_to_ego_cpto]
+ax[0,0].set_xticks(np.arange(len(rate_range)))
+ax[0,0].bar(np.arange(len(rate_range)), no_offloading,width=1,color="tab:blue", label='no_offloading (CPTO)', hatch=patterns[5],alpha=1)
+ax[0,0].bar(np.arange(len(rate_range)), good, bottom = np.array(no_offloading),width=1,color="tab:blue",alpha=1, hatch=patterns[1], label='good (CPTO)')
+ax[0,0].bar(np.arange(len(rate_range)), bad, bottom = np.array(no_offloading) + np.array(good),width=1,color="tab:blue", label='bad (CPTO)',alpha=1)
+ax[0,0].grid(True)
+ax[0,0].legend(loc='center left', bbox_to_anchor=(1, 0.5))
+#ax[0,0].legend(loc="upper left", prop={'size': 10})
+no_offloading = None
+good = None
+bad = None
+
+#---------------------------------------#
+#no_offloading = [p for p in no_offloading_new_to_ego_quality_dist]
+#good = [p for p in effective_offloading_cars_new_to_ego_quality_dist]
+#bad = [p for p in bad_offloading_new_to_ego_quality_dist]
+#ax[0,0].set_xticks(rate_range)
+#ax[0,0].bar(np.array(rate_range)+3, no_offloading,width=3,color="tab:purple", label='no_offloading (Quality)', hatch=patterns[5],alpha=1)
+#ax[0,0].bar(np.array(rate_range)+3, good, bottom = np.array(no_offloading),width=3,color="tab:purple",alpha=1, hatch=patterns[1], label='good (Quality)')
+#ax[0,0].bar(np.array(rate_range)+3, bad, bottom = np.array(no_offloading) + np.array(good),width=3,color="tab:purple", label='bad (Quality)',alpha=1)
+#ax[0,0].grid(True)
+#ax[0,0].legend(loc='center left', bbox_to_anchor=(1, 0.5))
+##ax[0,0].legend(loc="upper left", prop={'size': 10})
+#no_offloading = None
+#good = None
+#bad = None
+
+
+
+#---------------------------------------#
+no_offloading = [p for p in no_offloading_new_to_ego_quality_utility]
+good = [p for p in effective_offloading_cars_new_to_ego_quality_utility]
+bad = [p for p in bad_offloading_new_to_ego_quality_utility]
+ax[0,0].set_xticks(np.arange(len(rate_range)))
+ax[0,0].bar(np.arange(len(rate_range))+(10), no_offloading,width=1,color="tab:green", label='no_offloading (CPTO)', hatch=patterns[5],alpha=1)
+ax[0,0].bar(np.arange(len(rate_range))+(10), good, bottom = np.array(no_offloading),width=1,color="tab:green",alpha=1, hatch=patterns[1], label='good (CPTO)')
+ax[0,0].bar(np.arange(len(rate_range))+(10), bad, bottom = np.array(no_offloading) + np.array(good),width=1,color="tab:green", label='bad (CPTO)',alpha=1)
+ax[0,0].grid(True)
+ax[0,0].legend(loc='center left', bbox_to_anchor=(1, 0.5))
+#ax[0,0].legend(loc="upper left", prop={'size': 10})
+no_offloading = None
+good = None
+bad = None
+#pathloss-delayonly-pathlosstrigger-20-20-40ar-10w
+#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-awarness-constraint-red-noconstraints/out/" +'path-loss-breakdown.png', dpi=800)
+plt.show()
