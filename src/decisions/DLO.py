@@ -1,0 +1,277 @@
+from __future__ import print_function
+
+import os
+import numpy as np
+from sklearn.preprocessing import normalize
+from collections import Counter
+from random import choices
+import random
+import math
+import tensorflow.compat.v1 as tf
+import numpy as np
+
+
+from assets.helpers import sorters
+from assets import delays
+from entities.user import user
+from entities.worker import worker
+from entities.type import Worker_Type,SolveMethod,SystemModel
+
+from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity
+from src.sender import users_send_data
+
+
+#region state and reward
+def get_state_image(users,workers,sim):
+    #for normalization --> https://stackoverflow.com/a/44257532
+
+    user_associated_to_worker = len(users)
+    workers_len = len(workers)
+    S = np.zeros(len(workers) + len(users)*len(workers) + len(users)*len(users))
+    count = 0
+    #for u in users:
+    #    for w in workers:
+    #        if u.current_mask != 0:
+    #            dist = delays.dist_between_2_devices(u,w)
+    #            prop_delay = delays.propagation_delay(dist)
+    #            trans_delay = delays.transmission_delay(u,w)
+    #            cpu_delay = delays.computation_delay(u,w)
+    #            next_delay = prop_delay + trans_delay+ cpu_delay
+    #            S[count] = next_delay
+    #        else:
+    #            S[count] = 0
+    #        count += 1
+    
+    for w in workers:
+        S[count] = len(w.vehicle_list)
+        count += 1
+
+    for u in users:
+        for w in workers:
+            S[count] = round(delays.dist_between_2_devices(u,w),-1)
+            count += 1
+
+    #for ua in users:
+    #    for ub in users:
+    #        if ua.current_mask != 0:
+    #            S[count] = round(ua.get_utility_user_user(ub),-1)
+    #        else:
+    #            S[count] = 0
+    #        count += 1
+
+    sim.last_state = S
+    return S
+
+def get_reward(users,workers,sim):
+    #delay_list = []
+    #for u in users:
+    #    w = workers[u.worker_associated]
+    #    #if len(u._delays) <700:
+    #    delay_list.append(1000/u._delays[-1])
+    #    #else:
+    #    #    delay_list.append(-100)
+    #delay_list_avg = sorters.get_avg(delay_list)
+
+    #association_quality_list = []
+    #for u in users:
+    #    qual = sim.association_quality[u.id]
+    #    association_quality_list.append(qual)
+    #association_quality_list_avg = sorters.get_avg_no_neg_one(association_quality_list)
+    len_vehicles = []
+    for w in workers:
+            len_vehicles.append(len(w.vehicle_list))
+    ##association_quality_list_avg = max(len_vehicles)
+    reward = max(len_vehicles)/ Counter(len_vehicles)[max(len_vehicles)]#-(min(len_vehicles)/ Counter(len_vehicles)[min(len_vehicles)])
+    #least_common,num_least_common = Counter(len_vehicles).most_common()[-1]
+    #if least_common == 0:
+    #    least_common = 0.1
+    #dist_list = []
+    #for u in users:
+    #    w = workers[u.worker_associated]
+    #    dist = 100-delays.dist_between_2_devices(u,w)
+    #    dist_list.append(dist)
+    #dist_list_avg = sorters.get_avg(dist_list)
+    print(reward,"max(len_vehicles): "+str(max(len_vehicles))," * " + str(Counter(len_vehicles)[max(len_vehicles)]))
+    
+    #print(reward)
+    return reward
+#endregion
+
+
+
+
+def env_step(a,users,workers,sim):
+    selected_workers = {}
+    for u in users:
+        base = 0
+        for user_id in users:
+            prob_weights = a[base:base + len(workers)]
+            action = np.random.choice(range(len(prob_weights)), p=prob_weights.ravel())  # select action w.r.t the actions prob
+            #np.argmax(prob_weights)
+
+            #population = [1, 2]
+            #weights = [0.1, 0.9]
+            #c = choices(population, weights)
+            #if c[0] == 1:
+            #    action = random.randint(0,len(workers)-1)
+            #if delays.dist_between_2_devices(u,workers[action]) > sim.comm_range_moving:
+            #    selected_workers[user_id] = -1
+            #else:
+            #print("user", user_id, ":", prob_weights)
+            selected_workers[user_id] = action
+            base += len(workers)
+            
+    
+    #run migration if needed
+    run_migration_if_needed(users,workers,selected_workers,sim.log)
+    first_offlading = True #to just run first offloading (for case of no migration)
+
+    #vehicle sends new batch of data (emiiter and reciever)
+    users_send_data(users,workers,sim.log,sim)
+
+    log_redundancy_with_perception_intensity(users,workers,sim)
+    #log_used_workers(users,workers,sim)
+    #path_loss.log_path_loss(users,workers,sim)
+                
+
+    reward = get_reward(sim.users,sim.workers,sim)
+    return reward
+
+
+
+# DNN network for memory
+class MemoryDNN:
+    def __init__(
+        self,
+        net,
+        net_num,
+        learning_rate = 0.01,
+        training_interval=10,
+        batch_size=128,
+        memory_size=1024,
+        output_graph=False
+    ):
+        # net: [n_input, n_hidden_1st, n_hidded_2ed, n_output]
+        assert(len(net) is 4) # only 4-layer DNN
+
+        self.net = net
+        self.net_num=net_num
+        self.training_interval = training_interval # learn every #training_interval
+        self.lr = learning_rate
+        self.batch_size = batch_size
+        self.memory_size = memory_size
+
+        # stored # memory entry
+        self.memory_counter = 1
+        self.m_pred=[]
+        self.loss=[]
+        self.train_op=[]
+        self.cost_his=[[] for i in range(self.net_num)]
+
+        # reset graph
+        #tf.reset_default_graph()
+        tf.compat.v1.reset_default_graph()
+
+        # initialize zero memory [h, m]
+        self.memory = np.zeros((self.memory_size, self.net[0]+ self.net[-1]))
+        # construct memory network
+        self._build_net()
+
+        self.sess = tf.Session()
+
+        # for tensorboard
+        if output_graph:
+            # $ tensorboard --logdir=logs
+            # tf.train.SummaryWriter soon be deprecated, use following
+            tf.summary.FileWriter("logs/", self.sess.graph)
+
+        self.sess.run(tf.global_variables_initializer())
+
+
+    def _build_net(self):
+        def build_layers(h, c_names, net, w_initializer, b_initializer):
+            with tf.variable_scope('l1'):
+                w1 = tf.get_variable('w1', [net[0], net[1]], initializer=w_initializer, collections=c_names)
+                b1 = tf.get_variable('b1', [1, self.net[1]], initializer=b_initializer, collections=c_names)
+                l1 = tf.nn.relu(tf.matmul(h, w1) + b1)
+                #print(w1.name)
+            with tf.variable_scope('l2'):
+                w2 = tf.get_variable('w2', [net[1], net[2]], initializer=w_initializer, collections=c_names)
+                b2 = tf.get_variable('b2', [1, net[2]], initializer=b_initializer, collections=c_names)
+                l2 = tf.nn.relu(tf.matmul(l1, w2) + b2)
+
+            with tf.variable_scope('M'):
+                w3 = tf.get_variable('w3', [net[2], net[3]], initializer=w_initializer, collections=c_names)
+                b3 = tf.get_variable('b3', [1, net[3]], initializer=b_initializer, collections=c_names)
+                out = tf.matmul(l2, w3) + b3
+                out = tf.nn.softmax(out)
+            return out
+
+        tf.disable_v2_behavior() 
+        # ------------------ build memory_net ------------------
+        self.h = tf.placeholder(tf.float32, [None, self.net[0]], name='h')  # input
+        self.m = tf.placeholder(tf.float32, [None, self.net[-1]], name='mode')  # for calculating loss
+        self.is_train = tf.placeholder("bool") # train or evaluate
+        for i in range(self.net_num):
+            with tf.variable_scope('memory%d_net'%i):
+                w_initializer, b_initializer = \
+                    tf.random_normal_initializer(0., 1/self.net[0]), tf.constant_initializer(0)  # config of layers
+                self.m_pred.append(build_layers(self.h, ['memory%d_net_params'%i, tf.GraphKeys.GLOBAL_VARIABLES], self.net, w_initializer, b_initializer))
+            with tf.variable_scope('loss%d'%i):
+                self.loss.append(tf.reduce_mean(tf.nn.sigmoid_cross_entropy_with_logits(labels = self.m, logits = self.m_pred[i])))
+            with tf.variable_scope('train%d'%i):
+                self.train_op.append(tf.train.AdamOptimizer(self.lr, 0.09).minimize(self.loss[i]))
+
+    def remember(self, h, m):
+        # replace the old memory with new memory
+        idx = self.memory_counter % self.memory_size
+        self.memory[idx, :] = np.hstack((h,m))
+
+        self.memory_counter += 1
+
+    def encode(self, h, m):
+        # encoding the entry
+        self.remember(h, m)
+        # train the DNN every 10 step
+        if self.memory_counter>=512 and self.memory_counter % self.training_interval == 0:
+            self.learn()
+
+    def learn(self):
+        # sample batch memory from all memory
+        sample_index=[]
+        batch_memory=[]
+        h_train=[]
+        m_train=[]
+        if self.memory_counter > self.memory_size:
+            for j in range(self.net_num):
+                sample_index.append(np.random.choice(self.memory_size, size=self.batch_size))
+        else:
+            for j in range(self.net_num):
+                sample_index.append(np.random.choice(self.memory_counter, size=self.batch_size))
+        for j in range(self.net_num):
+            batch_memory.append(self.memory[sample_index[j], :])
+            h_train.append(batch_memory[j][:, 0: self.net[0]])
+            m_train.append(batch_memory[j][:, self.net[0]:])
+            _, cost = self.sess.run([self.train_op[j], self.loss[j]],
+                                         feed_dict={self.h: h_train[j], self.m: m_train[j]})
+            assert(cost >0)
+            self.cost_his[j].append(cost)
+
+    def decode(self, h):
+        # to have batch dimension when feed into tf placeholder
+        m_list = []
+        h = h[np.newaxis, :]
+        for k in range(self.net_num):
+            m_pred = self.sess.run(self.m_pred[k], feed_dict={self.h: h})
+            m_list.append(1*(m_pred[0]>0))
+
+        return m_list
+
+    def plot_cost(self):
+        import matplotlib.pyplot as plt
+        colors ="bgrcmykw"
+        for p in range(self.net_num):
+            plt.plot(np.arange(len(self.cost_his[p])), self.cost_his[p],colors[np.random.randint(0,8)])
+        plt.ylabel('Cost of MemoryDNN')
+        plt.xlabel('training steps')
+        plt.show()

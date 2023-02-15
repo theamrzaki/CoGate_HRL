@@ -10,13 +10,13 @@ args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 users = 50
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY","DELAY_PERCEPTION_QUALITY_UTILITY"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 batch_size = 1
-inner_size = 5
+inner_size = 50
 experiment_name = "users-Quality-cluster"
 trajectories = "RoundPostive-small-0.5"
 

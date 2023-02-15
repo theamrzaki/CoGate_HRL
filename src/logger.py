@@ -141,19 +141,19 @@ class logger():
                      " ," + str(reward[2])+ 
                      "\n")
 
-    def simulation_state_DQN(self,action,reward):
-        path = self.sim.sim_folder+'/'+'simulation-state-DQN.csv'
-        if not os.path.exists(path):
-            with open(path, 'w') as fd:
-                fd.write("sec"+" ,action" + " ,reward"  "\n")
-
-        with open(path, 'a') as fd:
-            fd.write(str(self.sim.simulation_sec)+
-
-                     " ,"+str(action)+
-
-                     " ," + str(reward)+ 
-                     "\n")
+    #def simulation_state_DQN(self,action,reward):
+    #    path = self.sim.sim_folder+'/'+'simulation-state-DQN.csv'
+    #    if not os.path.exists(path):
+    #        with open(path, 'w') as fd:
+    #            #fd\.write\("sec"+" ,action" + " ,reward"  "\n")
+#
+    #    with open(path, 'a') as fd:
+    #        fd.write(str(self.sim.simulation_sec)+
+#
+    #                 " ,"+str(action)+
+#
+    #                 " ," + str(reward)+ 
+    #                 "\n")
     #endregion
 
     #region migration
@@ -162,11 +162,11 @@ class logger():
         with open(self.sim.sim_folder+'/'+'migrate.csv', 'a') as fd:
             fd.write('sec:'+str(sec)+' ,user:'+str(user.id)+' ,worker_vehicles:'+str([u.id for u in worker.vehicle_list])+ " ," + str(mig_type) + " ,worker:" + str(selected_worker)+ "\n")
 
-    def migration_per_user(self):
-        for u in self.sim.users:
-            with open(self.sim.sim_folder+'/'+str(u.id)+'-migrate.csv', 'a') as fd:
-                for v in u.visited_nodes:
-                    fd.write("sec:"+str(v[0]) + " ,node:" +str(v[1]) + " ,associated_users:"+str([v.id for v in self.sim.workers[u.worker_associated].vehicle_list])+ "\n")
+    #def migration_per_user(self):
+    #    for u in self.sim.users:
+    #        with open(self.sim.sim_folder+'/'+str(u.id)+'-migrate.csv', 'a') as fd:
+    #            for v in u.visited_nodes:
+    #                #fd\.write\("sec:"+str(v[0]) + " ,node:" +str(v[1]) + " ,associated_users:"+str([v.id for v in self.sim.workers[u.worker_associated].vehicle_list])+ "\n")
     #endregion
 
 
@@ -236,13 +236,13 @@ class logger():
         self.moving_worker_counter += 1
 
     def get_not_used_worker_percentage(self):
-        return self.worker_not_used_counter/(self.worker_used_counter + self.worker_not_used_counter)
+        return 0#self.worker_not_used_counter/(self.worker_used_counter + self.worker_not_used_counter)
 
     def get_static_worker_percentage(self):
-        return self.static_worker_counter/(self.worker_used_counter + self.worker_not_used_counter)
+        return 0#self.static_worker_counter/(self.worker_used_counter + self.worker_not_used_counter)
 
     def get_moving_worker_percentage(self):
-        return self.moving_worker_counter/(self.worker_used_counter + self.worker_not_used_counter)
+        return 0#self.moving_worker_counter/(self.worker_used_counter + self.worker_not_used_counter)
     #endregion
 
 
@@ -287,15 +287,12 @@ class logger():
 
 
     def out(self):
-        if self.sim.System_Model== SystemModel.ONE_LEVEL_OFFLOADING:
+        if self.sim.System_Model== SystemModel.ONE_LEVEL_OFFLOADING or self.sim.System_Model== SystemModel.DQN:
             self._print_out_migrations()
             self._print_out_avg_users_at_workers()
             self._print_exceed_deadline()
-            self._print_failed_optimizations()
             self._print_out_avg_delays()
             self._print_worker_not_found()
-            self._print_execution_times()
-            self._print_out_unique_cars_sensed_by_ego_list()
             self._print_out_offloading_evaluation()
             self._print_energy_consumption()
             self._print_out_largest_detected_dist_list()
@@ -306,7 +303,7 @@ class logger():
             self._print_out_perception_success_dropped()
             self._print_results()
         elif self.sim.System_Model== SystemModel.NO_OFFLOADING or self.sim.System_Model== SystemModel.AD_HOC:
-            self._print_out_unique_cars_sensed_by_ego_list()
+            ##self._print_out_unique_cars_sensed_by_ego_list()
             self._print_out_largest_detected_dist_list()
             self._print_out_detection_accuracy_list()
             self._print_out_awareness_level_list()
@@ -315,105 +312,105 @@ class logger():
 
     def _print_worker_not_found(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("------------------------------------"+"\n")
-            fd.write("---------worker_not_found---------"+ "\n")
-            fd.write("-----------------------------------"+"\n")
+            #fd\.write\("------------------------------------"+"\n")
+            #fd\.write\("---------worker_not_found---------"+ "\n")
+            #fd\.write\("-----------------------------------"+"\n")
             for u in self.sim.users:
                 if u.start:
-                    fd.write("user:" + str(u.id) + " worker_not_found:" + str(u.get_num_worker_not_found())+"\n")
+                    #fd\.write\("user:" + str(u.id) + " worker_not_found:" + str(u.get_num_worker_not_found())+"\n")
                     self.total_worker_not_found += u.get_num_worker_not_found()
-            fd.write("\n")
-            fd.write("worker_not_found percentage:"+str(self.get_percentage_total_worker_not_found()*100) + "\n")
-            fd.write("\n")
+            #fd\.write\("\n")
+            #fd\.write\("worker_not_found percentage:"+str(self.get_percentage_total_worker_not_found()*100) + "\n")
+            #fd\.write\("\n")
         return
 
     def _print_out_migrations(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("---------------------------\n")
-            fd.write("---------migrations---------"+ "\n")
-            fd.write("---------------------------\n")
+            #fd\.write\("---------------------------\n")
+            #fd\.write\("---------migrations---------"+ "\n")
+            #fd\.write\("---------------------------\n")
             for u in self.sim.users:
                 if u.start:
-                    fd.write("user:" + str(u.id) + " migrations:" + str(u.get_num_migrations())+ " visited_nodes:"+ str(u.visited_nodes) +"\n")
+                    #fd\.write\("user:" + str(u.id) + " migrations:" + str(u.get_num_migrations())+ " visited_nodes:"+ str(u.visited_nodes) +"\n")
                     self.total_avg_number_of_migs.append(u.get_num_migrations())
                     self.total_number_of_migs += u.get_num_migrations()
-            fd.write("\n")
-            fd.write("total avg number of migrations:"+str(sorters.get_avg(self.total_avg_number_of_migs)) + "\n")
-            fd.write("total number of migrations:"+str(self.total_number_of_migs) + "\n")
-            fd.write("\n")
+            #fd\.write\("\n")
+            #fd\.write\("total avg number of migrations:"+str(sorters.get_avg(self.total_avg_number_of_migs)) + "\n")
+            #fd\.write\("total number of migrations:"+str(self.total_number_of_migs) + "\n")
+            #fd\.write\("\n")
 
     def _print_out_avg_users_at_workers(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("----------------------------------\n")
-            fd.write("---------users_at_workers---------"+ "\n")
-            fd.write("----------------------------------\n")
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------users_at_workers---------"+ "\n")
+            #fd\.write\("----------------------------------\n")
             for u in self.sim.users:
                 if u.start:
                     avg_users_at_worker = u.get_avg_users_at_worker()
-                    fd.write("user:" + str(u.id) + " users_at_workers:" + str(avg_users_at_worker)+ "\n")
+                    #fd\.write\("user:" + str(u.id) + " users_at_workers:" + str(avg_users_at_worker)+ "\n")
                     self.total_avg_users_at_worker.append(avg_users_at_worker)
-            fd.write("\n")
-            fd.write("total avg users at worker:"+str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker)) + "\n")
-            fd.write("\n")
+            #fd\.write\("\n")
+            #fd\.write\("total avg users at worker:"+str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker)) + "\n")
+            #fd\.write\("\n")
 
     def _print_out_avg_delays(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("---------------------------\n")
-            fd.write("---------delays---------"+ "\n")
-            fd.write("---------------------------\n")
+            #fd\.write\("---------------------------\n")
+            #fd\.write\("---------delays---------"+ "\n")
+            #fd\.write\("---------------------------\n")
             for u in self.sim.users:
                 if u.start:
-                    fd.write("user:" + str(u.id) + " avg_delay:" + str(u.get_avg_delay())+ "\n")
+                    #fd\.write\("user:" + str(u.id) + " avg_delay:" + str(u.get_avg_delay())+ "\n")
                     self.total_avg_delays.append(u.get_avg_delay())
-            fd.write("\n")
-            fd.write("total avg delay:"+str(sorters.get_avg_with_no_zero(self.total_avg_delays)) + "\n")
-            fd.write("\n")
+            #fd\.write\("\n")
+            #fd\.write\("total avg delay:"+str(sorters.get_avg_with_no_zero(self.total_avg_delays)) + "\n")
+            #fd\.write\("\n")
 
     def _print_exceed_deadline(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("----------------------------------\n")
-            fd.write("---------exceed deadlines---------"+ "\n")
-            fd.write("----------------------------------\n")
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------exceed deadlines---------"+ "\n")
+            #fd\.write\("----------------------------------\n")
             for u in self.sim.users:
                 if u.start:
-                    fd.write("user:" + str(u.id) + " exceed_deadlines:" + str(u.get_exceed_deadline()) +"\n")
+                    #fd\.write\("user:" + str(u.id) + " exceed_deadlines:" + str(u.get_exceed_deadline()) +"\n")
                     self.total_exceed_deadlines += u.get_exceed_deadline()
-            fd.write("\n")
-            fd.write("total avg exceed deadlines:"+str(self.get_percentage_exceed_deadline()*100)  + "\n")
-            fd.write("\n")
-
+            #fd\.write\("\n")
+            #fd\.write\("total avg exceed deadlines:"+str(self.get_percentage_exceed_deadline()*100)  + "\n")
+            #fd\.write\("\n")
+    """
     def _print_failed_optimizations(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("----------------------------------\n")
-            fd.write("---------failed optimizations-----"+ "\n")
-            fd.write("----------------------------------\n")
-            fd.write("\n")
-            fd.write("failed optimizations percentage:"+str(self.get_percentage_of_failed_optimizations()*100) + "% \n")
-            fd.write("\n")
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------failed optimizations-----"+ "\n")
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("\n")
+            #fd\.write\("failed optimizations percentage:"+str(self.get_percentage_of_failed_optimizations()*100) + "% \n")
+            #fd\.write\("\n")
 
     def _print_execution_times(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("----------------------------------\n")
-            fd.write("---------execution times----------"+ "\n")
-            fd.write("----------------------------------\n")
-            fd.write("\n")
-            fd.write("avg execution times:"+str(sorters.get_avg(self.execution_times))  + " sec \n")
-            fd.write("\n")   
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------execution times----------"+ "\n")
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("\n")
+            #fd\.write\("avg execution times:"+str(sorters.get_avg(self.execution_times))  + " sec \n")
+            #fd\.write\("\n")   
 
     def _print_out_unique_cars_sensed_by_ego_list(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("----------------------------------\n")
-            fd.write("---------unique_cars_sensed_by_ego_list---------"+ "\n")
-            fd.write("----------------------------------\n")
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------unique_cars_sensed_by_ego_list---------"+ "\n")
+            #fd\.write\("----------------------------------\n")
             for u in self.sim.users:
                 if u.start:
                     avg_unique_cars_sensed_by_ego = u.get_unique_cars_sensed_by_ego()
-                    fd.write("user:" + str(u.id) + " unique_cars_sensed_by_ego:" + str(avg_unique_cars_sensed_by_ego)+ "\n")
+                    #fd\.write\("user:" + str(u.id) + " unique_cars_sensed_by_ego:" + str(avg_unique_cars_sensed_by_ego)+ "\n")
                     self.total_avg_unique_cars_sensed_by_ego.append(avg_unique_cars_sensed_by_ego)
-            fd.write("\n")
-            fd.write("total avg_unique_cars_sensed_by_ego:"+str(sorters.get_avg(self.total_avg_unique_cars_sensed_by_ego)) + "\n")
-            fd.write("\n")
-    
+            #fd\.write\("\n")
+            #fd\.write\("total avg_unique_cars_sensed_by_ego:"+str(sorters.get_avg(self.total_avg_unique_cars_sensed_by_ego)) + "\n")
+            #fd\.write\("\n")
+    """
 
     def sum_counters_percentage_agg(self,counter_list):
         """
@@ -450,22 +447,22 @@ class logger():
 
     def _print_out_offloading_evaluation(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("----------------------------------\n")
-            fd.write("---------offloading_evaluation---------"+ "\n")
-            fd.write("----------------------------------\n")
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------offloading_evaluation---------"+ "\n")
+            #fd\.write\("----------------------------------\n")
             for u in self.sim.users:
                 if u.start:
                     self.counters.append(u.get_offloading_evaluation_list_counter())
-            fd.write("\n")
-            fd.write("counters:"+str(self.counters) + "\n")
-            fd.write("\n")
+            #fd\.write\("\n")
+            #fd\.write\("counters:"+str(self.counters) + "\n")
+            #fd\.write\("\n")
 
     
     def _print_energy_consumption(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("----------------------------------\n")
-            fd.write("---------energy_consumption---------"+ "\n")
-            fd.write("----------------------------------\n")
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------energy_consumption---------"+ "\n")
+            #fd\.write\("----------------------------------\n")
             total_RSU_energy_used = 0
             num_RSU = 0
             total_moving_energy_used = 0
@@ -474,12 +471,12 @@ class logger():
                 if w.Worker_Type == Worker_Type.static:
                     num_RSU += 1
                     energy_used = w.get_energy_used()
-                    fd.write("worker:" + str(w.id) + " energy_used:" + str(energy_used)+ "\n")
+                    #fd\.write\("worker:" + str(w.id) + " energy_used:" + str(energy_used)+ "\n")
                     total_RSU_energy_used += energy_used
                 elif w.Worker_Type == Worker_Type.Moving:
                     num_moving += 1
                     energy_used = w.get_energy_used()
-                    fd.write("worker:" + str(w.id) + " energy_used:" + str(energy_used)+ "\n")
+                    #fd\.write\("worker:" + str(w.id) + " energy_used:" + str(energy_used)+ "\n")
                     total_moving_energy_used += energy_used
             if num_RSU == 0:
                 num_RSU =1
@@ -487,39 +484,39 @@ class logger():
                 num_moving =1
             self.avg_RSU_energy_used    = total_RSU_energy_used/num_RSU
             self.avg_moving_energy_used = total_moving_energy_used/num_moving
-            fd.write("\n")
-            fd.write("avg_RSU_energy_used:"   +str(self.avg_RSU_energy_used    ) + "\n")
-            fd.write("avg_moving_energy_used:"+str(self.avg_moving_energy_used ) + "\n")
-            fd.write("\n")
+            #fd\.write\("\n")
+            #fd\.write\("avg_RSU_energy_used:"   +str(self.avg_RSU_energy_used    ) + "\n")
+            #fd\.write\("avg_moving_energy_used:"+str(self.avg_moving_energy_used ) + "\n")
+            #fd\.write\("\n")
 
     def _print_out_largest_detected_dist_list(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("----------------------------------\n")
-            fd.write("---------largest_detected_dist---------"+ "\n")
-            fd.write("----------------------------------\n")
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------largest_detected_dist---------"+ "\n")
+            #fd\.write\("----------------------------------\n")
             for u in self.sim.users:
                 if u.start:
                     avg_largest_detected_dist = u.get_avg_largest_detected_dist()
-                    fd.write("user:" + str(u.id) + " avg_largest_detected_dist:" + str(avg_largest_detected_dist)+ "\n")
+                    #fd\.write\("user:" + str(u.id) + " avg_largest_detected_dist:" + str(avg_largest_detected_dist)+ "\n")
                     self.total_avg_largest_detected_dist.append(avg_largest_detected_dist)
-            fd.write("\n")
-            fd.write("total avg_largest_detected_dist:"+str(sorters.get_avg(self.total_avg_largest_detected_dist)) + "\n")
-            fd.write("\n")
+            #fd\.write\("\n")
+            #fd\.write\("total avg_largest_detected_dist:"+str(sorters.get_avg(self.total_avg_largest_detected_dist)) + "\n")
+            #fd\.write\("\n")
 
 
     def _print_out_detection_accuracy_list(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("----------------------------------\n")
-            fd.write("---------detection_accuracy---------"+ "\n")
-            fd.write("----------------------------------\n")
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------detection_accuracy---------"+ "\n")
+            #fd\.write\("----------------------------------\n")
             for u in self.sim.users:
                 if u.start:
                     avg_detection_accuracy = u.get_avg_detection_accuracy_dist()
-                    fd.write("user:" + str(u.id) + " avg_detection_accuracy:" + str(avg_detection_accuracy)+ "\n")
+                    #fd\.write\("user:" + str(u.id) + " avg_detection_accuracy:" + str(avg_detection_accuracy)+ "\n")
                     self.total_avg_detection_accuracy.append(avg_detection_accuracy)
-            fd.write("\n")
-            fd.write("total total_avg_detection_accuracy:"+str(sorters.get_avg(self.total_avg_detection_accuracy)) + "\n")
-            fd.write("\n")
+            #fd\.write\("\n")
+            #fd\.write\("total total_avg_detection_accuracy:"+str(sorters.get_avg(self.total_avg_detection_accuracy)) + "\n")
+            #fd\.write\("\n")
 
 
 
@@ -527,65 +524,65 @@ class logger():
 
     def _print_out_awareness_level_list(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("----------------------------------\n")
-            fd.write("---------awareness_level---------"+ "\n")
-            fd.write("----------------------------------\n")
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------awareness_level---------"+ "\n")
+            #fd\.write\("----------------------------------\n")
             for u in self.sim.users:
                 if u.start:
                     avg_awareness_level = u.get_avg_awareness_level()
                     if avg_awareness_level != 0:#--> user didn't enter the curve just yet
-                        fd.write("user:" + str(u.id) + " avg_awareness_level:" + str(avg_awareness_level)+ "\n")
+                        #fd\.write\("user:" + str(u.id) + " avg_awareness_level:" + str(avg_awareness_level)+ "\n")
                         self.total_avg_awareness_level.append(avg_awareness_level)
-            fd.write("\n")
-            fd.write("total total_aavg_awareness_level:"+str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level)) + "\n")
-            fd.write("\n")
+            #fd\.write\("\n")
+            #fd\.write\("total total_aavg_awareness_level:"+str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level)) + "\n")
+            #fd\.write\("\n")
 
     def _print_out_path_loss_list(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("----------------------------------\n")
-            fd.write("---------path_loss---------"+ "\n")
-            fd.write("----------------------------------\n")
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------path_loss---------"+ "\n")
+            #fd\.write\("----------------------------------\n")
             for u in self.sim.users:
                 if u.start:
                     avg_path_loss = u.get_avg_path_loss_dist()
-                    fd.write("user:" + str(u.id) + " avg_path_loss:" + str(avg_path_loss)+ "\n")
+                    #fd\.write\("user:" + str(u.id) + " avg_path_loss:" + str(avg_path_loss)+ "\n")
                     self.total_avg_path_loss.append(avg_path_loss)
-            fd.write("\n")
-            fd.write("total total_avg_path_loss:"+str(sorters.get_avg(self.total_avg_path_loss)) + "\n")
-            fd.write("\n")
+            #fd\.write\("\n")
+            #fd\.write\("total total_avg_path_loss:"+str(sorters.get_avg(self.total_avg_path_loss)) + "\n")
+            #fd\.write\("\n")
 
     def _print_out_packet_success_dropped(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("----------------------------------\n")
-            fd.write("---------packet_success_dropped---------"+ "\n")
-            fd.write("----------------------------------\n")
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------packet_success_dropped---------"+ "\n")
+            #fd\.write\("----------------------------------\n")
             for u in self.sim.users:
                 if u.start:
                     avg_packet_success = u.get_packet_success_percentage()
-                    fd.write("user:" + str(u.id) + " avg_packet_success:" + str(avg_packet_success)+ "\n")
+                    #fd\.write\("user:" + str(u.id) + " avg_packet_success:" + str(avg_packet_success)+ "\n")
                     self.total_avg_packet_success.append(avg_packet_success)
                     self.total_avg_packet_dropped.append(1-avg_packet_success)
-            fd.write("\n")
-            fd.write("total total_avg_packet_success:"+str(sorters.get_avg(self.total_avg_packet_success)) + "\n")
-            fd.write("total total_avg_packet_dropped:"+str(sorters.get_avg(self.total_avg_packet_dropped)) + "\n")
-            fd.write("\n")
+            #fd\.write\("\n")
+            #fd\.write\("total total_avg_packet_success:"+str(sorters.get_avg(self.total_avg_packet_success)) + "\n")
+            #fd\.write\("total total_avg_packet_dropped:"+str(sorters.get_avg(self.total_avg_packet_dropped)) + "\n")
+            #fd\.write\("\n")
 
 
     def _print_out_perception_success_dropped(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
-            fd.write("----------------------------------\n")
-            fd.write("---------perception_success_dropped---------"+ "\n")
-            fd.write("----------------------------------\n")
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------perception_success_dropped---------"+ "\n")
+            #fd\.write\("----------------------------------\n")
             for u in self.sim.users:
                 if u.start:
                     avg_perception_success = u.get_perception_success_percentage()
-                    fd.write("user:" + str(u.id) + " avg_perception_success:" + str(avg_perception_success)+ "\n")
+                    #fd\.write\("user:" + str(u.id) + " avg_perception_success:" + str(avg_perception_success)+ "\n")
                     self.total_avg_perception_success.append(avg_perception_success)
                     self.total_avg_perception_failed.append(1-avg_perception_success)
-            fd.write("\n")
-            fd.write("total total_avg_packet_success:"+str(sorters.get_avg(self.total_avg_packet_success)) + "\n")
-            fd.write("total total_avg_packet_dropped:"+str(sorters.get_avg(self.total_avg_packet_dropped)) + "\n")
-            fd.write("\n")
+            #fd\.write\("\n")
+            #fd\.write\("total total_avg_packet_success:"+str(sorters.get_avg(self.total_avg_packet_success)) + "\n")
+            #fd\.write\("total total_avg_packet_dropped:"+str(sorters.get_avg(self.total_avg_packet_dropped)) + "\n")
+            #fd\.write\("\n")
 
     def _print_results(self):
         path = self.sim.sim_folder_results+'/'+'results.csv'

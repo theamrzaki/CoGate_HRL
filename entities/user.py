@@ -388,7 +388,7 @@ class user(vehicle):
     #region utility_of_user_user
     def get_utility_user_user_distance(self,user_b):
         if user_b.id in self.user_user_utility.keys():
-            if self.user_user_utility[user_b.id] >20:
+            if self.user_user_utility[user_b.id] >35:
                 #if self.user_user_utility[user_b.id] < 25:
                 #    return 100
                 return 1#/(self.user_user_utility[user_b.id])
@@ -407,9 +407,9 @@ class user(vehicle):
             if self.user_user_utility[user_b.id] >0:
                 return round(self.user_user_utility[user_b.id],-1)
             else:
-                return 0
+                return -1
         else:
-            return 0
+            return -1
     #endregion
 
 

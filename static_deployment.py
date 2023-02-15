@@ -6,7 +6,7 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 100
+num_users = 10
 num_moving_workers = 0
 
 comm_range_static = 20 #meter #range of RSU
@@ -16,11 +16,11 @@ interferance_range = 500
 quality_memory = 20
 vel_thr = 5.0
 moving_workers = True
-batch = "[50_30]"
+batch = "[DQN]"
 experiment_name = "test"
 
 Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
-System_Model = SystemModel.ONE_LEVEL_OFFLOADING
+System_Model = SystemModel.DQN
 DQN_Train = True
 priorities = [2,1]
 weights = {"alpha":1,"beta":1} #didn't affect the system 
@@ -47,6 +47,7 @@ if arguments:
     parser.add_argument('--quality_limit',default="quality_limit", help='[-3,-4] or [-2,-3]', required=False)
     parser.add_argument('--quality_memory',default="quality_memory", help='5 or 20', required=False)
     parser.add_argument('--association_range',default="association_range", help='10,30,50,70', required=False)
+    parser.add_argument('--perception_range',default="perception_range", help='10,30,50,70', required=False)
 
     #parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
 
@@ -57,8 +58,8 @@ if arguments:
     num_moving_workers = int(args["moving_workers"])
     if args["association_range"] is not None:
         comm_range_moving = int(args["association_range"])
-    if args["perception_range"] is not None:
-        perception_range = int(args["perception_range"])
+    #if args["perception_range"] is not None:
+    #    car_sensor_range = int(args["perception_range"])
 
     if args["trajectories"] is not None:
         trajectories += args["trajectories"]
@@ -77,8 +78,8 @@ if arguments:
 
     if str(args["Solve_Method"]) == "DELAY_PERCEPTION":
         Solve_Method = SolveMethod.DELAY_PERCEPTION
-    elif  str(args["Solve_Method"]) == "DELAY_ONLY":
-        Solve_Method = SolveMethod.DELAY_ONLY
+    elif  str(args["Solve_Method"]) == "Random":
+        Solve_Method = SolveMethod.Random
     elif  str(args["Solve_Method"]) == "DELAY_ONLY_HEURISTIC":
         Solve_Method = SolveMethod.DELAY_ONLY_HEURISTIC
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_HEURISTIC":

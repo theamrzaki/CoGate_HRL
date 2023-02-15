@@ -109,8 +109,8 @@ def log_used_workers(users:list[user],workers:list[worker],sim):
 
 
 def log_redundancy_with_perception_intensity(users:list[user],workers:list[worker],sim,no_offloading=False,ad_hoc=False):
-    if sim.simulation_sec % sim.quality_memory ==0:
-        sim.init_association_quality() #reset all quality bec we only look 1step back
+    #if sim.simulation_sec % sim.quality_memory ==0:
+    #    sim.init_association_quality() #reset all quality bec we only look 1step back
     if not no_offloading and not ad_hoc:
         for u in users:
             if u.worker_associated != -1 and u.start:
@@ -140,20 +140,20 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
 
                 #if diff_non_zero_percentage>0:
                 #    print(diff_non_zero_percentage)
-                u.add_largest_detected_dist(delays.avg_dist(u,helper_vehicles))
+                u.add_largest_detected_dist(delays.dist_between_2_devices(u,w))
                 
                 
                 new_sensed_cars = w.new_sensed_cars
                 if w.new_sensed_cars == 0:
                     new_sensed_cars = 1
                 
-                if sim.association_quality[u.id][w.id] == -100:
-                    sim.association_quality[u.id][w.id] =  non_zero_percentage_all
-                    sim.association_quality_number_of_updates[u.id][w.id] = 1
-                else:
-                    sim.association_quality[u.id][w.id] += non_zero_percentage_all
-                    sim.association_quality_number_of_updates[u.id][w.id] += 1
-                
+                #if sim.association_quality[u.id][w.id] == -100:
+                #    sim.association_quality[u.id][w.id] =  non_zero_percentage_all
+                #    sim.association_quality_number_of_updates[u.id][w.id] = 1
+                #else:
+                #    sim.association_quality[u.id][w.id] += non_zero_percentage_all
+                #    sim.association_quality_number_of_updates[u.id][w.id] += 1
+                sim.association_quality[u.id] = non_zero_percentage_all
 
                 if sim.recieved_rssi[u.id][w.id] == 1:
                     sim.recieved_rssi[u.id][w.id] = sorters.range_converter_rssi( 20-path_loss.get_path_loss(u,w,users,workers) )
@@ -162,18 +162,20 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                     sim.recieved_rssi[u.id][w.id] += sorters.range_converter_rssi( 20-path_loss.get_path_loss(u,w,users,workers) )
                     sim.recieved_rssi_number_of_updates[u.id][w.id] += 1
                     
-                if sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <28:
-                    u.add_perception_failed()
-                else:
-                    u.add_perception_succed()
-
-                if sim.association_quality[u.id][w.id] == 0:
-                    print()
-                u.add_offloading_evaluation(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])
+                if u.current_mask!= 0:
+                    if sim.association_quality[u.id] <28 :
+                        u.add_perception_failed()
+                    else:
+                        u.add_perception_succed()
+#
+                #if sim.association_quality[u.id][w.id] == 0:
+                #    print()
+                u.add_offloading_evaluation(sim.association_quality[u.id])
             else:
                 if u.start:
                     helper_vehicles = [u]
                     non_zero_percentage = u.add_relative_perception_view(helper_vehicles,sim.perception_range,sim=sim)
+                    sim.association_quality[u.id] = non_zero_percentage
                     u.add_offloading_evaluation(-100)
         #np.savetxt("test/association_quality_" +str(sim.simulation_sec)+".txt" , sim.association_quality)
 

@@ -8,16 +8,17 @@ from os import listdir
 from os.path import isfile, join
 import random
 from timeit import default_timer as timer
-import torch
-import torch.nn as nn
-import torch.optim as optim
-import torch.nn.functional as F
-import torchvision.transforms as T
+#import torch
+#import torch.nn as nn
+#import torch.optim as optim
+#import torch.nn.functional as F
+#import torchvision.transforms as T
+from random import choices
 
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Delay_Only,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,DDPG_RL,Delay_Perception_Quality_utilitycluster,Delay_Perception_Quality_utility
+from src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,Delay_Perception_Quality_utilitycluster,Delay_Perception_Quality_utility
 from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -42,6 +43,16 @@ class simulation:
 
         self.num_users = num_users
         self.num_moving_workers = num_moving_workers
+        self.moving_workers = moving_workers
+        self.cpuFreq_static_limit = cpuFreq_static_limit
+        self.cpuFreq_moving_limit = cpuFreq_moving_limit
+        self.upBW_DSRC_limit = upBW_DSRC_limit
+        self.upBW_LTE_limit = upBW_LTE_limit
+        self.power_static = power_static
+        self.power_moving = power_moving
+        self.perception_limit = perception_limit
+        self.perception_mask = perception_mask
+
         self.minutes = minutes
         self.quality_memory = quality_memory
         self.train_minutes = 15 #when training --> train on 15 minutes instead of just 5
@@ -68,6 +79,7 @@ class simulation:
         self.batch = batch
         self.timestr = time.strftime("%d-%h-(%H#%M#%S)")
         self.trajectories_title = trajectories_title
+        self.trajectories = trajectories
 
         self.migrate = migrate
 
@@ -82,6 +94,7 @@ class simulation:
         else:
             rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
+        self.rands = rands
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,perception_mask,car_perception_range,
                                                     cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
@@ -95,7 +108,7 @@ class simulation:
         return
 
     def init_association_quality(self):
-        self.association_quality = np.full(shape=(len(self.users),len(self.workers)),fill_value=-100)#--> 1 score
+        self.association_quality = np.full(shape=(len(self.users)),fill_value=0)#--> 1 score
         self.association_quality_number_of_updates = np.full(shape=(len(self.users),len(self.workers)),fill_value=1)
         return
 
@@ -130,7 +143,7 @@ class simulation:
         #users_movingworkers  folder
         if not os.path.exists(os.path.join(self.home_folder ,"sims", self.experiment_name)):
             os.mkdir(os.path.join(self.home_folder ,"sims", self.experiment_name))
-        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"("+str(self.comm_range_moving)+"m)"+"("+self.trajectories_title+")")
+        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"("+str(self.car_perception_range)+"m)"+"("+self.trajectories_title+")")
         if not os.path.exists(folder_with_users_movingworkers):
             os.mkdir(folder_with_users_movingworkers)
         
@@ -221,7 +234,7 @@ class simulation:
         elif self.System_Model == SystemModel.AD_HOC:
             self._ad_hoc()
         elif self.System_Model == SystemModel.DQN:
-            self._DQN_offloading()
+            self._DQN_offloading_DDPG()
         
     def _one_level_offloading(self):
         first_offlading = False
@@ -241,8 +254,8 @@ class simulation:
             try:
                 if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
                     selected_workers = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_ONLY:
-                    selected_workers = Delay_Only.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.Random:
+                    selected_workers = Random.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_HEURISTIC:
                     selected_workers = Delay_Perception_heuristic.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_ONLY_HEURISTIC:
@@ -283,15 +296,15 @@ class simulation:
             log_used_workers(self.users,self.workers,self)
             #path_loss.log_path_loss(self.users,self.workers,self)
                        
-            for u in self.users:
-                self.log.sending_data_per_user_per_second_offloading(#per message
-                        user=u,
-                        workers=self.workers,
-                        sim=self
-                    )
+            #for u in self.users:
+            #    self.log.sending_data_per_user_per_second_offloading(#per message
+            #            user=u,
+            #            workers=self.workers,
+            #            sim=self
+            #        )
                     
     def _no_offloading(self):
-        for sec in tqdm(range(30), position=0, leave=True): #each second
+        for sec in tqdm(range(25), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -332,9 +345,8 @@ class simulation:
                     )
 
 
-    def _DQN_offloading(self):
-        first_offlading = False
-        for sec in tqdm(range(30), position=0, leave=True): #each second
+    def _DQN_offloading_DDPG(self):
+            first_offlading = False
             
             last_screen = DDPG_RL.get_state_image(self.users,self.workers,self)
             ddpg = DDPG_RL.DDPG(last_screen.size, len(self.users), len(self.workers)*len(self.users))
@@ -342,8 +354,8 @@ class simulation:
 
             #####################  hyper parameters  ####################
             CHECK_EPISODE = 4
-            LEARNING_MAX_EPISODE = 10
-            MAX_EP_STEPS = 1000
+            LEARNING_MAX_EPISODE = 30
+            MAX_EP_STEPS = 60 #10 sec
             TEXT_RENDER = False
             SCREEN_RENDER = False
             CHANGE = False
@@ -363,7 +375,18 @@ class simulation:
                 # initialize
                 s = DDPG_RL.get_state_image(self.users,self.workers,self)
                 ep_reward.append(0)
-                
+
+                self.log = logger(self)
+                users,workers = self._initalize_users_workers(self.trajectories,self.moving_workers,self.num_users,self.num_moving_workers,
+                                            self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
+                                            self.cpuFreq_static_limit,self.cpuFreq_moving_limit,self.upBW_DSRC_limit,self.upBW_LTE_limit,self.power_static,self.power_moving,self.perception_limit,self.quality_limit,
+                                            self.minutes,
+                                            self.rands)
+
+                self.users:list[user] = users
+                self.workers:list[worker] = workers
+                self.init_association_quality()
+
                 for j in range(MAX_EP_STEPS):
                     
                     for u in self.users:
@@ -380,7 +403,7 @@ class simulation:
                     # choose action according to state
                     a = ddpg.choose_action(s)  # a = [R B O]
                     # add randomness to action selection for exploration
-                    #a = exploration(a, r_dim, b_dim, r_var, b_var)
+                    #a = self.exploration(a, ddpg.a_dim)
                     # store the transition parameter
                     r = DDPG_RL.env_step(a, self.users,self.workers,self)
                     s_ = DDPG_RL.get_state_image(self.users,self.workers,self) 
@@ -419,21 +442,8 @@ class simulation:
                 #if SCREEN_RENDER:
                 #    env.canvas.tk.destroy()
                 episode += 1
+                self.print_stats()
                 print("-----------------")
-            
-            
-
-
-
-
-
-
-
-
-
-
-
-
 
     def _DQN_offloading_old(self):
         last_screen = DDPG_RL.get_state_image(self.users,self.workers,self)
@@ -530,5 +540,73 @@ class simulation:
         return
 
     def print_stats(self):
-        self.log.migration_per_user()
+        #self.log.migration_per_user()
         self.log.out()
+
+
+
+
+"""
+    def _DLO(self):
+        self.log = logger(self)
+        users,workers = self._initalize_users_workers(self.trajectories,self.moving_workers,self.num_users,self.num_moving_workers,
+                                        self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
+                                        self.cpuFreq_static_limit,self.cpuFreq_moving_limit,self.upBW_DSRC_limit,self.upBW_LTE_limit,self.power_static,self.power_moving,self.perception_limit,self.quality_limit,
+                                        self.minutes,
+                                        self.rands)
+
+        self.users:list[user] = users
+        self.workers:list[worker] = workers
+
+        N = 60                        # number of channel
+        net_num = 3                   # number of DNNs
+        WD_num = self.num_users        # number of WDs in the MERCHANTABILITY
+        task_num = len(workers)        # number of tasks per WD
+
+        # generate the train and test data sample index
+        # data are splitted as 80:20
+        # training data are randomly sampled with duplication if N > total data size
+        #split_idx = int(.8* len(task_size))
+        #num_test = min(len(task_size) - split_idx, N - int(.8* N)) # training data size
+
+        mem = DLO.MemoryDNN(net = [WD_num*task_num, 120, 80, WD_num*task_num],
+                        net_num=net_num,
+                        learning_rate = 0.01,
+                        training_interval=10,
+                        batch_size=128,
+                        memory_size=1024
+                        )
+
+        start_time=time.time()
+
+        gain_his = []
+        gain_his_ratio = []
+        knm_idx_his = []
+        m_li=[]
+        for i in range(N):
+            #pretreatment，for better train
+            #t = t1*10-200
+
+            dist_array = []
+            for u in users:
+                for w in workers:
+                    dist_array.append(delays.dist_between_2_devices(u,w))
+
+            dist_array = np.array(dist_array)
+            #produce offloading decision
+            m_list = mem.decode(dist_array)
+            m_li.append(m_list)
+            r_list = []
+            for m in m_list:
+
+                r_list.append(DLO.get_reward(t1,m))
+
+
+            # memorize the largest reward and train DNN
+            # the train process is included in mem.encode()
+            mem.encode(t, m_list[np.argmin(r_list)])
+
+            # record the index of largest reward
+            gain_his.append(np.min(r_list))
+            knm_idx_his.append(np.argmin(r_list))
+"""

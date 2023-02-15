@@ -7,7 +7,9 @@ from tqdm import tqdm
 
 
 users = 50
-association_range = [30,50,70,80,100]
+association_range = 50
+rate_range = 0.5
+perception_range = [30,35,40,45,50]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 0
 
@@ -16,10 +18,34 @@ moving_workers = []
 
 avg_acc_by_ego_list_no_offloading = []
 
+migs_coop_random = []
+delays_coop_random = []
+exceed_deadline_coop_random = []
+percpetion_successful_coop_random = []
+worker_not_found_coop_random = []
+cooperation_coop_random = []
+execution_times_coop_random = []
+bad_offloading_new_to_ego_random = []
+no_offloading_new_to_ego_random = []
+effective_offloading_cars_new_to_ego_random = []
+avg_acc_by_ego_random = []
 
 migs_coop_cpto = []
 delays_coop_cpto = []
 exceed_deadline_coop_cpto = []
+percpetion_successful_coop_cpto = []
+worker_not_found_coop_cpto = []
+cooperation_coop_cpto = []
+execution_times_coop_cpto = []
+bad_offloading_new_to_ego_cpto = []
+no_offloading_new_to_ego_cpto = []
+effective_offloading_cars_new_to_ego_cpto = []
+avg_acc_by_ego_cpto = []
+
+migs_coop_cpto = []
+delays_coop_cpto = []
+exceed_deadline_coop_cpto = []
+percpetion_successful_coop_cpto = []
 worker_not_found_coop_cpto = []
 cooperation_coop_cpto = []
 execution_times_coop_cpto = []
@@ -31,6 +57,7 @@ avg_acc_by_ego_cpto = []
 migs_coop_quality_dist = []
 delays_coop_quality_dist = []
 exceed_deadline_coop_quality_dist = []
+percpetion_successful_coop_quality_dist = []
 worker_not_found_coop_quality_dist = []
 cooperation_coop_quality_dist = []
 execution_times_coop_quality_dist = []
@@ -42,6 +69,7 @@ avg_acc_by_ego_quality_dist = []
 migs_coop_quality_utility = []
 delays_coop_quality_utility = []
 exceed_deadline_coop_quality_utility = []
+percpetion_successful_coop_quality_utility = []
 worker_not_found_coop_quality_utility = []
 cooperation_coop_quality_utility = []
 execution_times_coop_quality_utility = []
@@ -49,6 +77,19 @@ bad_offloading_new_to_ego_quality_utility = []
 no_offloading_new_to_ego_quality_utility = []
 effective_offloading_cars_new_to_ego_quality_utility = []
 avg_acc_by_ego_quality_utility = []
+
+migs_coop_cluster = []
+delays_coop_cluster = []
+exceed_deadline_coop_cluster = []
+percpetion_successful_coop_cluster = []
+worker_not_found_coop_cluster = []
+cooperation_coop_cluster = []
+execution_times_coop_cluster = []
+bad_offloading_new_to_ego_cluster = []
+no_offloading_new_to_ego_cluster = []
+effective_offloading_cars_new_to_ego_cluster = []
+avg_acc_by_ego_cluster = []
+
 
 import numpy as np
 import scipy.stats as st
@@ -100,9 +141,9 @@ def get_diff(first_list,second_list):
     return statistics.mean(confidence_level(percent))
     
 
-for ass_range in tqdm(association_range):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/association-range-cluster-20/"+\
-             "(U_"+str(users)+")"+"("+str(ass_range)+"m)"+"(RoundPostive-small-0.5)/"
+for per_range in tqdm(perception_range):
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/perception-range/"+\
+             "(U_"+str(users)+")"+"("+str(per_range)+"m)"+"(RoundPostive-small-"+str(rate_range)+")"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
     
@@ -122,12 +163,26 @@ for ass_range in tqdm(association_range):
     avg_acc_by_ego_list_no_offloading.append(confidence_level(df_coop_no_offloading["avg_awareness_level "]).mean())
     df_coop_no_offloading = None #just to be sure that it is not used in the next sections
 
+    df_coop_random = df_filtered.loc[(df_filtered["solve_method "]=="(Random)")]
+    avg_acc_by_ego_random.append(confidence_level(df_coop_random["avg_awareness_level "]).mean())
+    migs_coop_random.append(confidence_level(df_coop_random["avg_migrations "]).mean())
+    delays_coop_random.append(confidence_level(df_coop_random["avg_delay "]).mean())
+    exceed_deadline_coop_random.append(confidence_level(100-df_coop_random["avg_exceed_deadline "]).mean())
+    percpetion_successful_coop_random.append(confidence_level(df_coop_random["percpetion_successful_% "]*100).mean())
+    worker_not_found_coop_random.append(confidence_level(100-df_coop_random["worker_not_found "]).mean())
+    cooperation_coop_random.append(confidence_level(df_coop_random["avg_cooperation "]).mean())
+    execution_times_coop_random.append(confidence_level(df_coop_random["execution_times"]).mean())
+    bad_offloading_new_to_ego_random.append(confidence_level(df_coop_random["bad-offloading "]).mean())
+    no_offloading_new_to_ego_random.append(confidence_level(df_coop_random["no-offloading "]).mean())
+    effective_offloading_cars_new_to_ego_random.append(confidence_level(df_coop_random["goog-offloading "]).mean())
+    df_coop_random = None #just to be sure that it is not used in the next sections
    
     df_coop_cpto = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)")]
     avg_acc_by_ego_cpto.append(confidence_level(df_coop_cpto["avg_awareness_level "]).mean())
     migs_coop_cpto.append(confidence_level(df_coop_cpto["avg_migrations "]).mean())
     delays_coop_cpto.append(confidence_level(df_coop_cpto["avg_delay "]).mean())
     exceed_deadline_coop_cpto.append(confidence_level(100-df_coop_cpto["avg_exceed_deadline "]).mean())
+    percpetion_successful_coop_cpto.append(confidence_level(df_coop_cpto["percpetion_successful_% "]*100).mean())
     worker_not_found_coop_cpto.append(confidence_level(100-df_coop_cpto["worker_not_found "]).mean())
     cooperation_coop_cpto.append(confidence_level(df_coop_cpto["avg_cooperation "]).mean())
     execution_times_coop_cpto.append(confidence_level(df_coop_cpto["execution_times"]).mean())
@@ -136,24 +191,13 @@ for ass_range in tqdm(association_range):
     effective_offloading_cars_new_to_ego_cpto.append(confidence_level(df_coop_cpto["goog-offloading "]).mean())
     df_coop_cpto = None #just to be sure that it is not used in the next sections
 
-    df_coop_quality_quality_dist = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY)")]
-    avg_acc_by_ego_quality_dist.append(confidence_level(df_coop_quality_quality_dist["avg_awareness_level "]).mean())
-    migs_coop_quality_dist.append(confidence_level(df_coop_quality_quality_dist["avg_migrations "]).mean())
-    delays_coop_quality_dist.append(confidence_level(df_coop_quality_quality_dist["avg_delay "]).mean())
-    exceed_deadline_coop_quality_dist.append(confidence_level(100-df_coop_quality_quality_dist["avg_exceed_deadline "]).mean())
-    worker_not_found_coop_quality_dist.append(confidence_level(100-df_coop_quality_quality_dist["worker_not_found "]).mean())
-    cooperation_coop_quality_dist.append(confidence_level(df_coop_quality_quality_dist["avg_cooperation "]).mean())
-    execution_times_coop_quality_dist.append(confidence_level(df_coop_quality_quality_dist["execution_times"]).mean())
-    bad_offloading_new_to_ego_quality_dist.append(confidence_level(df_coop_quality_quality_dist["bad-offloading "]).mean())
-    no_offloading_new_to_ego_quality_dist.append(confidence_level(df_coop_quality_quality_dist["no-offloading "]).mean())
-    effective_offloading_cars_new_to_ego_quality_dist.append(confidence_level(df_coop_quality_quality_dist["goog-offloading "]).mean())
-    df_coop_quality_quality_dist = None #just to be sure that it is not used in the next sections
 
-    df_coop_quality_utility = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER)")]
+    df_coop_quality_utility = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY)")]
     avg_acc_by_ego_quality_utility.append(confidence_level(df_coop_quality_utility["avg_awareness_level "]).mean())
     migs_coop_quality_utility.append(confidence_level(df_coop_quality_utility["avg_migrations "]).mean())
     delays_coop_quality_utility.append(confidence_level(df_coop_quality_utility["avg_delay "]).mean())
     exceed_deadline_coop_quality_utility.append(confidence_level(100-df_coop_quality_utility["avg_exceed_deadline "]).mean())
+    percpetion_successful_coop_quality_utility.append(confidence_level(df_coop_quality_utility["percpetion_successful_% "]*100).mean())
     worker_not_found_coop_quality_utility.append(confidence_level(100-df_coop_quality_utility["worker_not_found "]).mean())
     cooperation_coop_quality_utility.append(confidence_level(df_coop_quality_utility["avg_cooperation "]).mean())
     execution_times_coop_quality_utility.append(confidence_level(df_coop_quality_utility["execution_times"]).mean())
@@ -162,6 +206,20 @@ for ass_range in tqdm(association_range):
     effective_offloading_cars_new_to_ego_quality_utility.append(confidence_level(df_coop_quality_utility["goog-offloading "]).mean())
     df_coop_quality_utility = None #just to be sure that it is not used in the next sections
 
+
+    df_coop_cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER)")]
+    avg_acc_by_ego_cluster.append(confidence_level(df_coop_cluster["avg_awareness_level "]).mean())
+    migs_coop_cluster.append(confidence_level(df_coop_cluster["avg_migrations "]).mean())
+    delays_coop_cluster.append(confidence_level(df_coop_cluster["avg_delay "]).mean())
+    exceed_deadline_coop_cluster.append(confidence_level(100-df_coop_cluster["avg_exceed_deadline "]).mean())
+    percpetion_successful_coop_cluster.append(confidence_level(df_coop_cluster["percpetion_successful_% "]*100).mean())
+    worker_not_found_coop_cluster.append(confidence_level(100-df_coop_cluster["worker_not_found "]).mean())
+    cooperation_coop_cluster.append(confidence_level(df_coop_cluster["avg_cooperation "]).mean())
+    execution_times_coop_cluster.append(confidence_level(df_coop_cluster["execution_times"]).mean())
+    bad_offloading_new_to_ego_cluster.append(confidence_level(df_coop_cluster["bad-offloading "]).mean())
+    no_offloading_new_to_ego_cluster.append(confidence_level(df_coop_cluster["no-offloading "]).mean())
+    effective_offloading_cars_new_to_ego_cluster.append(confidence_level(df_coop_cluster["goog-offloading "]).mean())
+    df_coop_cluster = None #just to be sure that it is not used in the next sections
     print()
 
 
@@ -174,18 +232,18 @@ font = {
 
 
 #---------detected accuracy---------------
-ax[0,0].set_title('Detected Awareness')
-ax[0,0].set_ylabel('avg. detected awareness')
-ax[0,0].set_xlabel('Association Range')
-ax[0,0].set_xticks(association_range)
-ax[0,0].plot(association_range,avg_acc_by_ego_list_no_offloading,marker='o',color="tab:red",label="no-offloading")
+ax[0,0].set_title('execution_times')
+ax[0,0].set_ylabel('avg. time (sec)')
+ax[0,0].set_xlabel('Perception Range (m)')
+ax[0,0].set_xticks(perception_range)
 #--delay-perception---#
-ax[0,0].plot(association_range,avg_acc_by_ego_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(perception_range,execution_times_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(perception_range,execution_times_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,0].plot(association_range,avg_acc_by_ego_quality_dist,marker='o',color="tab:purple",label="Quality-dist")
-ax[0,0].plot(association_range,avg_acc_by_ego_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[0,0].plot(perception_range,execution_times_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[0,0].plot(perception_range,execution_times_coop_cluster,marker='o',color="tab:purple",label="Cluster")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 7})
+ax[0,0].legend(loc="upper right", prop={'size': 7})
 
 
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
@@ -194,6 +252,26 @@ plt.show()
 
 
 
+fig,ax = plt.subplots(1,1,squeeze=False)
+font = {
+        'size': 14,
+        }
+#---------detected accuracy---------------
+ax[0,0].set_title('Detected Awareness')
+ax[0,0].set_ylabel('avg. detected awareness (%)')
+ax[0,0].set_xlabel('Perception Range (m)')
+ax[0,0].set_xticks(perception_range)
+ax[0,0].plot(perception_range,avg_acc_by_ego_list_no_offloading,marker='o',color="tab:red",label="no-offloading")
+#--delay-perception---#
+ax[0,0].plot(perception_range,avg_acc_by_ego_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(perception_range,avg_acc_by_ego_cpto,marker='o',color="tab:blue",label="CPTO")
+#--delay-perception-quality---#
+ax[0,0].plot(perception_range,avg_acc_by_ego_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[0,0].plot(perception_range,avg_acc_by_ego_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[0,0].grid(True)
+ax[0,0].legend(loc="upper right", prop={'size': 7})
+#fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
+plt.show()
 
 
 
@@ -210,36 +288,49 @@ fig.subplots_adjust(
     wspace=0.2
 )
 fig.tight_layout() 
-
+"""
 #---------Worker Not Found---------------
 ax[0,0].set_title('Service Capacity (Worker Found)')
 ax[0,0].set_ylabel('Service Capacity (%)')
-ax[0,0].set_xlabel('Association Range')
-ax[0,0].set_xticks(association_range)
+ax[0,0].set_xlabel('Perception Range (m)')
+ax[0,0].set_xticks(perception_range)
 
 #--delay-perception---#
-ax[0,0].plot(association_range,worker_not_found_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(perception_range,worker_not_found_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,0].plot(association_range,worker_not_found_coop_quality_dist,marker='o',color="tab:purple",label="Quality-dist")
-ax[0,0].plot(association_range,worker_not_found_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[0,0].plot(perception_range,worker_not_found_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 7})
+"""
 
+#---------Worker Not Found---------------
+ax[0,0].set_title('Satisfaction Ratio (Awarness)')
+ax[0,0].set_ylabel('Satisfaction Ratio (%)')
+ax[0,0].set_xlabel('Perception Range (m)')
+ax[0,0].set_xticks(perception_range)
 
-
+#--delay-perception---#
+ax[0,0].plot(perception_range,percpetion_successful_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+#--delay-perception-quality---#
+ax[0,0].plot(perception_range,percpetion_successful_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(perception_range,percpetion_successful_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[0,0].plot(perception_range,percpetion_successful_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[0,0].grid(True)
+ax[0,0].legend(loc="lower right", prop={'size': 7})
 
 
 #---------Avg Delay---------------
 ax[0,1].set_title('Avg Delay')
 ax[0,1].set_ylabel('Avg Delay (ms)')
-ax[0,1].set_xlabel('Association Range')
-ax[0,1].set_xticks(association_range)
+ax[0,1].set_xlabel('Perception Range (m)')
+ax[0,1].set_xticks(perception_range)
 
 #--delay-perception---#
-ax[0,1].plot(association_range,delays_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[0,1].plot(perception_range,delays_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,1].plot(association_range,delays_coop_quality_dist,marker='o',color="tab:purple",label="Quality-dist")
-ax[0,1].plot(association_range,delays_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[0,1].plot(perception_range,delays_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,1].plot(perception_range,delays_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[0,1].plot(perception_range,delays_coop_cluster,marker='o',color="tab:purple",label="Cluster")
 ax[0,1].grid(True)
 ax[0,1].legend(loc="lower left", prop={'size': 7})
 
@@ -247,33 +338,35 @@ ax[0,1].legend(loc="lower left", prop={'size': 7})
 
 
 #---------Avg within_deadline---------------
-#ax[1,0].set_title('Satisfaction Ratio (within_deadline)')
-#ax[1,0].set_ylabel('Satisfaction Ratio (%)')
-#ax[1,0].set_xlabel('Association Range')
-#ax[1,0].set_xticks(association_range)
-#
-##--delay-perception---#
-#ax[1,0].plot(association_range,exceed_deadline_coop_cpto,marker='o',color="tab:blue",label="CPTO")
-##--delay-perception-quality---#
-#ax[1,0].plot(association_range,exceed_deadline_coop_quality_dist,marker='o',color="tab:purple",label="Quality-dist")
-#ax[1,0].plot(association_range,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
-#ax[1,0].grid(True)
-#ax[1,0].legend(loc="upper left", prop={'size': 7})
+ax[1,0].set_title('Satisfaction Ratio (within_deadline)')
+ax[1,0].set_ylabel('Satisfaction Ratio (%)')
+ax[1,0].set_xlabel('Perception Range (m)')
+ax[1,0].set_xticks(perception_range)
+
+#--delay-perception---#
+ax[1,0].plot(perception_range,exceed_deadline_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+#--delay-perception-quality---#
+ax[1,0].plot(perception_range,exceed_deadline_coop_random,marker='o',color="tab:orange",label="Random")
+ax[1,0].plot(perception_range,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[1,0].plot(perception_range,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[1,0].grid(True)
+ax[1,0].legend(loc="upper left", prop={'size': 7})
 
 
 
 #---------Avg cooperation---------------
 ax[1,1].set_title('Avg. perception intensity')
 ax[1,1].set_ylabel('Average perception intensity')
-ax[1,1].set_xlabel('Association Range')
-ax[1,1].set_xticks(association_range)
+ax[1,1].set_xlabel('Perception Range (m)')
+ax[1,1].set_xticks(perception_range)
 
 
 #--delay-perception---#
-ax[1,1].plot(association_range,cooperation_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[1,1].plot(perception_range,cooperation_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[1,1].plot(association_range,cooperation_coop_quality_dist,marker='o',color="tab:purple",label="Quality-dist")
-ax[1,1].plot(association_range,cooperation_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[1,1].plot(perception_range,cooperation_coop_random,marker='o',color="tab:orange",label="Random")
+ax[1,1].plot(perception_range,cooperation_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[1,1].plot(perception_range,cooperation_coop_cluster,marker='o',color="tab:purple",label="Cluster")
 ax[1,1].grid(True)
 ax[1,1].legend(loc="upper right", prop={'size': 7})
 
@@ -304,13 +397,13 @@ fig.tight_layout()
 #---------------------------------------#
 ax[0,0].set_ylabel('Percentage of Offloading Messages (%)', fontdict=font)
 ax[0,0].set_xlabel('No. of Association_range', fontdict=font)
-no_offloading = [p for p in no_offloading_new_to_ego_cpto]
-good = [p for p in effective_offloading_cars_new_to_ego_cpto]
-bad = [p for p in bad_offloading_new_to_ego_cpto]
-ax[0,0].set_xticks(association_range)
-ax[0,0].bar(np.array(association_range), no_offloading,width=3,color="tab:blue", label='no_offloading (CPTO)', hatch=patterns[5],alpha=1)
-ax[0,0].bar(np.array(association_range), good, bottom = np.array(no_offloading),width=3,color="tab:blue",alpha=1, hatch=patterns[1], label='good (CPTO)')
-ax[0,0].bar(np.array(association_range), bad, bottom = np.array(no_offloading) + np.array(good),width=3,color="tab:blue", label='bad (CPTO)',alpha=1)
+no_offloading = [p for p in no_offloading_new_to_ego_random]
+good = [p for p in effective_offloading_cars_new_to_ego_random]
+bad = [p for p in bad_offloading_new_to_ego_random]
+ax[0,0].set_xticks(np.arange(len(rate_range)))
+ax[0,0].bar(np.arange(len(rate_range))+(10), no_offloading,width=1,color="tab:blue", label='no_offloading (Random)', hatch=patterns[5],alpha=1)
+ax[0,0].bar(np.arange(len(rate_range))+(10), good, bottom = np.array(no_offloading),width=1,color="tab:blue",alpha=1, hatch=patterns[1], label='good (Random)')
+ax[0,0].bar(np.arange(len(rate_range))+(10), bad, bottom = np.array(no_offloading) + np.array(good),width=1,color="tab:blue", label='bad (Random)',alpha=1)
 ax[0,0].grid(True)
 ax[0,0].legend(loc='center left', bbox_to_anchor=(1, 0.5))
 #ax[0,0].legend(loc="upper left", prop={'size': 10})
@@ -319,13 +412,13 @@ good = None
 bad = None
 
 #---------------------------------------#
-no_offloading = [p for p in no_offloading_new_to_ego_quality_dist]
-good = [p for p in effective_offloading_cars_new_to_ego_quality_dist]
-bad = [p for p in bad_offloading_new_to_ego_quality_dist]
-ax[0,0].set_xticks(association_range)
-ax[0,0].bar(np.array(association_range)+3, no_offloading,width=3,color="tab:purple", label='no_offloading (Quality)', hatch=patterns[5],alpha=1)
-ax[0,0].bar(np.array(association_range)+3, good, bottom = np.array(no_offloading),width=3,color="tab:purple",alpha=1, hatch=patterns[1], label='good (Quality)')
-ax[0,0].bar(np.array(association_range)+3, bad, bottom = np.array(no_offloading) + np.array(good),width=3,color="tab:purple", label='bad (Quality)',alpha=1)
+no_offloading = [p for p in no_offloading_new_to_ego_cpto]
+good = [p for p in effective_offloading_cars_new_to_ego_cpto]
+bad = [p for p in bad_offloading_new_to_ego_cpto]
+ax[0,0].set_xticks(perception_range)
+ax[0,0].bar(np.arange(len(rate_range))+(10), no_offloading,width=3,color="tab:blue", label='no_offloading (CPTO)', hatch=patterns[5],alpha=1)
+ax[0,0].bar(np.arange(len(rate_range))+(10), good, bottom = np.array(no_offloading),width=3,color="tab:blue",alpha=1, hatch=patterns[1], label='good (CPTO)')
+ax[0,0].bar(np.arange(len(rate_range))+(10), bad, bottom = np.array(no_offloading) + np.array(good),width=3,color="tab:blue", label='bad (CPTO)',alpha=1)
 ax[0,0].grid(True)
 ax[0,0].legend(loc='center left', bbox_to_anchor=(1, 0.5))
 #ax[0,0].legend(loc="upper left", prop={'size': 10})
@@ -339,10 +432,10 @@ bad = None
 no_offloading = [p for p in no_offloading_new_to_ego_quality_utility]
 good = [p for p in effective_offloading_cars_new_to_ego_quality_utility]
 bad = [p for p in bad_offloading_new_to_ego_quality_utility]
-ax[0,0].set_xticks(association_range)
-ax[0,0].bar(np.array(association_range)+(3*2), no_offloading,width=3,color="tab:green", label='no_offloading (CPTO)', hatch=patterns[5],alpha=1)
-ax[0,0].bar(np.array(association_range)+(3*2), good, bottom = np.array(no_offloading),width=3,color="tab:green",alpha=1, hatch=patterns[1], label='good (CPTO)')
-ax[0,0].bar(np.array(association_range)+(3*2), bad, bottom = np.array(no_offloading) + np.array(good),width=3,color="tab:green", label='bad (CPTO)',alpha=1)
+ax[0,0].set_xticks(np.arange(len(rate_range)))
+ax[0,0].bar(np.arange(len(rate_range))+(10), no_offloading,width=1,color="tab:green", label='no_offloading (CPTO)', hatch=patterns[5],alpha=1)
+ax[0,0].bar(np.arange(len(rate_range))+(10), good, bottom = np.array(no_offloading),width=1,color="tab:green",alpha=1, hatch=patterns[1], label='good (CPTO)')
+ax[0,0].bar(np.arange(len(rate_range))+(10), bad, bottom = np.array(no_offloading) + np.array(good),width=1,color="tab:green", label='bad (CPTO)',alpha=1)
 ax[0,0].grid(True)
 ax[0,0].legend(loc='center left', bbox_to_anchor=(1, 0.5))
 #ax[0,0].legend(loc="upper left", prop={'size': 10})

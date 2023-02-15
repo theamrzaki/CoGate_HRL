@@ -1,7 +1,10 @@
-"""
+
 import os
 import numpy as np
 from sklearn.preprocessing import normalize
+from collections import Counter
+from random import choices
+import random
 
 from assets.helpers import sorters
 from assets import delays
@@ -16,131 +19,97 @@ from src.sender import users_send_data
 #region state and reward
 def get_state_image(users,workers,sim):
     #for normalization --> https://stackoverflow.com/a/44257532
-    
-    dist_dim = len(users)*len(workers)
-    delay_dim = len(users)*len(workers)
-    qual_dim = len(users)*len(workers)
-    pi_dim = len(workers)  
-    S = np.zeros(dist_dim+qual_dim+pi_dim)
+
+    user_associated_to_worker = len(users)
+    workers_len = len(workers)
+    S = np.zeros(len(users)*len(workers)  +   len(users)*len(users))
     count = 0
-    for u in users:
-        for w in workers:
-            dist_worker_associated_to_ego = delays.dist_between_2_devices(u,w)
-            #if dist_worker_associated_to_ego <= sim.comm_range_moving:
-            #    S[count] = dist_worker_associated_to_ego/1000
-            #else:
-            #    S[count] = -10
-            S[count] = dist_worker_associated_to_ego/1000
-            count += 1
-
     #for u in users:
     #    for w in workers:
-    #        dist_worker_associated_to_ego = delays.dist_between_2_devices(u,w)
-    #        if dist_worker_associated_to_ego <= sim.comm_range_moving:
-    #            S[count] = 10
+    #        if u.current_mask != 0:
+    #            dist = delays.dist_between_2_devices(u,w)
+    #            prop_delay = delays.propagation_delay(dist)
+    #            trans_delay = delays.transmission_delay(u,w)
+    #            cpu_delay = delays.computation_delay(u,w)
+    #            next_delay = prop_delay + trans_delay+ cpu_delay
+    #            S[count] = next_delay
     #        else:
-    #            S[count] = 0.0001
-    #        count += 1
-
-    #for u in users:
-    #    for w in workers:
-    #        dist_worker_associated_to_ego = delays.dist_between_2_devices(u,w)
-    #        prop_delay = delays.propagation_delay(dist_worker_associated_to_ego)
-    #        trans_delay = delays.transmission_delay(u,w)
-    #        cpu_delay = delays.computation_delay(u,w)
-    #        next_delay = (prop_delay + trans_delay+ cpu_delay)*0.002
-    #        S[count] = next_delay
-    #        count += 1
-
-    #for u in users:
-    #    for w in workers:        
-    #        association_quality = (sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id])/100
-    #        S[count] = association_quality
+    #            S[count] = 0
     #        count += 1
     
-    for w in workers:        
-            S[count] = len(w.vehicle_list)
+    for u in users:
+        placement = [1 if i == u.worker_associated else 0 for i,a in enumerate(workers)]
+        for p in placement:
+            S[count] = p
             count += 1
+
+    #for u in users:
+    #    for w in workers:
+    #        S[count] = round(delays.dist_between_2_devices(u,w),-1)
+    #        count += 1
+            
+    for ua in users:
+        for ub in users:
+            if ua.current_mask != 0:
+                if ua.get_utility_user_user(ub) > 50:
+                    S[count] = 2#round(ua.get_utility_user_user(ub),-1)
+                else:
+                    S[count] = 1
+            else:
+                    S[count] = 0
+            count += 1
+
     sim.last_state = S
     return S
 
-def _diff_delay(users:list[user],workers:list[worker]):
-    total_delay = [ [0.0]*len(workers) for i in users]
-
-    for i,u in enumerate(users):
-        #------------current step------------------#
-        current_worker = workers[u.worker_associated]
-        dist = delays.dist_between_2_devices(u,current_worker)
-        prop_delay = delays.propagation_delay(dist)
-        trans_delay = delays.transmission_delay(u,current_worker)
-        cpu_delay = delays.computation_delay(u,current_worker)
-        current_delay = prop_delay + trans_delay+ cpu_delay
-
-        for j,w in enumerate(workers):
-            next_delay = 0
-            
-            #------------next step-------------#
-            dist = delays.dist_between_2_devices(u,w)
-            prop_delay = delays.propagation_delay(dist)
-            trans_delay = delays.transmission_delay(u,w)
-            cpu_delay = delays.computation_delay(u,w)
-            next_delay = prop_delay + trans_delay+ cpu_delay
-            
-            #--------total delay---------------#
-            total_delay[i][j] = (current_delay - next_delay)*0.02
-    
-    return np.array(total_delay)
 def get_reward(users,workers,sim):
-    #vehicle_list = []
-    #for w in workers:
-    #    vehicle_list.append(len(w.vehicle_list))
-    #vehicle_list_avg = sum(vehicle_list)
-
-    delay_list = []
-    for u in users:
-        w = workers[u.worker_associated]
-        if delays.dist_between_2_devices(u,w) < sim.comm_range_moving:
-            if len(u._delays) >0:
-                delay_list.append(u._delays[-1])
-            else:
-                delay_list.append(0)
-        else:
-            delay_list.append(1000)
-    delay_list_avg = sorters.get_avg(delay_list)
+    #region trials
+    #delay_list = []
+    #for u in users:
+    #    w = workers[u.worker_associated]
+    #    #if len(u._delays) <700:
+    #    delay_list.append(1000/u._delays[-1])
+    #    #else:
+    #    #    delay_list.append(-100)
+    #delay_list_avg = sorters.get_avg(delay_list)
 
     #association_quality_list = []
     #for u in users:
-    #    if u.worker_associated != -1:
-    #        w = workers[u.worker_associated]
-    #        qual = sim.association_quality[u.id][w.id]
-    #        if qual < 35:
-    #            qual = -100
-    #        association_quality_list.append(qual)
-    #association_quality_list_avg = sum(association_quality_list)
-    dist_list = [] 
-    vehicle_list = [] 
-    num_no_assiged = 0
-    penalty_for_exceed = []
+    #    qual = sim.association_quality[u.id]
+    #    association_quality_list.append(qual)
+    #association_quality_list_avg = sorters.get_avg_no_neg_one(association_quality_list)
+    #len_vehicles = []
+    #for w in workers:
+    #        len_vehicles.append(len(w.vehicle_list))
+    ##association_quality_list_avg = max(len_vehicles)
+    #reward = max(len_vehicles)/ Counter(len_vehicles)[max(len_vehicles)]#-(min(len_vehicles)/ Counter(len_vehicles)[min(len_vehicles)])
+    #least_common,num_least_common = Counter(len_vehicles).most_common()[-1]
+    #if least_common == 0:
+    #    least_common = 0.1
+    #dist_list = []
+    #for u in users:
+    #    w = workers[u.worker_associated]
+    #    dist = 100-delays.dist_between_2_devices(u,w)
+    #    dist_list.append(dist)
+    #dist_list_avg = sorters.get_avg(dist_list)
+    #print(reward,"max(len_vehicles): "+str(max(len_vehicles))," * " + str(Counter(len_vehicles)[max(len_vehicles)]))
+    
+    #print(reward)
+    #endregion
+
+    #len_vehicles = []
+    #for w in workers:
+    #        len_vehicles.append(len(w.vehicle_list))
+    #reward = max(len_vehicles)/ Counter(len_vehicles)[max(len_vehicles)]
+    reward = 0
     for u in users:
-        if u.worker_associated != -1:
-            w = workers[u.worker_associated]
-
-            #if delays.dist_between_2_devices(u,w) > sim.comm_range_moving:
-            #    penalty_for_exceed.append(-100)
-            #else:
-            #    penalty_for_exceed.append(sim.comm_range_moving - delays.dist_between_2_devices(u,w))
-            #    num_within+=1
-            dist_list.append(delays.dist_between_2_devices(u,w))
-            vehicle_list.append(len(w.vehicle_list))
-            penalty_for_exceed.append((sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id]))
-        #else:
-        #    penalty_for_exceed.append(sim.comm_range_moving - delays.dist_between_2_devices(u,w))
-        #    num_no_assiged+=1
-    penalty_for_exceed_avg = sorters.get_avg(vehicle_list)
-
-    reward = penalty_for_exceed_avg #+ sorters.get_avg(vehicle_list)# -sim.last_reward
-    #sim.last_reward = reward
-    print(reward,penalty_for_exceed_avg,sorters.get_avg(dist_list),sorters.get_avg(vehicle_list))
+        qual = sim.association_quality[u.id]
+        if qual > 70 and qual <100:
+            reward+=2
+        elif qual > 50 and qual<70:
+            reward+=1
+        else:
+            reward -=1
     return reward
 #endregion
 
@@ -154,7 +123,13 @@ def env_step(a,users,workers,sim):
         for user_id in users:
             prob_weights = a[base:base + len(workers)]
             action = np.random.choice(range(len(prob_weights)), p=prob_weights.ravel())  # select action w.r.t the actions prob
+            #np.argmax(prob_weights)
 
+            #population = [1, 2]
+            #weights = [0.1, 0.9]
+            #c = choices(population, weights)
+            #if c[0] == 1:
+            #    action = random.randint(0,len(workers)-1)
             #if delays.dist_between_2_devices(u,workers[action]) > sim.comm_range_moving:
             #    selected_workers[user_id] = -1
             #else:
@@ -174,12 +149,7 @@ def env_step(a,users,workers,sim):
     #log_used_workers(users,workers,sim)
     #path_loss.log_path_loss(users,workers,sim)
                 
-    for u in users:
-        sim.log.sending_data_per_user_per_second_offloading(#per message
-                user=u,
-                workers=workers,
-                sim=sim
-            )
+
     reward = get_reward(sim.users,sim.workers,sim)
     return reward
 
@@ -213,14 +183,15 @@ import numpy as np
 import time
 
 #####################  hyper parameters  ####################
-LR_A = 0.0001    # learning rate for actor
-LR_C = 0.0001    # learning rate for critic
+LR_A = 0.001    # learning rate for actor
+LR_C = 0.001    # learning rate for critic
 GAMMA = 0.9     # reward discount
 TAU = 0.05      # soft replacement
-BATCH_SIZE = 32
+BATCH_SIZE = 10
 OUTPUT_GRAPH = False
 
 ###############################  DDPG  ####################################
+
 
 class DDPG(object):
     def __init__(self, s_dim, users_len, o_dim):
@@ -261,12 +232,14 @@ class DDPG(object):
 
         # Actor learn()
         a_loss = - tf.reduce_mean(q)  # maximize the q
+        print("a_loss: " , a_loss)
         self.atrain = tf.train.AdamOptimizer(LR_A).minimize(a_loss, var_list=a_params)
 
         # Critic learn()
         with tf.control_dependencies(target_update):    # soft replacement happened at here
             q_target = self.R + GAMMA * q_
             td_error = tf.losses.mean_squared_error(labels=q_target, predictions=q)
+            print("td_error: ",td_error)
             self.ctrain = tf.train.AdamOptimizer(LR_C).minimize(td_error, var_list=c_params)
 
         self.sess.run(tf.global_variables_initializer())
@@ -351,4 +324,3 @@ class DDPG(object):
             net_3 = tf.layers.dense(net_2, n_l, activation=tf.nn.relu, trainable=trainable)
             net_4 = tf.layers.dense(net_3, n_l, activation=tf.nn.relu, trainable=trainable)
             return tf.layers.dense(net_4, 1, activation=tf.nn.relu, trainable=trainable)  # Q(s,a)
-"""

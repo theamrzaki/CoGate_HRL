@@ -27,7 +27,7 @@ class Directions(Enum):
 class SolveMethod(Enum):
     LL = 0
     DELAY_PERCEPTION = 1
-    DELAY_ONLY = 2
+    Random = 2
     DELAY_PERCEPTION_HEURISTIC  = 3
     DELAY_ONLY_HEURISTIC  = 4
     DELAY_ONLY_MTHG = 5

@@ -34,12 +34,19 @@ def optimization_problem(users_out_of_range,cluster_list,cluster_centers,workers
                                     for j in range(workers_shape)),
                                     names = 'each_cluster_to_one_worker')
     
-    #-----communication range constraint-------#
-    if Constraints.range in sim.constraints:
-        for i,p in enumerate(cluster_centers):
-            for j,w in enumerate(workers):
-                    assignmnet_model.add_constraint(x[i,j]*delays.dist_between_device_to_point(w,cluster_centers[p]) <= sim.comm_range_moving )
+    ##-----communication range constraint-------#
+    #if Constraints.range in sim.constraints:
+    #    for i,p in enumerate(cluster_centers):
+    #        for j,w in enumerate(workers):
+    #                assignmnet_model.add_constraint(x[i,j]*delays.dist_between_device_to_point(w,cluster_centers[p]) <= sim.comm_range_moving )
   
+    ##-----deadline constraint-----------------#
+    #for j,w in enumerate(workers):
+    #            assignmnet_model.add_constraint(
+    #                        sum(round(total_delay[i,j],2)*x[i,j] for i,u in enumerate(cluster_centers)) <= 700
+    #                        ,
+    #                        ctname = 'deadline'
+    #            )
     obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(cluster_shape) for j in range(workers_shape))
 
     """
@@ -182,7 +189,7 @@ def cluster_perception_views(users_out_of_range:list[user],workers:list[worker])
         val = list_x_y[str(str(p1[0])+","+str(p1[1])+","+str(p2[0])+","+str(p2[1]))]
         return val
 
-    fclust1 = fclusterdata(x_y_points, 7, metric=mydist,criterion="maxclust")
+    fclust1 = fclusterdata(x_y_points, len(users_out_of_range)/2.5, metric=mydist,criterion="maxclust")
     #1.1 --> 100M ASSOCIATION RANGE
     #fclust1 = fclusterdata(x_y_points, len(users_out_of_range)/6, metric=mydist,method="average",criterion="maxclust")
 
@@ -247,8 +254,8 @@ def cluster_perception_views(users_out_of_range:list[user],workers:list[worker])
         for j,w in enumerate(workers):
             dist = delays.dist_between_device_to_point(w,v)
             prop_delay = delays.propagation_delay(dist)
-            trans_delay = delays.transmission_delay_cluster(sorters.get_avg(cluster_list_message_size[k]),sorters.get_avg(cluster_list_upLink[k]),w)
-            cpu_delay = delays.computation_delay_cluster(sorters.get_avg(cluster_list_computation_intensity[k]),w)
+            trans_delay = delays.transmission_delay_cluster(sum(cluster_list_message_size[k]),sum(cluster_list_upLink[k]),w)
+            cpu_delay = delays.computation_delay_cluster(sum(cluster_list_computation_intensity[k]),w)
             next_delay = prop_delay + trans_delay+ cpu_delay
 
             total_delay[i][j] = next_delay
@@ -263,14 +270,8 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     selected_workers_dict = {}
     for u in users:
         if u.current_mask != 0:
-            if first_offlading_done:
                 need_to_optimize = True
                 users_out_of_range.append(u)
-            else:
-                w = workers[u.worker_associated]
-                if sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id] <28:
-                        need_to_optimize = True
-                        users_out_of_range.append(u)
 
     if need_to_optimize :
         total_delay,cluster_list,cluster_centers = cluster_perception_views(users_out_of_range,workers)

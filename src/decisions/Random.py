@@ -67,19 +67,9 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     users_out_of_range = [] 
     selected_workers_dict = {}
     for u in users:
-        if first_offlading_done:
-            out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
-            w = workers[u.worker_associated]
-            if out_of_range:
+        if u.current_mask != 0:
                 need_to_optimize = True
                 users_out_of_range.append(u)
-
-            if sim.recieved_rssi[u.id][w.id]/sim.recieved_rssi_number_of_updates[u.id][w.id] <-1:
-                need_to_optimize = True
-                users_out_of_range.append(u)
-        else:
-            need_to_optimize = True
-            users_out_of_range.append(u)
 
     if need_to_optimize :
         total_delay,dec_percentage = diff_delay(users_out_of_range,workers)
