@@ -22,7 +22,7 @@ trips:
 
 	@echo "\033[92m Making Trips \033[0m"
 
-	python3 $(SUMO_HOME)/tools/randomTrips.py -n map.net.xml -r user_routes.rou.xml  -o user_trips.xml $(USER_PARAMS)  
+	python3 $(SUMO_HOME)/tools/randomTrips.py -n map.net.xml -r user_routes.rou.xml  -o user_trips.xml $(USER_PARAMS)  --min-distance=300 
 	python3 $(SUMO_HOME)/tools/randomTrips.py -n map.net.xml -r worker_routes.rou.xml  -o worker_trips.xml $(WORKER_PARAMS)  --min-distance=400 
 	
 	@echo "\033[92m Creating unique IDs in route files \033[0m"

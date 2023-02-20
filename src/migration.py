@@ -126,7 +126,7 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 if len(helper_vehicles)>0:
                     non_zero_percentage_all = u.add_relative_perception_view(helper_vehicles,sim.perception_range,sim=sim)
                 else:
-                    non_zero_percentage_all = 0
+                    non_zero_percentage_all = 0#take ego
 
                 just_ego_vehicles = []
                 for h in helper_vehicles:
@@ -135,6 +135,8 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 if len(just_ego_vehicles)>0:
                     non_zero_percentage_ego = u.add_relative_perception_view(just_ego_vehicles,sim.perception_range,False,sim=sim)
                     diff_non_zero_percentage = non_zero_percentage_all - non_zero_percentage_ego
+                    if len(helper_vehicles)==0:
+                        non_zero_percentage_all=non_zero_percentage_ego
                 else:#no new helper vehicles
                     diff_non_zero_percentage = 0
 

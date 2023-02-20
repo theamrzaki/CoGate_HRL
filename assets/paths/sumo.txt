@@ -1,0 +1,11 @@
+
+
+
+for insertion-density
+https://sumo.dlr.de/docs/Tools/Trip.html
+https://stackoverflow.com/questions/73025418/why-the-insertion-density-option-for-randomtrips-py-is-not-valid
+https://stackoverflow.com/questions/38306872/updating-the-version-of-sumo
+
+
+for aggregations 
+https://sumo.dlr.de/docs/Simulation/Output/Lane-_or_Edge-based_Traffic_Measures.html

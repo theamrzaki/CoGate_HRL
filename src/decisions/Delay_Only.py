@@ -24,7 +24,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     selected_workers = selected_workers.astype(int)
 
     #--------service_at_one_node--------------#
-    assignmnet_model.add_constraints((sum(x[i,j] for j in range(workers_shape)) <= 1
+    assignmnet_model.add_constraints((sum(x[i,j] for j in range(workers_shape)) == 1
                                     for i in range(users_shape)),
                                     names = 'service_at_one_node')
     
@@ -46,11 +46,11 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #                    assignmnet_model.add_constraint(x[i,j]*(abs(u.speed - w.speed)) <= sim.vel_thr )
     
 
-    #-----communication range constraint-------#
-    if Constraints.range in sim.constraints:
-        for i,u in enumerate(users_out_of_range):
-            for j,w in enumerate(workers):
-                    assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
+    ##-----communication range constraint-------#
+    #if Constraints.range in sim.constraints:
+    #    for i,u in enumerate(users_out_of_range):
+    #        for j,w in enumerate(workers):
+    #                assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
     
     #-----deadline constraint-----------------#
     #TODO --> 
@@ -88,7 +88,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #    f.close()
 
     solution = assignmnet_model.solve()
-    #print(solution)
+    print(solution)
     for i in range(users_shape):
         for j in range(workers_shape):
             result[i][j] = x[(i,j)].solution_value
@@ -124,7 +124,7 @@ def diff_delay(users:list[user],workers:list[worker]):
             next_delay = prop_delay + trans_delay+ cpu_delay
             
             #--------total delay---------------#
-            total_delay[i][j] = current_delay - next_delay
+            total_delay[i][j] = next_delay
     
     return np.array(total_delay)
 
@@ -134,15 +134,17 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     users_out_of_range = [] 
     selected_workers_dict = {}
     for u in users:
-        if first_offlading_done:
-            out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
-            if out_of_range:
-                need_to_optimize = True
-                users_out_of_range.append(u)
-        else:
-            need_to_optimize = True
-            users_out_of_range.append(u)
-
+        #if first_offlading_done:
+        #    out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
+        #    if out_of_range:
+        #        need_to_optimize = True
+        #        users_out_of_range.append(u)
+        #else:
+        #    need_to_optimize = True
+        #    users_out_of_range.append(u)
+        need_to_optimize = True
+        users_out_of_range.append(u)
+        
     if need_to_optimize :
         total_delay = diff_delay(users_out_of_range,workers)
         selected_workers = optimization_problem(users_out_of_range,workers,total_delay,sim)

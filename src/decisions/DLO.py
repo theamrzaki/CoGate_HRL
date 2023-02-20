@@ -9,7 +9,7 @@ import random
 import math
 import tensorflow.compat.v1 as tf
 import numpy as np
-
+from sklearn.preprocessing import StandardScaler
 
 from assets.helpers import sorters
 from assets import delays
@@ -22,78 +22,59 @@ from src.sender import users_send_data
 
 
 #region state and reward
-def get_state_image(users,workers,sim):
-    #for normalization --> https://stackoverflow.com/a/44257532
+def get_state(users,workers):
+    total_delay = [ [0.0]*len(workers) for i in users]
+    for i,u in enumerate(users):
+        #------------current step------------------#
+        current_worker = workers[u.worker_associated]
+        dist = delays.dist_between_2_devices(u,current_worker)
+        prop_delay = delays.propagation_delay(dist)
+        trans_delay = delays.transmission_delay(u,current_worker)
+        cpu_delay = delays.computation_delay(u,current_worker)
+        current_delay = prop_delay + trans_delay+ cpu_delay
 
-    user_associated_to_worker = len(users)
-    workers_len = len(workers)
-    S = np.zeros(len(workers) + len(users)*len(workers) + len(users)*len(users))
-    count = 0
-    #for u in users:
-    #    for w in workers:
-    #        if u.current_mask != 0:
-    #            dist = delays.dist_between_2_devices(u,w)
-    #            prop_delay = delays.propagation_delay(dist)
-    #            trans_delay = delays.transmission_delay(u,w)
-    #            cpu_delay = delays.computation_delay(u,w)
-    #            next_delay = prop_delay + trans_delay+ cpu_delay
-    #            S[count] = next_delay
-    #        else:
-    #            S[count] = 0
-    #        count += 1
-    
-    for w in workers:
-        S[count] = len(w.vehicle_list)
-        count += 1
+        for j,w in enumerate(workers):
+            next_delay = 0
+            
+            #------------next step-------------#
+            dist = delays.dist_between_2_devices(u,w)
+            prop_delay = delays.propagation_delay(dist)
+            trans_delay = delays.transmission_delay(u,w)
+            cpu_delay = delays.computation_delay(u,w)
+            next_delay = prop_delay + trans_delay+ cpu_delay
+            
+            #--------total delay---------------#
+            total_delay[i][j] = next_delay 
+        #max_index = np.argmax(np.array(total_delay[i]))
+        #for j,w in enumerate(workers):
+        #    if j == max_index:
+        #        total_delay_rounded[i][j] = 1
+        #    else:
+        #        total_delay_rounded[i][j] = 0
+    total_delay = np.array(total_delay)
+    scaler = StandardScaler()
+    scaled = scaler.fit_transform(total_delay)
+    total_delay_flatten = scaled.flatten()
+    return scaled,total_delay_flatten
 
-    for u in users:
-        for w in workers:
-            S[count] = round(delays.dist_between_2_devices(u,w),-1)
-            count += 1
+def get_action(total_delay,users,m):
+    users_shape   = total_delay.shape[0]
+    workers_shape = total_delay.shape[1]
+    selected_workers = {}
+    base = 0
+    for _,u in enumerate(users):
+        prob_weights = m[0][base:base + workers_shape]
+        action = np.argmax(prob_weights)#np.random.choice(range(len(prob_weights)), p=prob_weights.ravel())  # select action w.r.t the actions prob
+        selected_workers[u] = action
+        base += workers_shape
+    return selected_workers
 
-    #for ua in users:
-    #    for ub in users:
-    #        if ua.current_mask != 0:
-    #            S[count] = round(ua.get_utility_user_user(ub),-1)
-    #        else:
-    #            S[count] = 0
-    #        count += 1
-
-    sim.last_state = S
-    return S
-
-def get_reward(users,workers,sim):
-    #delay_list = []
-    #for u in users:
-    #    w = workers[u.worker_associated]
-    #    #if len(u._delays) <700:
-    #    delay_list.append(1000/u._delays[-1])
-    #    #else:
-    #    #    delay_list.append(-100)
-    #delay_list_avg = sorters.get_avg(delay_list)
-
-    #association_quality_list = []
-    #for u in users:
-    #    qual = sim.association_quality[u.id]
-    #    association_quality_list.append(qual)
-    #association_quality_list_avg = sorters.get_avg_no_neg_one(association_quality_list)
-    len_vehicles = []
-    for w in workers:
-            len_vehicles.append(len(w.vehicle_list))
-    ##association_quality_list_avg = max(len_vehicles)
-    reward = max(len_vehicles)/ Counter(len_vehicles)[max(len_vehicles)]#-(min(len_vehicles)/ Counter(len_vehicles)[min(len_vehicles)])
-    #least_common,num_least_common = Counter(len_vehicles).most_common()[-1]
-    #if least_common == 0:
-    #    least_common = 0.1
-    #dist_list = []
-    #for u in users:
-    #    w = workers[u.worker_associated]
-    #    dist = 100-delays.dist_between_2_devices(u,w)
-    #    dist_list.append(dist)
-    #dist_list_avg = sorters.get_avg(dist_list)
-    print(reward,"max(len_vehicles): "+str(max(len_vehicles))," * " + str(Counter(len_vehicles)[max(len_vehicles)]))
-    
-    #print(reward)
+def get_reward(total_delay,users,selected_workers):
+    reward = 0
+    users_shape   = total_delay.shape[0]
+    for i,u in enumerate(users):
+        action = selected_workers[u]
+        reward += total_delay[i][action]
     return reward
 #endregion
 
@@ -144,6 +125,8 @@ class MemoryDNN:
     def __init__(
         self,
         net,
+        users,
+        tasks,
         net_num,
         learning_rate = 0.01,
         training_interval=10,
@@ -155,6 +138,8 @@ class MemoryDNN:
         assert(len(net) is 4) # only 4-layer DNN
 
         self.net = net
+        self.users = users
+        self.tasks = tasks
         self.net_num=net_num
         self.training_interval = training_interval # learn every #training_interval
         self.lr = learning_rate
@@ -190,21 +175,52 @@ class MemoryDNN:
 
     def _build_net(self):
         def build_layers(h, c_names, net, w_initializer, b_initializer):
-            with tf.variable_scope('l1'):
-                w1 = tf.get_variable('w1', [net[0], net[1]], initializer=w_initializer, collections=c_names)
-                b1 = tf.get_variable('b1', [1, self.net[1]], initializer=b_initializer, collections=c_names)
-                l1 = tf.nn.relu(tf.matmul(h, w1) + b1)
+            #with tf.variable_scope('l1'):
+            #    w1 = tf.get_variable('w1', [net[0], net[1]], initializer=w_initializer, collections=c_names)
+            #    b1 = tf.get_variable('b1', [1, self.net[1]], initializer=b_initializer, collections=c_names)
+            #    net_net = tf.nn.softmax(tf.matmul(h, w1) + b1)
                 #print(w1.name)
-            with tf.variable_scope('l2'):
-                w2 = tf.get_variable('w2', [net[1], net[2]], initializer=w_initializer, collections=c_names)
-                b2 = tf.get_variable('b2', [1, net[2]], initializer=b_initializer, collections=c_names)
-                l2 = tf.nn.relu(tf.matmul(l1, w2) + b2)
+            #with tf.variable_scope('l2'):
+            #    w2 = tf.get_variable('w2', [net[1], net[2]], initializer=w_initializer, collections=c_names)
+            #    b2 = tf.get_variable('b2', [1, net[2]], initializer=b_initializer, collections=c_names)
+            #    l2 = tf.nn.relu(tf.matmul(l1, w2) + b2)
 
             with tf.variable_scope('M'):
-                w3 = tf.get_variable('w3', [net[2], net[3]], initializer=w_initializer, collections=c_names)
-                b3 = tf.get_variable('b3', [1, net[3]], initializer=b_initializer, collections=c_names)
-                out = tf.matmul(l2, w3) + b3
-                out = tf.nn.softmax(out)
+                #w3 = tf.get_variable('w3', [net[2], net[3]], initializer=w_initializer, collections=c_names)
+                #b3 = tf.get_variable('b3', [1, net[3]], initializer=b_initializer, collections=c_names)
+                #net_net = tf.matmul(l2, w3) + b3
+                # offloading (probability: 0 - 1)
+                trainable = True 
+                n_l = 50
+                net_net = tf.layers.dense(h, n_l, activation=tf.nn.relu, name='l1', trainable=trainable)
+
+                # layer
+                layer = [["layer"+str(user_id)+str(layer) for layer in range(4)] for user_id in range(self.users)]
+                # name
+                name = [["layer"+str(user_id) + str(layer) for layer in range(4)] for user_id in range(self.users)]
+                # user
+                user = ["user"+str(user_id) for user_id in range(self.users)]
+                softmax = ["softmax"+str(user_id) for user_id in range(self.users)]
+                trainable = True
+                for user_id in range(self.users):
+                    #layer[user_id][0] = tf.layers.dense(net_net, net[2], activation=tf.nn.relu, name=name[user_id][0], trainable=trainable)
+                    #layer[user_id][1] = tf.layers.dense(layer[user_id][0], self.tasks, activation=tf.nn.relu, name=name[user_id][1], trainable=trainable)
+                    
+                    layer[user_id][0] = tf.layers.dense(net_net, n_l, activation=tf.nn.relu, name=name[user_id][0], trainable=trainable)
+                    layer[user_id][1] = tf.layers.dense(layer[user_id][0], n_l, activation=tf.nn.relu, name=name[user_id][1], trainable=trainable)
+                    layer[user_id][2] = tf.layers.dense(layer[user_id][1], n_l, activation=tf.nn.relu, name=name[user_id][2], trainable=trainable)
+                    layer[user_id][3] = tf.layers.dense(layer[user_id][2], self.tasks, activation=tf.nn.relu, name=name[user_id][3], trainable=trainable)
+
+                    
+                    user[user_id] = tf.nn.softmax(layer[user_id][3], name=softmax[user_id])
+
+                # concate
+                #a = tf.concat([layer_r4, layer_b4], 1)
+                for user_id in range(self.users):
+                    if user_id == 0:
+                        out = user[user_id]
+                    else:
+                        out = tf.concat([out, user[user_id]], 1)
             return out
 
         tf.disable_v2_behavior() 
@@ -263,7 +279,7 @@ class MemoryDNN:
         h = h[np.newaxis, :]
         for k in range(self.net_num):
             m_pred = self.sess.run(self.m_pred[k], feed_dict={self.h: h})
-            m_list.append(1*(m_pred[0]>0))
+            m_list.append(m_pred)
 
         return m_list
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- generated on 2023-02-08 14:11:46.418990 by randomTrips.py UNKNOWN
+<!-- generated on 2023-02-17 01:46:59.661551 by randomTrips.py UNKNOWN
   options: -n map.net.xml -r user_routes.rou.xml -o user_trips.xml -e 60 -p 0.4 <doubleminus>vehicle-class passenger <doubleminus>trip-attributes=color="255,255,255"
 -->
 <routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">

@@ -114,6 +114,14 @@ def get_avg_with_no_zero(list):
   else:
     return 0.0
 
+def get_avg_with_no_zero_no_neg_one(list):
+  list = [i for i in list if i != 0]
+  list = [i for i in list if i != -1]
+  if len(list)>1:
+    return sum(list) / len(list)
+  else:
+    return 0.0
+
 def flatten(list_of_lists):
   #https://stackabuse.com/python-how-to-flatten-list-of-lists/
   flat_list = [item for sublist in list_of_lists for item in sublist]

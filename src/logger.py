@@ -584,6 +584,87 @@ class logger():
             #fd\.write\("total total_avg_packet_dropped:"+str(sorters.get_avg(self.total_avg_packet_dropped)) + "\n")
             #fd\.write\("\n")
 
+
+
+    def _print_per_N_steps(self,N):
+        awarness_level_list = []
+        delay_list = []
+        perception_intenisty_list = []
+        #deadline_satisfaction_ratio_list = []
+        for u in self.sim.users:
+            if u.start:
+                start_time_range = u.time_step - N
+                if start_time_range < u.time_index_start:
+                    start_time_range = u.time_index_start
+                awarness_level_list.append(sorters.get_avg_with_no_zero_no_neg_one(u.awareness_level_list[start_time_range:u.time_step]))
+                delay_list.append(sorters.get_avg_with_no_zero(u._delays[start_time_range:u.time_step]))
+                perception_intenisty_list.append(sorters.get_avg_with_no_zero(u._users_at_worker[start_time_range:u.time_step]))
+                #deadline_satisfaction_ratio_list.append(sorters.get_avg_with_no_zero(u._users_at_worker[start_time_range:u.time_step]))
+
+        path = self.sim.sim_folder_results+'/'+'result_N_steps.csv'
+        solve_method = "("+self.sim.Solve_Method.name+")"
+        if not os.path.exists(path):
+            with open(path, 'w') as fd:
+                fd.write("Start"+",end"+",batch"+" ,solve_method"+
+                 " ,avg_awareness_level"+
+                 " ,avg_delay"+ " ,avg_cooperation" +"\n")
+
+        with open(path, 'a') as fd:
+            fd.write(
+                        str(start_time_range)  +","+ 
+                        str(u.time_step)  +","+ 
+
+                        self.sim.batch  +","+ 
+                        solve_method+","+  
+                                                
+                        str(sorters.get_avg_with_no_zero_no_neg_one(awarness_level_list))         +","+
+                        
+                        str(sorters.get_avg_with_no_zero(delay_list))  +","+  
+                        str(sorters.get_avg_with_no_zero(perception_intenisty_list))+","+"\n"
+                    )
+
+
+        return
+
+    def _print_step(self):
+        awarness_level_list = []
+        delay_list = []
+        perception_intenisty_list = []
+        users_start = False
+        for u in self.sim.users:
+            if u.start and len(u._delays) > 0:
+                awarness_level_list.append(u.awareness_level_list[-1])
+                delay_list.append(u._delays[-1])
+                perception_intenisty_list.append(u._users_at_worker[-1])
+                users_start = True
+
+        path = self.sim.sim_folder+'/'+'result_each_step.csv'
+        solve_method = "("+self.sim.Solve_Method.name+")"
+        if not os.path.exists(path):
+            with open(path, 'w') as fd:
+                fd.write("time_step"+
+                 " ,avg_awareness_level"+
+                 " ,avg_delay"+ " ,avg_cooperation" +" ,execution_times" +"\n")
+
+
+        with open(path, 'a') as fd:
+            fd.write(
+                        str(u.time_step)  +","+ 
+                                                
+                        str(sorters.get_avg_with_no_zero_no_neg_one(awarness_level_list))         +","+
+                        
+                        str(sorters.get_avg_with_no_zero(delay_list))  +","+  
+                        str(sorters.get_avg_with_no_zero(perception_intenisty_list))+","+
+                        str(self.execution_times[-1]) +"\n"
+                    )
+
+
+
+
+
+
+
+
     def _print_results(self):
         path = self.sim.sim_folder_results+'/'+'results.csv'
 

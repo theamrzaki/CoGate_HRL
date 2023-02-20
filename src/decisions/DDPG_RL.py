@@ -17,99 +17,40 @@ from src.sender import users_send_data
 
 
 #region state and reward
-def get_state_image(users,workers,sim):
-    #for normalization --> https://stackoverflow.com/a/44257532
+def get_state_image(users,workers):
+    total_delay = [ [0.0]*len(workers) for i in users]
+    for i,u in enumerate(users):
+        #------------current step------------------#
+        current_worker = workers[u.worker_associated]
+        dist = delays.dist_between_2_devices(u,current_worker)
+        prop_delay = delays.propagation_delay(dist)
+        trans_delay = delays.transmission_delay(u,current_worker)
+        cpu_delay = delays.computation_delay(u,current_worker)
+        current_delay = prop_delay + trans_delay+ cpu_delay
 
-    user_associated_to_worker = len(users)
-    workers_len = len(workers)
-    S = np.zeros(len(users)*len(workers)  +   len(users)*len(users))
-    count = 0
-    #for u in users:
-    #    for w in workers:
-    #        if u.current_mask != 0:
-    #            dist = delays.dist_between_2_devices(u,w)
-    #            prop_delay = delays.propagation_delay(dist)
-    #            trans_delay = delays.transmission_delay(u,w)
-    #            cpu_delay = delays.computation_delay(u,w)
-    #            next_delay = prop_delay + trans_delay+ cpu_delay
-    #            S[count] = next_delay
-    #        else:
-    #            S[count] = 0
-    #        count += 1
-    
-    for u in users:
-        placement = [1 if i == u.worker_associated else 0 for i,a in enumerate(workers)]
-        for p in placement:
-            S[count] = p
-            count += 1
-
-    #for u in users:
-    #    for w in workers:
-    #        S[count] = round(delays.dist_between_2_devices(u,w),-1)
-    #        count += 1
+        for j,w in enumerate(workers):
+            next_delay = 0
             
-    for ua in users:
-        for ub in users:
-            if ua.current_mask != 0:
-                if ua.get_utility_user_user(ub) > 50:
-                    S[count] = 2#round(ua.get_utility_user_user(ub),-1)
-                else:
-                    S[count] = 1
-            else:
-                    S[count] = 0
-            count += 1
-
-    sim.last_state = S
-    return S
-
-def get_reward(users,workers,sim):
-    #region trials
-    #delay_list = []
-    #for u in users:
-    #    w = workers[u.worker_associated]
-    #    #if len(u._delays) <700:
-    #    delay_list.append(1000/u._delays[-1])
-    #    #else:
-    #    #    delay_list.append(-100)
-    #delay_list_avg = sorters.get_avg(delay_list)
-
-    #association_quality_list = []
-    #for u in users:
-    #    qual = sim.association_quality[u.id]
-    #    association_quality_list.append(qual)
-    #association_quality_list_avg = sorters.get_avg_no_neg_one(association_quality_list)
-    #len_vehicles = []
-    #for w in workers:
-    #        len_vehicles.append(len(w.vehicle_list))
-    ##association_quality_list_avg = max(len_vehicles)
-    #reward = max(len_vehicles)/ Counter(len_vehicles)[max(len_vehicles)]#-(min(len_vehicles)/ Counter(len_vehicles)[min(len_vehicles)])
-    #least_common,num_least_common = Counter(len_vehicles).most_common()[-1]
-    #if least_common == 0:
-    #    least_common = 0.1
-    #dist_list = []
-    #for u in users:
-    #    w = workers[u.worker_associated]
-    #    dist = 100-delays.dist_between_2_devices(u,w)
-    #    dist_list.append(dist)
-    #dist_list_avg = sorters.get_avg(dist_list)
-    #print(reward,"max(len_vehicles): "+str(max(len_vehicles))," * " + str(Counter(len_vehicles)[max(len_vehicles)]))
+            #------------next step-------------#
+            dist = delays.dist_between_2_devices(u,w)
+            prop_delay = delays.propagation_delay(dist)
+            trans_delay = delays.transmission_delay(u,w)
+            cpu_delay = delays.computation_delay(u,w)
+            next_delay = prop_delay + trans_delay+ cpu_delay
+            
+            #--------total delay---------------#
+            total_delay[i][j] = next_delay
     
-    #print(reward)
-    #endregion
+    total_delay = np.array(total_delay)
+    total_delay_flatten = total_delay.flatten()
+    return total_delay , total_delay_flatten
 
-    #len_vehicles = []
-    #for w in workers:
-    #        len_vehicles.append(len(w.vehicle_list))
-    #reward = max(len_vehicles)/ Counter(len_vehicles)[max(len_vehicles)]
+def get_reward(users,workers,selected_workers):
     reward = 0
-    for u in users:
-        qual = sim.association_quality[u.id]
-        if qual > 70 and qual <100:
-            reward+=2
-        elif qual > 50 and qual<70:
-            reward+=1
-        else:
-            reward -=1
+    total_delay,_ = get_state_image(users,workers)
+    for i,u in enumerate(users):
+        action = selected_workers[u]
+        reward += total_delay[i][action]
     return reward
 #endregion
 
@@ -150,7 +91,7 @@ def env_step(a,users,workers,sim):
     #path_loss.log_path_loss(users,workers,sim)
                 
 
-    reward = get_reward(sim.users,sim.workers,sim)
+    reward = get_reward(sim.users,sim.workers,selected_workers)
     return reward
 
 
@@ -183,8 +124,8 @@ import numpy as np
 import time
 
 #####################  hyper parameters  ####################
-LR_A = 0.001    # learning rate for actor
-LR_C = 0.001    # learning rate for critic
+LR_A = 0.0001    # learning rate for actor
+LR_C = 0.0001    # learning rate for critic
 GAMMA = 0.9     # reward discount
 TAU = 0.05      # soft replacement
 BATCH_SIZE = 10

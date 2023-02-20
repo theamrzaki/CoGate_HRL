@@ -9,6 +9,7 @@ from tqdm import tqdm
 users = 50
 association_range = 50
 rate_range = [0.3,0.4,0.5,0.6,0.7]
+denisty = [17.45,16.94,16.08,13.82,11.98]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 0
 
@@ -233,8 +234,8 @@ font = {
 #---------execution_times ALL---------------
 ax[0,0].set_title('execution_times')
 ax[0,0].set_ylabel('avg. time (sec)')
-ax[0,0].set_xlabel('Car arrival rate (sec)')
-ax[0,0].set_xticks(rate_range)
+ax[0,0].set_xlabel('avg traffic density (veh/km)')
+ax[0,0].set_xticks(rate_range,denisty)
 #--delay-perception---#
 ax[0,0].plot(rate_range,execution_times_coop_random,marker='o',color="tab:orange",label="Random")
 ax[0,0].plot(rate_range,execution_times_coop_cpto,marker='o',color="tab:blue",label="CPTO")
@@ -249,7 +250,7 @@ ax[0,0].legend(loc="upper right", prop={'size': 7})
 ax[0,1].set_title('execution_times')
 ax[0,1].set_ylabel('avg. time (sec)')
 ax[0,1].set_xlabel('Car arrival rate (sec)')
-ax[0,1].set_xticks(rate_range)
+ax[0,1].set_xticks(rate_range,denisty)
 #--delay-perception---#
 ax[0,1].plot(rate_range,execution_times_coop_random,marker='o',color="tab:orange",label="Random")
 ax[0,1].plot(rate_range,execution_times_coop_cpto,marker='o',color="tab:blue",label="CPTO")
@@ -271,7 +272,7 @@ font = {
 ax[0,0].set_title('Detected Awareness')
 ax[0,0].set_ylabel('avg. detected awareness (%)')
 ax[0,0].set_xlabel('Car arrival rate (sec)')
-ax[0,0].set_xticks(rate_range)
+ax[0,0].set_xticks(rate_range,denisty)
 ax[0,0].plot(rate_range,avg_acc_by_ego_list_no_offloading,marker='o',color="tab:red",label="no-offloading")
 #--delay-perception---#
 ax[0,0].plot(rate_range,avg_acc_by_ego_random,marker='o',color="tab:orange",label="Random")
@@ -304,7 +305,7 @@ fig.tight_layout()
 ax[0,0].set_title('Service Capacity (Worker Found)')
 ax[0,0].set_ylabel('Service Capacity (%)')
 ax[0,0].set_xlabel('Car arrival rate (sec)')
-ax[0,0].set_xticks(rate_range)
+ax[0,0].set_xticks(rate_range,denisty)
 
 #--delay-perception---#
 ax[0,0].plot(rate_range,worker_not_found_coop_cpto,marker='o',color="tab:blue",label="CPTO")
@@ -318,7 +319,7 @@ ax[0,0].legend(loc="lower right", prop={'size': 7})
 ax[0,0].set_title('Satisfaction Ratio (Awarness)')
 ax[0,0].set_ylabel('Satisfaction Ratio (%)')
 ax[0,0].set_xlabel('Car arrival rate (sec)')
-ax[0,0].set_xticks(rate_range)
+ax[0,0].set_xticks(rate_range,denisty)
 
 #--delay-perception---#
 ax[0,0].plot(rate_range,percpetion_successful_coop_cpto,marker='o',color="tab:blue",label="CPTO")
@@ -334,7 +335,7 @@ ax[0,0].legend(loc="lower right", prop={'size': 7})
 ax[0,1].set_title('Avg Delay')
 ax[0,1].set_ylabel('Avg Delay (ms)')
 ax[0,1].set_xlabel('Car arrival rate (sec)')
-ax[0,1].set_xticks(rate_range)
+ax[0,1].set_xticks(rate_range,denisty)
 
 #--delay-perception---#
 ax[0,1].plot(rate_range,delays_coop_cpto,marker='o',color="tab:blue",label="CPTO")
@@ -352,7 +353,7 @@ ax[0,1].legend(loc="lower left", prop={'size': 7})
 ax[1,0].set_title('Satisfaction Ratio (within_deadline)')
 ax[1,0].set_ylabel('Satisfaction Ratio (%)')
 ax[1,0].set_xlabel('Car arrival rate (sec)')
-ax[1,0].set_xticks(rate_range)
+ax[1,0].set_xticks(rate_range,denisty)
 
 #--delay-perception---#
 ax[1,0].plot(rate_range,exceed_deadline_coop_cpto,marker='o',color="tab:blue",label="CPTO")
@@ -369,7 +370,7 @@ ax[1,0].legend(loc="upper left", prop={'size': 7})
 ax[1,1].set_title('Avg. perception intensity')
 ax[1,1].set_ylabel('Average perception intensity')
 ax[1,1].set_xlabel('Car arrival rate (sec)')
-ax[1,1].set_xticks(rate_range)
+ax[1,1].set_xticks(rate_range,denisty)
 
 
 #--delay-perception---#
@@ -426,7 +427,7 @@ bad = None
 no_offloading = [p for p in no_offloading_new_to_ego_cpto]
 good = [p for p in effective_offloading_cars_new_to_ego_cpto]
 bad = [p for p in bad_offloading_new_to_ego_cpto]
-ax[0,0].set_xticks(rate_range)
+ax[0,0].set_xticks(rate_range,denisty)
 ax[0,0].bar(np.arange(len(rate_range))+(10), no_offloading,width=3,color="tab:blue", label='no_offloading (CPTO)', hatch=patterns[5],alpha=1)
 ax[0,0].bar(np.arange(len(rate_range))+(10), good, bottom = np.array(no_offloading),width=3,color="tab:blue",alpha=1, hatch=patterns[1], label='good (CPTO)')
 ax[0,0].bar(np.arange(len(rate_range))+(10), bad, bottom = np.array(no_offloading) + np.array(good),width=3,color="tab:blue", label='bad (CPTO)',alpha=1)
