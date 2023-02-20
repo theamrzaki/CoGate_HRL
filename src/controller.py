@@ -18,7 +18,7 @@ from random import choices
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Only_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,Delay_Perception_Quality_utilitycluster,Delay_Perception_Quality_utility
+cdffrom src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Only,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,Delay_Perception_Quality_utilitycluster,Delay_Perception_Quality_utility
 from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -156,8 +156,10 @@ class simulation:
 
         self.sim_folder =  os.path.join(folder_with_users_movingworkers , self.batch,self.sim_folder)
         self.sim_folder_results = os.path.join(folder_with_users_movingworkers)
-
-        os.mkdir(self.sim_folder)
+        try:
+            os.mkdir(self.sim_folder)
+        except:
+            pass
 
 
 
@@ -234,7 +236,7 @@ class simulation:
         elif self.System_Model == SystemModel.AD_HOC:
             self._ad_hoc()
         elif self.System_Model == SystemModel.DQN:
-            self._DQN_offloading_DDPG()
+            self._DLO()
         
     def _one_level_offloading(self):
         first_offlading = False
@@ -258,8 +260,8 @@ class simulation:
                     selected_workers = Random.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_HEURISTIC:
                     selected_workers = Delay_Perception_heuristic.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_ONLY_HEURISTIC:
-                    selected_workers = Delay_Only_heuristic.solve(self.users,self.workers,first_offlading,self)
+                elif self.Solve_Method == SolveMethod.DELAY_ONLY:
+                    selected_workers = Delay_Only.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY:
                     selected_workers = Delay_Perception_Quality.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MTHG:
@@ -302,6 +304,8 @@ class simulation:
             #            workers=self.workers,
             #            sim=self
             #        )
+            #if sec%5==0:
+            self.log._print_step()
                     
     def _no_offloading(self):
         for sec in tqdm(range(25), position=0, leave=True): #each second
@@ -348,7 +352,7 @@ class simulation:
     def _DQN_offloading_DDPG(self):
             first_offlading = False
             
-            last_screen = DDPG_RL.get_state_image(self.users,self.workers,self)
+            _,last_screen = DDPG_RL.get_state_image(self.users,self.workers )
             ddpg = DDPG_RL.DDPG(last_screen.size, len(self.users), len(self.workers)*len(self.users))
             self.first_offlading = False
 
@@ -373,7 +377,7 @@ class simulation:
             epoch_inf = []
             while var_counter < LEARNING_MAX_EPISODE:
                 # initialize
-                s = DDPG_RL.get_state_image(self.users,self.workers,self)
+                _,s = DDPG_RL.get_state_image(self.users,self.workers )
                 ep_reward.append(0)
 
                 self.log = logger(self)
@@ -403,10 +407,11 @@ class simulation:
                     # choose action according to state
                     a = ddpg.choose_action(s)  # a = [R B O]
                     # add randomness to action selection for exploration
-                    #a = self.exploration(a, ddpg.a_dim)
+                    a = self.exploration(a, ddpg.a_dim)
                     # store the transition parameter
                     r = DDPG_RL.env_step(a, self.users,self.workers,self)
-                    s_ = DDPG_RL.get_state_image(self.users,self.workers,self) 
+                    print(r)
+                    _,s_ = DDPG_RL.get_state_image(self.users,self.workers) 
                     ddpg.store_transition(s, a, r , s_)
                     # learn
                     if ddpg.pointer == ddpg.memory_capacity:
@@ -546,7 +551,7 @@ class simulation:
 
 
 
-"""
+
     def _DLO(self):
         self.log = logger(self)
         users,workers = self._initalize_users_workers(self.trajectories,self.moving_workers,self.num_users,self.num_moving_workers,
@@ -558,55 +563,75 @@ class simulation:
         self.users:list[user] = users
         self.workers:list[worker] = workers
 
-        N = 60                        # number of channel
-        net_num = 3                   # number of DNNs
+        N = 15                        # number of channel
+        LEARNING_MAX_EPISODE = 5      # number of learning episodes
+        net_num = 4                   # number of DNNs
         WD_num = self.num_users        # number of WDs in the MERCHANTABILITY
         task_num = len(workers)        # number of tasks per WD
 
-        # generate the train and test data sample index
-        # data are splitted as 80:20
-        # training data are randomly sampled with duplication if N > total data size
-        #split_idx = int(.8* len(task_size))
-        #num_test = min(len(task_size) - split_idx, N - int(.8* N)) # training data size
-
         mem = DLO.MemoryDNN(net = [WD_num*task_num, 120, 80, WD_num*task_num],
+                        users = WD_num,
+                        tasks = task_num,
                         net_num=net_num,
                         learning_rate = 0.01,
-                        training_interval=10,
-                        batch_size=128,
+                        training_interval=5,
+                        batch_size=5,
                         memory_size=1024
                         )
 
-        start_time=time.time()
-
-        gain_his = []
-        gain_his_ratio = []
-        knm_idx_his = []
         m_li=[]
-        for i in range(N):
-            #pretreatment，for better train
-            #t = t1*10-200
+        eps_counter = 0
+        while eps_counter < LEARNING_MAX_EPISODE:
+            # initialize
+            self.log = logger(self)
+            users,workers = self._initalize_users_workers(self.trajectories,self.moving_workers,self.num_users,self.num_moving_workers,
+                                            self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
+                                            self.cpuFreq_static_limit,self.cpuFreq_moving_limit,self.upBW_DSRC_limit,self.upBW_LTE_limit,self.power_static,self.power_moving,self.perception_limit,self.quality_limit,
+                                            self.minutes,
+                                            self.rands)
 
-            dist_array = []
-            for u in users:
-                for w in workers:
-                    dist_array.append(delays.dist_between_2_devices(u,w))
+            self.users:list[user] = users
+            self.workers:list[worker] = workers
+            for i in range(N):
 
-            dist_array = np.array(dist_array)
-            #produce offloading decision
-            m_list = mem.decode(dist_array)
-            m_li.append(m_list)
-            r_list = []
-            for m in m_list:
+                for u in self.users:
+                    u.update_x_y_dir_speed()
+                delays.cars_within_sensor(self.users)
 
-                r_list.append(DLO.get_reward(t1,m))
+                total_delay, total_delay_flatten = DLO.get_state(users,workers)
 
+                #produce offloading decision
+                m_list = mem.decode(total_delay_flatten)
+                m_li.append(m_list)
+                r_list = []
+                for m in m_list:
+                    try:
+                        selected_workers = DLO.get_action(total_delay,users,m)
+                        r_list.append(DLO.get_reward(total_delay,users,selected_workers))
+                    except Exception as e:
+                        selected_workers = DLO.get_action(total_delay,users,m)
+                        r_list.append(DLO.get_reward(total_delay,users,selected_workers))
+                        print()
+                # memorize the largest reward and train DNN
+                # the train process is included in mem.encode()
+                total_delay_flatten = total_delay_flatten.reshape(1,len(users)*len(workers))
+                mem.encode(total_delay_flatten, m_list[np.argmax(r_list)])
 
-            # memorize the largest reward and train DNN
-            # the train process is included in mem.encode()
-            mem.encode(t, m_list[np.argmin(r_list)])
+                # record the index of largest reward
+                #gain_his.append(np.min(r_list))
+                #knm_idx_his.append(np.argmin(r_list))
+                print(r_list[np.argmax(r_list)])
 
-            # record the index of largest reward
-            gain_his.append(np.min(r_list))
-            knm_idx_his.append(np.argmin(r_list))
-"""
+                #run migration if needed
+                run_migration_if_needed(users,workers,selected_workers,self.log)
+                first_offlading = True #to just run first offloading (for case of no migration)
+
+                #vehicle sends new batch of data (emiiter and reciever)
+                users_send_data(users,workers,self.log,self)
+
+                log_redundancy_with_perception_intensity(users,workers,self)
+                #log_used_workers(users,workers,sim)
+                #path_loss.log_path_loss(users,workers,sim)
+            print("-----------------")
+            self.print_stats()
+
