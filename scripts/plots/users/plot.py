@@ -90,6 +90,17 @@ no_offloading_new_to_ego_cluster = []
 effective_offloading_cars_new_to_ego_cluster = []
 avg_acc_by_ego_cluster = []
 
+migs_coop_cluster_2 = []
+delays_coop_cluster_2 = []
+exceed_deadline_coop_cluster_2 = []
+percpetion_successful_coop_cluster_2 = []
+worker_not_found_coop_cluster_2 = []
+cooperation_coop_cluster_2 = []
+execution_times_coop_cluster_2 = []
+bad_offloading_new_to_ego_cluster_2 = []
+no_offloading_new_to_ego_cluster_2 = []
+effective_offloading_cars_new_to_ego_cluster_2 = []
+avg_acc_by_ego_cluster_2 = []
 
 import numpy as np
 import scipy.stats as st
@@ -143,7 +154,7 @@ def get_diff(first_list,second_list):
 
 for rate in tqdm(rate_range):
     folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster/"+\
-             "(U_"+str(users)+")"+"("+str(association_range)+"m)"+"(RoundPostive-small-"+str(rate)+")"+"/"
+             "(U_"+str(users)+")"+"("+str(1)+"m)"+"(RoundPostive-small-"+str(rate)+")"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
     
@@ -207,7 +218,7 @@ for rate in tqdm(rate_range):
     df_coop_quality_utility = None #just to be sure that it is not used in the next sections
 
 
-    df_coop_cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER)")]
+    df_coop_cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER-2.3)")]
     avg_acc_by_ego_cluster.append(confidence_level(df_coop_cluster["avg_awareness_level "]).mean())
     migs_coop_cluster.append(confidence_level(df_coop_cluster["avg_migrations "]).mean())
     delays_coop_cluster.append(confidence_level(df_coop_cluster["avg_delay "]).mean())
@@ -223,7 +234,20 @@ for rate in tqdm(rate_range):
     print()
 
 
-
+    df_coop_cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER)")]
+    avg_acc_by_ego_cluster_2.append(confidence_level(df_coop_cluster["avg_awareness_level "]).mean())
+    migs_coop_cluster_2.append(confidence_level(df_coop_cluster["avg_migrations "]).mean())
+    delays_coop_cluster_2.append(confidence_level(df_coop_cluster["avg_delay "]).mean())
+    exceed_deadline_coop_cluster_2.append(confidence_level(100-df_coop_cluster["avg_exceed_deadline "]).mean())
+    percpetion_successful_coop_cluster_2.append(confidence_level(df_coop_cluster["percpetion_successful_% "]*100).mean())
+    worker_not_found_coop_cluster_2.append(confidence_level(100-df_coop_cluster["worker_not_found "]).mean())
+    cooperation_coop_cluster_2.append(confidence_level(df_coop_cluster["avg_cooperation "]).mean())
+    execution_times_coop_cluster_2.append(confidence_level(df_coop_cluster["execution_times"]).mean())
+    bad_offloading_new_to_ego_cluster_2.append(confidence_level(df_coop_cluster["bad-offloading "]).mean())
+    no_offloading_new_to_ego_cluster_2.append(confidence_level(df_coop_cluster["no-offloading "]).mean())
+    effective_offloading_cars_new_to_ego_cluster_2.append(confidence_level(df_coop_cluster["goog-offloading "]).mean())
+    df_coop_cluster = None #just to be sure that it is not used in the next sections
+    print()
 
 fig,ax = plt.subplots(1,2,squeeze=False)
 font = {
@@ -242,6 +266,7 @@ ax[0,0].plot(rate_range,execution_times_coop_cpto,marker='o',color="tab:blue",la
 #--delay-perception-quality---#
 ax[0,0].plot(rate_range,execution_times_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
 ax[0,0].plot(rate_range,execution_times_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[0,0].plot(rate_range,execution_times_coop_cluster_2,marker='o', linestyle='dotted',color="tab:purple",label="Cluster")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 7})
 
@@ -256,6 +281,7 @@ ax[0,1].plot(rate_range,execution_times_coop_random,marker='o',color="tab:orange
 ax[0,1].plot(rate_range,execution_times_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 ax[0,1].plot(rate_range,execution_times_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[0,1].plot(rate_range,execution_times_coop_cluster_2,marker='o', linestyle='dotted',color="tab:purple",label="Cluster")
 ax[0,1].grid(True)
 ax[0,1].legend(loc="upper right", prop={'size': 7})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
@@ -280,6 +306,7 @@ ax[0,0].plot(rate_range,avg_acc_by_ego_cpto,marker='o',color="tab:blue",label="C
 #--delay-perception-quality---#
 ax[0,0].plot(rate_range,avg_acc_by_ego_quality_utility,marker='o',color="tab:green",label="Quality-utility")
 ax[0,0].plot(rate_range,avg_acc_by_ego_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[0,0].plot(rate_range,avg_acc_by_ego_cluster_2,marker='o', linestyle='dotted',color="tab:purple",label="Cluster")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 7})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
@@ -327,6 +354,7 @@ ax[0,0].plot(rate_range,percpetion_successful_coop_cpto,marker='o',color="tab:bl
 ax[0,0].plot(rate_range,percpetion_successful_coop_random,marker='o',color="tab:orange",label="Random")
 ax[0,0].plot(rate_range,percpetion_successful_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
 ax[0,0].plot(rate_range,percpetion_successful_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[0,0].plot(rate_range,percpetion_successful_coop_cluster_2,marker='o', linestyle='dotted',color="tab:purple",label="Cluster")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 7})
 
@@ -343,6 +371,7 @@ ax[0,1].plot(rate_range,delays_coop_cpto,marker='o',color="tab:blue",label="CPTO
 ax[0,1].plot(rate_range,delays_coop_random,marker='o',color="tab:orange",label="Random")
 ax[0,1].plot(rate_range,delays_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
 ax[0,1].plot(rate_range,delays_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[0,1].plot(rate_range,delays_coop_cluster_2,marker='o', linestyle='dotted',color="tab:purple",label="Cluster")
 ax[0,1].grid(True)
 ax[0,1].legend(loc="lower left", prop={'size': 7})
 
@@ -361,6 +390,7 @@ ax[1,0].plot(rate_range,exceed_deadline_coop_cpto,marker='o',color="tab:blue",la
 ax[1,0].plot(rate_range,exceed_deadline_coop_random,marker='o',color="tab:orange",label="Random")
 ax[1,0].plot(rate_range,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
 ax[1,0].plot(rate_range,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[1,0].plot(rate_range,exceed_deadline_coop_cluster_2,marker='o', linestyle='dotted',color="tab:purple",label="Cluster")
 ax[1,0].grid(True)
 ax[1,0].legend(loc="upper left", prop={'size': 7})
 
@@ -379,6 +409,7 @@ ax[1,1].plot(rate_range,cooperation_coop_cpto,marker='o',color="tab:blue",label=
 ax[1,1].plot(rate_range,cooperation_coop_random,marker='o',color="tab:orange",label="Random")
 ax[1,1].plot(rate_range,cooperation_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
 ax[1,1].plot(rate_range,cooperation_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[1,1].plot(rate_range,cooperation_coop_cluster_2,marker='o', linestyle='dotted',color="tab:purple",label="Cluster")
 ax[1,1].grid(True)
 ax[1,1].legend(loc="upper right", prop={'size': 7})
 
@@ -390,7 +421,7 @@ plt.show()
 
 
 
-
+"""
 font = {
         'size': 14,
         }
@@ -457,3 +488,4 @@ bad = None
 #pathloss-delayonly-pathlosstrigger-20-20-40ar-10w
 #plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-awarness-constraint-red-noconstraints/out/" +'path-loss-breakdown.png', dpi=800)
 plt.show()
+"""

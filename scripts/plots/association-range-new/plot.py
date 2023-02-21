@@ -9,7 +9,7 @@ from tqdm import tqdm
 users = 50
 association_range = 50
 rate_range = 0.5
-perception_range = [30,35,40,45,50]
+cpu_base = [1,2,3,4,5]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 0
 
@@ -141,9 +141,9 @@ def get_diff(first_list,second_list):
     return statistics.mean(confidence_level(percent))
     
 
-for per_range in tqdm(perception_range):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/perception-range/"+\
-             "(U_"+str(users)+")"+"("+str(per_range)+"m)"+"(RoundPostive-small-"+str(rate_range)+")"+"/"
+for cpu in tqdm(cpu_base):
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-cpu/"+\
+             "(U_"+str(users)+")"+"("+str(cpu)+"m)"+"(RoundPostive-small-"+str(rate_range)+")"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
     
@@ -235,13 +235,13 @@ font = {
 ax[0,0].set_title('execution_times')
 ax[0,0].set_ylabel('avg. time (sec)')
 ax[0,0].set_xlabel('Perception Range (m)')
-ax[0,0].set_xticks(perception_range)
+ax[0,0].set_xticks(cpu_base)
 #--delay-perception---#
-ax[0,0].plot(perception_range,execution_times_coop_random,marker='o',color="tab:orange",label="Random")
-ax[0,0].plot(perception_range,execution_times_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(cpu_base,execution_times_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(cpu_base,execution_times_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,0].plot(perception_range,execution_times_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
-ax[0,0].plot(perception_range,execution_times_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[0,0].plot(cpu_base,execution_times_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[0,0].plot(cpu_base,execution_times_coop_cluster,marker='o',color="tab:purple",label="Cluster")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 7})
 
@@ -260,14 +260,14 @@ font = {
 ax[0,0].set_title('Detected Awareness')
 ax[0,0].set_ylabel('avg. detected awareness (%)')
 ax[0,0].set_xlabel('Perception Range (m)')
-ax[0,0].set_xticks(perception_range)
-ax[0,0].plot(perception_range,avg_acc_by_ego_list_no_offloading,marker='o',color="tab:red",label="no-offloading")
+ax[0,0].set_xticks(cpu_base)
+ax[0,0].plot(cpu_base,avg_acc_by_ego_list_no_offloading,marker='o',color="tab:red",label="no-offloading")
 #--delay-perception---#
-ax[0,0].plot(perception_range,avg_acc_by_ego_random,marker='o',color="tab:orange",label="Random")
-ax[0,0].plot(perception_range,avg_acc_by_ego_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(cpu_base,avg_acc_by_ego_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(cpu_base,avg_acc_by_ego_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,0].plot(perception_range,avg_acc_by_ego_quality_utility,marker='o',color="tab:green",label="Quality-utility")
-ax[0,0].plot(perception_range,avg_acc_by_ego_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[0,0].plot(cpu_base,avg_acc_by_ego_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[0,0].plot(cpu_base,avg_acc_by_ego_cluster,marker='o',color="tab:purple",label="Cluster")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 7})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
@@ -293,12 +293,12 @@ fig.tight_layout()
 ax[0,0].set_title('Service Capacity (Worker Found)')
 ax[0,0].set_ylabel('Service Capacity (%)')
 ax[0,0].set_xlabel('Perception Range (m)')
-ax[0,0].set_xticks(perception_range)
+ax[0,0].set_xticks(cpu_base)
 
 #--delay-perception---#
-ax[0,0].plot(perception_range,worker_not_found_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(cpu_base,worker_not_found_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,0].plot(perception_range,worker_not_found_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[0,0].plot(cpu_base,worker_not_found_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 7})
 """
@@ -307,14 +307,14 @@ ax[0,0].legend(loc="lower right", prop={'size': 7})
 ax[0,0].set_title('Satisfaction Ratio (Awarness)')
 ax[0,0].set_ylabel('Satisfaction Ratio (%)')
 ax[0,0].set_xlabel('Perception Range (m)')
-ax[0,0].set_xticks(perception_range)
+ax[0,0].set_xticks(cpu_base)
 
 #--delay-perception---#
-ax[0,0].plot(perception_range,percpetion_successful_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(cpu_base,percpetion_successful_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,0].plot(perception_range,percpetion_successful_coop_random,marker='o',color="tab:orange",label="Random")
-ax[0,0].plot(perception_range,percpetion_successful_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
-ax[0,0].plot(perception_range,percpetion_successful_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[0,0].plot(cpu_base,percpetion_successful_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(cpu_base,percpetion_successful_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[0,0].plot(cpu_base,percpetion_successful_coop_cluster,marker='o',color="tab:purple",label="Cluster")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 7})
 
@@ -323,14 +323,14 @@ ax[0,0].legend(loc="lower right", prop={'size': 7})
 ax[0,1].set_title('Avg Delay')
 ax[0,1].set_ylabel('Avg Delay (ms)')
 ax[0,1].set_xlabel('Perception Range (m)')
-ax[0,1].set_xticks(perception_range)
+ax[0,1].set_xticks(cpu_base)
 
 #--delay-perception---#
-ax[0,1].plot(perception_range,delays_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[0,1].plot(cpu_base,delays_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,1].plot(perception_range,delays_coop_random,marker='o',color="tab:orange",label="Random")
-ax[0,1].plot(perception_range,delays_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
-ax[0,1].plot(perception_range,delays_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[0,1].plot(cpu_base,delays_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,1].plot(cpu_base,delays_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[0,1].plot(cpu_base,delays_coop_cluster,marker='o',color="tab:purple",label="Cluster")
 ax[0,1].grid(True)
 ax[0,1].legend(loc="lower left", prop={'size': 7})
 
@@ -341,14 +341,14 @@ ax[0,1].legend(loc="lower left", prop={'size': 7})
 ax[1,0].set_title('Satisfaction Ratio (within_deadline)')
 ax[1,0].set_ylabel('Satisfaction Ratio (%)')
 ax[1,0].set_xlabel('Perception Range (m)')
-ax[1,0].set_xticks(perception_range)
+ax[1,0].set_xticks(cpu_base)
 
 #--delay-perception---#
-ax[1,0].plot(perception_range,exceed_deadline_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[1,0].plot(cpu_base,exceed_deadline_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[1,0].plot(perception_range,exceed_deadline_coop_random,marker='o',color="tab:orange",label="Random")
-ax[1,0].plot(perception_range,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
-ax[1,0].plot(perception_range,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[1,0].plot(cpu_base,exceed_deadline_coop_random,marker='o',color="tab:orange",label="Random")
+ax[1,0].plot(cpu_base,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[1,0].plot(cpu_base,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Cluster")
 ax[1,0].grid(True)
 ax[1,0].legend(loc="upper left", prop={'size': 7})
 
@@ -358,15 +358,15 @@ ax[1,0].legend(loc="upper left", prop={'size': 7})
 ax[1,1].set_title('Avg. perception intensity')
 ax[1,1].set_ylabel('Average perception intensity')
 ax[1,1].set_xlabel('Perception Range (m)')
-ax[1,1].set_xticks(perception_range)
+ax[1,1].set_xticks(cpu_base)
 
 
 #--delay-perception---#
-ax[1,1].plot(perception_range,cooperation_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[1,1].plot(cpu_base,cooperation_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[1,1].plot(perception_range,cooperation_coop_random,marker='o',color="tab:orange",label="Random")
-ax[1,1].plot(perception_range,cooperation_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
-ax[1,1].plot(perception_range,cooperation_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[1,1].plot(cpu_base,cooperation_coop_random,marker='o',color="tab:orange",label="Random")
+ax[1,1].plot(cpu_base,cooperation_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[1,1].plot(cpu_base,cooperation_coop_cluster,marker='o',color="tab:purple",label="Cluster")
 ax[1,1].grid(True)
 ax[1,1].legend(loc="upper right", prop={'size': 7})
 
@@ -415,7 +415,7 @@ bad = None
 no_offloading = [p for p in no_offloading_new_to_ego_cpto]
 good = [p for p in effective_offloading_cars_new_to_ego_cpto]
 bad = [p for p in bad_offloading_new_to_ego_cpto]
-ax[0,0].set_xticks(perception_range)
+ax[0,0].set_xticks(cpu_base)
 ax[0,0].bar(np.arange(len(rate_range))+(10), no_offloading,width=3,color="tab:blue", label='no_offloading (CPTO)', hatch=patterns[5],alpha=1)
 ax[0,0].bar(np.arange(len(rate_range))+(10), good, bottom = np.array(no_offloading),width=3,color="tab:blue",alpha=1, hatch=patterns[1], label='good (CPTO)')
 ax[0,0].bar(np.arange(len(rate_range))+(10), bad, bottom = np.array(no_offloading) + np.array(good),width=3,color="tab:blue", label='bad (CPTO)',alpha=1)

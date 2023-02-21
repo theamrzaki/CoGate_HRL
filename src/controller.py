@@ -18,7 +18,7 @@ from random import choices
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-cdffrom src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Only,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,Delay_Perception_Quality_utilitycluster,Delay_Perception_Quality_utility
+from src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Only,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,Delay_Perception_Quality_utilitycluster,Delay_Perception_Quality_utility
 from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -27,7 +27,7 @@ from assets    import services,static_evenly_distributed,delays,path_loss
 
 class simulation:
     def __init__(self,experiment_name,trajectories,trajectories_title,moving_workers,num_users,num_moving_workers,
-                cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
+                cpuFreq_static_limit,cpuFreq_moving_limit,cpu_base,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                 minutes,quality_memory,
                 comm_range_static,comm_range_moving,interferance_range,perception_mask,car_perception_range,perception_range,
                 vel_thr,
@@ -46,6 +46,7 @@ class simulation:
         self.moving_workers = moving_workers
         self.cpuFreq_static_limit = cpuFreq_static_limit
         self.cpuFreq_moving_limit = cpuFreq_moving_limit
+        self.cpu_base = cpu_base
         self.upBW_DSRC_limit = upBW_DSRC_limit
         self.upBW_LTE_limit = upBW_LTE_limit
         self.power_static = power_static
@@ -143,7 +144,7 @@ class simulation:
         #users_movingworkers  folder
         if not os.path.exists(os.path.join(self.home_folder ,"sims", self.experiment_name)):
             os.mkdir(os.path.join(self.home_folder ,"sims", self.experiment_name))
-        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"("+str(self.car_perception_range)+"m)"+"("+self.trajectories_title+")")
+        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"("+str(self.cpu_base)+"m)"+"("+self.trajectories_title+")")
         if not os.path.exists(folder_with_users_movingworkers):
             os.mkdir(folder_with_users_movingworkers)
         

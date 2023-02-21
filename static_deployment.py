@@ -30,6 +30,10 @@ quality_limit = [1,2]
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
 car_sensor_range = 50 ####70 #car traiangular sensor range
 perception_range = 30 #area of interset around vehicle
+A = 2
+c = 1
+cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A]
+cpuFreq_moving_limit = [5,6,7]#not used #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
 
 arguments= True
 #region arguments
@@ -47,7 +51,7 @@ if arguments:
     parser.add_argument('--quality_limit',default="quality_limit", help='[-3,-4] or [-2,-3]', required=False)
     parser.add_argument('--quality_memory',default="quality_memory", help='5 or 20', required=False)
     parser.add_argument('--association_range',default="association_range", help='10,30,50,70', required=False)
-    parser.add_argument('--perception_range',default="perception_range", help='10,30,50,70', required=False)
+    parser.add_argument('--cpu_base',default="cpu_base", help='10,30,50,70', required=False)
 
     #parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
 
@@ -58,8 +62,9 @@ if arguments:
     num_moving_workers = int(args["moving_workers"])
     if args["association_range"] is not None:
         comm_range_moving = int(args["association_range"])
-    #if args["perception_range"] is not None:
-    #    car_sensor_range = int(args["perception_range"])
+    if args["cpu_base"] is not None:
+        c = int(args["cpu_base"])
+        cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A]
 
     if args["trajectories"] is not None:
         trajectories += args["trajectories"]
@@ -145,8 +150,6 @@ if arguments== False:
     trajectories += "/out"
     trajectories_title = "RoundPostive-small-0.7"
 
-cpuFreq_static_limit = [5,6,7]
-cpuFreq_moving_limit = [5,6,7] #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
 upBW_DSRC_limit = [20,21]
 upBW_LTE_limit = [20,21]
 perception_mask = ["vertical","horizontal"]
@@ -163,6 +166,7 @@ sim = simulation(
     num_moving_workers = num_moving_workers,
     cpuFreq_static_limit = cpuFreq_static_limit,
     cpuFreq_moving_limit = cpuFreq_moving_limit,
+    cpu_base = c,
     upBW_DSRC_limit = upBW_DSRC_limit,
     upBW_LTE_limit = upBW_LTE_limit,
     power_static = power_static,

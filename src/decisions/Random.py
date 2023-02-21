@@ -17,7 +17,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     for i,u in enumerate(users_out_of_range):
         potential_workers = []
         for w in workers:
-            if delays.dist_between_2_devices(u,w) <= sim.comm_range_moving:
+            #if delays.dist_between_2_devices(u,w) <= sim.comm_range_moving:
                 potential_workers.append(w.id)
         if len(potential_workers)>0:
             selected_workers[i] = random.choice(potential_workers)

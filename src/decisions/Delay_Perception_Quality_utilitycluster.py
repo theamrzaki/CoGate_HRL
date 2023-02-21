@@ -171,25 +171,27 @@ def diff_delay(users:list[user],workers:list[worker]):
     return np.array(total_delay), np.array(dec_percentage)
 
 
-def cluster_perception_views(users_out_of_range:list[user],workers:list[worker]):
+def cluster_perception_views(users_out_of_range:list[user],workers:list[worker],sim):
     #https://stackoverflow.com/a/33727152
     users_shape   = len(users_out_of_range)
     platoon_score = np.full(shape=(users_shape,users_shape),fill_value=0.0)
     x_y_points = np.full(shape=(users_shape,2),fill_value=0.0)
     list_x_y = {}
+    dists = []
     for i_a,u_a in enumerate(users_out_of_range):
         x_y_points[i_a] = np.array([u_a.x,u_a.y])
         for i_b,u_b in enumerate(users_out_of_range):
             platoon_score[i_a][i_b]=delays.dist_between_2_devices(u_b,u_a)*u_a.get_utility_user_user_distance(u_b)
+            dists.append(delays.dist_between_2_devices(u_b,u_a))
             #platoon_score[i_a][i_b]=u_a.get_utility_user_user(u_b)*u_b.get_utility_user_user(u_a)
             list_x_y[str(str(u_a.x)+","+str(u_a.y)+","+str(u_b.x)+","+str(u_b.y))] = platoon_score[i_a][i_b]
 
-    
+    #print(sorters.get_avg(dists))
     def mydist(p1, p2):
         val = list_x_y[str(str(p1[0])+","+str(p1[1])+","+str(p2[0])+","+str(p2[1]))]
         return val
 
-    fclust1 = fclusterdata(x_y_points, len(users_out_of_range)/2.5, metric=mydist,criterion="maxclust")
+    fclust1 = fclusterdata(x_y_points, (len(users_out_of_range)/(2.3*(np.cbrt(sim.cpu_base)))), metric=mydist,criterion="maxclust")
     #1.1 --> 100M ASSOCIATION RANGE
     #fclust1 = fclusterdata(x_y_points, len(users_out_of_range)/6, metric=mydist,method="average",criterion="maxclust")
 
@@ -274,7 +276,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
                 users_out_of_range.append(u)
 
     if need_to_optimize :
-        total_delay,cluster_list,cluster_centers = cluster_perception_views(users_out_of_range,workers)
+        total_delay,cluster_list,cluster_centers = cluster_perception_views(users_out_of_range,workers,sim)
         selected_workers_dict = optimization_problem(users_out_of_range,cluster_list,cluster_centers,workers,total_delay,first_offlading_done,sim)
         #import matplotlib.pyplot as plt
         #import matplotlib.cm as cm

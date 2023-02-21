@@ -16,7 +16,7 @@ association_range = 50
 rate = 0.3
 
 folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster/"+\
-            "(U_"+str(users)+")"+"("+str(association_range)+"m)"+"(RoundPostive-small-"+str(rate)+")"+"/[A_1]/"
+            "(U_"+str(users)+")"+"("+str(1)+"m)"+"(RoundPostive-small-"+str(rate)+")"+"/[A_1]/"
 
 
 folder_cpto = folder + "(DELAY_PERCEPTION)([5, 6])([5, 6])(5)/result_each_step.csv"
