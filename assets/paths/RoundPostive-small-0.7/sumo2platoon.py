@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 from tqdm import tqdm
 import math
 import pandas as pd 
-
+#speed 13.89 --> 50km/hr
 paths_dir = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/RoundPostive-small-0.7/out/"
 tree = ET.parse('/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/RoundPostive-small-0.7/sumoTrace.xml')
 
