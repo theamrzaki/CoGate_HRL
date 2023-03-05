@@ -1,6 +1,12 @@
 import numpy as np
 from docplex.mp.model import Model
 from scipy.cluster.hierarchy import fclusterdata
+import random
+import datetime
+from shutil import ExecError
+import subprocess
+import os
+from collections import Counter
 
 from entities.type import Worker_Type,Constraints
 from entities.user import user
@@ -9,6 +15,125 @@ from assets import delays,grid_system
 from src.decisions import filters
 from assets.helpers import converters,vehicle_in_worker,sorters
 
+
+#region helper MTHG functions
+def _readOutput(file_name,users):
+    data =""
+    with open(file_name,"r") as f:
+        data = f.read()
+
+    output_data  = data.split(" ")
+    #will contain \n but we access it using indexes so no problem
+    output_data_int = []
+    for i in range(users):
+        output_data_int.append(int(output_data[i]))
+
+    return output_data_int
+
+def _generateUniqueFileName():
+    rndchars = ""+ str(random.randint(1,100000))
+    uniq_filename = rndchars+'_'+\
+                 str(datetime.datetime.now().date()) +\
+                 '_' + str(datetime.datetime.now().time()).replace(':', '.')
+    uniq_filename = uniq_filename.replace("-", "_")
+    uniq_filename = uniq_filename.replace(".", "_")
+    return uniq_filename
+
+def _printResults(contents,filename):
+    with open(filename,"a") as f:
+        f.write(contents)
+
+def _convert_delays_to_str(users_out_of_range:list[user],workers:list[worker],total_delay,cluster_centers,sim):
+    delays_string = ""
+    for j,w in enumerate(workers):
+        line_delays = ""
+        for i,u in enumerate(cluster_centers):
+            value = 0
+            #if(delays.dist_between_device_to_point(w,cluster_centers[u]) <= sim.comm_range_moving):
+            value = (int) (total_delay[i][j]*1)
+            #else:
+            #    value = 1000
+            line_delays += " " + str(value)
+        delays_string += line_delays+"\n"
+
+    #adding dummy worker for unassignmnet
+    #line_delays = ""
+    #for i,u in enumerate(users_out_of_range):
+    #    maximum_delay_to_workers_for_this_user = max(total_delay[i])
+    #    line_delays += " " + str(maximum_delay_to_workers_for_this_user-1)
+    delays_string += line_delays+"\n"
+    return delays_string
+
+#endregion
+
+def _column_generation(workers:list[worker],users_out_of_range:list[user],total_delay,cluster_centers,sim):
+    #total_delay = _get_delay_perception_weighted(workers,users_out_of_range,total_delay)
+    total_delay = _convert_delays_to_str(users_out_of_range,workers,total_delay,cluster_centers,sim)
+
+    nodes = len(workers)#+1#add 1 for the dummy worker
+    devices = len(users_out_of_range)
+    #for only one device in one node
+    #so device would consume 1 resource 
+    resoucesNeeded = ""
+    for w in range(len(workers)+1):
+        line_resoucesNeeded = ""
+        for u in users_out_of_range:
+            line_resoucesNeeded += " 1"
+        resoucesNeeded += line_resoucesNeeded+"\n"
+
+    
+    #and each node can hold at most 10 resource (for now can be any number)
+    agentsCapacity = ""
+    for w in workers:
+        max_num_of_users = 1
+        agentsCapacity += " "+str(int(max_num_of_users))
+    agentsCapacity += " "+str(1)
+    
+
+    #save in instance format
+    instance_name = _generateUniqueFileName()
+    _printResults(
+                str(nodes) + " " + str(devices)+"\n"+
+                total_delay+
+                resoucesNeeded+
+                agentsCapacity,
+                "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+sim.experiment_name+"/"+instance_name+".txt")
+    
+    #build empty file for solution (i think better to be removed)
+    _printResults("" ,"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+sim.experiment_name+"/"+"_solution.txt");
+
+
+    #run command
+    command = "/home/zaki/Desktop/Projects/Heursitics/generalizedassignmentsolver/bazel-bin/generalizedassignmentsolver/main -v "\
+                + "-a 'columngenerationheuristic_limiteddiscrepancysearch --linear-programming-solver cplex' "\
+                + "-i /home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+sim.experiment_name+"/"+instance_name+".txt "\
+                + "-c /home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+sim.experiment_name+"/"+instance_name+"_solution.txt"
+    
+    result = subprocess.run(command, shell=True, capture_output=True, text=True)#https://stackoverflow.com/questions/41171791/how-to-suppress-or-capture-the-output-of-subprocess-run
+    output_lines = result.stdout.split("\n")#https://stackoverflow.com/questions/4760215/running-shell-command-and-capturing-the-output
+    elapsedTime = float(output_lines[len(output_lines)-2].split(":")[1].strip())
+    #print(elapsedTime)
+
+    #if any error appeared
+    #print(result.stderr)
+
+
+    #return output
+    output = _readOutput("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+sim.experiment_name+"/"+instance_name+"_solution.txt",devices)
+    os.remove("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+sim.experiment_name+"/"+instance_name+".txt")
+    os.remove("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/"+sim.experiment_name+"/"+instance_name+"_solution.txt")
+
+    repeated = dict(Counter(output))
+    final_ouput = []
+    for u_index,w_id in enumerate(output):
+        for j in workers:
+            if j.id == w_id:
+                w = j
+               
+        #if w_id == len(workers):#if len == dummy --> it will not be accepted
+        #    w_id = -1
+        final_ouput.append(w_id)
+    return final_ouput
 
 def optimization_problem(users_out_of_range,cluster_list,cluster_centers,workers:list[worker],total_delay,first_offlading_done,sim):
     assignmnet_model = Model('Assignment')
@@ -35,10 +160,10 @@ def optimization_problem(users_out_of_range,cluster_list,cluster_centers,workers
                                     names = 'each_cluster_to_one_worker')
     
     ##-----communication range constraint-------#
-    #if Constraints.range in sim.constraints:
-    #    for i,p in enumerate(cluster_centers):
-    #        for j,w in enumerate(workers):
-    #                assignmnet_model.add_constraint(x[i,j]*delays.dist_between_device_to_point(w,cluster_centers[p]) <= sim.comm_range_moving )
+    if Constraints.range in sim.constraints:
+        for i,p in enumerate(cluster_centers):
+            for j,w in enumerate(workers):
+                    assignmnet_model.add_constraint(x[i,j]*delays.dist_between_device_to_point(w,cluster_centers[p]) <= sim.comm_range_moving )
   
     ##-----deadline constraint-----------------#
     #for j,w in enumerate(workers):
@@ -191,7 +316,10 @@ def cluster_perception_views(users_out_of_range:list[user],workers:list[worker],
         val = list_x_y[str(str(p1[0])+","+str(p1[1])+","+str(p2[0])+","+str(p2[1]))]
         return val
 
-    fclust1 = fclusterdata(x_y_points, (len(users_out_of_range)/(2.3*(np.cbrt(sim.cpu_base)))), metric=mydist,criterion="maxclust")
+    #fclust1 = fclusterdata(x_y_points, (len(users_out_of_range)/(sim.cluster_modifier*(np.cbrt(sim.cpu_base)))), metric=mydist,criterion="maxclust")
+    thr = 10#len(users_out_of_range)/1.9#1.5# * (1/(np.cbrt(len(users_out_of_range))*np.cbrt(sim.cpu_base)))
+    fclust1 = fclusterdata(x_y_points, thr, metric=mydist,criterion="maxclust")
+
     #1.1 --> 100M ASSOCIATION RANGE
     #fclust1 = fclusterdata(x_y_points, len(users_out_of_range)/6, metric=mydist,method="average",criterion="maxclust")
 
@@ -255,10 +383,10 @@ def cluster_perception_views(users_out_of_range:list[user],workers:list[worker],
     for k,v in cluster_centers.items():
         for j,w in enumerate(workers):
             dist = delays.dist_between_device_to_point(w,v)
-            prop_delay = delays.propagation_delay(dist)
+            #prop_delay = delays.propagation_delay(dist)
             trans_delay = delays.transmission_delay_cluster(sum(cluster_list_message_size[k]),sum(cluster_list_upLink[k]),w)
             cpu_delay = delays.computation_delay_cluster(sum(cluster_list_computation_intensity[k]),w)
-            next_delay = prop_delay + trans_delay+ cpu_delay
+            next_delay = trans_delay+ cpu_delay
 
             total_delay[i][j] = next_delay
         i+=1
@@ -272,12 +400,23 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     selected_workers_dict = {}
     for u in users:
         if u.current_mask != 0:
-                need_to_optimize = True
-                users_out_of_range.append(u)
-
+            #if sim.association_quality[u.id]<30:#/sim.#association_quality_number_of_updates[u.id][w.id] <28:
+                    need_to_optimize = True
+                    users_out_of_range.append(u)
     if need_to_optimize :
         total_delay,cluster_list,cluster_centers = cluster_perception_views(users_out_of_range,workers,sim)
-        selected_workers_dict = optimization_problem(users_out_of_range,cluster_list,cluster_centers,workers,total_delay,first_offlading_done,sim)
+        try:
+            selected_workers_dict = optimization_problem(users_out_of_range,cluster_list,cluster_centers,workers,total_delay,first_offlading_done,sim)
+           # selected_workers = _column_generation(workers,cluster_list,total_delay,cluster_centers,sim)
+            #selected_workers_dict = {}
+            #i=0
+            #for _,worker_selected in enumerate(selected_workers):
+            #    for user_in_cluster in cluster_list[list(cluster_list.keys())[i]]:
+            #        selected_workers_dict[user_in_cluster]=worker_selected
+            #    i+=1
+        except Exception as e:
+            test = 1
+        test= 1
         #import matplotlib.pyplot as plt
         #import matplotlib.cm as cm
         #colors = cm.rainbow(np.linspace(0, 1, len(workers)+1))

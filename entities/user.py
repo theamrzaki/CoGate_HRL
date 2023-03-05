@@ -20,6 +20,7 @@ class user(vehicle):
         self._delays = []
         self._users_at_worker = []
         self._exceed_deadline = 0
+        self._within_deadline = 0
         self._num_worker_not_found = 0
         self.minutes = minutes
         self.perception_required = perception_required
@@ -110,9 +111,12 @@ class user(vehicle):
     def add_exceed_deadline(self):
         self._exceed_deadline += 1
 
+    def add_within_deadline(self):
+        self._within_deadline += 1
+
     def get_exceed_deadline(self):
         if len(self._delays)>0:
-            return self._exceed_deadline
+            return (self._exceed_deadline / (self._exceed_deadline+self._within_deadline))
         else:
             return 0
     #endregion

@@ -129,17 +129,12 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         #    need_to_optimize = True
         #    users_out_of_range.append(u)
             if u.current_mask != 0:
-                need_to_optimize = True
-                users_out_of_range.append(u)
-                #if first_offlading_done:
-                #    need_to_optimize = True
-                #    users_out_of_range.append(u)
-                #else:
-                #    w = workers[u.worker_associated]
-                #    if sim.association_quality[u.id][w.id]/sim.#association_quality_number_of_updates[u.id][w.id] <28:
-                #            need_to_optimize = True
-                #            users_out_of_range.append(u)
-
+                #need_to_optimize = True
+                #users_out_of_range.append(u)
+                if sim.association_quality[u.id]<30:#/sim.#association_quality_number_of_updates[u.id][w.id] <28:
+                    need_to_optimize = True
+                    users_out_of_range.append(u)
+    ##print(len(users_out_of_range))
     if need_to_optimize :
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
         selected_workers = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim)
@@ -161,4 +156,14 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     else:
         for i,u in enumerate(users):
             selected_workers_dict[u] = u.worker_associated
+
+
+    workers_to_users = {}
+    for k,v in selected_workers_dict.items():
+        if v not in workers_to_users.keys():
+            workers_to_users[v] = []
+        workers_to_users[v].append(k)
+
+    #for k,v in workers_to_users.items():
+    #    print(len(workers_to_users[v]))
     return selected_workers_dict

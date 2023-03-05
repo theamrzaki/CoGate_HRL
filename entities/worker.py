@@ -1,6 +1,6 @@
 from .vehicle import vehicle
 from .type import type,Worker_Type
-
+from assets.helpers import converters
 class worker(vehicle):
 
     
@@ -34,6 +34,9 @@ class worker(vehicle):
             return self.cpuFreq/len(self.vehicle_list)
         else:
             return self.cpuFreq
+
+    def getCapacity(self):
+        return (0.7 * converters.Ghz_cyclepersec(self.getcpuFreq())) /1e9
 
     def getcpuFreq_second_offloading(self):
         return self.cpuFreq/(len(self.worker_second_offloading_list)+1) #include self

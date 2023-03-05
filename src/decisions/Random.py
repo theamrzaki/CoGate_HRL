@@ -68,6 +68,9 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     selected_workers_dict = {}
     for u in users:
         if u.current_mask != 0:
+            #need_to_optimize = True
+            #users_out_of_range.append(u)
+            if sim.association_quality[u.id]<30:#/sim.#association_quality_number_of_updates[u.id][w.id] <28:
                 need_to_optimize = True
                 users_out_of_range.append(u)
 

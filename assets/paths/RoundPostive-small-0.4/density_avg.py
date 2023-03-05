@@ -1,14 +1,20 @@
-density = [19.56,
-7.70,
-24.04,
-5.21,
-33.82,
-14.66,
-18.64,
-2.53,
-20.94,
-8.98,
-34.01,
-13.23]
+import xml.etree.ElementTree as ET
 
-print("0.4" , sum(density) / len(density))
+rate = "0.3"
+
+
+def get_avg(list):
+  if len(list)>=1:
+    return sum(list) / len(list)
+  else:
+    return 0.0
+
+density = []
+tree = ET.parse('/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/RoundPostive-small-0.4/aggregates.xml')
+root = tree.getroot()
+lanes = root.findall(".//lane")
+for child in lanes:
+    density.append(float(child.attrib["density"]))
+
+print("avg density of rate " +str(rate)+ " is: "+ str(get_avg(density)))
+print("max density of rate " +str(rate)+ " is: "+ str(max(density)))

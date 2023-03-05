@@ -5,7 +5,7 @@ SIM_TIME=60
 SUMO_HOME=/usr/share/sumo/
 
 #Generate a White passenger car every 1 second
-USER_PARAMS=-e $(SIM_TIME) -p 0.7 --vehicle-class passenger --trip-attributes="color=\"255,255,255\""
+USER_PARAMS=-e $(SIM_TIME) -p 0.7 --vehicle-class passenger --trip-attributes="color=\"255,255,255\" departLane=\"best\""
 #Generate a worker every 30 seconds that has acceleration 0.8 m/s^2
 WORKER_PARAMS=-e $(SIM_TIME) -p 1 --vehicle-class bus --trip-attributes="color=\"179,223,183\""
 
@@ -22,7 +22,7 @@ trips:
 
 	@echo "\033[92m Making Trips \033[0m"
 
-	python3 $(SUMO_HOME)/tools/randomTrips.py -n map.net.xml -r user_routes.rou.xml  -o user_trips.xml $(USER_PARAMS)   --flows 4
+	python3 $(SUMO_HOME)/tools/randomTrips.py -n map.net.xml -r user_routes.rou.xml  -o user_trips.xml $(USER_PARAMS) --min-distance=250  
 	python3 $(SUMO_HOME)/tools/randomTrips.py -n map.net.xml -r worker_routes.rou.xml  -o worker_trips.xml $(WORKER_PARAMS)  --min-distance=400 
 	
 	@echo "\033[92m Creating unique IDs in route files \033[0m"

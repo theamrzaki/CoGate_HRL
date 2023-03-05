@@ -1,0 +1,13 @@
+<configuration>
+    <input>
+       <net-file value="map.net.xml"/>
+       <additional-files value="additional.xml"/>
+       <route-files value="user_routes.rou.xml,worker_routes.rou.xml"/>
+    </input>
+
+
+    <gui_only>
+        <gui-settings-file value="settings.xml"/>
+     </gui_only>
+     
+</configuration>

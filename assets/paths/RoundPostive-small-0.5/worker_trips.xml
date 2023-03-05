@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- generated on 2023-02-17 01:47:13.860748 by randomTrips.py UNKNOWN
-  options: -n map.net.xml -r worker_routes.rou.xml -o worker_trips.xml -e 60 -p 1 <doubleminus>vehicle-class bus <doubleminus>trip-attributes=color="179,223,183" <doubleminus>min-distance=400
+
+<!-- generated on 2023-02-22 02:26:37.324366 by randomTrips.py UNKNOWN
+<configuration>
+    <end value="60"/>
+    <min-distance value="400.0"/>
+    <net-file value="map.net.xml"/>
+    <period value="1.0"/>
+    <route-file value="worker_routes.rou.xml"/>
+    <trip-attributes value="color=&quot;179,223,183&quot;"/>
+    <output-trip-file value="worker_trips.xml"/>
+    <vehicle-class value="bus"/>
+</configuration>
 -->
+
 <routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
     <vType id="bus" vClass="bus" color="179,223,183"/>
     <trip id="0" depart="0.00" from="-E3" to="E3" via="E4"  type="bus"/>

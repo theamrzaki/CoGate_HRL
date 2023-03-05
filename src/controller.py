@@ -18,7 +18,7 @@ from random import choices
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Only,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,Delay_Perception_Quality_utilitycluster,Delay_Perception_Quality_utility
+from src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Only,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,Delay_Perception_Quality_utilitycluster,Delay_Perception_Quality_utility,Delay_Perception_Quality_utility_fcs
 from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -27,7 +27,7 @@ from assets    import services,static_evenly_distributed,delays,path_loss
 
 class simulation:
     def __init__(self,experiment_name,trajectories,trajectories_title,moving_workers,num_users,num_moving_workers,
-                cpuFreq_static_limit,cpuFreq_moving_limit,cpu_base,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
+                cpuFreq_static_limit,cpuFreq_moving_limit,cpu_base,cluster_modifier,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                 minutes,quality_memory,
                 comm_range_static,comm_range_moving,interferance_range,perception_mask,car_perception_range,perception_range,
                 vel_thr,
@@ -47,6 +47,7 @@ class simulation:
         self.cpuFreq_static_limit = cpuFreq_static_limit
         self.cpuFreq_moving_limit = cpuFreq_moving_limit
         self.cpu_base = cpu_base
+        self.cluster_modifier = cluster_modifier
         self.upBW_DSRC_limit = upBW_DSRC_limit
         self.upBW_LTE_limit = upBW_LTE_limit
         self.power_static = power_static
@@ -125,21 +126,8 @@ class simulation:
         else:
             self.sim_folder = "("+self.Solve_Method.name+")"
 
-            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION or self.Solve_Method == SolveMethod.DELAY_PERCEPTION_HEURISTIC:        
-                self.sim_folder += "("+str(self.perception_limit)+")"
-            
-            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY or SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER or self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_HEURISTIC:   
-                self.sim_folder += "("+str(self.perception_limit)+")"+"("+str(self.quality_memory)+")"
-
-            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT:
-                self.sim_folder += "("+str(self.quality_limit)+")"+"("+str(self.quality_memory)+")"
-
-        if self.System_Model == SystemModel.HYBRID_DQN:
-            self.sim_folder = "(HYBRID_DQN)"
-            if self.DQN_Train:
-                self.sim_folder += "(train)"
-        elif self.System_Model == SystemModel.HYBRID:
-            self.sim_folder = "(HYBRID_RANDOM)"
+            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER:
+                self.sim_folder += "("+str(self.cluster_modifier)+")"
 
         #users_movingworkers  folder
         if not os.path.exists(os.path.join(self.home_folder ,"sims", self.experiment_name)):
@@ -241,7 +229,7 @@ class simulation:
         
     def _one_level_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(25), position=0, leave=True): #each second
+        for sec in tqdm(range(60), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -277,7 +265,8 @@ class simulation:
                     selected_workers = Delay_Perception_Quality_utilitycluster.solve(self.users,self.workers,first_offlading,self)
                 elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
                     selected_workers = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
-           
+                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS:
+                    selected_workers = Delay_Perception_Quality_utility_fcs.solve(self.users,self.workers,first_offlading,self)
             
             except Exception as e:
                 print("failed-" + str(e))
@@ -309,7 +298,7 @@ class simulation:
             self.log._print_step()
                     
     def _no_offloading(self):
-        for sec in tqdm(range(25), position=0, leave=True): #each second
+        for sec in tqdm(range(60), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()

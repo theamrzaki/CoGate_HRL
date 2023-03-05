@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2023-02-20 01:40:31 by Eclipse SUMO netedit Version 1.16.0
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
+
+    <input>
+        <sumo-net-file value="/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/RoundPostive-small-0.7/only-rsu.net.xml"/>
+    </input>
+
+    <output>
+        <output-file value="/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/RoundPostive-small-0.7/only-rsu.net.xml"/>
+    </output>
+
+    <processing>
+        <geometry.min-radius.fix.railways value="false"/>
+        <geometry.max-grade.fix value="false"/>
+        <offset.disable-normalization value="true"/>
+        <lefthand value="0"/>
+    </processing>
+
+    <junctions>
+        <no-turnarounds value="true"/>
+        <junctions.corner-detail value="5"/>
+        <junctions.limit-turn-speed value="5.50"/>
+        <rectangular-lane-cut value="0"/>
+    </junctions>
+
+    <pedestrian>
+        <walkingareas value="0"/>
+    </pedestrian>
+
+</configuration>
+-->
+
+<net version="1.16" junctionCornerDetail="5" limitTurnSpeed="5.50" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
+
+    <location netOffset="0.00,0.00" convBoundary="75.00,262.50,212.50,412.50" origBoundary="-10000000000.00,-10000000000.00,10000000000.00,10000000000.00" projParameter="!"/>
+
+
+    <junction id="J11" type="dead_end" x="100.00" y="387.50" incLanes="" intLanes="" shape="100.00,387.50"/>
+    <junction id="J14" type="dead_end" x="175.00" y="325.00" incLanes="" intLanes="" shape="175.00,325.00"/>
+    <junction id="J15" type="dead_end" x="187.50" y="300.00" incLanes="" intLanes="" shape="187.50,300.00"/>
+    <junction id="J20" type="dead_end" x="187.50" y="262.50" incLanes="" intLanes="" shape="187.50,262.50"/>
+    <junction id="J23" type="dead_end" x="212.50" y="262.50" incLanes="" intLanes="" shape="212.50,262.50"/>
+    <junction id="J24" type="dead_end" x="212.50" y="300.00" incLanes="" intLanes="" shape="212.50,300.00"/>
+    <junction id="J25" type="dead_end" x="200.00" y="325.00" incLanes="" intLanes="" shape="200.00,325.00"/>
+    <junction id="J26" type="dead_end" x="175.00" y="362.50" incLanes="" intLanes="" shape="175.00,362.50"/>
+    <junction id="J27" type="dead_end" x="150.00" y="387.50" incLanes="" intLanes="" shape="150.00,387.50"/>
+    <junction id="J28" type="dead_end" x="112.50" y="400.00" incLanes="" intLanes="" shape="112.50,400.00"/>
+    <junction id="J29" type="dead_end" x="75.00" y="412.50" incLanes="" intLanes="" shape="75.00,412.50"/>
+    <junction id="J3" type="dead_end" x="125.00" y="375.00" incLanes="" intLanes="" shape="125.00,375.00"/>
+    <junction id="J34" type="dead_end" x="75.00" y="387.50" incLanes="" intLanes="" shape="75.00,387.50"/>
+    <junction id="J8" type="dead_end" x="150.00" y="350.00" incLanes="" intLanes="" shape="150.00,350.00"/>
+
+</net>

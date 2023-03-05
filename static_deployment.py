@@ -6,7 +6,7 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 50
+num_users = 10
 num_moving_workers = 0
 
 comm_range_static = 20 #meter #range of RSU
@@ -19,7 +19,7 @@ moving_workers = True
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = True
 priorities = [2,1]
@@ -28,12 +28,13 @@ constraints = [Constraints.range,Constraints.deadline]
 perception_limit = [1,2]
 quality_limit = [1,2]
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = 50 ####70 #car traiangular sensor range
-perception_range = 30 #area of interset around vehicle
+car_sensor_range = 30 ####70 #car traiangular sensor range
+perception_range = 10 #area of interset around vehicle
 A = 2
 c = 1
 cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A]
 cpuFreq_moving_limit = [5,6,7]#not used #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
+cluster_modifier = 2.3
 
 arguments= True
 #region arguments
@@ -52,6 +53,7 @@ if arguments:
     parser.add_argument('--quality_memory',default="quality_memory", help='5 or 20', required=False)
     parser.add_argument('--association_range',default="association_range", help='10,30,50,70', required=False)
     parser.add_argument('--cpu_base',default="cpu_base", help='10,30,50,70', required=False)
+    parser.add_argument('--cluster_modifier',default="cluster_modifier", help='10,30,50,70', required=False)
 
     #parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
 
@@ -65,6 +67,8 @@ if arguments:
     if args["cpu_base"] is not None:
         c = int(args["cpu_base"])
         cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A]
+    if args["cluster_modifier"] is not None:
+        cluster_modifier = float(args["cluster_modifier"])
 
     if args["trajectories"] is not None:
         trajectories += args["trajectories"]
@@ -115,6 +119,8 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_FCS": 
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS
 
     #-------------System Model-----------------#
     if str(args["System_Model"]) == "ONE_LEVEL_OFFLOADING":
@@ -167,6 +173,7 @@ sim = simulation(
     cpuFreq_static_limit = cpuFreq_static_limit,
     cpuFreq_moving_limit = cpuFreq_moving_limit,
     cpu_base = c,
+    cluster_modifier = cluster_modifier,
     upBW_DSRC_limit = upBW_DSRC_limit,
     upBW_LTE_limit = upBW_LTE_limit,
     power_static = power_static,

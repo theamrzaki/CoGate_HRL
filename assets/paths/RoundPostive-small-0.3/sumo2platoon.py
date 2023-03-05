@@ -1,12 +1,18 @@
+import shutil
+import os
 import xml.etree.ElementTree as ET
 from tqdm import tqdm
 import math
 import pandas as pd 
 
-paths_dir = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/RoundPostive-small/out/"
-tree = ET.parse('/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/RoundPostive-small/sumoTrace.xml')
+paths_dir = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/RoundPostive-small-0.3/out/"
+tree = ET.parse('/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/RoundPostive-small-0.3/sumoTrace.xml')
 
+shutil.rmtree(paths_dir + "user/",ignore_errors=True)
+shutil.rmtree(paths_dir + "worker/",ignore_errors=True)
 
+os.makedirs(paths_dir + "user")
+os.makedirs(paths_dir + "worker")
 timesteps = tree.getroot()
 vehicles = {}
 for t in tqdm(timesteps):

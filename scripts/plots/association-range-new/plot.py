@@ -6,10 +6,10 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = 50
+users = 30
 association_range = 50
-rate_range = 0.5
-cpu_base = [1,2,3,4,5]
+rate_range = 0.7
+cpu_base = [1,3,5,7,9]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 0
 
@@ -90,6 +90,29 @@ no_offloading_new_to_ego_cluster = []
 effective_offloading_cars_new_to_ego_cluster = []
 avg_acc_by_ego_cluster = []
 
+migs_coop_cluster_2 = []
+delays_coop_cluster_2 = []
+exceed_deadline_coop_cluster_2 = []
+percpetion_successful_coop_cluster_2 = []
+worker_not_found_coop_cluster_2 = []
+cooperation_coop_cluster_2 = []
+execution_times_coop_cluster_2 = []
+bad_offloading_new_to_ego_cluster_2 = []
+no_offloading_new_to_ego_cluster_2 = []
+effective_offloading_cars_new_to_ego_cluster_2 = []
+avg_acc_by_ego_cluster_2 = []
+
+migs_coop_cluster_3 = []
+delays_coop_cluster_3 = []
+exceed_deadline_coop_cluster_3 = []
+percpetion_successful_coop_cluster_3 = []
+worker_not_found_coop_cluster_3 = []
+cooperation_coop_cluster_3 = []
+execution_times_coop_cluster_3 = []
+bad_offloading_new_to_ego_cluster_3 = []
+no_offloading_new_to_ego_cluster_3 = []
+effective_offloading_cars_new_to_ego_cluster_3 = []
+avg_acc_by_ego_cluster_3 = []
 
 import numpy as np
 import scipy.stats as st
@@ -167,7 +190,7 @@ for cpu in tqdm(cpu_base):
     avg_acc_by_ego_random.append(confidence_level(df_coop_random["avg_awareness_level "]).mean())
     migs_coop_random.append(confidence_level(df_coop_random["avg_migrations "]).mean())
     delays_coop_random.append(confidence_level(df_coop_random["avg_delay "]).mean())
-    exceed_deadline_coop_random.append(confidence_level(100-df_coop_random["avg_exceed_deadline "]).mean())
+    exceed_deadline_coop_random.append(confidence_level(100-df_coop_random["avg_exceed_deadline "]*100).mean())
     percpetion_successful_coop_random.append(confidence_level(df_coop_random["percpetion_successful_% "]*100).mean())
     worker_not_found_coop_random.append(confidence_level(100-df_coop_random["worker_not_found "]).mean())
     cooperation_coop_random.append(confidence_level(df_coop_random["avg_cooperation "]).mean())
@@ -181,7 +204,7 @@ for cpu in tqdm(cpu_base):
     avg_acc_by_ego_cpto.append(confidence_level(df_coop_cpto["avg_awareness_level "]).mean())
     migs_coop_cpto.append(confidence_level(df_coop_cpto["avg_migrations "]).mean())
     delays_coop_cpto.append(confidence_level(df_coop_cpto["avg_delay "]).mean())
-    exceed_deadline_coop_cpto.append(confidence_level(100-df_coop_cpto["avg_exceed_deadline "]).mean())
+    exceed_deadline_coop_cpto.append(confidence_level(100-df_coop_cpto["avg_exceed_deadline "]*100).mean())
     percpetion_successful_coop_cpto.append(confidence_level(df_coop_cpto["percpetion_successful_% "]*100).mean())
     worker_not_found_coop_cpto.append(confidence_level(100-df_coop_cpto["worker_not_found "]).mean())
     cooperation_coop_cpto.append(confidence_level(df_coop_cpto["avg_cooperation "]).mean())
@@ -196,7 +219,7 @@ for cpu in tqdm(cpu_base):
     avg_acc_by_ego_quality_utility.append(confidence_level(df_coop_quality_utility["avg_awareness_level "]).mean())
     migs_coop_quality_utility.append(confidence_level(df_coop_quality_utility["avg_migrations "]).mean())
     delays_coop_quality_utility.append(confidence_level(df_coop_quality_utility["avg_delay "]).mean())
-    exceed_deadline_coop_quality_utility.append(confidence_level(100-df_coop_quality_utility["avg_exceed_deadline "]).mean())
+    exceed_deadline_coop_quality_utility.append(confidence_level(100-df_coop_quality_utility["avg_exceed_deadline "]*100).mean())
     percpetion_successful_coop_quality_utility.append(confidence_level(df_coop_quality_utility["percpetion_successful_% "]*100).mean())
     worker_not_found_coop_quality_utility.append(confidence_level(100-df_coop_quality_utility["worker_not_found "]).mean())
     cooperation_coop_quality_utility.append(confidence_level(df_coop_quality_utility["avg_cooperation "]).mean())
@@ -207,11 +230,11 @@ for cpu in tqdm(cpu_base):
     df_coop_quality_utility = None #just to be sure that it is not used in the next sections
 
 
-    df_coop_cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER)")]
+    df_coop_cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY_FCS)")]
     avg_acc_by_ego_cluster.append(confidence_level(df_coop_cluster["avg_awareness_level "]).mean())
     migs_coop_cluster.append(confidence_level(df_coop_cluster["avg_migrations "]).mean())
     delays_coop_cluster.append(confidence_level(df_coop_cluster["avg_delay "]).mean())
-    exceed_deadline_coop_cluster.append(confidence_level(100-df_coop_cluster["avg_exceed_deadline "]).mean())
+    exceed_deadline_coop_cluster.append(confidence_level(100-df_coop_cluster["avg_exceed_deadline "]*100).mean())
     percpetion_successful_coop_cluster.append(confidence_level(df_coop_cluster["percpetion_successful_% "]*100).mean())
     worker_not_found_coop_cluster.append(confidence_level(100-df_coop_cluster["worker_not_found "]).mean())
     cooperation_coop_cluster.append(confidence_level(df_coop_cluster["avg_cooperation "]).mean())
@@ -220,8 +243,31 @@ for cpu in tqdm(cpu_base):
     no_offloading_new_to_ego_cluster.append(confidence_level(df_coop_cluster["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_cluster.append(confidence_level(df_coop_cluster["goog-offloading "]).mean())
     df_coop_cluster = None #just to be sure that it is not used in the next sections
+
     print()
 
+save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/Quality Journal/cpu/'
+
+
+
+
+"""
+#---------detected accuracy---------------
+ax[0,0].set_title('execution_times')
+ax[0,0].set_ylabel('avg. time (sec)')
+ax[0,0].set_xlabel('c (GHz)')
+ax[0,0].set_xticks(cpu_base)
+#--delay-perception---#
+ax[0,0].plot(cpu_base,execution_times_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(cpu_base,execution_times_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+#--delay-perception-quality---#
+ax[0,0].plot(cpu_base,execution_times_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
+ax[0,0].plot(cpu_base,execution_times_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+ax[0,0].legend(loc="upper right", prop={'size': 10})
+ax[0,0].grid(True)
+
+#fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
+plt.show()
 
 
 
@@ -234,23 +280,20 @@ font = {
 #---------detected accuracy---------------
 ax[0,0].set_title('execution_times')
 ax[0,0].set_ylabel('avg. time (sec)')
-ax[0,0].set_xlabel('Perception Range (m)')
+ax[0,0].set_xlabel('c (GHz)')
 ax[0,0].set_xticks(cpu_base)
 #--delay-perception---#
 ax[0,0].plot(cpu_base,execution_times_coop_random,marker='o',color="tab:orange",label="Random")
 ax[0,0].plot(cpu_base,execution_times_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,0].plot(cpu_base,execution_times_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
-ax[0,0].plot(cpu_base,execution_times_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[0,0].plot(cpu_base,execution_times_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="upper right", prop={'size': 7})
+ax[0,0].legend(loc="upper right", prop={'size': 10})
 
 
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
 plt.show()
-
-
-
+"""
 
 fig,ax = plt.subplots(1,1,squeeze=False)
 font = {
@@ -259,118 +302,124 @@ font = {
 #---------detected accuracy---------------
 ax[0,0].set_title('Detected Awareness')
 ax[0,0].set_ylabel('avg. detected awareness (%)')
-ax[0,0].set_xlabel('Perception Range (m)')
+ax[0,0].set_xlabel('c (GHz)')
 ax[0,0].set_xticks(cpu_base)
 ax[0,0].plot(cpu_base,avg_acc_by_ego_list_no_offloading,marker='o',color="tab:red",label="no-offloading")
 #--delay-perception---#
-ax[0,0].plot(cpu_base,avg_acc_by_ego_random,marker='o',color="tab:orange",label="Random")
+#ax[0,0].plot(cpu_base,avg_acc_by_ego_random,marker='o',color="tab:orange",label="Random")
 ax[0,0].plot(cpu_base,avg_acc_by_ego_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,0].plot(cpu_base,avg_acc_by_ego_quality_utility,marker='o',color="tab:green",label="Quality-utility")
-ax[0,0].plot(cpu_base,avg_acc_by_ego_cluster,marker='o',color="tab:purple",label="Cluster")
+ax[0,0].plot(cpu_base,avg_acc_by_ego_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
+ax[0,0].plot(cpu_base,avg_acc_by_ego_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="upper right", prop={'size': 7})
+ax[0,0].legend(loc="center right", prop={'size': 10})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
+plt.savefig(save_path + 'Detected Awareness.pdf')
 plt.show()
 
 
 
 
 
-
-fig,ax = plt.subplots(2,2,squeeze=False)
-fig.subplots_adjust(
-    top=4,
-    bottom=0.099,
-    left=0.102,
-    right=0.981,
-    hspace=1,
-    wspace=0.2
-)
-fig.tight_layout() 
+fig,ax = plt.subplots(1,1,squeeze=False)
+font = {
+        'size': 14,
+        }
 """
 #---------Worker Not Found---------------
 ax[0,0].set_title('Service Capacity (Worker Found)')
 ax[0,0].set_ylabel('Service Capacity (%)')
-ax[0,0].set_xlabel('Perception Range (m)')
+ax[0,0].set_xlabel('c (GHz)')
 ax[0,0].set_xticks(cpu_base)
 
 #--delay-perception---#
 ax[0,0].plot(cpu_base,worker_not_found_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,0].plot(cpu_base,worker_not_found_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
+ax[0,0].plot(cpu_base,worker_not_found_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower right", prop={'size': 7})
+ax[0,0].legend(loc="lower right", prop={'size': 10})
 """
 
 #---------Worker Not Found---------------
 ax[0,0].set_title('Satisfaction Ratio (Awarness)')
 ax[0,0].set_ylabel('Satisfaction Ratio (%)')
-ax[0,0].set_xlabel('Perception Range (m)')
+ax[0,0].set_xlabel('c (GHz)')
 ax[0,0].set_xticks(cpu_base)
 
 #--delay-perception---#
 ax[0,0].plot(cpu_base,percpetion_successful_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,0].plot(cpu_base,percpetion_successful_coop_random,marker='o',color="tab:orange",label="Random")
-ax[0,0].plot(cpu_base,percpetion_successful_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
-ax[0,0].plot(cpu_base,percpetion_successful_coop_cluster,marker='o',color="tab:purple",label="Cluster")
+#ax[0,0].plot(cpu_base,percpetion_successful_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(cpu_base,percpetion_successful_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
+ax[0,0].plot(cpu_base,percpetion_successful_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower right", prop={'size': 7})
+ax[0,0].legend(loc="lower right", prop={'size': 10})
 
 
+fig,ax = plt.subplots(1,1,squeeze=False)
+font = {
+        'size': 14,
+        }
 #---------Avg Delay---------------
-ax[0,1].set_title('Avg Delay')
-ax[0,1].set_ylabel('Avg Delay (ms)')
-ax[0,1].set_xlabel('Perception Range (m)')
-ax[0,1].set_xticks(cpu_base)
+ax[0,0].set_title('Avg Delay')
+ax[0,0].set_ylabel('Avg Delay (ms)')
+ax[0,0].set_xlabel('c (GHz)')
+ax[0,0].set_xticks(cpu_base)
 
 #--delay-perception---#
-ax[0,1].plot(cpu_base,delays_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(cpu_base,delays_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,1].plot(cpu_base,delays_coop_random,marker='o',color="tab:orange",label="Random")
-ax[0,1].plot(cpu_base,delays_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
-ax[0,1].plot(cpu_base,delays_coop_cluster,marker='o',color="tab:purple",label="Cluster")
-ax[0,1].grid(True)
-ax[0,1].legend(loc="lower left", prop={'size': 7})
+#ax[0,1].plot(cpu_base,delays_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(cpu_base,delays_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
+ax[0,0].plot(cpu_base,delays_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+ax[0,0].grid(True)
+ax[0,0].legend(loc="upper right", prop={'size': 10})
+plt.savefig(save_path + 'Avg Delay.pdf')
+plt.show()
 
 
 
-
+fig,ax = plt.subplots(1,1,squeeze=False)
+font = {
+        'size': 14,
+        }
 #---------Avg within_deadline---------------
-ax[1,0].set_title('Satisfaction Ratio (within_deadline)')
-ax[1,0].set_ylabel('Satisfaction Ratio (%)')
-ax[1,0].set_xlabel('Perception Range (m)')
-ax[1,0].set_xticks(cpu_base)
+ax[0,0].set_title('Satisfaction Ratio (within_deadline)')
+ax[0,0].set_ylabel('Satisfaction Ratio (%)')
+ax[0,0].set_xlabel('c (GHz)')
+ax[0,0].set_xticks(cpu_base)
 
 #--delay-perception---#
-ax[1,0].plot(cpu_base,exceed_deadline_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(cpu_base,exceed_deadline_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[1,0].plot(cpu_base,exceed_deadline_coop_random,marker='o',color="tab:orange",label="Random")
-ax[1,0].plot(cpu_base,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
-ax[1,0].plot(cpu_base,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Cluster")
-ax[1,0].grid(True)
-ax[1,0].legend(loc="upper left", prop={'size': 7})
+#ax[1,0].plot(cpu_base,exceed_deadline_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(cpu_base,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
+ax[0,0].plot(cpu_base,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+ax[0,0].grid(True)
+ax[0,0].legend(loc="lower right", prop={'size': 10})
+plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
+plt.show()
 
 
-
+fig,ax = plt.subplots(1,1,squeeze=False)
+font = {
+        'size': 14,
+        }
 #---------Avg cooperation---------------
-ax[1,1].set_title('Avg. perception intensity')
-ax[1,1].set_ylabel('Average perception intensity')
-ax[1,1].set_xlabel('Perception Range (m)')
-ax[1,1].set_xticks(cpu_base)
-
-
+ax[0,0].set_title('Avg. perception intensity')
+ax[0,0].set_ylabel('Average perception intensity')
+ax[0,0].set_xlabel('c (GHz)')
+ax[0,0].set_xticks(cpu_base)
 #--delay-perception---#
-ax[1,1].plot(cpu_base,cooperation_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(cpu_base,cooperation_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[1,1].plot(cpu_base,cooperation_coop_random,marker='o',color="tab:orange",label="Random")
-ax[1,1].plot(cpu_base,cooperation_coop_quality_utility,marker='o',color="tab:green",label="Quality-utility")
-ax[1,1].plot(cpu_base,cooperation_coop_cluster,marker='o',color="tab:purple",label="Cluster")
-ax[1,1].grid(True)
-ax[1,1].legend(loc="upper right", prop={'size': 7})
+#ax[0,0].plot(cpu_base,cooperation_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(cpu_base,cooperation_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
+ax[0,0].plot(cpu_base,cooperation_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+ax[0,0].grid(True)
+ax[0,0].legend(loc="lower right", prop={'size': 10})
 
-#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/out" + '/'+str(users)+'-users-coop-delay-delayonly.pdf')
+plt.savefig(save_path + 'Avg. perception intensity.pdf')
 plt.show()
 
 
@@ -378,7 +427,7 @@ plt.show()
 
 
 
-
+"""
 font = {
         'size': 14,
         }
@@ -443,5 +492,6 @@ no_offloading = None
 good = None
 bad = None
 #pathloss-delayonly-pathlosstrigger-20-20-40ar-10w
-#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-awarness-constraint-red-noconstraints/out/" +'path-loss-breakdown.png', dpi=800)
+##plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-awarness-constraint-red-noconstraints/out/" +'path-loss-breakdown.png', dpi=800)
 plt.show()
+"""

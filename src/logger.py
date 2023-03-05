@@ -18,7 +18,7 @@ class logger():
         self.total_number_of_migs = 0
         self.total_avg_delays = []
         self.total_avg_users_at_worker = []
-        self.total_exceed_deadlines = 0
+        self.total_exceed_deadlines = []
         self.failed_optimizations = 0 
         self.total_worker_not_found = 0
         self.execution_times = []
@@ -181,8 +181,8 @@ class logger():
     #endregion
 
     #region exceed_deadline
-    def get_percentage_exceed_deadline(self):
-        return (self.total_exceed_deadlines) / ((len(self.sim.users))*(self.sim.minutes*60))
+    #def get_percentage_exceed_deadline(self):
+    #    return (self.total_exceed_deadlines) / ((len(self.sim.users))*(self.sim.minutes*60))
     #endregion
 
 
@@ -374,7 +374,7 @@ class logger():
             for u in self.sim.users:
                 if u.start:
                     #fd\.write\("user:" + str(u.id) + " exceed_deadlines:" + str(u.get_exceed_deadline()) +"\n")
-                    self.total_exceed_deadlines += u.get_exceed_deadline()
+                    self.total_exceed_deadlines.append(u.get_exceed_deadline())
             #fd\.write\("\n")
             #fd\.write\("total avg exceed deadlines:"+str(self.get_percentage_exceed_deadline()*100)  + "\n")
             #fd\.write\("\n")
@@ -679,7 +679,7 @@ class logger():
         if not os.path.exists(path):
             with open(path, 'w') as fd:
                 fd.write("batch"+" ,solve_method"+
-                 " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
+                 " ,cluster_modifier"+
                  " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
                  +" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
                  " ,path_loss"+
@@ -691,10 +691,8 @@ class logger():
             bad,no_offloading,good = self.sum_counters_percentage_agg(self.counters)
             fd.write(
                         self.sim.batch  +","+ 
-                        solve_method+","+  
-                        str(self.sim.perception_limit).replace(",","/")+","+  
-                        str(self.sim.quality_limit).replace(",","/")+","+  
-                        str(self.sim.quality_memory)+","+  
+                        solve_method+","+   
+                        str(self.sim.cluster_modifier)+","+
                         str(len(self.sim.users)) +","+ 
                         str(self.sim.comm_range_moving) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.Moving]) ) +","+ 
@@ -717,7 +715,7 @@ class logger():
 
                         str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
                         str(sorters.get_avg_with_no_zero(self.total_avg_delays))  +","+  
-                        str(self.get_percentage_exceed_deadline()*100)  +","+ 
+                        str(sorters.get_avg_with_no_zero(self.total_exceed_deadlines))  +","+ 
                         str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker))+","+
                         str(bad)+","+
                         str(no_offloading)+","+
@@ -741,7 +739,7 @@ class logger():
         if not os.path.exists(path):
             with open(path, 'w') as fd:
                 fd.write("batch"+" ,solve_method"+
-                 " ,percpetion_limit" + " ,quality_limit" + " ,quality_memory"+
+                 " ,cluster_modifier"+
                  " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
                  +" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
                  " ,path_loss"+
@@ -753,10 +751,8 @@ class logger():
             neg_avg_all_users,zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)
             fd.write(
                         self.sim.batch  +","+ 
-                        solve_method+","+  
-                        str(self.sim.perception_limit).replace(",","/")+","+  
-                        str(self.sim.quality_limit).replace(",","/")+","+  
-                        str(self.sim.quality_memory)+","+  
+                        solve_method+","+   
+                        str(self.sim.cluster_modifier)+","+
                         str(len(self.sim.users)) +","+ 
                         str(self.sim.comm_range_moving) +","+ 
                         ","+ 
