@@ -6,7 +6,7 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 10
+num_users = 40
 num_moving_workers = 0
 
 comm_range_static = 20 #meter #range of RSU
@@ -28,11 +28,11 @@ constraints = [Constraints.range,Constraints.deadline]
 perception_limit = [1,2]
 quality_limit = [1,2]
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = 30 ####70 #car traiangular sensor range
+car_sensor_range = 50 ####70 #car traiangular sensor range
 perception_range = 10 #area of interset around vehicle
-A = 2
-c = 1
-cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A]
+A = 1
+c = 3
+cpuFreq_static_limit = [c+1*A,c+1.5*A,c+2*A]
 cpuFreq_moving_limit = [5,6,7]#not used #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
 cluster_modifier = 2.3
 
@@ -65,7 +65,7 @@ if arguments:
     if args["association_range"] is not None:
         comm_range_moving = int(args["association_range"])
     if args["cpu_base"] is not None:
-        c = int(args["cpu_base"])
+        c = float(args["cpu_base"])
         cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A]
     if args["cluster_modifier"] is not None:
         cluster_modifier = float(args["cluster_modifier"])
@@ -152,9 +152,9 @@ if arguments:
 
 
 if arguments== False:
-    trajectories += "RoundPostive-small-0.7"
+    trajectories += "RoundPostive-small-0.5"
     trajectories += "/out"
-    trajectories_title = "RoundPostive-small-0.7"
+    trajectories_title = "RoundPostive-small-0.5"
 
 upBW_DSRC_limit = [20,21]
 upBW_LTE_limit = [20,21]

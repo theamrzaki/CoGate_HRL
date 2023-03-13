@@ -64,10 +64,10 @@ Infotainmnet              = service(
 Image              = service(
                                 service_name = "Image",
                                 ram = 64,
-                                deadline = 0.7*1000,#ms
+                                deadline = 0.5*1000,#ms
                                 message_size = 20*1024*8,#bit
                                 message_size_fusion = 6*1024*8,#bit
-                                computation_intensity = 1e9,
+                                computation_intensity = 0.7e9,
                                 computation_intensity_fusion = 0.3e9, #--> cycle per bit = 6079.76
                                 freq = 1,#1000.0/2, 
                                 mig_file_size =  4.8/8 ,#Mbit

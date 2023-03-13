@@ -18,7 +18,7 @@ from random import choices
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Only,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,Delay_Perception_Quality_utilitycluster,Delay_Perception_Quality_utility,Delay_Perception_Quality_utility_fcs
+from src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Only,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,Delay_Perception_Quality_utilitycluster,Delay_Perception_Quality_utility,Delay_Perception_Quality_utility_fcs,Perception_only
 from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -243,30 +243,31 @@ class simulation:
             
             start = timer()
             try:
-                if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
-                    selected_workers = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.Random:
-                    selected_workers = Random.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_HEURISTIC:
-                    selected_workers = Delay_Perception_heuristic.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_ONLY:
-                    selected_workers = Delay_Only.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY:
-                    selected_workers = Delay_Perception_Quality.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MTHG:
-                    selected_workers = Delay_Perception_MTHG.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_MTHG:
-                    selected_workers = Delay_Perception_Quality_PathLoss_MTHG.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PATHLOSS:
-                    selected_workers = Delay_Perception_Quality_PathLoss.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_simple:
-                    selected_workers = Delay_Perception_Quality_PathLoss_simple.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER:
-                    selected_workers = Delay_Perception_Quality_utilitycluster.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
-                    selected_workers = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
-                elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS:
-                    selected_workers = Delay_Perception_Quality_utility_fcs.solve(self.users,self.workers,first_offlading,self)
+                if sec % 1 == 0:
+                    if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
+                        selected_workers = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
+                    elif self.Solve_Method == SolveMethod.Random:
+                        selected_workers = Random.solve(self.users,self.workers,first_offlading,self)
+                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_HEURISTIC:
+                        selected_workers = Delay_Perception_heuristic.solve(self.users,self.workers,first_offlading,self)
+                    elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
+                        selected_workers = Perception_only.solve(self.users,self.workers,first_offlading,self)
+                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY:
+                        selected_workers = Delay_Perception_Quality.solve(self.users,self.workers,first_offlading,self)
+                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MTHG:
+                        selected_workers = Delay_Perception_MTHG.solve(self.users,self.workers,first_offlading,self)
+                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_MTHG:
+                        selected_workers = Delay_Perception_Quality_PathLoss_MTHG.solve(self.users,self.workers,first_offlading,self)
+                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PATHLOSS:
+                        selected_workers = Delay_Perception_Quality_PathLoss.solve(self.users,self.workers,first_offlading,self)
+                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_simple:
+                        selected_workers = Delay_Perception_Quality_PathLoss_simple.solve(self.users,self.workers,first_offlading,self)
+                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER:
+                        selected_workers = Delay_Perception_Quality_utilitycluster.solve(self.users,self.workers,first_offlading,self)
+                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
+                        selected_workers = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
+                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS:
+                        selected_workers = Delay_Perception_Quality_utility_fcs.solve(self.users,self.workers,first_offlading,self)
             
             except Exception as e:
                 print("failed-" + str(e))
@@ -307,8 +308,15 @@ class simulation:
                 if w.Worker_Type == Worker_Type.Moving:
                     #move moving worker according to its file
                     w.update_x_y_dir_speed()
+            start = timer()
             delays.cars_within_sensor(self.users)
+            end = timer()
+            #print("cars_within_sensor: " + str(end - start))#https://stackoverflow.com/a/25823885
+
+            start = timer()
             log_redundancy_with_perception_intensity(self.users,self.workers,self,no_offloading=True)
+            end = timer()
+            #print("log perceptions: " + str(end - start))
             for u in self.users:
                 self.log.sending_data_per_user_per_second_simple(#per message
                         user=u

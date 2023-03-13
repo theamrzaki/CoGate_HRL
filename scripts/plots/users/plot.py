@@ -30,6 +30,18 @@ no_offloading_new_to_ego_random = []
 effective_offloading_cars_new_to_ego_random = []
 avg_acc_by_ego_random = []
 
+migs_coop_perception_only = []
+delays_coop_perception_only = []
+exceed_deadline_coop_perception_only = []
+percpetion_successful_coop_perception_only = []
+worker_not_found_coop_perception_only = []
+cooperation_coop_perception_only = []
+execution_times_coop_perception_only = []
+bad_offloading_new_to_ego_perception_only = []
+no_offloading_new_to_ego_perception_only = []
+effective_offloading_cars_new_to_ego_perception_only = []
+avg_acc_by_ego_perception_only = []
+
 migs_coop_cpto = []
 delays_coop_cpto = []
 exceed_deadline_coop_cpto = []
@@ -165,8 +177,8 @@ def get_diff(first_list,second_list):
     
 
 for user in tqdm(users_range):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-c1/"+\
-             "(U_"+str(user)+")"+"("+str(1)+"m)"+"(RoundPostive-small-"+str(0.7)+")"+"/"
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-c3-constraint/"+\
+             "(U_"+str(user)+")"+"("+str(3.0)+"m)"+"(RoundPostive-small-"+str(0.5)+")"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
     
@@ -186,7 +198,7 @@ for user in tqdm(users_range):
     avg_acc_by_ego_list_no_offloading.append(confidence_level(df_coop_no_offloading["avg_awareness_level "]).mean())
     df_coop_no_offloading = None #just to be sure that it is not used in the next sections
 
-    df_coop_random = df_filtered.loc[(df_filtered["solve_method "]=="(Random)")]
+    df_coop_random = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY-no-constraint)")]
     avg_acc_by_ego_random.append(confidence_level(df_coop_random["avg_awareness_level "]).mean())
     migs_coop_random.append(confidence_level(df_coop_random["avg_migrations "]).mean())
     delays_coop_random.append(confidence_level(df_coop_random["avg_delay "]).mean())
@@ -200,6 +212,20 @@ for user in tqdm(users_range):
     effective_offloading_cars_new_to_ego_random.append(confidence_level(df_coop_random["goog-offloading "]).mean())
     df_coop_random = None #just to be sure that it is not used in the next sections
    
+    df_coop_perception_only = df_filtered.loc[(df_filtered["solve_method "]=="(PERCEPTION_ONLY)")]
+    avg_acc_by_ego_perception_only.append(confidence_level(df_coop_perception_only["avg_awareness_level "]).mean())
+    migs_coop_perception_only.append(confidence_level(df_coop_perception_only["avg_migrations "]).mean())
+    delays_coop_perception_only.append(confidence_level(df_coop_perception_only["avg_delay "]).mean())
+    exceed_deadline_coop_perception_only.append(confidence_level(100-df_coop_perception_only["avg_exceed_deadline "]*100).mean())
+    percpetion_successful_coop_perception_only.append(confidence_level(df_coop_perception_only["percpetion_successful_% "]*100).mean())
+    worker_not_found_coop_perception_only.append(confidence_level(100-df_coop_perception_only["worker_not_found "]).mean())
+    cooperation_coop_perception_only.append(confidence_level(df_coop_perception_only["avg_cooperation "]).mean())
+    execution_times_coop_perception_only.append(confidence_level(df_coop_perception_only["execution_times"]).mean())
+    bad_offloading_new_to_ego_perception_only.append(confidence_level(df_coop_perception_only["bad-offloading "]).mean())
+    no_offloading_new_to_ego_perception_only.append(confidence_level(df_coop_perception_only["no-offloading "]).mean())
+    effective_offloading_cars_new_to_ego_perception_only.append(confidence_level(df_coop_perception_only["goog-offloading "]).mean())
+    df_coop_perception_only = None #just to be sure that it is not used in the next sections
+
     df_coop_cpto = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)")]
     avg_acc_by_ego_cpto.append(confidence_level(df_coop_cpto["avg_awareness_level "]).mean())
     migs_coop_cpto.append(confidence_level(df_coop_cpto["avg_migrations "]).mean())
@@ -298,15 +324,16 @@ ax[0,0].set_xlabel('Number of Cars')
 ax[0,0].set_xticks(users_range,denisty)
 ax[0,0].plot(users_range,avg_acc_by_ego_list_no_offloading,marker='o',color="tab:red",label="no-offloading")
 #--delay-perception---#
-#ax[0,0].plot(users_range,avg_acc_by_ego_random,marker='o',color="tab:orange",label="Random")
 ax[0,0].plot(users_range,avg_acc_by_ego_cpto,marker='o',color="tab:blue",label="CPTO")
+ax[0,0].plot(users_range,avg_acc_by_ego_perception_only,marker='o',color="tab:pink",label="Perception_only")
 #--delay-perception-quality---#
 ax[0,0].plot(users_range,avg_acc_by_ego_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
+ax[0,0].plot(users_range,avg_acc_by_ego_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
 ax[0,0].plot(users_range,avg_acc_by_ego_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="center right", prop={'size': 10})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
-plt.savefig(save_path + 'Detected Awareness.pdf')
+#plt.savefig(save_path + 'Detected Awareness.pdf')
 plt.show()
 
 
@@ -332,6 +359,7 @@ plt.show()
 #ax[0,0].plot(users_range,worker_not_found_coop_cluster,marker='o',color="tab:purple",label="Cluster")
 #ax[0,0].grid(True)
 #ax[0,0].legend(loc="upper right", prop={'size': 10})
+#plt.show()
 
 #---------Worker Not Found---------------
 #ax[0,0].set_title('Satisfaction Ratio (Awarness)')
@@ -363,11 +391,13 @@ ax[0,0].set_xticks(users_range,denisty)
 ax[0,0].plot(users_range,delays_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 #ax[0,0].plot(users_range,delays_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(users_range,delays_coop_perception_only,marker='o',color="tab:pink",label="perception_only")
 ax[0,0].plot(users_range,delays_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
+ax[0,0].plot(users_range,delays_coop_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
 ax[0,0].plot(users_range,delays_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 10})
-plt.savefig(save_path + 'Avg Delay.pdf')
+#plt.savefig(save_path + 'Avg Delay.pdf')
 plt.show()
 
 
@@ -384,11 +414,13 @@ ax[0,0].set_xticks(users_range,denisty)
 ax[0,0].plot(users_range,exceed_deadline_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 #ax[0,0].plot(users_range,exceed_deadline_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(users_range,exceed_deadline_coop_perception_only,marker='o',color="tab:pink",label="perception_only")
 ax[0,0].plot(users_range,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
+ax[0,0].plot(users_range,exceed_deadline_coop_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
 ax[0,0].plot(users_range,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 10})
-plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
+#plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
 plt.show()
 
 
@@ -406,11 +438,13 @@ ax[0,0].set_xticks(users_range,denisty)
 ax[0,0].plot(users_range,cooperation_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 #ax[0,0].plot(users_range,cooperation_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(users_range,cooperation_coop_perception_only,marker='o',color="tab:pink",label="perception_only")
 ax[0,0].plot(users_range,cooperation_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
+ax[0,0].plot(users_range,cooperation_coop_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
 ax[0,0].plot(users_range,cooperation_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 10})
-plt.savefig(save_path + 'Avg. perception intensity.pdf')
+#plt.savefig(save_path + 'Avg. perception intensity.pdf')
 plt.show()
 
 
@@ -483,6 +517,6 @@ no_offloading = None
 good = None
 bad = None
 #pathloss-delayonly-pathlosstrigger-20-20-40ar-10w
-#plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-awarness-constraint-red-noconstraints/out/" +'path-loss-breakdown.png', dpi=800)
+##plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-awarness-constraint-red-noconstraints/out/" +'path-loss-breakdown.png', dpi=800)
 plt.show()
 """

@@ -115,17 +115,17 @@ def rotate(origin, point, angle):
 def rotate_masks(u):
     dir_rad = u.dir_rad_anti
 
-    left = np.array([[10,17],[2,10],[10,2]])
-    right = np.array([[10,17],[17,10],[10,2]])
+    left = np.array([[10,17],[2,10],[10,2]])/2
+    right = np.array([[10,17],[17,10],[10,2]])/2
 
-    p_1 = rotate([10,10],left[0],dir_rad)
-    p_2 = rotate([10,10],left[1],dir_rad)
-    p_3 = rotate([10,10],left[2],dir_rad)
+    p_1 = rotate([5,5],left[0],dir_rad)
+    p_2 = rotate([5,5],left[1],dir_rad)
+    p_3 = rotate([5,5],left[2],dir_rad)
     left_mask = np.array([p_1,p_2,p_3])
 
-    p_1 = rotate([10,10],right[0],dir_rad)
-    p_2 = rotate([10,10],right[1],dir_rad)
-    p_3 = rotate([10,10],right[2],dir_rad)
+    p_1 = rotate([5,5],right[0],dir_rad)
+    p_2 = rotate([5,5],right[1],dir_rad)
+    p_3 = rotate([5,5],right[2],dir_rad)
     right_mask = np.array([p_1,p_2,p_3])
 
     u.left_mask   = left_mask
@@ -137,28 +137,6 @@ def rotate_masks(u):
     #plt.imshow(array, interpolation='none',origin='lower')
     #plt.show()
     return
-    
-
-def rotate_masks_horizontal(u):
-    dir_rad = u.dir_rad
-
-    triangleA = np.array([[2,10],[10,15],[18,10]])
-    triangleB = np.array([[2,10],[18,10],[10,5]])
-
-    p_1 = rotate([10,10],triangleA[1],dir_rad)
-    p_2 = rotate([10,10],triangleA[1],dir_rad)
-    p_3 = rotate([10,10],triangleA[2],dir_rad)
-    triangleA_mask = np.array([p_1,p_2,p_3])
-
-    p_1 = rotate([10,10],triangleB[1],dir_rad)
-    p_2 = rotate([10,10],triangleB[1],dir_rad)
-    p_3 = rotate([10,10],triangleB[2],dir_rad)
-    triangleB_mask = np.array([p_1,p_2,p_3])
-
-    u.mask_rombus_A  = triangleA_mask
-    u.mask_rombus_B  = triangleB_mask
-
-
     
 
 """
@@ -191,10 +169,11 @@ def cars_within_sensor(users):
         if u.start == False:
             continue
         p_orign  = [u.x,u.y]
-        #----hyp=35----angle=45degrees
-        p_middle  = [p_orign[0] , p_orign[1] + u.car_perception_range]
-        p_left    = [p_orign[0] -u.car_perception_range , p_orign[1] + u.car_perception_range]
-        p_right   = [p_orign[0] +u.car_perception_range , p_orign[1] + u.car_perception_range]
+        #----hyp=35----angle=60degrees FOV 120
+        tan = math.tan(60* math.pi / 180)
+        #p_middle  = [p_orign[0] , p_orign[1] + u.car_perception_range]
+        p_left    = [p_orign[0] -(u.car_perception_range) , p_orign[1] + (u.car_perception_range)]
+        p_right   = [p_orign[0] +(u.car_perception_range) , p_orign[1] + (u.car_perception_range)]
         
         p_left = rotate(p_orign,p_left,u.dir_rad_anti)
         p_right = rotate(p_orign,p_right,u.dir_rad_anti)

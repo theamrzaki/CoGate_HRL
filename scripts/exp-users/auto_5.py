@@ -12,16 +12,16 @@ args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 users = 30
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["Random","DELAY_PERCEPTION_QUALITY_UTILITY_FCS","DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY_UTILITY"]
+Solve_Method_List = ["PERCEPTION_ONLY","DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_FCS"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 batch_size = 1
 inner_size = 25
-cpu_base = 1
-experiment_name = "users-Quality-cluster-c1"
-trajectories = "RoundPostive-small-0.7"
+cpu_base = 3
+experiment_name = "users-Quality-cluster-c3-constraint"
+trajectories = "RoundPostive-small-0.5"
 clust_modifier_list = [5]
 
 def delete_folder_except_for_random(folder_path):

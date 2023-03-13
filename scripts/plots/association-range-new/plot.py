@@ -6,10 +6,10 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = 30
+users = 20
 association_range = 50
 rate_range = 0.7
-cpu_base = [1,3,5,7,9]
+cpu_base = [1.0,1.5,2.0,2.5,3.0]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 0
 
@@ -314,7 +314,7 @@ ax[0,0].plot(cpu_base,avg_acc_by_ego_cluster,marker='o',color="tab:purple",label
 ax[0,0].grid(True)
 ax[0,0].legend(loc="center right", prop={'size': 10})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
-plt.savefig(save_path + 'Detected Awareness.pdf')
+#plt.savefig(save_path + 'Detected Awareness.pdf')
 plt.show()
 
 
@@ -374,7 +374,7 @@ ax[0,0].plot(cpu_base,delays_coop_quality_utility,marker='o',color="tab:green",l
 ax[0,0].plot(cpu_base,delays_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 10})
-plt.savefig(save_path + 'Avg Delay.pdf')
+#plt.savefig(save_path + 'Avg Delay.pdf')
 plt.show()
 
 
@@ -397,7 +397,7 @@ ax[0,0].plot(cpu_base,exceed_deadline_coop_quality_utility,marker='o',color="tab
 ax[0,0].plot(cpu_base,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 10})
-plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
+#plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
 plt.show()
 
 
@@ -419,7 +419,7 @@ ax[0,0].plot(cpu_base,cooperation_coop_cluster,marker='o',color="tab:purple",lab
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 10})
 
-plt.savefig(save_path + 'Avg. perception intensity.pdf')
+#plt.savefig(save_path + 'Avg. perception intensity.pdf')
 plt.show()
 
 
@@ -492,6 +492,6 @@ no_offloading = None
 good = None
 bad = None
 #pathloss-delayonly-pathlosstrigger-20-20-40ar-10w
-##plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-awarness-constraint-red-noconstraints/out/" +'path-loss-breakdown.png', dpi=800)
+###plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-awarness-constraint-red-noconstraints/out/" +'path-loss-breakdown.png', dpi=800)
 plt.show()
 """

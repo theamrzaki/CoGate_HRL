@@ -9,7 +9,7 @@ from traitlets import default
 command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
-users = 30
+users = 20
 Moving_Workers = [0]
 association_range = 50
 Solve_Method_List = ["Random","DELAY_PERCEPTION_QUALITY_UTILITY_FCS","DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY_UTILITY"]
@@ -19,7 +19,7 @@ quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 batch_size = 1
 inner_size = 25
-cpu_base = 3
+cpu_base = 1
 experiment_name = "users-Quality-cluster-cpu"
 trajectories = "RoundPostive-small-0.7"
 clust_modifier_list = [2.5]

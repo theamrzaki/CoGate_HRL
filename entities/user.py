@@ -56,8 +56,8 @@ class user(vehicle):
         self.helper_vehicles = [] #used in Ad-Hoc
         self.path_loss = []
         
-        self.left_mask = np.array([[10,17],[2,10],[10,2]])
-        self.right_mask = np.array([[10,17],[17,10],[10,2]])
+        self.left_mask = np.array([[10,17],[2,10],[10,2]])/2
+        self.right_mask = np.array([[10,17],[17,10],[10,2]])/2
         self.current_mask = 0
 
         self.packet_succeed = 0
@@ -330,18 +330,18 @@ class user(vehicle):
             for u in sim.users:
                 if u.start == False:
                     continue
-                #if delays.dist_between_2_devices(u,self) <= perception_range: #50: #for now get the perception of ego vehicle
-                if u.id== self.id:
-                    tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
-                else:
-                    tri = u.triangular_sensor_range_tri - np.array([self.x,self.y])
-                divide_by = (float(perception_range)/float(20)) #2.5 --> as we need a matrix of size 20
-                tri = tri / divide_by
-                perception_view = grid_system.get_perception_views(tri.astype(int),max_x=int(perception_range/divide_by),max_y=int(perception_range/divide_by))
-                if u.id in helper_vehicles_ids:
-                    total_perception_view_matrix[u]=(perception_view)
-                total_perception_view_matrix_all[u]=(perception_view)
-                #else:
+                if delays.dist_between_2_devices(u,self) <= sim.car_perception_range: #50: #for now get the perception of ego vehicle
+                    if u.id== self.id:
+                        tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
+                    else:
+                        tri = u.triangular_sensor_range_tri - np.array([self.x,self.y])
+                    divide_by = (float(perception_range)/float(10)) #2.5 --> as we need a matrix of size 20
+                    tri = tri / divide_by
+                    perception_view = grid_system.get_perception_views(tri.astype(int),max_x=int(perception_range/divide_by),max_y=int(perception_range/divide_by))
+                    if u.id in helper_vehicles_ids:
+                        total_perception_view_matrix[u]=(perception_view)
+                    total_perception_view_matrix_all[u]=(perception_view)
+                    #else:
                 #    total_perception_view_matrix_all[u]=(0)
             
             
@@ -358,12 +358,12 @@ class user(vehicle):
                 #plt.imshow(total_perception_view_matrix_sum, interpolation='none',origin='lower')
                 #plt.show()
                 pointsA = grid_system.rasterize_triangle(current_mask)
-                array = np.zeros([20,20])
+                array = np.zeros([10,10])
                 #array[pointsA[:,1], pointsA[:,0]] = 1
                 for p in pointsA:
                     x = p[1]
                     y = p[0]
-                    if x<20 and y<20 and x>=0 and y>=0:
+                    if x<10 and y<10 and x>=0 and y>=0:
                         array[x, y] = 1
                 ##plt.imshow(array, interpolation='none',origin='lower')
                 ##plt.show()
@@ -372,10 +372,11 @@ class user(vehicle):
                 non_zero_percentage = (matrix_result/np.count_nonzero(array))*100
                 if add:
                     for helper_vehicle,perception_view in total_perception_view_matrix_all.items():
-                        multiply_result_user = array * perception_view
-                        matrix_result_user = np.count_nonzero(multiply_result_user)
-                        non_zero_percentage_user = (matrix_result_user/np.count_nonzero(array))*100
-                        self.user_user_utility[helper_vehicle.id] = non_zero_percentage_user
+                        if sim.association_quality[helper_vehicle.id]<30:
+                            multiply_result_user = array * perception_view
+                            matrix_result_user = np.count_nonzero(multiply_result_user)
+                            non_zero_percentage_user = (matrix_result_user/np.count_nonzero(array))*100
+                            self.user_user_utility[helper_vehicle.id] = non_zero_percentage_user
 
             else:
                 non_zero_percentage = -1#(non_zero_count/total_perception_view_matrix_sum.size)*100
@@ -408,10 +409,10 @@ class user(vehicle):
 
     def get_utility_user_user(self,user_b):
         if user_b.id in self.user_user_utility.keys():
-            if self.user_user_utility[user_b.id] >0:
+            if self.user_user_utility[user_b.id] >30:
                 return round(self.user_user_utility[user_b.id],-1)
             else:
-                return -1
+                return -10
         else:
             return -1
     #endregion

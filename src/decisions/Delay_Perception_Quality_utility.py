@@ -28,34 +28,48 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     for i in range(users_shape)),
                                     names = 'service_at_one_node')
 
-    
+    #--------perception_constraint-----------#
+    #for i,u in enumerate(users_out_of_range):
+    #    for j,w in enumerate(workers):
+    #            sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape)) 
+    #            vehicle_list_not_in_optimization = vehicle_in_worker.#vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
+    ###
+    #            assignmnet_model.add_constraint((sum_of_users_at_worker) + (1-x[i,j])*2*2 #>= 2)
+#
     ##-----deadline constraint-----------------#
     for j,w in enumerate(workers):
                 assignmnet_model.add_constraint(
-                            sum(round(next_delay_matrix[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range)) <= 700
+                            sum(round(next_delay_matrix[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range)) <= 500
                             ,
                             ctname = 'deadline'
                 )
+    """
     #-----communication range constraint-------#
-    #if Constraints.range in sim.constraints:
-    #    for i,u in enumerate(users_out_of_range):
-    #        for j,w in enumerate(workers):
-    #                assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
+    if Constraints.range in sim.constraints:
+        for i,u in enumerate(users_out_of_range):
+            for j,w in enumerate(workers):
+                    assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
     
-    #for j,w in enumerate(workers):
-    #    for ia,u in enumerate(users_out_of_range):
-    #        for ib,u in enumerate(users_out_of_range):
-    #                assignmnet_model.add_constraint(
-    #                    x[ia,j]*x[ib,j]*users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib]) >= 30*x[ia,j]*x[ib,j] )
-
+    for j,w in enumerate(workers):
+        for ia,u in enumerate(users_out_of_range):
+            for ib,u in enumerate(users_out_of_range):
+                    assignmnet_model.add_constraint(
+                        x[ia,j]*x[ib,j]*users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib]) >= 10*x[ia,j]*x[ib,j] )
+    
+    for j,w in enumerate(workers):
+        for ia,u in enumerate(users_out_of_range):
+            assignmnet_model.add_constraint( (sum([x[ia,j]*x[ib,j]*(users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib])) for ib in range(ia,users_shape)])) >= 60*x[ia,j])
+    """
     #Cooperative_Perception = sum(x[i,j] for i in range(users_shape) for j in range(workers_shape))
 
     #for ia in range(users_shape):
     #     for ib in range(ia,users_shape):
     #         print(users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib]))
 
-    obj_fn = sum(sum([x[ia,j]*x[ib,j]*(users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib]))  for ib in range(ia,users_shape)]) for ia in range(users_shape) for j in range(workers_shape))
-    
+    obj_fn = sum(sum([x[ia,j]*x[ib,j]*(users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib]))* (total_delay[ia][j] + total_delay[ib][j]) for ib in range(ia,users_shape)]) for ia in range(users_shape) for j in range(workers_shape))
+
+    #obj_fn = sum(sum([x[ia,j]*x[ib,j]*(users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib])) for ib in range(ia,users_shape)]) for ia in range(users_shape) for j in range(workers_shape))
+
     assignmnet_model.set_objective('max',obj_fn)
 
     solution = assignmnet_model.solve()
@@ -99,7 +113,7 @@ def diff_delay(users:list[user],workers:list[worker]):
             next_delay_matrix[i][j] = next_delay
 
             #--------total delay---------------#
-            total_delay[i][j] = (current_delay - next_delay)# + 20*(current_power-next_power)
+            total_delay[i][j] = ((current_delay - next_delay)/current_delay)# + 20*(current_power-next_power)
             #if current_worker.Worker_Type == Worker_Type.static and w.Worker_Type == Worker_Type.Moving:
             dec_percentage[i][j] = (total_delay[i][j] / current_delay) * 100
                 #if dec_percentage < 70:

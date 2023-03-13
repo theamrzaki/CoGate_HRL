@@ -6,10 +6,10 @@ from entities.user import user
 from entities.worker import worker
 from assets import delays
 from src.decisions import filters
-from assets.helpers import converters,vehicle_in_worker
+from assets.helpers import converters,vehicle_in_worker,sorters
 
 
-def optimization_problem(users_out_of_range:list[user],workers:list[worker],total_delay,sim):
+def optimization_problem(users_out_of_range:list[user],workers:list[worker],total_delay,next_delay_matrix,first_offlading_done,sim):
     assignmnet_model = Model('Assignment')
 
     users_shape   = total_delay.shape[0]
@@ -29,15 +29,44 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     names = 'service_at_one_node')
     
     #--------perception_constraint-----------#
-    for i,u in enumerate(users_out_of_range):
-        for j,w in enumerate(workers):
-            if round(total_delay[i,j],2)!=0:
-                sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape))
-                vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
+    #for i,u in enumerate(users_out_of_range):
+    #    for j,w in enumerate(workers):
+    #            sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape)) 
+    #            vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
+    #
+    #            assignmnet_model.add_constraint((sum_of_users_at_worker) + (1-x[i,j])*2*2 >= 2)
     
-                assignmnet_model.add_constraint((sum_of_users_at_worker + vehicle_list_not_in_optimization)
-                                                + ((1-x[i,j]) *2*u.perception_required)
-                                                >= u.perception_required)
+    
+    
+
+    #--------delay more than x%-----------#
+    #if first_offlading_done:
+    #    for i,u in enumerate(users_out_of_range):
+    #        for j,w in enumerate(workers):
+    #            if round(total_delay[i,j],2)!=0:
+    #                assignmnet_model.add_constraint(
+    #                    (x[i,j] * dec_percentage[i,j])+ 
+    #                    ((1-x[i,j]) *2*50)
+    #                                >= 50)
+
+
+    #--------U(LTE) limit--------------------#
+    #T = 1000#ms
+    #if Constraints.LTE_Limit in sim.constraints:
+    #    sum_of_tasks_size_in_the_system_per_sec = 0
+    #    for i,u in enumerate(users_out_of_range):
+    #        for j,w in enumerate(workers):
+    #            worker_type = 0
+    #            if w.Worker_Type == Worker_Type.static:
+    #                worker_type = 1
+    #            else:
+    #                worker_type =0
+    #
+    #            #number_of_tasks_per_user = (T / (total_delay[i,j]))
+    #            sum_of_tasks_size_in_the_system_per_sec += x[i,j] * worker_type * u.service.message_size*(T / (total_delay[i,j]))
+    #
+    #    assignmnet_model.add_constraint((sum_of_tasks_size_in_the_system_per_sec)
+    #                                        <= 10*1024*1024*8) #24Mb/sec
 
     #--------direction constraint--------------#
     #if Constraints.dir_vel in sim.constraints:
@@ -58,11 +87,22 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     
 
     #-----communication range constraint-------#
-    if Constraints.range in sim.constraints:
-        for i,u in enumerate(users_out_of_range):
-            for j,w in enumerate(workers):
-                    assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
+    #if Constraints.range in sim.constraints:
+    #    for i,u in enumerate(users_out_of_range):
+    #        for j,w in enumerate(workers):
+    #                assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
     
+
+    ##-----deadline constraint-----------------#
+    for j,w in enumerate(workers):
+                assignmnet_model.add_constraint(
+                            sum(round(next_delay_matrix[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range)) <= 500
+                            ,
+                            ctname = 'deadline'
+                )
+
+
+
     #-----deadline constraint-----------------#
     #TODO --> 
     #         then sum all for users
@@ -89,20 +129,23 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #
 
 
-    obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users_shape) for j in range(workers_shape))
+    #obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users_shape) for j in range(workers_shape))
     Cooperative_Perception = sum(x[i,j] for i in range(users_shape) for j in range(workers_shape))
-
+    """
+        Cooperative_Perception = sum(np.count_nonzero(sum(x[i,j]*u.perception_view_matrix for i,u in enumerate(users_out_of_range))) for j,w in enumerate(workers))
+    """
     #priorities=[1,2]
     #weights=[sim.weights["alpha"],sim.weights["beta"]]
     #assignmnet_model.set_multi_objective('max',[obj_fn,Cooperative_Perception],priorities,weights)
     assignmnet_model.set_objective('max',Cooperative_Perception)
 
     #if first_offlading_done:
-    #    #assignmnet_model.print_information()
-    #    output = assignmnet_model.export_as_lp_string()
-    #    f = open("demofile2.txt", "w")
-    #    f.write(output)
-    #    f.close()
+     #assignmnet_model.print_information()
+    #output = assignmnet_model.export_as_lp_string()
+    #f = open("demofile2.txt", "w")
+    #f.write(output)
+    #f.close()
+#
 
     solution = assignmnet_model.solve()
     #print(solution)
@@ -110,6 +153,28 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
         for j in range(workers_shape):
             result[i][j] = x[(i,j)].solution_value
     
+    if Constraints.LTE_Limit in sim.constraints:
+        sum_of_tasks_size_in_the_system_per_sec = 0
+        for i,u in enumerate(users_out_of_range):
+            for j,w in enumerate(workers):
+                worker_type = 0
+                if w.Worker_Type == Worker_Type.static:
+                    worker_type = 1
+                else:
+                    worker_type =0
+
+                number_of_tasks_per_user = (T / (total_delay[i,j]))
+                current_sum = x[i,j].solution_value * u.service.message_size*(T / (total_delay[i,j]))
+                sum_of_tasks_size_in_the_system_per_sec += current_sum
+                if current_sum!= 0:
+                    if w.Worker_Type == Worker_Type.static:
+                        a = 1
+                    else:
+                        a = 0
+        a=1
+
+
+
     for i in range(users_shape):
         try:
             selected_workers[i] = np.where(result[i]==1)[0][0]
@@ -120,7 +185,8 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
 
 def diff_delay(users:list[user],workers:list[worker]):
     total_delay = [ [0.0]*len(workers) for i in users]
-
+    next_delay_matrix = [ [0.0]*len(workers) for i in users]
+    dec_percentage = [ [0.0]*len(workers) for i in users]
     for i,u in enumerate(users):
         #------------current step------------------#
         current_worker = workers[u.worker_associated]
@@ -129,6 +195,7 @@ def diff_delay(users:list[user],workers:list[worker]):
         trans_delay = delays.transmission_delay(u,current_worker)
         cpu_delay = delays.computation_delay(u,current_worker)
         current_delay = prop_delay + trans_delay+ cpu_delay
+        current_power = current_worker.get_energy_used()
 
         for j,w in enumerate(workers):
             next_delay = 0
@@ -139,11 +206,20 @@ def diff_delay(users:list[user],workers:list[worker]):
             trans_delay = delays.transmission_delay(u,w)
             cpu_delay = delays.computation_delay(u,w)
             next_delay = prop_delay + trans_delay+ cpu_delay
-            
+            next_power = w.get_energy_used()
+            next_delay_matrix[i][j] = next_delay
+
             #--------total delay---------------#
-            total_delay[i][j] = current_delay - next_delay
-    
-    return np.array(total_delay)
+            total_delay[i][j] = (current_delay - next_delay)# + 20*(current_power-next_power)
+            #if current_worker.Worker_Type == Worker_Type.static and w.Worker_Type == Worker_Type.Moving:
+            dec_percentage[i][j] = (total_delay[i][j] / current_delay) * 100
+                #if dec_percentage < 70:
+                #    total_delay[i][j]=-100
+                #else:
+                #    print(dec_percentage)
+
+                #print(dec_percentage)
+    return np.array(total_delay), np.array(next_delay_matrix),np.array(dec_percentage)
 
 def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     need_to_optimize = False
@@ -151,22 +227,41 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     users_out_of_range = [] 
     selected_workers_dict = {}
     for u in users:
-        if first_offlading_done:
-            out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
-            if out_of_range:
-                need_to_optimize = True
-                users_out_of_range.append(u)
-        else:
-            need_to_optimize = True
-            users_out_of_range.append(u)
+        #if first_offlading_done:
+        #    if u.current_mask != 0:
+        #        need_to_optimize = True
+        #        users_out_of_range.append(u)
+#
+        #    w = workers[u.worker_associated]
+        #    if sorters.range_converter(sim.association_quality[u.id][w.id]/sim.association_quality_number_of_updates[u.id][w.id]) <-1:
+        #        need_to_optimize = True
+        #        users_out_of_range.append(u)
+        #else:
+        #    need_to_optimize = True
+        #    users_out_of_range.append(u)
+            if u.current_mask != 0:
+                if sim.association_quality[u.id]<30:#/sim.#association_quality_number_of_updates[u.id][w.id] <28:
+                    need_to_optimize = True
+                    users_out_of_range.append(u)
 
     if need_to_optimize :
-        total_delay = diff_delay(users_out_of_range,workers)
-        selected_workers = optimization_problem(users_out_of_range,workers,total_delay,sim)
+        total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
+        selected_workers = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,first_offlading_done,sim)
         
         for i,u in enumerate(users_out_of_range):
             selected_workers_dict[u] = selected_workers[i]
         
+        #import matplotlib.pyplot as plt
+        #import matplotlib.cm as cm
+        #colors = cm.rainbow(np.linspace(0, 1, len(workers)+1))
+        #fig, ax = plt.subplots()
+        #for i,w in enumerate(workers):
+        #    ax.scatter(w.x,w.y,color=colors[i],marker='x', alpha=0.5)
+        #for u in users_out_of_range:
+        #    ax.scatter(u.x,u.y,color=colors[selected_workers_dict[u]])
+        #for w in workers:
+        #    ax.annotate(w.id, (w.x,w.y))
+        #plt.show()
     else:
         for i,u in enumerate(users):
             selected_workers_dict[u] = u.worker_associated
