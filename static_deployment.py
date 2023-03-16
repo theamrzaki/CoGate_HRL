@@ -6,11 +6,11 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 40
+num_users = 10
 num_moving_workers = 0
 
 comm_range_static = 20 #meter #range of RSU
-comm_range_moving = 40 #meter  #association range
+comm_range_moving = 80 #meter  #association range
 interferance_range = 500
 
 quality_memory = 20
@@ -28,7 +28,7 @@ constraints = [Constraints.range,Constraints.deadline]
 perception_limit = [1,2]
 quality_limit = [1,2]
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = 50 ####70 #car traiangular sensor range
+car_sensor_range = 30 ####70 #car traiangular sensor range
 perception_range = 10 #area of interset around vehicle
 A = 1
 c = 3
@@ -156,7 +156,7 @@ if arguments== False:
     trajectories += "/out"
     trajectories_title = "RoundPostive-small-0.5"
 
-upBW_DSRC_limit = [20,21]
+upBW_DSRC_limit = [15,18]
 upBW_LTE_limit = [20,21]
 perception_mask = ["vertical","horizontal"]
 power_static = 83 #Thermal Design Power (TDP) Joules/sec

@@ -8,8 +8,8 @@ from tqdm import tqdm
 
 users = 10
 association_range = 50
-users_range = [10,15,20,25,30]
-denisty = [10,15,20,25,30]
+users_range = [10,20,30,40,50]
+denisty = [10,20,30,40,50]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 0
 
@@ -175,9 +175,9 @@ def get_diff(first_list,second_list):
         i+=1
     return statistics.mean(confidence_level(percent))
     
-
+exps_at_the_end = "-0.3-30-10"
 for user in tqdm(users_range):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-c3-constraint/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-c3-constraint"+exps_at_the_end+"/"+\
              "(U_"+str(user)+")"+"("+str(3.0)+"m)"+"(RoundPostive-small-"+str(0.5)+")"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -198,7 +198,7 @@ for user in tqdm(users_range):
     avg_acc_by_ego_list_no_offloading.append(confidence_level(df_coop_no_offloading["avg_awareness_level "]).mean())
     df_coop_no_offloading = None #just to be sure that it is not used in the next sections
 
-    df_coop_random = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY-no-constraint)")]
+    df_coop_random = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY-normal)")]
     avg_acc_by_ego_random.append(confidence_level(df_coop_random["avg_awareness_level "]).mean())
     migs_coop_random.append(confidence_level(df_coop_random["avg_migrations "]).mean())
     delays_coop_random.append(confidence_level(df_coop_random["avg_delay "]).mean())
@@ -311,7 +311,7 @@ plt.show()
 """
 
 
-save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/Quality Journal/users/'
+save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/Quality Journal/users-graphs/'+exps_at_the_end[1:]+'/'
 
 fig,ax = plt.subplots(1,1,squeeze=False)
 font = {
@@ -322,18 +322,18 @@ ax[0,0].set_title('Detected Awareness')
 ax[0,0].set_ylabel('avg. detected awareness (%)')
 ax[0,0].set_xlabel('Number of Cars')
 ax[0,0].set_xticks(users_range,denisty)
-ax[0,0].plot(users_range,avg_acc_by_ego_list_no_offloading,marker='o',color="tab:red",label="no-offloading")
+#ax[0,0].plot(users_range,avg_acc_by_ego_list_no_offloading,marker='o',color="tab:red",label="no-offloading")
 #--delay-perception---#
 ax[0,0].plot(users_range,avg_acc_by_ego_cpto,marker='o',color="tab:blue",label="CPTO")
-ax[0,0].plot(users_range,avg_acc_by_ego_perception_only,marker='o',color="tab:pink",label="Perception_only")
+ax[0,0].plot(users_range,avg_acc_by_ego_perception_only,marker='o',color="tab:orange",label="greedy offload")
 #--delay-perception-quality---#
 ax[0,0].plot(users_range,avg_acc_by_ego_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
-ax[0,0].plot(users_range,avg_acc_by_ego_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
-ax[0,0].plot(users_range,avg_acc_by_ego_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+#ax[0,0].plot(users_range,avg_acc_by_ego_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
+#ax[0,0].plot(users_range,avg_acc_by_ego_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="center right", prop={'size': 10})
+ax[0,0].legend(loc="upper left", prop={'size': 10})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
-#plt.savefig(save_path + 'Detected Awareness.pdf')
+plt.savefig(save_path + 'Detected Awareness'+exps_at_the_end+'.pdf')
 plt.show()
 
 
@@ -346,7 +346,7 @@ plt.show()
 #        'size': 14,
 #        }
 #
-##---------Worker Not Found---------------
+###---------Worker Not Found---------------
 #ax[0,0].set_title('Service Capacity (Worker Found)')
 #ax[0,0].set_ylabel('Service Capacity (%)')
 #ax[0,0].set_xlabel('Number of Cars')
@@ -355,6 +355,7 @@ plt.show()
 ##--delay-perception---#
 #ax[0,0].plot(users_range,worker_not_found_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 ##--delay-perception-quality---#
+#ax[0,0].plot(users_range,worker_not_found_coop_perception_only,marker='o',color="tab:orange",label="greedy offload")
 #ax[0,0].plot(users_range,worker_not_found_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
 #ax[0,0].plot(users_range,worker_not_found_coop_cluster,marker='o',color="tab:purple",label="Cluster")
 #ax[0,0].grid(True)
@@ -391,37 +392,37 @@ ax[0,0].set_xticks(users_range,denisty)
 ax[0,0].plot(users_range,delays_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 #ax[0,0].plot(users_range,delays_coop_random,marker='o',color="tab:orange",label="Random")
-ax[0,0].plot(users_range,delays_coop_perception_only,marker='o',color="tab:pink",label="perception_only")
+ax[0,0].plot(users_range,delays_coop_perception_only,marker='o',color="tab:orange",label="greedy offload")
 ax[0,0].plot(users_range,delays_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
-ax[0,0].plot(users_range,delays_coop_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
-ax[0,0].plot(users_range,delays_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+#ax[0,0].plot(users_range,delays_coop_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
+#ax[0,0].plot(users_range,delays_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower right", prop={'size': 10})
-#plt.savefig(save_path + 'Avg Delay.pdf')
+ax[0,0].legend(loc="upper left", prop={'size': 10})
+plt.savefig(save_path + 'Avg Delay'+exps_at_the_end+'.pdf')
 plt.show()
 
 
-fig,ax = plt.subplots(1,1,squeeze=False)
-font = {
-        'size': 14,
-        }
+#fig,ax = plt.subplots(1,1,squeeze=False)
+#font = {
+#        'size': 14,
+#        }
 #---------Avg within_deadline---------------
-ax[0,0].set_title('Satisfaction Ratio (within_deadline)')
-ax[0,0].set_ylabel('Satisfaction Ratio (%)')
-ax[0,0].set_xlabel('Number of Cars')
-ax[0,0].set_xticks(users_range,denisty)
-#--delay-perception---#
-ax[0,0].plot(users_range,exceed_deadline_coop_cpto,marker='o',color="tab:blue",label="CPTO")
-#--delay-perception-quality---#
-#ax[0,0].plot(users_range,exceed_deadline_coop_random,marker='o',color="tab:orange",label="Random")
-ax[0,0].plot(users_range,exceed_deadline_coop_perception_only,marker='o',color="tab:pink",label="perception_only")
-ax[0,0].plot(users_range,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
-ax[0,0].plot(users_range,exceed_deadline_coop_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
-ax[0,0].plot(users_range,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
-ax[0,0].grid(True)
-ax[0,0].legend(loc="upper right", prop={'size': 10})
-#plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
-plt.show()
+#ax[0,0].set_title('Satisfaction Ratio (within_deadline)')
+#ax[0,0].set_ylabel('Satisfaction Ratio (%)')
+#ax[0,0].set_xlabel('Number of Cars')
+#ax[0,0].set_xticks(users_range,denisty)
+##--delay-perception---#
+#ax[0,0].plot(users_range,exceed_deadline_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+##--delay-perception-quality---#
+##ax[0,0].plot(users_range,exceed_deadline_coop_random,marker='o',color="tab:orange",label="Random")
+#ax[0,0].plot(users_range,exceed_deadline_coop_perception_only,marker='o',color="tab:orange",label="greedy offload")
+#ax[0,0].plot(users_range,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
+#ax[0,0].plot(users_range,exceed_deadline_coop_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
+#ax[0,0].plot(users_range,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+#ax[0,0].grid(True)
+#ax[0,0].legend(loc="upper right", prop={'size': 10})
+##plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
+#plt.show()
 
 
 
@@ -438,13 +439,13 @@ ax[0,0].set_xticks(users_range,denisty)
 ax[0,0].plot(users_range,cooperation_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 #ax[0,0].plot(users_range,cooperation_coop_random,marker='o',color="tab:orange",label="Random")
-ax[0,0].plot(users_range,cooperation_coop_perception_only,marker='o',color="tab:pink",label="perception_only")
+ax[0,0].plot(users_range,cooperation_coop_perception_only,marker='o',color="tab:orange",label="greedy offload")
 ax[0,0].plot(users_range,cooperation_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
-ax[0,0].plot(users_range,cooperation_coop_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
-ax[0,0].plot(users_range,cooperation_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+#ax[0,0].plot(users_range,cooperation_coop_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
+#ax[0,0].plot(users_range,cooperation_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower right", prop={'size': 10})
-#plt.savefig(save_path + 'Avg. perception intensity.pdf')
+ax[0,0].legend(loc="upper left", prop={'size': 10})
+plt.savefig(save_path + 'Avg. perception intensity'+exps_at_the_end+'.pdf')
 plt.show()
 
 

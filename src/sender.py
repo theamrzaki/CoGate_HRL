@@ -25,12 +25,7 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_
             freq_message_sending = int(1000/total_data_delay)
             if freq_message_sending == 0:
                 freq_message_sending = 1
-            exceed_deadline = False
-            if total_data_delay > 700:
-                exceed_deadline = True
-                u.add_exceed_deadline()
-            else:
-                u.add_within_deadline()
+
             for message in range(freq_message_sending):
                 
             
@@ -50,7 +45,12 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_
                                         users_within_interferance, u.service.message_size,
                                         converters.Mbps_bps(25) , 200/1000)
 
-                
+                exceed_deadline = False
+                if total_data_delay > u.service.deadline:
+                    exceed_deadline = True
+                    u.add_exceed_deadline()
+                else:
+                    u.add_within_deadline()
                 u.add_delay(total_data_delay)
                 u.add_users_at_worker(total_users_at_worker)
                 u.add_transmitters_interferance(users_within_interferance + workers_within_interferance)

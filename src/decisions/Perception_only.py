@@ -29,12 +29,12 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     names = 'service_at_one_node')
     
     #--------perception_constraint-----------#
-    #for i,u in enumerate(users_out_of_range):
-    #    for j,w in enumerate(workers):
-    #            sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape)) 
-    #            vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
-    #
-    #            assignmnet_model.add_constraint((sum_of_users_at_worker) + (1-x[i,j])*2*2 >= 2)
+    for i,u in enumerate(users_out_of_range):
+        for j,w in enumerate(workers):
+                sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape)) 
+                vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
+    
+                assignmnet_model.add_constraint((sum_of_users_at_worker) + (1-x[i,j])*2*2 >= 2)
     
     
     
@@ -87,16 +87,16 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     
 
     #-----communication range constraint-------#
-    #if Constraints.range in sim.constraints:
-    #    for i,u in enumerate(users_out_of_range):
-    #        for j,w in enumerate(workers):
-    #                assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
+    if Constraints.range in sim.constraints:
+        for i,u in enumerate(users_out_of_range):
+            for j,w in enumerate(workers):
+                    assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
     
 
-    ##-----deadline constraint-----------------#
+    ###-----deadline constraint-----------------#
     for j,w in enumerate(workers):
                 assignmnet_model.add_constraint(
-                            sum(round(next_delay_matrix[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range)) <= 500
+                            sum(round(next_delay_matrix[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range)) <= 300
                             ,
                             ctname = 'deadline'
                 )
@@ -243,7 +243,11 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
                 if sim.association_quality[u.id]<30:#/sim.#association_quality_number_of_updates[u.id][w.id] <28:
                     need_to_optimize = True
                     users_out_of_range.append(u)
-
+                #out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
+                #w = workers[u.worker_associated]
+                #if out_of_range:
+                #    need_to_optimize = True
+                #    users_out_of_range.append(u)
     if need_to_optimize :
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
         selected_workers = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,first_offlading_done,sim)

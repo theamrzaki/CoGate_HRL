@@ -62,12 +62,12 @@ Infotainmnet              = service(
 
 
 Image              = service(
-                                service_name = "Image",
+                                service_name = "Fused_Point_CLoud",
                                 ram = 64,
-                                deadline = 0.5*1000,#ms
-                                message_size = 20*1024*8,#bit
+                                deadline = 0.3*1000,#ms
+                                message_size = 200*1024,#bit --> F-Cooper
                                 message_size_fusion = 6*1024*8,#bit
-                                computation_intensity = 0.7e9,
+                                computation_intensity = 2e8, #----> 1000 cycle/bit  or from hybrid
                                 computation_intensity_fusion = 0.3e9, #--> cycle per bit = 6079.76
                                 freq = 1,#1000.0/2, 
                                 mig_file_size =  4.8/8 ,#Mbit

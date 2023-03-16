@@ -409,10 +409,10 @@ class user(vehicle):
 
     def get_utility_user_user(self,user_b):
         if user_b.id in self.user_user_utility.keys():
-            if self.user_user_utility[user_b.id] >30:
+            if self.user_user_utility[user_b.id] >0:
                 return round(self.user_user_utility[user_b.id],-1)
             else:
-                return -10
+                return 0
         else:
             return -1
     #endregion
