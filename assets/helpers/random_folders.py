@@ -21,4 +21,3 @@ def read_random_file(path):
         output = [int(l) for l in f.readlines()]
     return output
 
-create_random_folder("a")

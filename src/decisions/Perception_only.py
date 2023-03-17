@@ -96,7 +96,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     ###-----deadline constraint-----------------#
     for j,w in enumerate(workers):
                 assignmnet_model.add_constraint(
-                            sum(round(next_delay_matrix[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range)) <= 300
+                            sum(round(next_delay_matrix[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range)) <= users_out_of_range[0].service.deadline
                             ,
                             ctname = 'deadline'
                 )
@@ -240,14 +240,10 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         #    need_to_optimize = True
         #    users_out_of_range.append(u)
             if u.current_mask != 0:
-                if sim.association_quality[u.id]<30:#/sim.#association_quality_number_of_updates[u.id][w.id] <28:
+                out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
+                if  out_of_range or sim.association_quality[u.id]<30:
                     need_to_optimize = True
                     users_out_of_range.append(u)
-                #out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
-                #w = workers[u.worker_associated]
-                #if out_of_range:
-                #    need_to_optimize = True
-                #    users_out_of_range.append(u)
     if need_to_optimize :
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
         selected_workers = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,first_offlading_done,sim)

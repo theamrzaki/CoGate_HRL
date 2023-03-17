@@ -175,7 +175,7 @@ def get_diff(first_list,second_list):
         i+=1
     return statistics.mean(confidence_level(percent))
     
-exps_at_the_end = "-0.3-30-10"
+exps_at_the_end = "-0.5-30-10"
 for user in tqdm(users_range):
     folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-c3-constraint"+exps_at_the_end+"/"+\
              "(U_"+str(user)+")"+"("+str(3.0)+"m)"+"(RoundPostive-small-"+str(0.5)+")"+"/"
@@ -402,27 +402,27 @@ plt.savefig(save_path + 'Avg Delay'+exps_at_the_end+'.pdf')
 plt.show()
 
 
-#fig,ax = plt.subplots(1,1,squeeze=False)
-#font = {
-#        'size': 14,
-#        }
+fig,ax = plt.subplots(1,1,squeeze=False)
+font = {
+        'size': 14,
+        }
 #---------Avg within_deadline---------------
-#ax[0,0].set_title('Satisfaction Ratio (within_deadline)')
-#ax[0,0].set_ylabel('Satisfaction Ratio (%)')
-#ax[0,0].set_xlabel('Number of Cars')
-#ax[0,0].set_xticks(users_range,denisty)
-##--delay-perception---#
-#ax[0,0].plot(users_range,exceed_deadline_coop_cpto,marker='o',color="tab:blue",label="CPTO")
-##--delay-perception-quality---#
-##ax[0,0].plot(users_range,exceed_deadline_coop_random,marker='o',color="tab:orange",label="Random")
-#ax[0,0].plot(users_range,exceed_deadline_coop_perception_only,marker='o',color="tab:orange",label="greedy offload")
-#ax[0,0].plot(users_range,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
+ax[0,0].set_title('Satisfaction Ratio (within_deadline)')
+ax[0,0].set_ylabel('Satisfaction Ratio (%)')
+ax[0,0].set_xlabel('Number of Cars')
+ax[0,0].set_xticks(users_range,denisty)
+#--delay-perception---#
+ax[0,0].plot(users_range,exceed_deadline_coop_cpto,marker='o',color="tab:blue",label="CPTO")
+#--delay-perception-quality---#
+#ax[0,0].plot(users_range,exceed_deadline_coop_random,marker='o',color="tab:orange",label="Random")
+ax[0,0].plot(users_range,exceed_deadline_coop_perception_only,marker='o',color="tab:orange",label="greedy offload")
+ax[0,0].plot(users_range,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
 #ax[0,0].plot(users_range,exceed_deadline_coop_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
 #ax[0,0].plot(users_range,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
-#ax[0,0].grid(True)
-#ax[0,0].legend(loc="upper right", prop={'size': 10})
-##plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
-#plt.show()
+ax[0,0].grid(True)
+ax[0,0].legend(loc="upper right", prop={'size': 10})
+#plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
+plt.show()
 
 
 

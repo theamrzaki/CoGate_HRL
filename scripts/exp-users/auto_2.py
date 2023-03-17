@@ -58,12 +58,12 @@ for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "trajectories:"+str(trajectories) , "association_range:" + str(association_range)+"---------------")
     for i in range(25,25+inner_size+1):
         print("---------------" + "[A_" + str(i)+"]"+"---------------")
-        #commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],association_range = association_range)      
-        #print("No Offloading")
-        #process = subprocess.run(commadnd_str, shell=True)
-        #delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
-        #                                + "/" + "[[]A_"+str(i)+"[]]"\
-        #                                + "/" + folder_name)
+        commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],association_range = association_range)      
+        print("No Offloading")
+        process = subprocess.run(commadnd_str, shell=True)
+        delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                        + "/" + "[[]A_"+str(i)+"[]]"\
+                                        + "/" + folder_name)
 
 
 
