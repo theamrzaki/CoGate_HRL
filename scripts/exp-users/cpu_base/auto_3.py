@@ -21,7 +21,7 @@ batch_size = 1
 inner_size = 25
 cpu_base = 1.5
 experiment_name = "users-Quality-cluster-cpu"
-trajectories = "RoundPostive-small-0.5"
+trajectories = "RoundPostive-small-0.5-3lanes"
 clust_modifier_list = [2.5]
 
 def delete_folder_except_for_random(folder_path):

@@ -93,13 +93,22 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                     assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
     
 
-    ###-----deadline constraint-----------------#
+    ##-----deadline constraint-----------------#
+    #for j,w in enumerate(workers):
+    #            vehicle_list_not_in_optimization, delay_dict = vehicle_in_worker.vehicle_list_not_in_optimization_with_delay(workers,users_out_of_range,w.vehicle_list)
+    #            if users_out_of_range[0].service.deadline- delay_dict[w] <0:
+    #                delay_dict[w] = users_out_of_range[0].service.deadline
+    #            assignmnet_model.add_constraint(
+    #                        sum(round(next_delay_matrix[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range))  <= users_out_of_range[0].service.deadline- delay_dict[w]
+    #                        ,
+    #                        ctname = 'deadline'
+    #            )
     for j,w in enumerate(workers):
-                assignmnet_model.add_constraint(
-                            sum(round(next_delay_matrix[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range)) <= users_out_of_range[0].service.deadline
-                            ,
-                            ctname = 'deadline'
-                )
+        assignmnet_model.add_constraint(
+                    sum(round(next_delay_matrix[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range))  <= users_out_of_range[0].service.deadline
+                    ,
+                    ctname = 'deadline'
+        )
 
 
 
@@ -240,19 +249,20 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         #    need_to_optimize = True
         #    users_out_of_range.append(u)
             if u.current_mask != 0:
-                out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
-                if  out_of_range or sim.association_quality[u.id]<30:
+                #out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
+                #if out_of_range or sim.association_quality[u.id]<30:
                     need_to_optimize = True
                     users_out_of_range.append(u)
-    ##print(len(users_out_of_range))
-
+    
     if need_to_optimize :
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
         selected_workers = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,first_offlading_done,sim)
         
         for i,u in enumerate(users_out_of_range):
             selected_workers_dict[u] = selected_workers[i]
-        
+        for u in users:
+             if u not in users_out_of_range:
+                  selected_workers_dict[u] = -1
         #import matplotlib.pyplot as plt
         #import matplotlib.cm as cm
         #colors = cm.rainbow(np.linspace(0, 1, len(workers)+1))
@@ -266,5 +276,15 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         #plt.show()
     else:
         for i,u in enumerate(users):
-            selected_workers_dict[u] = u.worker_associated
+            selected_workers_dict[u] = -1 #u.worker_associated
+
+
+    workers_to_users = {}
+    for k,v in selected_workers_dict.items():
+        if v not in workers_to_users.keys():
+            workers_to_users[v] = []
+        workers_to_users[v].append(k)
+
+    #for k,v in workers_to_users.items():
+    #    print(len(workers_to_users[v]))
     return selected_workers_dict

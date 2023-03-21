@@ -18,7 +18,7 @@ from random import choices
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Only,Delay_Perception_MTHG,Delay_Perception_Quality,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,Delay_Perception_Quality_utilitycluster,Delay_Perception_Quality_utility,Delay_Perception_Quality_utility_fcs,Perception_only
+from src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality_Utility_MinDelay,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,Delay_Perception_Quality_utilitycluster,Delay_Perception_Quality_utility,Delay_Perception_Quality_utility_fcs,Perception_only
 from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -54,6 +54,9 @@ class simulation:
         self.power_moving = power_moving
         self.perception_limit = perception_limit
         self.perception_mask = perception_mask
+
+        self.predicted_true = 0 
+        self.predicted_wrong = 0
 
         self.minutes = minutes
         self.quality_memory = quality_memory
@@ -125,9 +128,6 @@ class simulation:
             self.sim_folder = "("+self.System_Model.name+")"
         else:
             self.sim_folder = "("+self.Solve_Method.name+")"
-
-            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER:
-                self.sim_folder += "("+str(self.cluster_modifier)+")"
 
         #users_movingworkers  folder
         if not os.path.exists(os.path.join(self.home_folder ,"sims", self.experiment_name)):
@@ -239,7 +239,7 @@ class simulation:
                     #move moving worker according to its file
                     w.update_x_y_dir_speed()
             
-            delays.cars_within_sensor(self.users)
+            delays.cars_within_sensor(self.users,self)
             
             start = timer()
             try:
@@ -252,8 +252,6 @@ class simulation:
                         selected_workers = Delay_Perception_heuristic.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
                         selected_workers = Perception_only.solve(self.users,self.workers,first_offlading,self)
-                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY:
-                        selected_workers = Delay_Perception_Quality.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MTHG:
                         selected_workers = Delay_Perception_MTHG.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_MTHG:
@@ -262,8 +260,6 @@ class simulation:
                         selected_workers = Delay_Perception_Quality_PathLoss.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_simple:
                         selected_workers = Delay_Perception_Quality_PathLoss_simple.solve(self.users,self.workers,first_offlading,self)
-                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER:
-                        selected_workers = Delay_Perception_Quality_utilitycluster.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
                         selected_workers = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS:
@@ -309,7 +305,7 @@ class simulation:
                     #move moving worker according to its file
                     w.update_x_y_dir_speed()
             start = timer()
-            delays.cars_within_sensor(self.users)
+            delays.cars_within_sensor(self.users,self)
             end = timer()
             #print("cars_within_sensor: " + str(end - start))#https://stackoverflow.com/a/25823885
 
@@ -543,6 +539,7 @@ class simulation:
         return
 
     def print_stats(self):
+        print(self.predicted_true/(self.predicted_true+self.predicted_wrong))
         #self.log.migration_per_user()
         self.log.out()
 

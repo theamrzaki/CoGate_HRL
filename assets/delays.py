@@ -162,7 +162,7 @@ def getAngle(a, b, c):
 import numpy as np
 
     
-def cars_within_sensor(users):
+def cars_within_sensor(users,sim):
     
     #first get all triangle ranges
     for u in users:
@@ -195,7 +195,7 @@ def cars_within_sensor(users):
         p_b = (p_orign[0] +0.9, p_orign[1] + 2.5)
         p_c = (p_orign[0] -0.9, p_orign[1] - 2.5)
         p_d = (p_orign[0] +0.9, p_orign[1] - 2.5)
-        p_y = (p_orign[0]     , p_orign[1] + 10)
+        p_y = (p_orign[0]     , p_orign[1] + 1)
 
         p_a = rotate(p_orign,p_a,u.dir_rad_anti)
         p_b = rotate(p_orign,p_b,u.dir_rad_anti)
@@ -225,10 +225,11 @@ def cars_within_sensor(users):
             kf = kalman_filter.KalmanFilter()
             for x,y in zip(previous_5_points_x,previous_5_points_y):
                 predicted = kf.predict(x, y)
-            #try:
-            #    predicted = (u.x_list[u.time_step],u.y_list[u.time_step])
-            #except:
-            #    pass
+            true_value = None
+            try:
+                true_value = (u.x_list[u.time_step],u.y_list[u.time_step])
+            except:
+                pass
             
             
             angle_degrees = round(getAngle(p_orign,p_y,predicted),-1)
@@ -259,6 +260,35 @@ def cars_within_sensor(users):
                     u.right_list.append(predicted)
                 
             
+            if true_value != None:
+                angle_degrees = round(getAngle(p_orign,p_y,true_value),-1)
+                if angle_degrees == 360 or angle_degrees == 350:
+                    angle_degrees=0
+                elif angle_degrees == 0 or angle_degrees == 10:
+                    angle_degrees=360
+                original_degree = math.degrees(u.dir_rad_anti)
+                
+                #https://math.stackexchange.com/a/1366960
+                angle_diff = (angle_degrees-original_degree)
+                if angle_diff>-90 or angle_diff<= 90:
+                    angle_diff = angle_diff
+                elif angle_diff>90:
+                    angle_diff = angle_diff-360
+                elif angle_diff<=-90:
+                    angle_diff = angle_diff+360
+                
+                if angle_diff==0 or abs(int(angle_diff)) == 180 or abs(int(angle_diff)) == 90 or abs(int(angle_diff)) == 270 or abs(int(angle_diff)) == 360  :
+                    current_mask = 0 
+                else:
+                    if angle_diff>0: #left
+                        current_mask = "left"
+                    else: #right
+                        current_mask = "right"
+
+                if current_mask == u.current_mask:
+                    sim.predicted_true += 1
+                else:
+                    sim.predicted_wrong += 1
     return
 
 def workers_recatngle_size(workers):

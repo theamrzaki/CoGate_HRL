@@ -68,6 +68,8 @@ def run_migration_if_needed(users:list[user],workers:list[worker],selected_worke
                 """
                 u.add_worker_not_found()
                 ########u.add_exceed_deadline()
+                if u.worker_associated != -1:
+                    workers[u.worker_associated].remove_vehicle(u)
                 u.worker_associated = -1
                 log.worker_not_found(u)
 

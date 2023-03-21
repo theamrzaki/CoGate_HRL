@@ -66,18 +66,6 @@ no_offloading_new_to_ego_cpto = []
 effective_offloading_cars_new_to_ego_cpto = []
 avg_acc_by_ego_cpto = []
 
-migs_coop_quality_dist = []
-delays_coop_quality_dist = []
-exceed_deadline_coop_quality_dist = []
-percpetion_successful_coop_quality_dist = []
-worker_not_found_coop_quality_dist = []
-cooperation_coop_quality_dist = []
-execution_times_coop_quality_dist = []
-bad_offloading_new_to_ego_quality_dist = []
-no_offloading_new_to_ego_quality_dist = []
-effective_offloading_cars_new_to_ego_quality_dist = []
-avg_acc_by_ego_quality_dist = []
-
 migs_coop_quality_utility = []
 delays_coop_quality_utility = []
 exceed_deadline_coop_quality_utility = []
@@ -102,29 +90,19 @@ no_offloading_new_to_ego_cluster = []
 effective_offloading_cars_new_to_ego_cluster = []
 avg_acc_by_ego_cluster = []
 
-migs_coop_cluster_2 = []
-delays_coop_cluster_2 = []
-exceed_deadline_coop_cluster_2 = []
-percpetion_successful_coop_cluster_2 = []
-worker_not_found_coop_cluster_2 = []
-cooperation_coop_cluster_2 = []
-execution_times_coop_cluster_2 = []
-bad_offloading_new_to_ego_cluster_2 = []
-no_offloading_new_to_ego_cluster_2 = []
-effective_offloading_cars_new_to_ego_cluster_2 = []
-avg_acc_by_ego_cluster_2 = []
+migs_coop_quality_mindelay = []
+delays_coop_quality_mindelay = []
+exceed_deadline_coop_quality_mindelay = []
+percpetion_successful_coop_quality_mindelay = []
+worker_not_found_coop_quality_mindelay = []
+cooperation_coop_quality_mindelay = []
+execution_times_coop_quality_mindelay = []
+bad_offloading_new_to_ego_quality_mindelay = []
+no_offloading_new_to_ego_quality_mindelay = []
+effective_offloading_cars_new_to_ego_quality_mindelay = []
+avg_acc_by_ego_quality_mindelay = []
 
-migs_coop_cluster_3 = []
-delays_coop_cluster_3 = []
-exceed_deadline_coop_cluster_3 = []
-percpetion_successful_coop_cluster_3 = []
-worker_not_found_coop_cluster_3 = []
-cooperation_coop_cluster_3 = []
-execution_times_coop_cluster_3 = []
-bad_offloading_new_to_ego_cluster_3 = []
-no_offloading_new_to_ego_cluster_3 = []
-effective_offloading_cars_new_to_ego_cluster_3 = []
-avg_acc_by_ego_cluster_3 = []
+
 
 import numpy as np
 import scipy.stats as st
@@ -175,10 +153,10 @@ def get_diff(first_list,second_list):
         i+=1
     return statistics.mean(confidence_level(percent))
     
-exps_at_the_end = "-0.5-30-10"
+exps_at_the_end = ""
 for user in tqdm(users_range):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-c3-constraint"+exps_at_the_end+"/"+\
-             "(U_"+str(user)+")"+"("+str(3.0)+"m)"+"(RoundPostive-small-"+str(0.5)+")"+"/"
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-c1-constraint"+exps_at_the_end+"/"+\
+             "(U_"+str(user)+")"+"("+str(1.0)+"m)"+"(RoundPostive-small-"+str(0.5)+"-3lanes)"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
     
@@ -269,6 +247,21 @@ for user in tqdm(users_range):
     no_offloading_new_to_ego_cluster.append(confidence_level(df_coop_cluster["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_cluster.append(confidence_level(df_coop_cluster["goog-offloading "]).mean())
     df_coop_cluster = None #just to be sure that it is not used in the next sections
+    
+    df_coop_quality_mindelay = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY_MINDELAY)")]
+    avg_acc_by_ego_quality_mindelay.append(confidence_level(df_coop_quality_mindelay["avg_awareness_level "]).mean())
+    migs_coop_quality_mindelay.append(confidence_level(df_coop_quality_mindelay["avg_migrations "]).mean())
+    delays_coop_quality_mindelay.append(confidence_level(df_coop_quality_mindelay["avg_delay "]).mean())
+    exceed_deadline_coop_quality_mindelay.append(confidence_level(100-df_coop_quality_mindelay["avg_exceed_deadline "]*100).mean())
+    percpetion_successful_coop_quality_mindelay.append(confidence_level(df_coop_quality_mindelay["percpetion_successful_% "]*100).mean())
+    worker_not_found_coop_quality_mindelay.append(confidence_level(100-df_coop_quality_mindelay["worker_not_found "]).mean())
+    cooperation_coop_quality_mindelay.append(confidence_level(df_coop_quality_mindelay["avg_cooperation "]).mean())
+    execution_times_coop_quality_mindelay.append(confidence_level(df_coop_quality_mindelay["execution_times"]).mean())
+    bad_offloading_new_to_ego_quality_mindelay.append(confidence_level(df_coop_quality_mindelay["bad-offloading "]).mean())
+    no_offloading_new_to_ego_quality_mindelay.append(confidence_level(df_coop_quality_mindelay["no-offloading "]).mean())
+    effective_offloading_cars_new_to_ego_quality_mindelay.append(confidence_level(df_coop_quality_mindelay["goog-offloading "]).mean())
+    df_coop_quality_mindelay = None #just to be sure that it is not used in the next sections
+
     print()
 
 
@@ -328,12 +321,12 @@ ax[0,0].plot(users_range,avg_acc_by_ego_cpto,marker='o',color="tab:blue",label="
 ax[0,0].plot(users_range,avg_acc_by_ego_perception_only,marker='o',color="tab:orange",label="greedy offload")
 #--delay-perception-quality---#
 ax[0,0].plot(users_range,avg_acc_by_ego_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
-#ax[0,0].plot(users_range,avg_acc_by_ego_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
-#ax[0,0].plot(users_range,avg_acc_by_ego_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+#ax[0,0].plot(users_range,avg_acc_by_ego_quality_mindelay,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
+ax[0,0].plot(users_range,avg_acc_by_ego_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper left", prop={'size': 10})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
-plt.savefig(save_path + 'Detected Awareness'+exps_at_the_end+'.pdf')
+#plt.savefig(save_path + 'Detected Awareness'+exps_at_the_end+'.pdf')
 plt.show()
 
 
@@ -394,11 +387,11 @@ ax[0,0].plot(users_range,delays_coop_cpto,marker='o',color="tab:blue",label="CPT
 #ax[0,0].plot(users_range,delays_coop_random,marker='o',color="tab:orange",label="Random")
 ax[0,0].plot(users_range,delays_coop_perception_only,marker='o',color="tab:orange",label="greedy offload")
 ax[0,0].plot(users_range,delays_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
-#ax[0,0].plot(users_range,delays_coop_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
-#ax[0,0].plot(users_range,delays_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+#ax[0,0].plot(users_range,delays_coop_quality_mindelay,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
+ax[0,0].plot(users_range,delays_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper left", prop={'size': 10})
-plt.savefig(save_path + 'Avg Delay'+exps_at_the_end+'.pdf')
+#plt.savefig(save_path + 'Avg Delay'+exps_at_the_end+'.pdf')
 plt.show()
 
 
@@ -417,11 +410,11 @@ ax[0,0].plot(users_range,exceed_deadline_coop_cpto,marker='o',color="tab:blue",l
 #ax[0,0].plot(users_range,exceed_deadline_coop_random,marker='o',color="tab:orange",label="Random")
 ax[0,0].plot(users_range,exceed_deadline_coop_perception_only,marker='o',color="tab:orange",label="greedy offload")
 ax[0,0].plot(users_range,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
-#ax[0,0].plot(users_range,exceed_deadline_coop_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
-#ax[0,0].plot(users_range,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+#ax[0,0].plot(users_range,exceed_deadline_coop_quality_mindelay,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
+ax[0,0].plot(users_range,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 10})
-#plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
+##plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
 plt.show()
 
 
@@ -441,11 +434,11 @@ ax[0,0].plot(users_range,cooperation_coop_cpto,marker='o',color="tab:blue",label
 #ax[0,0].plot(users_range,cooperation_coop_random,marker='o',color="tab:orange",label="Random")
 ax[0,0].plot(users_range,cooperation_coop_perception_only,marker='o',color="tab:orange",label="greedy offload")
 ax[0,0].plot(users_range,cooperation_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
-#ax[0,0].plot(users_range,cooperation_coop_random,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
-#ax[0,0].plot(users_range,cooperation_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+#ax[0,0].plot(users_range,cooperation_coop_quality_mindelay,marker='o',linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
+ax[0,0].plot(users_range,cooperation_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper left", prop={'size': 10})
-plt.savefig(save_path + 'Avg. perception intensity'+exps_at_the_end+'.pdf')
+#plt.savefig(save_path + 'Avg. perception intensity'+exps_at_the_end+'.pdf')
 plt.show()
 
 
@@ -518,6 +511,6 @@ no_offloading = None
 good = None
 bad = None
 #pathloss-delayonly-pathlosstrigger-20-20-40ar-10w
-##plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-awarness-constraint-red-noconstraints/out/" +'path-loss-breakdown.png', dpi=800)
+###plt.savefig("/home/zaki/Desktop/Projects/PlatoonMigrate/sims/path_loss (ICFEC)/pathloss-pathlosstrigger-20-20-40ar-10w----60threshold-orange-awarness-constraint-red-noconstraints/out/" +'path-loss-breakdown.png', dpi=800)
 plt.show()
 """

@@ -9,7 +9,7 @@ from tqdm import tqdm
 users = 30
 association_range = 50
 rate_range = 0.5
-cpu_base = [1.0,1.5,2.0,2.5,3.0]
+cpu_base = [1.0,1.25,1.5,1.75,2.0]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 0
 
@@ -178,7 +178,7 @@ def get_diff(first_list,second_list):
 
 for cpu in tqdm(cpu_base):
     folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-cpu/"+\
-             "(U_"+str(users)+")"+"("+str(cpu)+"m)"+"(RoundPostive-small-"+str(rate_range)+")"+"/"
+             "(U_"+str(users)+")"+"("+str(cpu)+"m)"+"(RoundPostive-small-"+str(rate_range)+"-3lanes)"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
     
@@ -337,7 +337,7 @@ ax[0,0].plot(cpu_base,avg_acc_by_ego_cpto,marker='o',color="tab:blue",label="CPT
 ax[0,0].plot(cpu_base,avg_acc_by_ego_perception_only,marker='o',color="tab:orange",label="greedy offload")
 #--delay-perception-quality---#
 ax[0,0].plot(cpu_base,avg_acc_by_ego_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
-#ax[0,0].plot(cpu_base,avg_acc_by_ego_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+ax[0,0].plot(cpu_base,avg_acc_by_ego_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 10})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
@@ -399,14 +399,14 @@ ax[0,0].plot(cpu_base,delays_coop_perception_only,marker='o',color="tab:orange",
 #--delay-perception-quality---#
 #ax[0,1].plot(cpu_base,delays_coop_random,marker='o',color="tab:orange",label="Random")
 ax[0,0].plot(cpu_base,delays_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
-#ax[0,0].plot(cpu_base,delays_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+ax[0,0].plot(cpu_base,delays_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper right", prop={'size': 10})
 plt.savefig(save_path + 'Avg Delay.pdf')
 plt.show()
 
 
-"""
+
 fig,ax = plt.subplots(1,1,squeeze=False)
 font = {
         'size': 14,
@@ -422,12 +422,12 @@ ax[0,0].plot(cpu_base,exceed_deadline_coop_cpto,marker='o',color="tab:blue",labe
 #--delay-perception-quality---#
 #ax[1,0].plot(cpu_base,exceed_deadline_coop_random,marker='o',color="tab:orange",label="Random")
 ax[0,0].plot(cpu_base,exceed_deadline_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
-#ax[0,0].plot(cpu_base,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+ax[0,0].plot(cpu_base,exceed_deadline_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 10})
 plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
 plt.show()
-"""
+
 
 fig,ax = plt.subplots(1,1,squeeze=False)
 font = {
@@ -444,7 +444,7 @@ ax[0,0].plot(cpu_base,cooperation_coop_perception_only,marker='o',color="tab:ora
 #--delay-perception-quality---#
 #ax[0,0].plot(cpu_base,cooperation_coop_random,marker='o',color="tab:orange",label="Random")
 ax[0,0].plot(cpu_base,cooperation_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
-#ax[0,0].plot(cpu_base,cooperation_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+ax[0,0].plot(cpu_base,cooperation_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower right", prop={'size': 10})
 

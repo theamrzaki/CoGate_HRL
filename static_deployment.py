@@ -6,11 +6,11 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 10
+num_users = 50
 num_moving_workers = 0
 
 comm_range_static = 20 #meter #range of RSU
-comm_range_moving = 80 #meter  #association range
+comm_range_moving = 50 #meter  #association range
 interferance_range = 500
 
 quality_memory = 20
@@ -19,7 +19,7 @@ moving_workers = True
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 DQN_Train = True
 priorities = [2,1]
@@ -28,10 +28,10 @@ constraints = [Constraints.range,Constraints.deadline]
 perception_limit = [1,2]
 quality_limit = [1,2]
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = 50 ####70 #car traiangular sensor range
+car_sensor_range = 30 ####70 #car traiangular sensor range
 perception_range = 10 #area of interset around vehicle
 A = 1
-c = 3
+c = 1
 cpuFreq_static_limit = [c+1*A,c+1.5*A,c+2*A]
 cpuFreq_moving_limit = [5,6,7]#not used #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
 cluster_modifier = 2.3
@@ -89,34 +89,16 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION
     elif  str(args["Solve_Method"]) == "Random":
         Solve_Method = SolveMethod.Random
-    elif  str(args["Solve_Method"]) == "DELAY_ONLY_HEURISTIC":
-        Solve_Method = SolveMethod.DELAY_ONLY_HEURISTIC
-    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_HEURISTIC":
-        Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC
-    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_MTHG":
-        Solve_Method = SolveMethod.DELAY_PERCEPTION_MTHG
-    elif  str(args["Solve_Method"]) == "DELAY_ONLY_MTHG":
-        Solve_Method = SolveMethod.DELAY_ONLY_MTHG
-    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_MULTI_TIER":
-        Solve_Method = SolveMethod.DELAY_PERCEPTION_MULTI_TIER
     elif  str(args["Solve_Method"]) == "PERCEPTION_ONLY":
         Solve_Method = SolveMethod.PERCEPTION_ONLY
-    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC":
-        Solve_Method = SolveMethod.DELAY_PERCEPTION_HEURISTIC_MULTI_TIER_HEURISTIC
-    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY":
-        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY
-    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_AWARNESS":#for now, it would be no acc in the quality metric
-        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_AWARNESS
-    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT":
-        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_JUST_CONSTRAINT
+    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_MINDELAY":
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_MINDELAY
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_PATHLOSS":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PATHLOSS
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_PathLoss_MTHG":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_MTHG
     elif str(args["Solve_Method"]) == "Delay_Perception_Quality_PathLoss_simple":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_simple
-    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER": 
-        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_CLUSTER
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_FCS": 
@@ -152,9 +134,9 @@ if arguments:
 
 
 if arguments== False:
-    trajectories += "RoundPostive-small-0.5"
+    trajectories += "RoundPostive-small-0.5-3lanes"
     trajectories += "/out"
-    trajectories_title = "RoundPostive-small-0.5"
+    trajectories_title = "RoundPostive-small-0.5-3lanes"
 
 upBW_DSRC_limit = [15,18]
 upBW_LTE_limit = [20,21]

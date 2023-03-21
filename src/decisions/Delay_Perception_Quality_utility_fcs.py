@@ -31,9 +31,14 @@ def fcs(users_out_of_range, workers, sim):
             platoon_score[i_a][i_b]=u_a.get_utility_user_user(u_b)
 
     weights = [1 for u in users_out_of_range]
+    #for i,u in enumerate(users_out_of_range):
+    #    if u.upBW_DSRC == 15:
+    #        weights[i] = 2
+    #    else:
+    #        weights[i] = 1 
     capacities = []
     for w in workers:
-        capacities.append(int(w.getCapacity()))
+        capacities.append(w.getCapacity())
     profits = platoon_score
     
     """
@@ -232,12 +237,16 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     selected_workers_dict = {}
     for u in users:
         if u.current_mask != 0:
-            if sim.association_quality[u.id]<30:
+                #out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
+                #if out_of_range or sim.association_quality[u.id]<30:
                     need_to_optimize = True
                     users_out_of_range.append(u)
     if need_to_optimize :
         selected_workers_dict = fcs(users_out_of_range,workers,sim)
         
+        for u in users:
+            if u not in users_out_of_range:
+                  selected_workers_dict[u] = -1
         test= 1
         #import matplotlib.pyplot as plt
         #import matplotlib.cm as cm
@@ -252,7 +261,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         #plt.show()
     else:
         for i,u in enumerate(users):
-            selected_workers_dict[u] = u.worker_associated
+            selected_workers_dict[u] = -1 #u.worker_associated
 
     
     return selected_workers_dict

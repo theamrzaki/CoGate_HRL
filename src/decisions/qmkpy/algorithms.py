@@ -127,8 +127,8 @@ def fcs_procedure(
     profits: np.array,
     weights: Iterable[float],
     capacities: Iterable[float],
-    alpha: Optional[float] = None,
-    len_history: int = 50,
+    alpha: Optional[float] = 0.9,
+    len_history: int = 100,
 ) -> np.array:
     """Implementation of the fix and complete solution (FCS) procedure
 

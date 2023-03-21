@@ -36,7 +36,7 @@ class worker(vehicle):
             return self.cpuFreq
 
     def getCapacity(self):
-        return (0.3 * converters.Ghz_cyclepersec(self.getcpuFreq())) /2e8
+        return ((0.6 * converters.Ghz_cyclepersec(self.cpuFreq)) /2e8)#-0.25
 
     def getcpuFreq_second_offloading(self):
         return self.cpuFreq/(len(self.worker_second_offloading_list)+1) #include self
