@@ -61,3 +61,4 @@ sec:44 ,user:26 ,worker_vehicles:[5, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26] ,mi
 sec:44 ,user:27 ,worker_vehicles:[5, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27] ,migration ,worker:13
 sec:46 ,user:28 ,worker_vehicles:[5, 20, 21, 22, 23, 24, 25, 26, 27, 28] ,migration ,worker:13
 sec:46 ,user:29 ,worker_vehicles:[5, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29] ,migration ,worker:13
+sec:56 ,user:23 ,worker_vehicles:[5, 23] ,offloading ,worker:13
