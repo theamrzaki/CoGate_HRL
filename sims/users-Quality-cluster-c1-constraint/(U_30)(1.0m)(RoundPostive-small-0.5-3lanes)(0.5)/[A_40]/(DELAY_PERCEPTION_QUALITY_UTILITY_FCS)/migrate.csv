@@ -436,3 +436,5 @@ sec:51 ,user:29 ,worker_vehicles:[29] ,migration ,worker:12
 sec:53 ,user:5 ,worker_vehicles:[29, 5] ,migration ,worker:12
 sec:53 ,user:28 ,worker_vehicles:[24, 25, 27, 28] ,migration ,worker:13
 sec:53 ,user:29 ,worker_vehicles:[24, 25, 27, 28, 29] ,migration ,worker:13
+sec:55 ,user:5 ,worker_vehicles:[27, 28, 5] ,migration ,worker:13
+sec:56 ,user:23 ,worker_vehicles:[5, 23] ,offloading ,worker:13
