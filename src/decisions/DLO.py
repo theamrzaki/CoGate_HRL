@@ -20,9 +20,20 @@ from entities.type import Worker_Type,SolveMethod,SystemModel
 from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity
 from src.sender import users_send_data
 
+"""
 
+users_shape = len(self.users)
+platoon_score = np.full(shape=(users_shape,users_shape),fill_value=0.0)
+for i_a,u_a in enumerate(self.users):
+    for i_b,u_b in enumerate(self.users):
+        platoon_score[i_a][i_b]=u_a.get_utility_user_user(u_b)
+scaler = StandardScaler()
+scaled = scaler.fit_transform(platoon_score)
+total_delay_flatten = scaled.flatten()
+"""
 #region state and reward
 def get_state(users,workers):
+    """
     total_delay = [ [0.0]*len(workers) for i in users]
     for i,u in enumerate(users):
         #------------current step------------------#
@@ -55,7 +66,17 @@ def get_state(users,workers):
     scaler = StandardScaler()
     scaled = scaler.fit_transform(total_delay)
     total_delay_flatten = scaled.flatten()
-    return scaled,total_delay_flatten
+    """
+
+    users_shape = len(users)
+    platoon_score = np.full(shape=(users_shape,users_shape),fill_value=0.0)
+    for i_a,u_a in enumerate(users):
+        for i_b,u_b in enumerate(users):
+            platoon_score[i_a][i_b]=u_a.get_utility_user_user(u_b)
+    scaler = StandardScaler()
+    scaled = scaler.fit_transform(platoon_score)
+    platoon_score_flatten = scaled.flatten()
+    return scaled,platoon_score_flatten
 
 def get_action(total_delay,users,m):
     users_shape   = total_delay.shape[0]

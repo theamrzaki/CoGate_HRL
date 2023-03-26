@@ -38,7 +38,7 @@ def fcs(users_out_of_range, workers, sim):
     #        weights[i] = 1 
     capacities = []
     for w in workers:
-        capacities.append(w.getCapacity())
+        capacities.append(int(w.getCapacity(users_out_of_range[0].service.deadline/1000)))
     profits = platoon_score
     
     """

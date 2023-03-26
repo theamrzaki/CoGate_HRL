@@ -38,6 +38,9 @@ class user(vehicle):
         self.worker_associated_history = []
         self.user_user_utility = {}
 
+        self.predicted_true = 0
+        self.predicted_wrong = 0
+
         self.area_intersection = {}
         self.acc_list = []
         self.awareness_level_list = []

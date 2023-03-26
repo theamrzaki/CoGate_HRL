@@ -87,10 +87,10 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     
 
     #-----communication range constraint-------#
-    if Constraints.range in sim.constraints:
-        for i,u in enumerate(users_out_of_range):
-            for j,w in enumerate(workers):
-                    assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
+    #if Constraints.range in sim.constraints:
+    #    for i,u in enumerate(users_out_of_range):
+    #        for j,w in enumerate(workers):
+    #                assignmnet_model.add_constraint(x[i,j]*delays.dist_between_2_devices(u,w) <= sim.comm_range_moving )
     
 
     ##-----deadline constraint-----------------#
@@ -137,15 +137,15 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #                )
     #
 
-
-    obj_fn = sum(round(total_delay[i,j],2)*x[i,j] for i in range(users_shape) for j in range(workers_shape))
+    
+    obj_fn = sum(round(next_delay_matrix[i,j],2)*x[i,j] for i in range(users_shape) for j in range(workers_shape))
     Cooperative_Perception = sum(x[i,j] for i in range(users_shape) for j in range(workers_shape))
     """
         Cooperative_Perception = sum(np.count_nonzero(sum(x[i,j]*u.perception_view_matrix for i,u in enumerate(users_out_of_range))) for j,w in enumerate(workers))
     """
     priorities=[1,2]
     weights=[sim.weights["alpha"],sim.weights["beta"]]
-    assignmnet_model.set_multi_objective('max',[obj_fn,Cooperative_Perception],priorities,weights)
+    assignmnet_model.set_multi_objective('max',[-obj_fn,Cooperative_Perception],priorities,weights)
     #assignmnet_model.set_objective('max',obj_fn)
 
     #if first_offlading_done:

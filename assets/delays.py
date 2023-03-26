@@ -222,9 +222,16 @@ def cars_within_sensor(users,sim):
             #--predict next point (1sec)--
             previous_5_points_x = u.x_visted
             previous_5_points_y = u.y_visted
-            kf = kalman_filter.KalmanFilter()
+            kf = kalman_filter.KalmanFilter_old()
             for x,y in zip(previous_5_points_x,previous_5_points_y):
                 predicted = kf.predict(x, y)
+            #kf = kalman_filter.KalmanFilter()
+            #KalmanFilter(dt, u_x, u_y, std_acc, x_std_meas, y_std_meas)
+            #kf = kalman_filter.KalmanFilter(1, 1, 1, 1, 0.1,0.1)
+            #for x,y in zip(previous_5_points_x,previous_5_points_y):
+            #    predicted = kf.predict()[0][0]
+            #    predicted = np.squeeze(np.asarray(predicted))
+            #    (x1, y1) = kf.update((x, y))
             true_value = None
             try:
                 true_value = (u.x_list[u.time_step],u.y_list[u.time_step])
@@ -286,9 +293,9 @@ def cars_within_sensor(users,sim):
                         current_mask = "right"
 
                 if current_mask == u.current_mask:
-                    sim.predicted_true += 1
+                    u.predicted_true += 1
                 else:
-                    sim.predicted_wrong += 1
+                    u.predicted_wrong += 1
     return
 
 def workers_recatngle_size(workers):

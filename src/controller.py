@@ -18,16 +18,16 @@ from random import choices
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Perception_MTHG,Delay_Perception_Quality_Utility_MinDelay,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_PathLoss_simple,Delay_Perception_Quality_utilitycluster,Delay_Perception_Quality_utility,Delay_Perception_Quality_utility_fcs,Perception_only
+from src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility,Delay_Perception_Quality_utility_fcs,Perception_only
 from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
-from assets.helpers import random_folders
+from assets.helpers import random_folders,sorters
 from assets    import services,static_evenly_distributed,delays,path_loss
 
 class simulation:
     def __init__(self,experiment_name,trajectories,trajectories_title,moving_workers,num_users,num_moving_workers,
-                cpuFreq_static_limit,cpuFreq_moving_limit,cpu_base,cluster_modifier,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
+                cpuFreq_static_limit,cpuFreq_moving_limit,cpu_base,deadline,cluster_modifier,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                 minutes,quality_memory,
                 comm_range_static,comm_range_moving,interferance_range,perception_mask,car_perception_range,perception_range,
                 vel_thr,
@@ -47,6 +47,7 @@ class simulation:
         self.cpuFreq_static_limit = cpuFreq_static_limit
         self.cpuFreq_moving_limit = cpuFreq_moving_limit
         self.cpu_base = cpu_base
+        self.deadline = deadline
         self.cluster_modifier = cluster_modifier
         self.upBW_DSRC_limit = upBW_DSRC_limit
         self.upBW_LTE_limit = upBW_LTE_limit
@@ -132,7 +133,7 @@ class simulation:
         #users_movingworkers  folder
         if not os.path.exists(os.path.join(self.home_folder ,"sims", self.experiment_name)):
             os.mkdir(os.path.join(self.home_folder ,"sims", self.experiment_name))
-        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"("+str(self.cpu_base)+"m)"+"("+self.trajectories_title+")")
+        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"("+str(self.cpu_base)+"m)"+"("+self.trajectories_title+")"+"("+str(self.deadline)+")")
         if not os.path.exists(folder_with_users_movingworkers):
             os.mkdir(folder_with_users_movingworkers)
         
@@ -190,6 +191,7 @@ class simulation:
                          perception_mask = perception_mask[u_id%len(perception_mask)],
                          car_perception_range = car_perception_range)
                 u.set_service(services.Image)
+                u.service.deadline = self.deadline * 1000
                 u.set_input_file(trajectories[u_id],self.DQN_Train,self.minutes)
                 users.append(u)
                 u_id+=1
@@ -252,19 +254,14 @@ class simulation:
                         selected_workers = Delay_Perception_heuristic.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
                         selected_workers = Perception_only.solve(self.users,self.workers,first_offlading,self)
-                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_MTHG:
-                        selected_workers = Delay_Perception_MTHG.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_MTHG:
                         selected_workers = Delay_Perception_Quality_PathLoss_MTHG.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PATHLOSS:
                         selected_workers = Delay_Perception_Quality_PathLoss.solve(self.users,self.workers,first_offlading,self)
-                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_simple:
-                        selected_workers = Delay_Perception_Quality_PathLoss_simple.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
                         selected_workers = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS:
                         selected_workers = Delay_Perception_Quality_utility_fcs.solve(self.users,self.workers,first_offlading,self)
-            
             except Exception as e:
                 print("failed-" + str(e))
                 self.log.add_failed_optimizations()
@@ -539,7 +536,10 @@ class simulation:
         return
 
     def print_stats(self):
-        print(self.predicted_true/(self.predicted_true+self.predicted_wrong))
+        accuracy = []
+        for u in self.users:
+            accuracy.append(u.predicted_true/(u.predicted_true+u.predicted_wrong))
+        print(sorters.get_avg(accuracy))
         #self.log.migration_per_user()
         self.log.out()
 
@@ -591,21 +591,21 @@ class simulation:
 
                 for u in self.users:
                     u.update_x_y_dir_speed()
-                delays.cars_within_sensor(self.users)
+                delays.cars_within_sensor(self.users,self)
 
-                total_delay, total_delay_flatten = DLO.get_state(users,workers)
+                platoon_score, platoon_score_flatten = DLO.get_state(users,workers)
 
                 #produce offloading decision
-                m_list = mem.decode(total_delay_flatten)
+                m_list = mem.decode(platoon_score_flatten)
                 m_li.append(m_list)
                 r_list = []
                 for m in m_list:
                     try:
-                        selected_workers = DLO.get_action(total_delay,users,m)
-                        r_list.append(DLO.get_reward(total_delay,users,selected_workers))
+                        selected_workers = DLO.get_action(platoon_score,users,m)
+                        r_list.append(DLO.get_reward(platoon_score,users,selected_workers))
                     except Exception as e:
-                        selected_workers = DLO.get_action(total_delay,users,m)
-                        r_list.append(DLO.get_reward(total_delay,users,selected_workers))
+                        selected_workers = DLO.get_action(platoon_score,users,m)
+                        r_list.append(DLO.get_reward(platoon_score,users,selected_workers))
                         print()
                 # memorize the largest reward and train DNN
                 # the train process is included in mem.encode()

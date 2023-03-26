@@ -6,35 +6,23 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 50
-num_moving_workers = 0
+num_users = 10
 
-comm_range_static = 20 #meter #range of RSU
 comm_range_moving = 50 #meter  #association range
-interferance_range = 500
 
-quality_memory = 20
-vel_thr = 5.0
-moving_workers = True
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS
-System_Model = SystemModel.ONE_LEVEL_OFFLOADING
-DQN_Train = True
-priorities = [2,1]
-weights = {"alpha":1,"beta":1} #didn't affect the system 
-constraints = [Constraints.range,Constraints.deadline]
-perception_limit = [1,2]
-quality_limit = [1,2]
+Solve_Method = SolveMethod.DELAY_PERCEPTION
+System_Model = SystemModel.ONE_LEVEL_OFFLOADING 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
 car_sensor_range = 30 ####70 #car traiangular sensor range
 perception_range = 10 #area of interset around vehicle
 A = 1
 c = 1
 cpuFreq_static_limit = [c+1*A,c+1.5*A,c+2*A]
-cpuFreq_moving_limit = [5,6,7]#not used #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
-cluster_modifier = 2.3
+upBW_DSRC_limit = [15,18]
+deadline = 0.5
 
 arguments= True
 #region arguments
@@ -54,6 +42,7 @@ if arguments:
     parser.add_argument('--association_range',default="association_range", help='10,30,50,70', required=False)
     parser.add_argument('--cpu_base',default="cpu_base", help='10,30,50,70', required=False)
     parser.add_argument('--cluster_modifier',default="cluster_modifier", help='10,30,50,70', required=False)
+    parser.add_argument('--deadline',default="deadline", help='0.4,0.5,0.6,0.7', required=False)
 
     #parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
 
@@ -69,6 +58,8 @@ if arguments:
         cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A]
     if args["cluster_modifier"] is not None:
         cluster_modifier = float(args["cluster_modifier"])
+    if args["deadline"] is not None:
+        deadline = float(args["deadline"])
 
     if args["trajectories"] is not None:
         trajectories += args["trajectories"]
@@ -138,12 +129,25 @@ if arguments== False:
     trajectories += "/out"
     trajectories_title = "RoundPostive-small-0.5-3lanes"
 
-upBW_DSRC_limit = [15,18]
+#params to be deleted
+moving_workers = True
+num_moving_workers = 0
+comm_range_static = 20 #meter #range of RSU
+interferance_range = 500
+quality_memory = 20
+vel_thr = 5.0
+DQN_Train = True
+priorities = [2,1]
+weights = {"alpha":1,"beta":1} #didn't affect the system 
+constraints = [Constraints.range,Constraints.deadline]
+perception_limit = [1,2]
+quality_limit = [1,2]
 upBW_LTE_limit = [20,21]
 perception_mask = ["vertical","horizontal"]
 power_static = 83 #Thermal Design Power (TDP) Joules/sec
 power_moving = 25 #Thermal Design Power (TDP) Joules/sec
-
+cpuFreq_moving_limit = [5,6,7]#not used #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
+cluster_modifier = 2.3
 
 sim = simulation(
     experiment_name = experiment_name,
@@ -155,6 +159,7 @@ sim = simulation(
     cpuFreq_static_limit = cpuFreq_static_limit,
     cpuFreq_moving_limit = cpuFreq_moving_limit,
     cpu_base = c,
+    deadline = deadline,
     cluster_modifier = cluster_modifier,
     upBW_DSRC_limit = upBW_DSRC_limit,
     upBW_LTE_limit = upBW_LTE_limit,

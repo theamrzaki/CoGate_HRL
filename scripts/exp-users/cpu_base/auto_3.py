@@ -9,6 +9,7 @@ from traitlets import default
 command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
+deadline = 0.5
 users = 30
 Moving_Workers = [0]
 association_range = 50
@@ -49,6 +50,7 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
     command += " --" + "association_range" + " " + str(association_range)
     command += " --" + "cpu_base" + " " + str(cpu_base)
     command += " --" + "cluster_modifier" + " " + str(cluster_modifier)
+    command += " --" + "deadline" + " " + str(deadline)
 
     folder_name = "("+str(solve_method)+")"+"("+str(priority)+")"
     return command, folder_name
