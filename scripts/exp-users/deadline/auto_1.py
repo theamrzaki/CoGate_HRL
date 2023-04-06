@@ -10,7 +10,7 @@ command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deploymen
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
 deadline = 0.3
-users = 30
+users = 40
 Moving_Workers = [0]
 association_range = 50
 Solve_Method_List = ["PERCEPTION_ONLY","DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_FCS"]
@@ -20,9 +20,9 @@ quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 batch_size = 1
 inner_size = 25
-cpu_base = 1.0
+cpu_base = 2.0
 experiment_name = "users-Quality-cluster-deadline"
-trajectories = "RoundPostive-small-0.5-3lanes"
+trajectories = "RoundPostive-small-0.5"
 clust_modifier_list = [2.5]
  
 def delete_folder_except_for_random(folder_path):
@@ -58,7 +58,7 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
 
 for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "deadline:"+str(deadline) +"---------------")
-    for i in range(25,25+inner_size+1):
+    for i in range(30,30+inner_size+1):
         print("---------------" + "[A_" + str(i)+"]"+"---------------")
         commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],association_range = association_range)      
         print("No Offloading")

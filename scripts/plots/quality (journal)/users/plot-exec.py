@@ -166,7 +166,7 @@ def get_diff(first_list,second_list):
 
 for user in tqdm(users_range):
     folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-c1-exec/"+\
-             "(U_"+str(user)+")"+"("+str(1.0)+"m)"+"(RoundPostive-small-"+str(0.5)+"-3lanes)(0.6)"+"/"
+             "(U_"+str(user)+")"+"("+str(1.0)+"m)"+"(RoundPostive-small-"+str(0.5)+"-3lanes)(0.5)"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
     

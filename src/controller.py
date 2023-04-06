@@ -18,8 +18,8 @@ from random import choices
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility,Delay_Perception_Quality_utility_fcs,Perception_only
-from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity,log_used_workers
+from src.decisions import Delay_Perception,Random,Delay_Perception_heuristic,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility,Delay_Perception_Quality_utility_fcs,Perception_only,Perception_only_starting
+from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
 from assets.helpers import random_folders,sorters
@@ -224,8 +224,6 @@ class simulation:
             self._one_level_offloading()
         elif self.System_Model == SystemModel.NO_OFFLOADING:
             self._no_offloading()
-        elif self.System_Model == SystemModel.AD_HOC:
-            self._ad_hoc()
         elif self.System_Model == SystemModel.DQN:
             self._DLO()
         
@@ -247,21 +245,17 @@ class simulation:
             try:
                 if sec % 1 == 0:
                     if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
-                        selected_workers = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
+                        selected_workers,selected_workers_inner = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.Random:
                         selected_workers = Random.solve(self.users,self.workers,first_offlading,self)
-                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_HEURISTIC:
-                        selected_workers = Delay_Perception_heuristic.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
-                        selected_workers = Perception_only.solve(self.users,self.workers,first_offlading,self)
-                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_MTHG:
-                        selected_workers = Delay_Perception_Quality_PathLoss_MTHG.solve(self.users,self.workers,first_offlading,self)
-                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_PATHLOSS:
-                        selected_workers = Delay_Perception_Quality_PathLoss.solve(self.users,self.workers,first_offlading,self)
+                        selected_workers,selected_workers_inner = Perception_only.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
                         selected_workers = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS:
-                        selected_workers = Delay_Perception_Quality_utility_fcs.solve(self.users,self.workers,first_offlading,self)
+                        #_,selected_workers_inner = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
+                        _,selected_workers_inner = Perception_only_starting.solve(self.users,self.workers,first_offlading,self)
+                        selected_workers = Delay_Perception_Quality_utility_fcs.solve(self.users,self.workers,first_offlading,self,selected_workers_inner)
             except Exception as e:
                 print("failed-" + str(e))
                 self.log.add_failed_optimizations()
@@ -270,8 +264,7 @@ class simulation:
             end = timer()
             self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
 
-            #run migration if needed
-            run_migration_if_needed(self.users,self.workers,selected_workers,self.log)
+            run_offloading_if_needed(self.users,self.workers,selected_workers,self.log)
             first_offlading = True #to just run first offloading (for case of no migration)
 
             #vehicle sends new batch of data (emiiter and reciever)
@@ -279,16 +272,7 @@ class simulation:
             self.simulation_sec = sec
 
             log_redundancy_with_perception_intensity(self.users,self.workers,self)
-            log_used_workers(self.users,self.workers,self)
-            #path_loss.log_path_loss(self.users,self.workers,self)
                        
-            #for u in self.users:
-            #    self.log.sending_data_per_user_per_second_offloading(#per message
-            #            user=u,
-            #            workers=self.workers,
-            #            sim=self
-            #        )
-            #if sec%5==0:
             self.log._print_step()
                     
     def _no_offloading(self):
@@ -316,29 +300,6 @@ class simulation:
                     )
 
         return
-
-    def _ad_hoc(self):
-        for sec in tqdm(range(30), position=0, leave=True): #each second
-            for u in self.users:
-                #move vehicle according to its file
-                u.update_x_y_dir_speed()
-
-            for w in self.workers:
-                if w.Worker_Type == Worker_Type.Moving:
-                    #move moving worker according to its file
-                    w.update_x_y_dir_speed()
-            delays.cars_within_sensor(self.users)
-            log_redundancy_with_perception_intensity(self.users,self.workers,self,no_offloading=False,ad_hoc=True)
-            #path_loss.log_path_loss(self.users,[],self, is_ad_hoc=True)
-
-            #selected_users = Ad_Hoc.solve(self.users,self)
-            #log_redundancy_with_perception_intensity_ad_hoc(self.users,selected_users,self)
-
-            for u in self.users:
-                self.log.sending_data_per_user_per_second_simple(#per message
-                        user=u
-                    )
-
 
     def _DQN_offloading_DDPG(self):
             first_offlading = False
@@ -618,7 +579,7 @@ class simulation:
                 print(r_list[np.argmax(r_list)])
 
                 #run migration if needed
-                run_migration_if_needed(users,workers,selected_workers,self.log)
+                run_offloading_if_needed(users,workers,selected_workers,self.log)
                 first_offlading = True #to just run first offloading (for case of no migration)
 
                 #vehicle sends new batch of data (emiiter and reciever)

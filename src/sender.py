@@ -14,7 +14,6 @@ from entities.type import SystemModel
 def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_action_multi=False,no_offloading=False):
     for u in users:
         if u.worker_associated != -1:
-            users_within_interferance , workers_within_interferance = congestion_packet_success.congestion(u,users,workers,sim)
             w = workers[u.worker_associated]
             dist = delays.dist_between_2_devices(u,w)
             prop_delay = delays.propagation_delay(dist)
@@ -31,19 +30,6 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_
             
                 
                 total_users_at_worker = len(w.vehicle_list)
-                if sim.System_Model == SystemModel.MULTI_LEVEL_OFFLOADING or hybrid_action_multi:
-                    for workers_associated in w.worker_second_offloading_list:
-                        total_users_at_worker += len(workers_associated.vehicle_list)
-                    cpu_delay_second = delays.computation_delay_second_offloading(w)
-                    total_data_delay += cpu_delay_second
-                    workers_within_interferance += congestion_packet_success.congestion_second_offloading(u,w.worker_second_offloading_list,sim)
-
-
-                
-
-                packet_success_prob = congestion_packet_success.packet_success_prob(
-                                        users_within_interferance, u.service.message_size,
-                                        converters.Mbps_bps(25) , 200/1000)
 
                 exceed_deadline = False
                 if total_data_delay > u.service.deadline:
@@ -53,8 +39,6 @@ def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_
                     u.add_within_deadline()
                 u.add_delay(total_data_delay)
                 u.add_users_at_worker(total_users_at_worker)
-                u.add_transmitters_interferance(users_within_interferance + workers_within_interferance)
-                u.add_packet_success_prob(packet_success_prob)
 
 
                 #log.sending_data_per_user_per_second(#per message

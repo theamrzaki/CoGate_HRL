@@ -9,7 +9,7 @@ from traitlets import default
 command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
-deadline = 0.6
+deadline = 0.5
 users_list = [10,20,30,40,50]
 Moving_Workers = [0]
 association_range = 50

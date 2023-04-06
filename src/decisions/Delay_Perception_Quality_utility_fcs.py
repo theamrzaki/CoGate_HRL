@@ -22,7 +22,7 @@ from src.decisions.qmkpy import util
 
 
 
-def fcs(users_out_of_range, workers, sim):
+def fcs(users_out_of_range, workers, sim,starting_assignment=None):
 
     users_shape   = len(users_out_of_range)
     platoon_score = np.full(shape=(users_shape,users_shape),fill_value=0.0)
@@ -52,7 +52,7 @@ def fcs(users_out_of_range, workers, sim):
 
     qmkp = QMKProblem(profits, weights, capacities)
     qmkp.algorithm = algorithms.fcs_procedure
-    assignments, total_profit = qmkp.solve()
+    assignments, total_profit = qmkp.solve(args = ("starting_assignment",starting_assignment))
     chromosome = util.chromosome_from_assignment(assignments)
 
     #print(f"Item weights:\t{weights}")
@@ -230,7 +230,19 @@ def diff_delay(users:list[user],workers:list[worker]):
     return np.array(total_delay), np.array(dec_percentage)
 
 
-def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
+def solve(users:list[user],workers:list[worker],first_offlading_done,sim,uniform_offloading):
+    starting_assignment = []
+    for u in uniform_offloading:
+        if u == -1:
+            starting_assignment.append([0 for w in workers])
+        else:
+            inner_assignment = [0 for w in workers]
+            for i,w in enumerate(workers):
+                if i == u:
+                    inner_assignment[i] = 1
+            starting_assignment.append(inner_assignment)
+                
+             
     need_to_optimize = False
     selected_workers = []
     users_out_of_range = [] 
@@ -242,7 +254,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
                     need_to_optimize = True
                     users_out_of_range.append(u)
     if need_to_optimize :
-        selected_workers_dict = fcs(users_out_of_range,workers,sim)
+        selected_workers_dict = fcs(users_out_of_range,workers,sim,np.array(starting_assignment))
         
         for u in users:
             if u not in users_out_of_range:

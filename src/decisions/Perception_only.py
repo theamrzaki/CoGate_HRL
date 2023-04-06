@@ -349,4 +349,4 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         for i,u in enumerate(users):
             selected_workers_dict[u] = -1#u.worker_associated
 
-    return selected_workers_dict
+    return selected_workers_dict,selected_workers

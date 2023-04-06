@@ -287,4 +287,4 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
 
     #for k,v in workers_to_users.items():
     #    print(len(workers_to_users[v]))
-    return selected_workers_dict
+    return selected_workers_dict , selected_workers

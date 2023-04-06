@@ -143,7 +143,7 @@ class QMKProblem:
             args = self.args
         if args is None:
             args = ()
-        assignments = algorithm(self.profits, self.weights, self.capacities, *args)
+        assignments = algorithm(self.profits, self.weights, self.capacities, starting_assignment = args)
         profit = total_profit_qmkp(self.profits, assignments)
 
         self.assignments = assignments

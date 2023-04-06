@@ -62,6 +62,7 @@ class user(vehicle):
         self.left_mask = np.array([[10,17],[2,10],[10,2]])/2
         self.right_mask = np.array([[10,17],[17,10],[10,2]])/2
         self.current_mask = 0
+        self.true_mask = 0
 
         self.packet_succeed = 0
         self.packet_dropped = 0
@@ -329,6 +330,7 @@ class user(vehicle):
             new_origin_y = self.y - perception_range/2 #25
             total_perception_view_matrix = {}
             total_perception_view_matrix_all = {}
+            total_perception_view_matrix_ego = {}
             helper_vehicles_ids = [a.id for a in helper_vehicles]
             for u in sim.users:
                 if u.start == False:
@@ -344,6 +346,9 @@ class user(vehicle):
                     if u.id in helper_vehicles_ids:
                         total_perception_view_matrix[u]=(perception_view)
                     total_perception_view_matrix_all[u]=(perception_view)
+
+                    if u.id == self.id:
+                        total_perception_view_matrix_ego[u]=(perception_view)
                     #else:
                 #    total_perception_view_matrix_all[u]=(0)
             
@@ -375,7 +380,7 @@ class user(vehicle):
                 non_zero_percentage = (matrix_result/np.count_nonzero(array))*100
                 if add:
                     for helper_vehicle,perception_view in total_perception_view_matrix_all.items():
-                        if sim.association_quality[helper_vehicle.id]<30:
+                        #if sim.association_quality[helper_vehicle.id]<30:
                             multiply_result_user = array * perception_view
                             matrix_result_user = np.count_nonzero(multiply_result_user)
                             non_zero_percentage_user = (matrix_result_user/np.count_nonzero(array))*100
@@ -385,7 +390,10 @@ class user(vehicle):
                 non_zero_percentage = -1#(non_zero_count/total_perception_view_matrix_sum.size)*100
 
             if add:
-                self.awareness_level_list.append(non_zero_percentage)
+                if self.true_mask == self.current_mask:
+                    self.awareness_level_list.append(non_zero_percentage)
+                else:
+                    self.awareness_level_list.append(30)  #as if the ego only sees about 30
             return non_zero_percentage
 
 

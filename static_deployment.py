@@ -13,10 +13,10 @@ comm_range_moving = 50 #meter  #association range
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = 30 ####70 #car traiangular sensor range
+car_sensor_range = 20 ####70 #car traiangular sensor range
 perception_range = 10 #area of interset around vehicle
 A = 1
 c = 1

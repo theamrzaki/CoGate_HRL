@@ -285,14 +285,14 @@ def cars_within_sensor(users,sim):
                     angle_diff = angle_diff+360
                 
                 if angle_diff==0 or abs(int(angle_diff)) == 180 or abs(int(angle_diff)) == 90 or abs(int(angle_diff)) == 270 or abs(int(angle_diff)) == 360  :
-                    current_mask = 0 
+                    u.true_mask = 0 
                 else:
                     if angle_diff>0: #left
-                        current_mask = "left"
+                        u.true_mask = "left"
                     else: #right
-                        current_mask = "right"
+                        u.true_mask = "right"
 
-                if current_mask == u.current_mask:
+                if u.true_mask == u.current_mask:
                     u.predicted_true += 1
                 else:
                     u.predicted_wrong += 1

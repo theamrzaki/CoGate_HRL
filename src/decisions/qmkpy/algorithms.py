@@ -127,8 +127,9 @@ def fcs_procedure(
     profits: np.array,
     weights: Iterable[float],
     capacities: Iterable[float],
-    alpha: Optional[float] = 0.9,
+    alpha: Optional[float] = 0.2,
     len_history: int = 50,
+    starting_assignment: np.array = None
 ) -> np.array:
     """Implementation of the fix and complete solution (FCS) procedure
 
@@ -167,11 +168,20 @@ def fcs_procedure(
         assignments of items to knapsacks. If :math:`a_{ij}=1`, element
         :math:`i` is assigned to knapsack :math:`j`.
     """
-
+    if starting_assignment!= None:
+        starting_assignment = starting_assignment[1]
     capacities = np.array(capacities)
 
+    #users_count = len(weights)
+    #workers_count = len(capacities)
+    ## 0. Starting Assignment
+    #uniform_assignmnet = [[0 for a in range(workers_count)] for user in range(users_count)]
+    #for i,_ in enumerate(range(workers_count)):
+    #    for 
+
+
     # 1. Initialization
-    current_solution = constructive_procedure(profits, weights, capacities)
+    current_solution = constructive_procedure(profits, weights, capacities, starting_assignment=starting_assignment)
     solution_best = np.copy(current_solution)
     if alpha is None:
         alpha = np.random.rand()
