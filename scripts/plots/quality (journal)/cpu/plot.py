@@ -296,7 +296,7 @@ save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/Quality Journal/cpu
 #---------detected accuracy---------------
 #ax[0,0].set_title('execution_times')
 ax[0,0].set_ylabel('Average time (sec)')
-ax[0,0].set_xlabel('c (GHz)')
+ax[0,0].set_xlabel('Base Computation Capability (c) (GHz)')
 ax[0,0].set_xticks(cpu_base)
 #--delay-perception---#
 ax[0,0].bar(np.array(cpu_base)+1.5,execution_times_coop_random,width=1.5,color="tab:orange",label="Random")
@@ -321,7 +321,7 @@ font = {
 #---------detected accuracy---------------
 #ax[0,0].set_title('execution_times')
 ax[0,0].set_ylabel('Average time (sec)')
-ax[0,0].set_xlabel('c (GHz)')
+ax[0,0].set_xlabel('Base Computation Capability (c) (GHz)')
 ax[0,0].set_xticks(cpu_base)
 #--delay-perception---#
 ax[0,0].bar(np.array(cpu_base)+1.5,execution_times_coop_random,width=1.5,color="tab:orange",label="Random")
@@ -345,7 +345,7 @@ font = {
 #---------detected accuracy---------------
 #ax[0,0].set_title('Detected Awareness')
 ax[0,0].set_ylabel('Average Detected Awareness (%)')
-ax[0,0].set_xlabel('c (GHz)')
+ax[0,0].set_xlabel('Base Computation Capability (c) (GHz)')
 ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
 ax[0,0].axis([None, None, 30, 70])
 #ax[0,0].bar(users_range,avg_acc_by_ego_list_no_offloading,width=1.5"tab:red",label="no-offloading")
@@ -374,7 +374,7 @@ font = {
 #---------Avg Delay---------------
 #ax[0,0].set_title('Avg Delay')
 ax[0,0].set_ylabel('Average Delay (ms)')
-ax[0,0].set_xlabel('c (GHz)')
+ax[0,0].set_xlabel('Base Computation Capability (c) (GHz)')
 ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
 #--delay-perception---#
 ax[0,0].bar(cpu_base_xplot,delays_coop_cpto,width=1.5,color="tab:blue",label="CPTO")
@@ -397,7 +397,7 @@ plt.show()
 ##---------Avg within_deadline---------------
 ##ax[0,0].set_title('Satisfaction Ratio (within_deadline)')
 #ax[0,0].set_ylabel('Awareness Satisfaction Ratio (%)')
-#ax[0,0].set_xlabel('c (GHz)')
+#ax[0,0].set_xlabel('Base Computation Capability (c) (GHz)')
 #ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
 ##--delay-perception---#
 #ax[0,0].bar(cpu_base_xplot,exceed_deadline_coop_cpto,width=1.5,color="tab:blue",label="CPTO")
@@ -422,7 +422,7 @@ ax[0,0].axis([None, None, 30, 80])
 #---------Avg within_deadline---------------
 #ax[0,0].set_title('Satisfaction Ratio (within_deadline)')
 ax[0,0].set_ylabel('Awareness Satisfaction Ratio (%)')
-ax[0,0].set_xlabel('c (GHz)')
+ax[0,0].set_xlabel('Base Computation Capability (c) (GHz)')
 ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
 #--delay-perception---#
 ax[0,0].bar(cpu_base_xplot,percpetion_successful_coop_cpto,width=1.5,color="tab:blue",label="CPTO")
@@ -445,7 +445,7 @@ font = {
 #---------Avg cooperation---------------
 #ax[0,0].set_title('Average perception intensity')
 ax[0,0].set_ylabel('Average Number of Cooperating Vehicles')
-ax[0,0].set_xlabel('c (GHz)')
+ax[0,0].set_xlabel('Base Computation Capability (c) (GHz)')
 ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
 #--delay-perception---#
 ax[0,0].bar(cpu_base_xplot,cooperation_coop_cpto,width=1.5,color="tab:blue",label="CPTO")
@@ -497,3 +497,16 @@ print("cooperation GO , Q-CPTO: "       + str(get_diff(cooperation_coop_percepti
 print("cooperation GO , Q-CPTO-H: "     + str(get_diff(cooperation_coop_perception_only,cooperation_coop_cluster)))
 print("cooperation Q-CPTO , Q-CPTO-H: " + str(get_diff(cooperation_coop_quality_utility,cooperation_coop_cluster)))
 print("----------------")
+
+
+
+
+#satsisfaction-awarness
+print("satsisfaction-awarness CPTO , GO "          + str(get_diff(percpetion_successful_coop_cpto,percpetion_successful_coop_perception_only)))
+print("satsisfaction-awarness GO , Q-CPTO: "       + str(get_diff(percpetion_successful_coop_perception_only,percpetion_successful_coop_quality_utility)))
+print("satsisfaction-awarness GO , Q-CPTO-H: "     + str(get_diff(percpetion_successful_coop_perception_only,percpetion_successful_coop_cluster)))
+print("satsisfaction-awarness CPTO , Q-CPTO: "       + str(get_diff(percpetion_successful_coop_cpto,percpetion_successful_coop_quality_utility)))
+print("satsisfaction-awarness CPTO , Q-CPTO-H: "     + str(get_diff(percpetion_successful_coop_cpto,percpetion_successful_coop_cluster)))
+print("satsisfaction-awarness Q-CPTO , Q-CPTO-H: " + str(get_diff(percpetion_successful_coop_quality_utility,percpetion_successful_coop_cluster)))
+print("----------------")
+

@@ -1,0 +1,31 @@
+awarness CPTO , GO 16.132646874583
+awarness GO , Q-CPTO: 10.982351257553121
+awarness GO , Q-CPTO-H: 5.272095433793247
+awarness CPTO , Q-CPTO: 28.93914475483482
+awarness CPTO , Q-CPTO-H: 22.323379795180365
+awarness Q-CPTO , Q-CPTO-H: 5.150421527922912
+----------------
+delay CPTO , GO 19.18214795166228
+delay GO , Q-CPTO: 21.9674525224278
+delay GO , Q-CPTO-H: 31.677142907042743
+delay CPTO , Q-CPTO: 7.315691618471247
+delay CPTO , Q-CPTO-H: 18.803800764401046
+delay Q-CPTO , Q-CPTO-H: 12.40717941212403
+----------------
+exceed_deadline CPTO , GO 0.0
+exceed_deadline GO , Q-CPTO: 0.0
+exceed_deadline GO , Q-CPTO-H: 5.792658931995405
+exceed_deadline Q-CPTO , Q-CPTO-H: 5.792658931995405
+----------------
+cooperation CPTO , GO 24.04420541960203
+cooperation GO , Q-CPTO: 30.63929823610254
+cooperation GO , Q-CPTO-H: 35.60703464508937
+cooperation Q-CPTO , Q-CPTO-H: 7.023590516997051
+----------------
+satsisfaction-awarness CPTO , GO 14.339966193726791
+satsisfaction-awarness GO , Q-CPTO: 9.202602098961108
+satsisfaction-awarness GO , Q-CPTO-H: 3.225762014451911
+satsisfaction-awarness CPTO , Q-CPTO: 24.894736103641293
+satsisfaction-awarness CPTO , Q-CPTO-H: 18.080919660050217
+satsisfaction-awarness Q-CPTO , Q-CPTO-H: 5.473957519393823
+----------------

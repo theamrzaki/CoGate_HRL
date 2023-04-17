@@ -268,3 +268,10 @@ ax[0,0].grid(True)
 ax[0,0].legend(loc="upper left", prop={'size': 8})
 plt.savefig(save_path + 'Run Time of Decision Making-1.pdf')
 plt.show()
+
+
+
+#------percentages---------#
+#awarness
+print("decision-time Q-CPTO , Q-CPTO-H: " + str(get_diff(execution_times_coop_quality_utility,execution_times_coop_cluster)))
+print("----------------")
