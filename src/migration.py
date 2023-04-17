@@ -139,9 +139,9 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                     sim.association_quality[u.id] = non_zero_percentage_all
                 else:
                     sim.association_quality[u.id] = non_zero_percentage_ego
-
+                
                 if u.current_mask != 0:
-                    if sim.association_quality[u.id] <30:
+                    if sim.association_quality[u.id] <35:
                         u.add_perception_failed()
                     else:
                         u.add_perception_succed()

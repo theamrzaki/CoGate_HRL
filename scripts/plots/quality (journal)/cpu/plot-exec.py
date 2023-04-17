@@ -6,9 +6,9 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = 30
+users = 40
 association_range = 50
-rate_range = 0.7
+rate_range = 0.5
 cpu_base = [1,3,5,7,9]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 0
@@ -165,8 +165,8 @@ def get_diff(first_list,second_list):
     
 
 for cpu in tqdm(cpu_base):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-cpu-exec/"+\
-             "(U_"+str(users)+")"+"("+str(cpu)+"m)"+"(RoundPostive-small-"+str(rate_range)+")"+"/"
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-c1-exec/"+\
+             "(U_"+str(users)+")"+"("+str(cpu)+".0m)"+"(RoundPostive-small-"+str(rate_range)+")(0.5)"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
     

@@ -20,9 +20,10 @@ c= 299,792,458 metres per second https://en.wikipedia.org/wiki/Speed_of_light
 returns msec
 """
 def propagation_delay(dist_meters):
-    speed_of_light = 299792458 #m/s
-    prop_delay = dist_meters/speed_of_light
-    return converters.sec_msec(prop_delay)
+    #speed_of_light = 299792458 #m/s
+    #prop_delay = dist_meters/speed_of_light
+    #return converters.sec_msec(prop_delay)
+    return 0 #ignored
 
 
 

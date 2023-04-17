@@ -710,8 +710,8 @@ class logger():
                         str(sorters.get_avg(self.total_avg_packet_success)) +","+
                         str(sorters.get_avg(self.total_avg_packet_dropped)) +","+
 
-                        str(sorters.get_avg(self.total_avg_perception_success)) +","+
-                        str(sorters.get_avg(self.total_avg_perception_failed)) +","+
+                        str(sorters.get_avg_with_no_zero(self.total_avg_perception_success)) +","+
+                        str(sorters.get_avg_with_no_zero(self.total_avg_perception_failed)) +","+
 
                         str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
                         str(sorters.get_avg_with_no_zero(self.total_avg_delays))  +","+  
@@ -764,8 +764,8 @@ class logger():
                         str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))      +","+
                         
-                        str(sorters.get_avg(self.total_avg_perception_success)) +","+
-                        str(sorters.get_avg(self.total_avg_perception_failed)) +","+
+                        str(sorters.get_avg_with_no_zero(self.total_avg_perception_success)) +","+
+                        str(sorters.get_avg_with_no_zero(self.total_avg_perception_failed)) +","+
                         
                         ","+  
                         ","+ 

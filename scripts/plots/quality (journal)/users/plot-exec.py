@@ -8,8 +8,8 @@ from tqdm import tqdm
 
 users = 10
 association_range = 50
-users_range = [10,20,30,40,50]
-denisty = [10,20,30,40,50]
+users_range = [10,20,30,40]
+denisty = [10,20,30,40]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 0
 
@@ -166,7 +166,7 @@ def get_diff(first_list,second_list):
 
 for user in tqdm(users_range):
     folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-c1-exec/"+\
-             "(U_"+str(user)+")"+"("+str(1.0)+"m)"+"(RoundPostive-small-"+str(0.5)+"-3lanes)(0.5)"+"/"
+             "(U_"+str(user)+")"+"("+str(2.0)+"m)"+"(RoundPostive-small-"+str(0.5)+")(0.4)"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
     
@@ -255,7 +255,7 @@ font = {
 
 #---------execution_times ALL---------------
 #ax[0,0].set_title('Run Time of Decision Making')
-ax[0,0].set_ylabel('Avg. time (sec)')
+ax[0,0].set_ylabel('Average time (sec)')
 ax[0,0].set_xlabel('Number of Users')
 ax[0,0].set_xticks(users_range,denisty)
 #--delay-perception---#
@@ -263,7 +263,7 @@ ax[0,0].set_xticks(users_range,denisty)
 #ax[0,0].plot(users_range,execution_times_coop_cpto,marker='o',color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 ax[0,0].plot(users_range,execution_times_coop_quality_utility,marker='o',color="tab:green",label="Q-CPTO")
-ax[0,0].plot(users_range,execution_times_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-FCS")
+ax[0,0].plot(users_range,execution_times_coop_cluster,marker='o',color="tab:purple",label="Q-CPTO-H")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper left", prop={'size': 8})
 plt.savefig(save_path + 'Run Time of Decision Making-1.pdf')

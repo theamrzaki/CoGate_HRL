@@ -295,7 +295,7 @@ save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/Quality Journal/cpu
 """
 #---------detected accuracy---------------
 #ax[0,0].set_title('execution_times')
-ax[0,0].set_ylabel('avg. time (sec)')
+ax[0,0].set_ylabel('Average time (sec)')
 ax[0,0].set_xlabel('c (GHz)')
 ax[0,0].set_xticks(cpu_base)
 #--delay-perception---#
@@ -320,7 +320,7 @@ font = {
 
 #---------detected accuracy---------------
 #ax[0,0].set_title('execution_times')
-ax[0,0].set_ylabel('avg. time (sec)')
+ax[0,0].set_ylabel('Average time (sec)')
 ax[0,0].set_xlabel('c (GHz)')
 ax[0,0].set_xticks(cpu_base)
 #--delay-perception---#
@@ -344,14 +344,14 @@ font = {
         }
 #---------detected accuracy---------------
 #ax[0,0].set_title('Detected Awareness')
-ax[0,0].set_ylabel('Avg. Detected Awareness (%)')
+ax[0,0].set_ylabel('Average Detected Awareness (%)')
 ax[0,0].set_xlabel('c (GHz)')
 ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
 ax[0,0].axis([None, None, 30, 70])
 #ax[0,0].bar(users_range,avg_acc_by_ego_list_no_offloading,width=1.5yerr=df_coop_cpto["avg_awareness_level "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),"tab:red",label="no-offloading")
 #--delay-perception---#
 ax[0,0].bar(cpu_base_xplot,avg_acc_by_ego_cpto,width=1.5, yerr=df_coop_cpto["avg_awareness_level "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:blue",label="CPTO")
-ax[0,0].bar(np.array(cpu_base_xplot)+1.5,avg_acc_by_ego_perception_only,width=1.5, yerr=df_coop_perception_only["avg_awareness_level "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:orange",label="greedy offload")
+ax[0,0].bar(np.array(cpu_base_xplot)+1.5,avg_acc_by_ego_perception_only,width=1.5, yerr=df_coop_perception_only["avg_awareness_level "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:orange",label="GO")
 #--delay-perception-quality---#
 ax[0,0].bar(np.array(cpu_base_xplot)+1.5*2,avg_acc_by_ego_quality_utility,width=1.5, yerr=df_coop_quality_utility["avg_awareness_level "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:green",label="Q-CPTO")
 #ax[0,0].bar(users_range,avg_acc_by_ego_quality_mindelay,width=1.5,linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
@@ -361,7 +361,7 @@ ax[0,0].legend(loc="lower left", prop={'size': 8})
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 8})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
-#plt.savefig(save_path + 'Detected Awareness.pdf')
+plt.savefig(save_path + 'Detected Awareness.pdf')
 plt.show()
 
 
@@ -373,20 +373,20 @@ font = {
         }
 #---------Avg Delay---------------
 #ax[0,0].set_title('Avg Delay')
-ax[0,0].set_ylabel('Avg. Delay (ms)')
+ax[0,0].set_ylabel('Average Delay (ms)')
 ax[0,0].set_xlabel('c (GHz)')
 ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
 #--delay-perception---#
 ax[0,0].bar(cpu_base_xplot,delays_coop_cpto,width=1.5,yerr=df_coop_cpto["avg_delay "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 #ax[0,0].bar(users_range,delays_coop_random,width=1.5yerr=df_coop_cpto["avg_awareness_level "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),"tab:orange",label="Random")
-ax[0,0].bar(np.array(cpu_base_xplot)+1.5,delays_coop_perception_only,width=1.5,yerr=df_coop_perception_only["avg_delay "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:orange",label="greedy offload")
+ax[0,0].bar(np.array(cpu_base_xplot)+1.5,delays_coop_perception_only,width=1.5,yerr=df_coop_perception_only["avg_delay "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:orange",label="GO")
 ax[0,0].bar(np.array(cpu_base_xplot)+1.5*2,delays_coop_quality_utility,width=1.5,yerr=df_coop_quality_utility["avg_delay "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:green",label="Q-CPTO")
 #ax[0,0].bar(users_range,delays_coop_quality_mindelay,width=1.5,linestyle="dashed"yerr=df_coop_cpto["avg_awareness_level "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),"tab:green",label="Q-CPTO-no-constraint")
 ax[0,0].bar(np.array(cpu_base_xplot)+1.5*3,delays_coop_cluster,width=1.5,yerr=df_coop_cluster["avg_delay "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:purple",label="Q-CPTO-H")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 8})
-#plt.savefig(save_path + 'Avg Delay.pdf')
+plt.savefig(save_path + 'Avg Delay.pdf')
 plt.show()
 
 
@@ -396,20 +396,20 @@ plt.show()
 #        }
 ##---------Avg within_deadline---------------
 ##ax[0,0].set_title('Satisfaction Ratio (within_deadline)')
-#ax[0,0].set_ylabel('Satisfaction Ratio (%)')
+#ax[0,0].set_ylabel('Awareness Satisfaction Ratio (%)')
 #ax[0,0].set_xlabel('c (GHz)')
 #ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
 ##--delay-perception---#
 #ax[0,0].bar(cpu_base_xplot,exceed_deadline_coop_cpto,width=1.5,yerr=df_coop_cpto["avg_exceed_deadline "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:blue",label="CPTO")
 ##--delay-perception-quality---#
 ##ax[0,0].bar(users_range,exceed_deadline_coop_random,width=1.5yerr=df_coop_cpto["avg_awareness_level "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),"tab:orange",label="Random")
-#ax[0,0].bar(np.array(cpu_base_xplot)+1.5,exceed_deadline_coop_perception_only,width=1.5,yerr=df_coop_perception_only["avg_exceed_deadline "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:orange",label="greedy offload")
+#ax[0,0].bar(np.array(cpu_base_xplot)+1.5,exceed_deadline_coop_perception_only,width=1.5,yerr=df_coop_perception_only["avg_exceed_deadline "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:orange",label="GO")
 #ax[0,0].bar(np.array(cpu_base_xplot)+1.5*2,exceed_deadline_coop_quality_utility,width=1.5,yerr=df_coop_quality_utility["avg_exceed_deadline "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:green",label="Q-CPTO")
 ##ax[0,0].bar(users_range,exceed_deadline_coop_quality_mindelay,width=1.5,linestyle="dashed"yerr=df_coop_cpto["avg_awareness_level "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),"tab:green",label="Q-CPTO-no-constraint")
 #ax[0,0].bar(np.array(cpu_base_xplot)+1.5*3,exceed_deadline_coop_cluster,width=1.5,yerr=df_coop_cluster["avg_exceed_deadline "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:purple",label="Q-CPTO-H")
 #ax[0,0].grid(True)
 #ax[0,0].legend(loc="lower left", prop={'size': 8})
-##plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
+#plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
 #plt.show()
 
 
@@ -418,20 +418,21 @@ fig,ax = plt.subplots(1,1,squeeze=False)
 font = {
         'size': 14,
         }
+ax[0,0].axis([None, None, 30, 85])
 #---------Avg within_deadline---------------
 #ax[0,0].set_title('Satisfaction Ratio (within_deadline)')
-ax[0,0].set_ylabel('Satisfaction Ratio (%)')
+ax[0,0].set_ylabel('Awareness Satisfaction Ratio (%)')
 ax[0,0].set_xlabel('c (GHz)')
 ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
 #--delay-perception---#
 ax[0,0].bar(cpu_base_xplot,percpetion_successful_coop_cpto,width=1.5,yerr=df_coop_cpto["avg_exceed_deadline "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
-ax[0,0].bar(np.array(cpu_base_xplot)+1.5,percpetion_successful_coop_perception_only,width=1.5,yerr=df_coop_perception_only["avg_exceed_deadline "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:orange",label="greedy offload")
+ax[0,0].bar(np.array(cpu_base_xplot)+1.5,percpetion_successful_coop_perception_only,width=1.5,yerr=df_coop_perception_only["avg_exceed_deadline "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:orange",label="GO")
 ax[0,0].bar(np.array(cpu_base_xplot)+1.5*2,percpetion_successful_coop_quality_utility,width=1.5,yerr=df_coop_quality_utility["avg_exceed_deadline "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:green",label="Q-CPTO")
 ax[0,0].bar(np.array(cpu_base_xplot)+1.5*3,percpetion_successful_coop_cluster,width=1.5,yerr=df_coop_cluster["avg_exceed_deadline "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:purple",label="Q-CPTO-H")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 8})
-#plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
+plt.savefig(save_path + 'Satisfaction Ratio (better_than_no_offloading).pdf')
 plt.show()
 
 
@@ -442,21 +443,21 @@ font = {
         'size': 14,
         }
 #---------Avg cooperation---------------
-#ax[0,0].set_title('Avg. perception intensity')
-ax[0,0].set_ylabel('Avg. perception intensity')
+#ax[0,0].set_title('Average perception intensity')
+ax[0,0].set_ylabel('Average Number of Cooperating Vehicles')
 ax[0,0].set_xlabel('c (GHz)')
 ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
 #--delay-perception---#
 ax[0,0].bar(cpu_base_xplot,cooperation_coop_cpto,width=1.5,yerr=df_coop_cpto["avg_cooperation "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
 #ax[0,0].bar(users_range,cooperation_coop_random,width=1.5yerr=df_coop_cpto["avg_awareness_level "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),"tab:orange",label="Random")
-ax[0,0].bar(np.array(cpu_base_xplot)+1.5,cooperation_coop_perception_only,width=1.5,yerr=df_coop_perception_only["avg_cooperation "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:orange",label="greedy offload")
+ax[0,0].bar(np.array(cpu_base_xplot)+1.5,cooperation_coop_perception_only,width=1.5,yerr=df_coop_perception_only["avg_cooperation "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:orange",label="GO")
 ax[0,0].bar(np.array(cpu_base_xplot)+1.5*2,cooperation_coop_quality_utility,width=1.5,yerr=df_coop_quality_utility["avg_cooperation "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:green",label="Q-CPTO")
 #ax[0,0].bar(users_range,cooperation_coop_quality_mindelay,width=1.5,linestyle="dashed"yerr=df_coop_cpto["avg_awareness_level "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),"tab:green",label="Q-CPTO-no-constraint")
 ax[0,0].bar(np.array(cpu_base_xplot)+1.5*3,cooperation_coop_cluster,width=1.5,yerr=df_coop_cluster["avg_cooperation "].std(),error_kw=dict(ecolor='black', lw=1, capsize=2, capthick=1),color="tab:purple",label="Q-CPTO-H")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 8})
-#plt.savefig(save_path + 'Avg. perception intensity.pdf')
+plt.savefig(save_path + 'Average perception intensity.pdf')
 plt.show()
 
 

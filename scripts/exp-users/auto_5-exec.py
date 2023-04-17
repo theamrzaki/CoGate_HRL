@@ -9,7 +9,7 @@ from traitlets import default
 command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
-deadline = 0.5
+deadline = 0.4
 users_list = [10,20,30,40,50]
 Moving_Workers = [0]
 association_range = 50
@@ -21,9 +21,9 @@ quality_memory_list    = [5]
 batch_size = 1
 inner_size = 1
 start = 10
-cpu_base = 1
+cpu_base = 2
 experiment_name = "users-Quality-cluster-c1-exec"
-trajectories = "RoundPostive-small-0.5-3lanes"
+trajectories = "RoundPostive-small-0.5"
 clust_modifier_list = [5]
 
 def delete_folder_except_for_random(folder_path):

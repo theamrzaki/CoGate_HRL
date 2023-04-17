@@ -13,7 +13,7 @@ deadline = 0.4
 users = 20
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY_FCS"]
+Solve_Method_List = ["PERCEPTION_ONLY","DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_FCS"]
 #Solve_Method_List = ["PERCEPTION_ONLY","DELAY_PERCEPTION_QUALITY_UTILITY"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
@@ -62,7 +62,12 @@ for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "trajectories:"+str(trajectories) , "association_range:" + str(association_range)+"---------------")
     for i in range(50,50+inner_size+1):
         print("---------------" + "[A_" + str(i)+"]"+"---------------")
-
+        commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],association_range = association_range)      
+        print("No Offloading")
+        process = subprocess.run(commadnd_str, shell=True)
+        delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                        + "/" + "[[]A_"+str(i)+"[]]"\
+                                        + "/" + folder_name)
 
 
 
