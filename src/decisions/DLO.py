@@ -1,6 +1,7 @@
 from __future__ import print_function
 
 import os
+import copy
 import numpy as np
 from sklearn.preprocessing import normalize
 from collections import Counter
@@ -17,7 +18,7 @@ from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
 
-from src.migration import run_migration_if_needed,log_redundancy_with_perception_intensity
+from src.migration import log_redundancy_with_perception_intensity
 from src.sender import users_send_data
 
 """
@@ -72,7 +73,10 @@ def get_state(users,workers):
     platoon_score = np.full(shape=(users_shape,users_shape),fill_value=0.0)
     for i_a,u_a in enumerate(users):
         for i_b,u_b in enumerate(users):
-            platoon_score[i_a][i_b]=u_a.get_utility_user_user(u_b)
+            if u_a.start == True and u_b.start==True:
+                platoon_score[i_a][i_b]=u_a.get_utility_user_user(u_b)/100
+            else:
+                platoon_score[i_a][i_b]= 0
     scaler = StandardScaler()
     scaled = scaler.fit_transform(platoon_score)
     platoon_score_flatten = scaled.flatten()
@@ -90,12 +94,30 @@ def get_action(total_delay,users,m):
         base += workers_shape
     return selected_workers
 
-def get_reward(total_delay,users,selected_workers):
+def get_reward(total_delay,users,workers,selected_workers,sim):
     reward = 0
-    users_shape   = total_delay.shape[0]
-    for i,u in enumerate(users):
-        action = selected_workers[u]
-        reward += total_delay[i][action]
+    for u in users:
+        if u.worker_associated != -1 and u.start:
+            action = selected_workers[u]
+            w = workers[action]
+
+            helper_vehicles = copy.deepcopy(w.vehicle_list)
+
+            if len(helper_vehicles)>0:
+                non_zero_percentage_all = u.add_relative_perception_view(helper_vehicles,sim.perception_range,sim=sim)
+            else:
+                non_zero_percentage_all = 0#take ego
+
+            just_ego_vehicles = []
+            for h in helper_vehicles:
+                if h.id == u.id:
+                    just_ego_vehicles.append(h)
+            if len(just_ego_vehicles)>0:
+                non_zero_percentage_ego = u.add_relative_perception_view(just_ego_vehicles,sim.perception_range,False,sim=sim)
+                if len(helper_vehicles)==0:
+                    non_zero_percentage_all=non_zero_percentage_ego
+
+            reward += non_zero_percentage_all
     return reward
 #endregion
 
@@ -213,8 +235,11 @@ class MemoryDNN:
                 # offloading (probability: 0 - 1)
                 trainable = True 
                 n_l = 50
-                net_net = tf.layers.dense(h, n_l, activation=tf.nn.relu, name='l1', trainable=trainable)
+                net_net   = tf.layers.dense(h, 120, activation=tf.nn.relu, name='l1', trainable=trainable)
+                net_net_2 = tf.layers.dense(net_net, 64, activation=tf.nn.relu, name='l2', trainable=trainable)
+                net_net_3 = tf.layers.dense(net_net_2, 64, activation=tf.nn.relu, name='l3', trainable=trainable)
 
+                ###net_net   = tf.keras.layers.Conv2D(2, 3, activation='relu', input_shape=h.shape)(h)
                 # layer
                 layer = [["layer"+str(user_id)+str(layer) for layer in range(4)] for user_id in range(self.users)]
                 # name
@@ -227,13 +252,11 @@ class MemoryDNN:
                     #layer[user_id][0] = tf.layers.dense(net_net, net[2], activation=tf.nn.relu, name=name[user_id][0], trainable=trainable)
                     #layer[user_id][1] = tf.layers.dense(layer[user_id][0], self.tasks, activation=tf.nn.relu, name=name[user_id][1], trainable=trainable)
                     
-                    layer[user_id][0] = tf.layers.dense(net_net, n_l, activation=tf.nn.relu, name=name[user_id][0], trainable=trainable)
-                    layer[user_id][1] = tf.layers.dense(layer[user_id][0], n_l, activation=tf.nn.relu, name=name[user_id][1], trainable=trainable)
-                    layer[user_id][2] = tf.layers.dense(layer[user_id][1], n_l, activation=tf.nn.relu, name=name[user_id][2], trainable=trainable)
-                    layer[user_id][3] = tf.layers.dense(layer[user_id][2], self.tasks, activation=tf.nn.relu, name=name[user_id][3], trainable=trainable)
+                    layer[user_id][0] = tf.layers.dense(net_net_3, n_l, activation=tf.nn.relu, name=name[user_id][0], trainable=trainable)
+                    layer[user_id][1] = tf.layers.dense(layer[user_id][0], self.tasks, activation=tf.nn.relu, name=name[user_id][3], trainable=trainable)
 
                     
-                    user[user_id] = tf.nn.softmax(layer[user_id][3], name=softmax[user_id])
+                    user[user_id] = tf.nn.softmax(layer[user_id][1], name=softmax[user_id])
 
                 # concate
                 #a = tf.concat([layer_r4, layer_b4], 1)
@@ -270,7 +293,7 @@ class MemoryDNN:
         # encoding the entry
         self.remember(h, m)
         # train the DNN every 10 step
-        if self.memory_counter>=512 and self.memory_counter % self.training_interval == 0:
+        if self.memory_counter>=10 and self.memory_counter % self.training_interval == 0:
             self.learn()
 
     def learn(self):
@@ -301,9 +324,29 @@ class MemoryDNN:
         for k in range(self.net_num):
             m_pred = self.sess.run(self.m_pred[k], feed_dict={self.h: h})
             m_list.append(m_pred)
+        #self.knm(m_pred[0], k)
 
         return m_list
 
+    def knm(self, m, k = 1):
+        # return k order-preserving binary actions
+        m_list = []
+        # generate the ﬁrst binary ofﬂoading decision with respect to equation (8)
+        m_list.append(1*(m>0.5))
+        
+        if k > 1:
+            # generate the remaining K-1 binary ofﬂoading decisions with respect to equation (9)
+            m_abs = abs(m-0.5)
+            idx_list = np.argsort(m_abs)[:k-1]
+            for i in range(k-1):
+                if m[idx_list[i]] >0.5:
+                    # set the \hat{x}_{t,(k-1)} to 0
+                    m_list.append(1*(m - m[idx_list[i]] > 0))
+                else:
+                    # set the \hat{x}_{t,(k-1)} to 1
+                    m_list.append(1*(m - m[idx_list[i]] >= 0))
+
+        return m_list
     def plot_cost(self):
         import matplotlib.pyplot as plt
         colors ="bgrcmykw"
