@@ -287,7 +287,7 @@ class logger():
 
 
     def out(self):
-        if self.sim.System_Model== SystemModel.ONE_LEVEL_OFFLOADING or self.sim.System_Model== SystemModel.DQN:
+        if self.sim.System_Model== SystemModel.ONE_LEVEL_OFFLOADING or self.sim.System_Model== SystemModel.PEER_OFFLOADING or self.sim.System_Model== SystemModel.DQN:
             self._print_out_migrations()
             self._print_out_avg_users_at_workers()
             self._print_exceed_deadline()
