@@ -30,12 +30,12 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     for i in range(users_shape)), "service_at_one_node")
     
     
-    for j,w in enumerate(workers):
-            assignmnet_model.addConstr(
-                        sum(x[i,j] for i,u in enumerate(users_out_of_range))  == y[j]
-                        ,
-                        'deadline'
-            )
+    #for j,w in enumerate(workers):
+    #        assignmnet_model.addConstr(
+    #                    sum(x[i,j] for i,u in enumerate(users_out_of_range))  == y[j]
+    #                    ,
+    #                    'deadline'
+    #        )
     #assignmnet_model.addConstrs((sum(x[i,j] for i in range(users_shape)) == y[j]
     #                                for j in range(workers_shape)), "slack")
 
@@ -58,12 +58,12 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     
 
     ##-----deadline constraint-----------------#
-    for j,w in enumerate(workers):
-            assignmnet_model.addConstr(
-                        sum(round(next_delay_matrix[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range))  <= users_out_of_range[0].service.deadline
-                        ,
-                        'deadline'
-            )
+    #for j,w in enumerate(workers):
+    #        assignmnet_model.addConstr(
+    #                    sum(round(next_delay_matrix[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range))  <= users_out_of_range[0].service.deadline
+    #                    ,
+    #                    'deadline'
+    #        )
     
 
 
@@ -76,9 +76,8 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #        for j in range(workers_shape)
     #        )
     Cooperative_Perception = sum(
-         ((w.getCapacity() - sum(x[i,j] for i in range(users_shape))) 
-          /
-          (y[j]))
+         ((sum(x[i,j]*x[i,j]*x[i,j] for i in range(users_shape))) 
+          )
             for j in range(workers_shape)
             )
 

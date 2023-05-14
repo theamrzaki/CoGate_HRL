@@ -68,34 +68,78 @@ def get_state(users,workers):
     scaled = scaler.fit_transform(total_delay)
     total_delay_flatten = scaled.flatten()
     """
-
+    capacities = []
+    for w in workers:
+        capacities.append(int(w.getCapacity(users[0].service.deadline/1000)))
+    scaler_caps = StandardScaler()
+    capacities_scaled = scaler_caps.fit_transform(np.array(capacities).reshape(-1,1)).reshape(1,-1)[0]
+    #start = []
+    #for i_a,u_a in enumerate(users):
+    #    if u_a.start:
+    #        start.append(1)
+    #    else:
+    #        start.append(0)
     users_shape = len(users)
+    #dist = np.full(shape=(users_shape,users_shape),fill_value=0.0)
+    #for i_a,u_a in enumerate(users):
+    #    for i_b,u_b in enumerate(users):
+    #        dist[i_a][i_b] = delays.dist_between_2_devices(u_a,u_b)
+
+    
     platoon_score = np.full(shape=(users_shape,users_shape),fill_value=0.0)
     for i_a,u_a in enumerate(users):
         for i_b,u_b in enumerate(users):
             if u_a.start == True and u_b.start==True:
-                platoon_score[i_a][i_b]=u_a.get_utility_user_user(u_b)/100
+                score = u_a.get_utility_user_user(u_b)
             else:
                 platoon_score[i_a][i_b]= 0
     scaler = StandardScaler()
     scaled = scaler.fit_transform(platoon_score)
     platoon_score_flatten = scaled.flatten()
-    return scaled,platoon_score_flatten
 
-def get_action(total_delay,users,m):
-    users_shape   = total_delay.shape[0]
-    workers_shape = total_delay.shape[1]
+    #scaler_for_dist = StandardScaler()
+    #dist_scaled = scaler_for_dist.fit_transform(dist)
+    #dist_scaled_flatten = dist_scaled.flatten()
+    state_flattened = np.append(platoon_score_flatten,capacities_scaled)
+    return state_flattened
+
+def get_action(workers_shape,users,m):
+    #users_shape   = total_delay.shape[0]
+    #workers_shape = total_delay.shape[1]
     selected_workers = {}
     base = 0
     for _,u in enumerate(users):
         prob_weights = m[0][base:base + workers_shape]
-        action = np.argmax(prob_weights)#np.random.choice(range(len(prob_weights)), p=prob_weights.ravel())  # select action w.r.t the actions prob
+        #np.random.choice(range(len(prob_weights)), p=prob_weights.ravel())  # select action w.r.t the actions prob
+        
+        population = [1, 2]
+        weights = [0.1, 0.9]
+        c = choices(population, weights)
+        if c[0] == 1:
+            action = np.random.choice(range(len(prob_weights)), p=prob_weights.ravel())
+        else:
+            action = np.argmax(prob_weights)
+        
         selected_workers[u] = action
         base += workers_shape
     return selected_workers
 
-def get_reward(total_delay,users,workers,selected_workers,sim):
+def get_if_exceed_delay(u,w):
+    dist = delays.dist_between_2_devices(u,w)
+    prop_delay = delays.propagation_delay(dist)
+    trans_delay = delays.transmission_delay(u,w)
+    cpu_delay = delays.computation_delay(u,w)
+    total_data_delay = 0
+    total_data_delay += prop_delay + trans_delay+ cpu_delay
+    if total_data_delay > u.service.deadline:
+        exceed_deadline = True
+        return True
+    else:
+        return False
+    
+def get_reward(users,workers,selected_workers,sim):
     reward = 0
+    all_perception = []
     for u in users:
         if u.worker_associated != -1 and u.start:
             action = selected_workers[u]
@@ -116,8 +160,42 @@ def get_reward(total_delay,users,workers,selected_workers,sim):
                 non_zero_percentage_ego = u.add_relative_perception_view(just_ego_vehicles,sim.perception_range,False,sim=sim)
                 if len(helper_vehicles)==0:
                     non_zero_percentage_all=non_zero_percentage_ego
-
-            reward += non_zero_percentage_all
+            penalty = 0
+            if get_if_exceed_delay(u,w):
+                penalty += -10
+                pass
+                
+            reward += round(non_zero_percentage_all,-1) - penalty
+            #if non_zero_percentage_all >30 and non_zero_percentage_all <40:
+            #    reward += 10
+            #elif non_zero_percentage_all >40 and non_zero_percentage_all <50:
+            #    reward += 20
+            #elif non_zero_percentage_all >50:
+            #    reward += 100
+            #reward -= penalty
+            ##elif non_zero_percentage_all > 60:
+            ##    reward_perception = non_zero_percentage_all *2
+            #else: 
+            #    reward_perception = non_zero_percentage_all
+            #reward_perception = non_zero_percentage_all
+            all_perception.append(non_zero_percentage_all)
+            #reward += non_zero_percentage_all #+ penalty
+    cooperating_users_at_workers = Counter(list(selected_workers.values())).values()
+    #percpetion_inten = sum(cooperating_users_at_workers)/len(cooperating_users_at_workers)
+    #if percpetion_inten <2:
+    #    reward -= 20
+    #for w in cooperating_users_at_workers:
+    #    if w >=3 :
+    #        reward +=20
+    #    else:
+    #        reward -=20
+    #avg_percpetion = sum(all_perception) 
+    #reward += round(avg_percpetion,-1)
+    #reward = math.pow(3, avg_percpetion/100)
+    #if avg_percpetion < 50:
+    #    reward -= 20
+    #else:
+    #    reward += 20
     return reward
 #endregion
 
@@ -234,10 +312,10 @@ class MemoryDNN:
                 #net_net = tf.matmul(l2, w3) + b3
                 # offloading (probability: 0 - 1)
                 trainable = True 
-                n_l = 50
-                net_net   = tf.layers.dense(h, 120, activation=tf.nn.relu, name='l1', trainable=trainable)
-                net_net_2 = tf.layers.dense(net_net, 64, activation=tf.nn.relu, name='l2', trainable=trainable)
-                net_net_3 = tf.layers.dense(net_net_2, 64, activation=tf.nn.relu, name='l3', trainable=trainable)
+                n_l = 10
+                net_net   = tf.layers.dense(h, 200,  name='l1', trainable=trainable)
+                net_net_2 = tf.layers.dense(net_net, 100,  name='l2', trainable=trainable)
+                net_net_3 = tf.layers.dense(net_net_2, 50,  name='l3', trainable=trainable)
 
                 ###net_net   = tf.keras.layers.Conv2D(2, 3, activation='relu', input_shape=h.shape)(h)
                 # layer
@@ -252,8 +330,8 @@ class MemoryDNN:
                     #layer[user_id][0] = tf.layers.dense(net_net, net[2], activation=tf.nn.relu, name=name[user_id][0], trainable=trainable)
                     #layer[user_id][1] = tf.layers.dense(layer[user_id][0], self.tasks, activation=tf.nn.relu, name=name[user_id][1], trainable=trainable)
                     
-                    layer[user_id][0] = tf.layers.dense(net_net_3, n_l, activation=tf.nn.relu, name=name[user_id][0], trainable=trainable)
-                    layer[user_id][1] = tf.layers.dense(layer[user_id][0], self.tasks, activation=tf.nn.relu, name=name[user_id][3], trainable=trainable)
+                    layer[user_id][0] = tf.layers.dense(net_net_3, n_l,  name=name[user_id][0], trainable=trainable)
+                    layer[user_id][1] = tf.layers.dense(layer[user_id][0], self.tasks,  name=name[user_id][3], trainable=trainable)
 
                     
                     user[user_id] = tf.nn.softmax(layer[user_id][1], name=softmax[user_id])
@@ -327,6 +405,18 @@ class MemoryDNN:
         #self.knm(m_pred[0], k)
 
         return m_list
+
+    #def get_action(workers_shape,users,m):
+    #    #users_shape   = total_delay.shape[0]
+    #    #workers_shape = total_delay.shape[1]
+    #    selected_workers = {}
+    #    base = 0
+    #    for _,u in enumerate(users):
+    #        prob_weights = m[0][base:base + workers_shape]
+    #        action = np.argmax(prob_weights)#np.random.choice(range(len(prob_weights)), p=prob_weights.ravel())  # select action w.r.t the actions prob
+    #        selected_workers[u] = action
+    #        base += workers_shape
+    #    return selected_workers
 
     def knm(self, m, k = 1):
         # return k order-preserving binary actions

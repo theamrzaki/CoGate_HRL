@@ -14,11 +14,12 @@ from timeit import default_timer as timer
 #import torch.nn.functional as F
 #import torchvision.transforms as T
 from random import choices
+from decisions.test import Perception_only_gurobi
 
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Random,Perception_only_gurobi,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility,Delay_Perception_Quality_utility_fcs,Perception_only,Perception_only_starting
+from src.decisions import Delay_Perception,Random,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility,Delay_Perception_Quality_utility_fcs,Perception_only,Perception_only_starting
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
