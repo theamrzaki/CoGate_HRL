@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2023-05-25 08:28:32 by Eclipse SUMO jtrrouter Version 1.16.0
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/jtrrouterConfiguration.xsd">
+
+    <input>
+        <net-file value="map.net.xml"/>
+        <route-files value="user_trips.xml"/>
+        <turn-ratio-files value="edge_relation.xml"/>
+    </input>
+
+    <output>
+        <output-file value="MySUMORoutes.rou.xml"/>
+    </output>
+
+    <time>
+        <begin value="0"/>
+        <end value="60"/>
+    </time>
+
+</configuration>
+-->
+
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <vType id="passenger" vClass="passenger" color="white"/>
+    <vehicle id="0.0" type="passenger" depart="0.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="1.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="10.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="11.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="12.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="13.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="14.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="15.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="16.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="17.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="18.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="19.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="2.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="20.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="21.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="22.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="23.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="24.0" type="passenger" depart="0.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="25.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="26.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="27.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="28.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="29.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="3.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="30.0" type="passenger" depart="0.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="31.0" type="passenger" depart="0.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="32.0" type="passenger" depart="0.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="33.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="34.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="35.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="36.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="37.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="38.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="39.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="4.0" type="passenger" depart="0.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="40.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="41.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="42.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="43.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="44.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="45.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="46.0" type="passenger" depart="0.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="47.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="48.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="49.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="5.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="50.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="51.0" type="passenger" depart="0.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="52.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="53.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="54.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="55.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="56.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="57.0" type="passenger" depart="0.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="58.0" type="passenger" depart="0.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+    <vehicle id="59.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="6.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="7.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="8.0" type="passenger" depart="0.00">
+        <route edges="westbound1 northbound2"/>
+    </vehicle>
+    <vehicle id="9.0" type="passenger" depart="0.00">
+        <route edges="westbound1 westbound2"/>
+    </vehicle>
+</routes>

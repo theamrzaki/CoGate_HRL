@@ -4,6 +4,8 @@ from entities.type import Worker_Type
 from shapely.geometry import Polygon
 import numpy as np
 from matplotlib import pyplot as plt
+from shapely.geometry import Point
+from shapely.geometry.polygon import Polygon
 
 from entities.vehicle import vehicle
 from entities.worker import worker
@@ -298,6 +300,83 @@ def cars_within_sensor(users,sim):
                 else:
                     u.predicted_wrong += 1
     return
+
+
+
+    
+def cars_within_sensor_2(users,sim):
+    
+    #first get all triangle ranges
+    for u in users:
+        if u.start == False:
+            continue
+        p_orign  = [u.x,u.y]
+        #----hyp=35----angle=60degrees FOV 120
+        tan = math.tan(60* math.pi / 180)
+        #p_middle  = [p_orign[0] , p_orign[1] + u.car_perception_range]
+        p_left    = [p_orign[0] -(u.car_perception_range) , p_orign[1] + (u.car_perception_range)]
+        p_right   = [p_orign[0] +(u.car_perception_range) , p_orign[1] + (u.car_perception_range)]
+        
+        p_left = rotate(p_orign,p_left,u.dir_rad_anti)
+        p_right = rotate(p_orign,p_right,u.dir_rad_anti)
+        
+        u.triangular_sensor_range_tri = np.array([p_orign,p_left,p_right])
+        u.triangular_sensor_range =  Polygon([p_orign , p_left , p_right])
+        
+        #u.perception_view_matrix = grid_system.get_perception_views(u)
+
+        #lenght=5m , width=1.8
+        """
+            a--y--b
+            |     |
+            |  .  |
+            |     |
+            c-----d
+        """
+        p_a = (p_orign[0] -0.9, p_orign[1] + 2.5)
+        p_b = (p_orign[0] +0.9, p_orign[1] + 2.5)
+        p_c = (p_orign[0] -0.9, p_orign[1] - 2.5)
+        p_d = (p_orign[0] +0.9, p_orign[1] - 2.5)
+        p_y = (p_orign[0]     , p_orign[1] + 1)
+
+        p_a = rotate(p_orign,p_a,u.dir_rad_anti)
+        p_b = rotate(p_orign,p_b,u.dir_rad_anti)
+        p_c = rotate(p_orign,p_c,u.dir_rad_anti)
+        p_d = rotate(p_orign,p_d,u.dir_rad_anti)
+        p_y = rotate(p_orign,p_y,u.dir_rad_anti)
+        u.rectangualr_car_size    =  Polygon([p_a , p_b ,p_d, p_c])
+        u.rectangualr_car_size_sympy = (p_a , p_b ,p_d, p_c)
+       
+        #--rotate left and right mask--
+        rotate_masks(u)
+
+        state = _check_state(u)
+        u.state = state
+        if u.state == "bottom":
+            u.current_mask = "right"
+        elif u.state == "top":
+            u.current_mask = "left"
+        else:
+            u.current_mask = 0
+
+    return
+
+
+
+
+def _check_state(u):
+    #https://stackoverflow.com/a/36400130
+    top = [(487,505) ,(487,532) ,(500,532) ,(500,505), (487,505)]
+    bottom = [(500,477), (500,504), (513,504), (513,477), (500,477)]
+    point = Point(u.x,u.y)
+    polygon_top = Polygon(top)
+    polygon_bottom = Polygon(bottom)
+    if polygon_top.contains(point):
+        return "top"
+    elif polygon_bottom.contains(point):
+        return "bottom"
+
+
 
 def workers_recatngle_size(workers):
     for w in workers:

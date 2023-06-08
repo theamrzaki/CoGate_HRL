@@ -52,6 +52,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                             ,
                             ctname = 'deadline'
                 )
+                
     
     #-----communication range constraint-------#
     #if Constraints.range in sim.constraints:
@@ -157,7 +158,30 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
                 #if out_of_range or sim.association_quality[u.id]<30:
                     need_to_optimize = True
                     users_out_of_range.append(u)
-    
+    #if len(users_out_of_range) > 0:
+    #    import matplotlib.pyplot as plt
+    #    import matplotlib.cm as cm
+    #    colors = cm.rainbow(np.linspace(0, 1, len(workers)+1))
+    #    fig, ax = plt.subplots()
+    #    plt.rcParams.update({'font.size': 22})
+    #    for u in users_out_of_range:
+    #        ax.scatter(u.x,u.y,color="red")
+    #    for u in users:
+    #        if u not in users_out_of_range:
+    #            ax.scatter(u.x,u.y,color="blue")
+#
+    #    coord = [[487,505] ,[487,532] ,[500,532] ,[500,505], [487,505]]
+    #    coord.append(coord[0]) #repeat the first point to create a 'closed loop'
+    #    xs, ys = zip(*coord) #create lists of x and y values
+    #    plt.plot(xs,ys,color="green") 
+#
+    #    coord = [[500,477], [500,504], [513,504], [513,477], [500,477] ]
+    #    coord.append(coord[0]) #repeat the first point to create a 'closed loop'
+    #    xs, ys = zip(*coord) #create lists of x and y values
+    #    plt.plot(xs,ys,color="orange") 
+    #    plt.show()
+
+
     if need_to_optimize :
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
         selected_workers = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim)

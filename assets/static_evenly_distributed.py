@@ -18,22 +18,11 @@ from assets.helpers    import map,saver_loader
 def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limit,power_static,rands):
     new_workers = []
 
-    coords =   [(100.00, 387.50), 
-                #(175.00, 325.00), 
-                #(187.50, 300.00), 
-                #(187.50, 262.50), 
-                #(212.50, 262.50), 
-                #(212.50, 300.00), 
-                #(200.00, 325.00), 
-                #(175.00, 362.50), 
-                #(150.00, 387.50), 
-                #(112.50, 400.00), 
-                (75.00, 412.50),  
-                (125.00, 375.00),  
-                (75.00, 387.50),  
-                (150.00, 350.00)]
+    coords =   [(482.39,517.26), 
+                (514.97,515.89),  
+                (483.21,489.33)]
     id = len(workers)
-    for h in coords:
+    for i,h in enumerate(coords):
         w = worker(id=id,cpuFreq=cpuFreq_limit[rands[id]%len(cpuFreq_limit)]  ,ram=64,upBw=150,downBw=150,power=power_static,comm_range = CLOUDLET_COVERAGE,Worker_Type_=Worker_Type.static)
         w.update_x_y(h[0],h[1])
         new_workers.append(w)

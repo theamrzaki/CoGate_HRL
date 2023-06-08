@@ -335,21 +335,21 @@ class user(vehicle):
             for u in sim.users:
                 if u.start == False:
                     continue
-                if delays.dist_between_2_devices(u,self) <= sim.car_perception_range: #50: #for now get the perception of ego vehicle
-                    if u.id== self.id:
-                        tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
-                    else:
-                        tri = u.triangular_sensor_range_tri - np.array([self.x,self.y])
-                    divide_by = (float(perception_range)/float(10)) #2.5 --> as we need a matrix of size 20
-                    tri = tri / divide_by
-                    perception_view = grid_system.get_perception_views(tri.astype(int),max_x=int(perception_range/divide_by),max_y=int(perception_range/divide_by))
-                    if u.id in helper_vehicles_ids:
-                        total_perception_view_matrix[u]=(perception_view)
-                    total_perception_view_matrix_all[u]=(perception_view)
+                #if delays.dist_between_2_devices(u,self) <= sim.car_perception_range: #50: #for now get the perception of ego vehicle
+                if u.id== self.id:
+                    tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
+                else:
+                    tri = u.triangular_sensor_range_tri - np.array([self.x,self.y])
+                divide_by = (float(perception_range)/float(10)) #2.5 --> as we need a matrix of size 20
+                tri = tri / divide_by
+                perception_view = grid_system.get_perception_views(tri.astype(int),max_x=int(perception_range/divide_by),max_y=int(perception_range/divide_by))
+                if u.id in helper_vehicles_ids:
+                    total_perception_view_matrix[u]=(perception_view)
+                total_perception_view_matrix_all[u]=(perception_view)
 
-                    if u.id == self.id:
-                        total_perception_view_matrix_ego[u]=(perception_view)
-                    #else:
+                if u.id == self.id:
+                    total_perception_view_matrix_ego[u]=(perception_view)
+                #else:
                 #    total_perception_view_matrix_all[u]=(0)
             
             
@@ -390,10 +390,10 @@ class user(vehicle):
                 non_zero_percentage = -1#(non_zero_count/total_perception_view_matrix_sum.size)*100
 
             if add:
-                if self.true_mask == self.current_mask:
+                #if self.true_mask == self.current_mask:
                     self.awareness_level_list.append(non_zero_percentage)
-                else:
-                    self.awareness_level_list.append(30)  #as if the ego only sees about 30
+                #else:
+                #    self.awareness_level_list.append(30)  #as if the ego only sees about 30
             return non_zero_percentage
 
 

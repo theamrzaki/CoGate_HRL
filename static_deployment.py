@@ -6,28 +6,29 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 5
+num_users = 40
 
 comm_range_moving = 50 #meter  #association range
 
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER
-System_Model = SystemModel.ONE_LEVEL_OFFLOADING
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
+System_Model = SystemModel.PEER_OFFLOADING
 
 #Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 #System_Model = SystemModel.ONE_LEVEL_OFFLOADING
-trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = 20 ####70 #car traiangular sensor range
+trajectories = "/home/amr/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
+car_sensor_range = 30 ####70 #car traiangular sensor range
 perception_range = 10 #area of interset around vehicle
 A = 1
 c = 2
-cpuFreq_static_limit = [c+1*A,c+1.5*A,c+2*A]
+#cpuFreq_static_limit = [c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A]
+cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A,c+1*A,c+2*A,c+3*A,c+1*A,c+2*A,c+3*A,c+1*A,c+2*A,c+3*A]
 upBW_DSRC_limit = [15,16,17,18]
-deadline = 0.2
+deadline = 0.3
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -97,12 +98,13 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_FCS": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS
-
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_PEER": 
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER
     #-------------System Model-----------------#
     if str(args["System_Model"]) == "ONE_LEVEL_OFFLOADING":
         System_Model = SystemModel.ONE_LEVEL_OFFLOADING
-    elif  str(args["System_Model"]) == "MULTI_LEVEL_OFFLOADING":
-        System_Model = SystemModel.MULTI_LEVEL_OFFLOADING
+    elif  str(args["System_Model"]) == "PEER_OFFLOADING":
+        System_Model = SystemModel.PEER_OFFLOADING
     elif  str(args["System_Model"]) == "HYBRID":
         System_Model = SystemModel.HYBRID
     elif  str(args["System_Model"]) == "HYBRID_DQN":
@@ -128,9 +130,9 @@ if arguments:
 
 
 if arguments== False:
-    trajectories += "RoundPostive-small-0.5-3lanes"
+    trajectories += "Intersection-simple"
     trajectories += "/out"
-    trajectories_title = "RoundPostive-small-0.5-3lanes"
+    trajectories_title = "Intersection-simple"
 
 #params to be deleted
 moving_workers = True

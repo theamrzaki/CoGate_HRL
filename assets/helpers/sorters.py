@@ -102,14 +102,14 @@ def get_percentiles(list):
 
 def get_avg_no_neg_one(list):
   list = [i for i in list if i != -1]
-  if len(list)>1:
+  if len(list)>=1:
     return sum(list) / len(list)
   else:
     return 0.0
 
 def get_avg_with_no_zero(list):
   list = [i for i in list if i != 0]
-  if len(list)>1:
+  if len(list)>=1:
     return sum(list) / len(list)
   else:
     return 0.0

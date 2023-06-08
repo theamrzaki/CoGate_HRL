@@ -628,12 +628,14 @@ class logger():
 
     def _print_step(self):
         awarness_level_list = []
+        awarness_level_list_len = []
         delay_list = []
         perception_intenisty_list = []
         users_start = False
         for u in self.sim.users:
             if u.start and len(u._delays) > 0:
                 awarness_level_list.append(u.awareness_level_list[-1])
+                awarness_level_list_len.append(len(u.awareness_level_list))
                 delay_list.append(u._delays[-1])
                 perception_intenisty_list.append(u._users_at_worker[-1])
                 users_start = True
@@ -649,7 +651,7 @@ class logger():
 
         with open(path, 'a') as fd:
             fd.write(
-                        str(u.time_step)  +","+ 
+                        str(self.sim.simulation_sec)  +","+ 
                                                 
                         str(sorters.get_avg_with_no_zero_no_neg_one(awarness_level_list))         +","+
                         

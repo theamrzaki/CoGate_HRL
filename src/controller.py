@@ -14,7 +14,7 @@ from timeit import default_timer as timer
 #import torch.nn.functional as F
 #import torchvision.transforms as T
 from random import choices
-from decisions.test import Perception_only_gurobi
+#from decisions.test import Perception_only_gurobi
 
 from entities.user import user
 from entities.worker import worker
@@ -36,7 +36,7 @@ class simulation:
                 batch,
                  migrate):
 
-        self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate"
+        self.home_folder = "/home/amr/Desktop/Projects/PlatoonMigrate"
         self.experiment_name = experiment_name
 
         self.log = logger(self)
@@ -99,7 +99,7 @@ class simulation:
             else: #for (DelayOnly)
                 rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
         else:
-            rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
+            rands = random_folders.read_random_file("/home/amr/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         self.rands = rands
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
@@ -282,7 +282,7 @@ class simulation:
 
     def _peer_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(11), position=0, leave=True): #each second
+        for sec in tqdm(range(30), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -292,13 +292,16 @@ class simulation:
                     #move moving worker according to its file
                     w.update_x_y_dir_speed()
             
-            delays.cars_within_sensor(self.users,self)
-            
+            delays.cars_within_sensor_2(self.users,self)
+            print(sec)
             start = timer()
             try:
                 if sec % 1 == 0:
                     if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER:
-                        selected_workers = Delay_Perception_Quality_utility_peer.solve(self.users,self.workers,first_offlading,self)
+                        selected_workers,selected_peers = Delay_Perception_Quality_utility_peer.solve(self.users,self.workers,first_offlading,self)
+                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
+                        selected_workers = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
+                        selected_peers = None
             except Exception as e:
                 print("failed-" + str(e))
                 self.log.add_failed_optimizations()
@@ -306,15 +309,16 @@ class simulation:
                 #    os._exit(1)
             end = timer()
             self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
-
+            self.simulation_sec = sec
+            
             run_offloading_if_needed(self.users,self.workers,selected_workers,self.log)
             first_offlading = True #to just run first offloading (for case of no migration)
 
             #vehicle sends new batch of data (emiiter and reciever)
             users_send_data(self.users,self.workers,self.log,self)
-            self.simulation_sec = sec
-
-            log_redundancy_with_perception_intensity(self.users,self.workers,self)
+            
+            
+            log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=selected_peers,sim=self)
                        
             self.log._print_step()
 
@@ -540,10 +544,10 @@ class simulation:
         return
 
     def print_stats(self):
-        accuracy = []
-        for u in self.users:
-            accuracy.append(u.predicted_true/(u.predicted_true+u.predicted_wrong))
-        print(sorters.get_avg(accuracy))
+        #accuracy = []
+        #for u in self.users:
+        #    accuracy.append(u.predicted_true/(u.predicted_true+u.predicted_wrong))
+        #print(sorters.get_avg(accuracy))
         #self.log.migration_per_user()
         self.log.out()
 

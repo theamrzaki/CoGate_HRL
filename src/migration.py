@@ -110,14 +110,20 @@ def log_used_workers(users:list[user],workers:list[worker],sim):
             
 
 
-def log_redundancy_with_perception_intensity(users:list[user],workers:list[worker],sim,no_offloading=False,ad_hoc=False):
+def log_redundancy_with_perception_intensity(users:list[user],workers:list[worker],selected_peers,sim,no_offloading=False,ad_hoc=False):
     if not no_offloading:
         for u in users:
             if u.worker_associated != -1 and u.start:
                 w = workers[u.worker_associated]
 
                 helper_vehicles = copy.deepcopy(w.vehicle_list)
-
+                if selected_peers != None:
+                    if selected_peers[u.worker_associated] != -1:
+                        helper_vehicles = []
+                        for peer_worker in selected_peers[u.worker_associated]:
+                            helper_vehicles.extend(copy.deepcopy(workers[peer_worker].vehicle_list))
+                if sim.simulation_sec == 9:
+                    aaa=2
                 if len(helper_vehicles)>0:
                     non_zero_percentage_all = u.add_relative_perception_view(helper_vehicles,sim.perception_range,sim=sim)
                 else:
