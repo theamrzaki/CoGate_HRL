@@ -6,10 +6,10 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = 40
+users = 50
 association_range = 50
 rate_range = 0.5
-cpu_base = 2.0
+cpu_base = 1.0
 deadline = [0.2,0.3,0.4,0.5,0.6]
 deadline_xplot = [10,20,30,40,50]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
@@ -269,7 +269,7 @@ ax[0,0].bar(np.array(deadline)+1.5,execution_times_coop_cpto,width=1.5,color="ta
 #--delay-perception-quality---#
 ax[0,0].bar(np.array(deadline)+1.5,execution_times_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
 ax[0,0].bar(np.array(deadline)+1.5,execution_times_coop_cluster,width=1.5,color="tab:purple",label="Q-CPTO-H")
-ax[0,0].legend(loc="upper right", prop={'size': 8})
+ax[0,0].legend(loc="upper right", prop={'size': 20})
 ax[0,0].grid(True)
 
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
@@ -294,7 +294,7 @@ ax[0,0].bar(np.array(deadline)+1.5,execution_times_coop_cpto,width=1.5,color="ta
 #--delay-perception-quality---#
 ax[0,0].bar(np.array(deadline)+1.5,execution_times_coop_cluster,width=1.5,color="tab:purple",label="Q-CPTO-H")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="upper right", prop={'size': 8})
+ax[0,0].legend(loc="upper right", prop={'size': 20})
 
 
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
@@ -315,14 +315,14 @@ ax[0,0].set_xticks(deadline_xplot,deadline)
 ax[0,0].axis([None, None, 30, 75])
 #ax[0,0].bar(users_range,avg_acc_by_ego_list_no_offloading,width=1.5"tab:red",label="no-offloading")
 #--delay-perception---#
-ax[0,0].bar(np.array(deadline_xplot)+1.5,avg_acc_by_ego_peer,width=1.5, color="tab:green",label="GO")
+ax[0,0].bar(np.array(deadline_xplot)+1.5,avg_acc_by_ego_peer,width=1.5, color="tab:green",label="HO")
 #--delay-perception-quality---#
 ax[0,0].bar(np.array(deadline_xplot)+1.5*2,avg_acc_by_ego_quality_utility,width=1.5, color="tab:orange",label="Q-CPTO")
 #ax[0,0].bar(users_range,avg_acc_by_ego_quality_mindelay,width=1.5,linestyle="dashed",color="tab:orange",label="Q-CPTO-no-constraint")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 8})
+ax[0,0].legend(loc="lower left", prop={'size': 20})
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 8})
+ax[0,0].legend(loc="lower left", prop={'size': 20})
 fig.suptitle(str(users)+" Users", fontsize=14)
 #plt.savefig(save_path + 'Detected Awareness.pdf')
 plt.show()
@@ -342,11 +342,11 @@ ax[0,0].set_xticks(deadline_xplot,deadline)
 #--delay-perception---#
 #--delay-perception-quality---#
 #ax[0,0].bar(users_range,delays_coop_random,width=1.5"tab:green",label="Random")
-ax[0,0].bar(np.array(deadline_xplot)+1.5,delays_coop_peer,width=1.5,color="tab:green",label="GO")
+ax[0,0].bar(np.array(deadline_xplot)+1.5,delays_coop_peer,width=1.5,color="tab:green",label="HO")
 ax[0,0].bar(np.array(deadline_xplot)+1.5*2,delays_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
 #ax[0,0].bar(users_range,delays_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:orange",label="Q-CPTO-no-constraint")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 8})
+ax[0,0].legend(loc="lower left", prop={'size': 20})
 #plt.savefig(save_path + 'Avg Delay.pdf')
 plt.show()
 
@@ -364,12 +364,12 @@ ax[0,0].set_xticks(deadline_xplot,deadline)
 ax[0,0].bar(deadline_xplot,exceed_deadline_coop_cpto,width=1.5,color="tab:orange",label="CPTO")
 #--delay-perception-quality---#
 #ax[0,0].bar(users_range,exceed_deadline_coop_random,width=1.5"tab:green",label="Random")
-ax[0,0].bar(np.array(deadline_xplot)+1.5,exceed_deadline_coop_peer,width=1.5,color="tab:green",label="GO")
+ax[0,0].bar(np.array(deadline_xplot)+1.5,exceed_deadline_coop_peer,width=1.5,color="tab:green",label="HO")
 ax[0,0].bar(np.array(deadline_xplot)+1.5*2,exceed_deadline_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
 #ax[0,0].bar(users_range,exceed_deadline_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:orange",label="Q-CPTO-no-constraint")
 ax[0,0].bar(np.array(deadline_xplot)+1.5*3,exceed_deadline_coop_cluster,width=1.5,color="tab:purple",label="Q-CPTO-H")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 8})
+ax[0,0].legend(loc="lower left", prop={'size': 20})
 #plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
 plt.show()
 """
@@ -393,11 +393,11 @@ ax[0,0].set_xticks(deadline_xplot,deadline)
 #--delay-perception---#
 #--delay-perception-quality---#
 #ax[0,0].bar(users_range,percpetion_successful_coop_random,width=1.5"tab:green",label="Random")
-ax[0,0].bar(np.array(deadline_xplot)+1.5,percpetion_successful_coop_peer,width=1.5,color="tab:green",label="GO")
+ax[0,0].bar(np.array(deadline_xplot)+1.5,percpetion_successful_coop_peer,width=1.5,color="tab:green",label="HO")
 ax[0,0].bar(np.array(deadline_xplot)+1.5*2,percpetion_successful_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
 #ax[0,0].bar(users_range,percpetion_successful_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:orange",label="Q-CPTO-no-constraint")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 8})
+ax[0,0].legend(loc="lower left", prop={'size': 20})
 #plt.savefig(save_path + 'Satisfaction Ratio (better_than_no_offloading).pdf')
 plt.show()
 
@@ -422,11 +422,11 @@ ax[0,0].set_xticks(deadline_xplot,deadline)
 #--delay-perception---#
 #--delay-perception-quality---#
 #ax[0,0].bar(users_range,cooperation_coop_random,width=1.5"tab:green",label="Random")
-ax[0,0].bar(np.array(deadline_xplot)+1.5,cooperation_coop_peer,width=1.5,color="tab:green",label="GO")
+ax[0,0].bar(np.array(deadline_xplot)+1.5,cooperation_coop_peer,width=1.5,color="tab:green",label="HO")
 ax[0,0].bar(np.array(deadline_xplot)+1.5*2,cooperation_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
 #ax[0,0].bar(users_range,cooperation_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:orange",label="Q-CPTO-no-constraint")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 8})
+ax[0,0].legend(loc="lower left", prop={'size': 20})
 #plt.savefig(save_path + 'Average perception intensity.pdf')
 plt.show()
 

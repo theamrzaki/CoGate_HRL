@@ -73,7 +73,8 @@ def run_offloading_if_needed(users:list[user],workers:list[worker],selected_work
                 u.worker_associated = -1
                 log.worker_not_found(u)
 
-
+    for w in workers:
+        w.vehicle_list_len_history.append(len(w.vehicle_list))
 
 
 

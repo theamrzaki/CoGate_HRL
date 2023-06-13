@@ -8,7 +8,7 @@ command = "python3.9 /home/amr/Desktop/Projects/PlatoonMigrate/static_deployment
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
 deadline = 0.3
-users = 40
+users = 50
 Moving_Workers = [0]
 association_range = 50
 Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_PEER"]
@@ -18,7 +18,7 @@ quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 batch_size = 1
 inner_size = 25
-cpu_base = 2.0
+cpu_base = 1.0
 experiment_name = "peer-offload"
 trajectories = "Intersection-simple"
 clust_modifier_list = [2.5]

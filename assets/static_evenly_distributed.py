@@ -20,6 +20,9 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limi
 
     coords =   [(482.39,517.26), 
                 (514.97,515.89),  
+                (483.21,489.33),
+                (482.39,517.26), 
+                (514.97,515.89),  
                 (483.21,489.33)]
     id = len(workers)
     for i,h in enumerate(coords):

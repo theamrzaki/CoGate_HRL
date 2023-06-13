@@ -315,7 +315,7 @@ class simulation:
             first_offlading = True #to just run first offloading (for case of no migration)
 
             #vehicle sends new batch of data (emiiter and reciever)
-            users_send_data(self.users,self.workers,self.log,self)
+            users_send_data(self.users,self.workers,selected_peers,self.log,self)
             
             
             log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=selected_peers,sim=self)

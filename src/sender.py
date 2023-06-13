@@ -11,16 +11,30 @@ from entities.type import SystemModel
     1- get transmitters_within_interferance_range
     2- get prob. of droping --> add new param for dropping as simple as this
 """
-def users_send_data(users:list[user],workers:list[worker],log:logger,sim,hybrid_action_multi=False,no_offloading=False):
+def users_send_data(users:list[user],workers:list[worker],selected_peers,log:logger,sim,hybrid_action_multi=False,no_offloading=False):
     for u in users:
         if u.worker_associated != -1:
-            w = workers[u.worker_associated]
-            dist = delays.dist_between_2_devices(u,w)
-            prop_delay = delays.propagation_delay(dist)
-            trans_delay = delays.transmission_delay(u,w)
-            cpu_delay = delays.computation_delay(u,w)
-            total_data_delay = 0
-            total_data_delay += prop_delay + trans_delay+ cpu_delay
+            if selected_peers is None:
+                w = workers[u.worker_associated]
+                dist = delays.dist_between_2_devices(u,w)
+                prop_delay = delays.propagation_delay(dist)
+                trans_delay = delays.transmission_delay(u,w)
+                cpu_delay = delays.computation_delay(u,w)
+                total_data_delay = 0
+                total_data_delay += prop_delay + trans_delay+ cpu_delay
+            else:
+                selected_peer_element = selected_peers[u.worker_associated]
+                delay_list = []
+                for w in selected_peer_element:
+                    w = workers[w]
+                    dist = delays.dist_between_2_devices(u,w)
+                    prop_delay = delays.propagation_delay(dist)
+                    trans_delay = delays.transmission_delay(u,w)
+                    cpu_delay = delays.computation_delay(u,w)
+                    total_data_delay = 0
+                    total_data_delay += prop_delay + trans_delay+ cpu_delay
+                    delay_list.append(total_data_delay)
+                total_data_delay = max(delay_list)
             freq_message_sending = int(1000/total_data_delay)
             if freq_message_sending == 0:
                 freq_message_sending = 1

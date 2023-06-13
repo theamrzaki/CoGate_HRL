@@ -53,6 +53,8 @@ class logger():
         self.worker_NLoS_counter = 0
         self.total_perception_matrix_vertical = np.zeros([20,20])
         self.total_perception_matrix_horizontal = np.zeros([20,20])
+        self.worker_usage_for_each_worker = [] #for each worker
+
 
 
 
@@ -301,6 +303,7 @@ class logger():
             self._print_out_path_loss_list()
             self._print_out_packet_success_dropped()
             self._print_out_perception_success_dropped()
+            self._print_out_worker_usage()
             self._print_results()
         elif self.sim.System_Model== SystemModel.NO_OFFLOADING or self.sim.System_Model== SystemModel.AD_HOC:
             ##self._print_out_unique_cars_sensed_by_ego_list()
@@ -585,6 +588,21 @@ class logger():
             #fd\.write\("\n")
 
 
+    def _print_out_worker_usage(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------perception_success_dropped---------"+ "\n")
+            #fd\.write\("----------------------------------\n")
+            for w in self.sim.workers:
+                    self.worker_usage_for_each_worker.append(w.get_avg_worker_usage())
+            #fd\.write\("\n")
+            #fd\.write\("total total_avg_packet_success:"+str(sorters.get_avg(self.total_avg_packet_success)) + "\n")
+            #fd\.write\("total total_avg_packet_dropped:"+str(sorters.get_avg(self.total_avg_packet_dropped)) + "\n")
+            #fd\.write\("\n")
+
+
+
+
 
     def _print_per_N_steps(self,N):
         awarness_level_list = []
@@ -684,6 +702,7 @@ class logger():
                  " ,cluster_modifier"+
                  " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
                  +" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
+                 #" ,worker_usage"+
                  " ,path_loss"+
                  " ,packets_successful_%"+" ,packets_dropped_%"+
                  " ,percpetion_successful_%"+" ,percpetion_failed_%"+
@@ -706,7 +725,9 @@ class logger():
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
                         str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))  +","+
-                        
+
+                        #str(str(self.worker_usage_for_each_worker).replace(",","/")) +","+
+
                         str(sorters.get_avg(self.total_avg_path_loss)) +","+
 
                         str(sorters.get_avg(self.total_avg_packet_success)) +","+

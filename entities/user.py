@@ -1,5 +1,6 @@
 from ast import If
 from collections import Counter
+from entities.type import SolveMethod
 
 from .vehicle import vehicle
 from .type import type
@@ -359,20 +360,60 @@ class user(vehicle):
                 #if len(helper_vehicles) > 1:
                 #    print()
                 current_mask = 0
-                if self.current_mask == "left":
-                    current_mask = self.left_mask
-                elif self.current_mask == "right":
-                    current_mask = self.right_mask
-                #plt.imshow(total_perception_view_matrix_sum, interpolation='none',origin='lower')
-                #plt.show()
-                pointsA = grid_system.rasterize_triangle(current_mask)
-                array = np.zeros([10,10])
-                #array[pointsA[:,1], pointsA[:,0]] = 1
-                for p in pointsA:
-                    x = p[1]
-                    y = p[0]
-                    if x<10 and y<10 and x>=0 and y>=0:
-                        array[x, y] = 1
+                #if self.current_mask == "left":
+                #    current_mask = self.left_mask
+                #elif self.current_mask == "right":
+                #    current_mask = self.right_mask
+                ##plt.imshow(total_perception_view_matrix_sum, interpolation='none',origin='lower')
+                ##plt.show()
+                #pointsA = grid_system.rasterize_triangle(current_mask)
+                #array = np.zeros([10,10])
+                ##array[pointsA[:,1], pointsA[:,0]] = 1
+                #for p in pointsA:
+                #    x = p[1]
+                #    y = p[0]
+                #    if x<10 and y<10 and x>=0 and y>=0:
+                #        array[x, y] = 1
+                if sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
+                    if (self.current_mask == "left" or self.current_mask == "right"):
+                        pointsA = grid_system.rasterize_triangle(self.left_mask)
+                        array = np.zeros([10,10])
+                        #array[pointsA[:,1], pointsA[:,0]] = 1
+                        for p in pointsA:
+                            x = p[1]
+                            y = p[0]
+                            if x<10 and y<10 and x>=0 and y>=0:
+                                array[x, y] = 1
+                        pointsA = grid_system.rasterize_triangle(self.right_mask)
+                        for p in pointsA:
+                            x = p[1]
+                            y = p[0]
+                            if x<10 and y<10 and x>=0 and y>=0:
+                                array[x, y] = 1
+                elif sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER:
+                    if self.current_mask == "right":
+                        pointsA = grid_system.rasterize_triangle(self.right_mask)
+                        array = np.zeros([10,10])
+                        for p in pointsA:
+                            x = p[1]
+                            y = p[0]
+                            if x<10 and y<10 and x>=0 and y>=0:
+                                array[x, y] = 1
+                    elif self.current_mask == "left":
+                        pointsA = grid_system.rasterize_triangle(self.left_mask)
+                        array = np.zeros([10,10])
+                        #array[pointsA[:,1], pointsA[:,0]] = 1
+                        for p in pointsA:
+                            x = p[1]
+                            y = p[0]
+                            if x<10 and y<10 and x>=0 and y>=0:
+                                array[x, y] = 1
+                        pointsA = grid_system.rasterize_triangle(self.right_mask)
+                        for p in pointsA:
+                            x = p[1]
+                            y = p[0]
+                            if x<10 and y<10 and x>=0 and y>=0:
+                                array[x, y] = 1
                 ##plt.imshow(array, interpolation='none',origin='lower')
                 ##plt.show()
                 multiply_result = array * total_perception_view_matrix_sum

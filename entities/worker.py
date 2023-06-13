@@ -1,5 +1,6 @@
 from .vehicle import vehicle
 from .type import type,Worker_Type
+from assets.helpers import sorters
 from assets.helpers import converters
 class worker(vehicle):
 
@@ -10,6 +11,7 @@ class worker(vehicle):
         self.ram = ram
         self.power = power
         self.vehicle_list = []
+        self.vehicle_list_len_history = []
         self.worker_second_offloading_list = []
         self.comm_range = comm_range
         self._computation_intensity_fusion = 0.3e9
@@ -49,3 +51,6 @@ class worker(vehicle):
 
     def get_energy_used(self):
         return self.power * self.get_usage_secs()
+
+    def get_avg_worker_usage(self):
+        return sorters.get_avg_with_no_zero(self.vehicle_list_len_history)

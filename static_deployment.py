@@ -6,7 +6,7 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 40
+num_users = 60
 
 comm_range_moving = 50 #meter  #association range
 
@@ -22,11 +22,11 @@ trajectories = "/home/amr/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
 car_sensor_range = 30 ####70 #car traiangular sensor range
 perception_range = 10 #area of interset around vehicle
 A = 1
-c = 2
+c = 1
 #cpuFreq_static_limit = [c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A]
 cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A,c+1*A,c+2*A,c+3*A,c+1*A,c+2*A,c+3*A,c+1*A,c+2*A,c+3*A]
 upBW_DSRC_limit = [15,16,17,18]
-deadline = 0.3
+deadline = 0.5
 
 arguments= True
 #region arguments

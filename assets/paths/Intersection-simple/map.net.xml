@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2023-06-03 12:21:15 by Eclipse SUMO netedit Version 1.16.0
+<!-- generated on 2023-06-09 14:15:10 by Eclipse SUMO netedit Version 1.16.0
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
 
     <input>
@@ -41,14 +41,14 @@
         <lane id=":mid_0_1" index="1" speed="8.00" length="14.20" shape="492.00,516.81 491.45,512.96 489.80,510.21 487.05,508.56 483.20,508.02"/>
     </edge>
     <edge id=":mid_2" function="internal">
-        <lane id=":mid_2_0" index="0" speed="11.87" length="27.47" shape="495.20,516.81 497.32,509.69 502.67,502.67 509.67,497.33 511.98,496.64"/>
-        <lane id=":mid_2_1" index="1" speed="11.07" length="25.35" shape="498.40,516.81 500.05,510.28 504.35,504.35 510.26,500.06 514.12,499.08"/>
+        <lane id=":mid_2_0" index="0" speed="10.45" length="27.47" shape="495.20,516.81 497.32,509.69 502.67,502.67 509.67,497.33 511.98,496.64"/>
+        <lane id=":mid_2_1" index="1" speed="10.45" length="25.35" shape="498.40,516.81 500.05,510.28 504.35,504.35 510.26,500.06 514.12,499.08"/>
     </edge>
     <edge id=":mid_13" function="internal">
-        <lane id=":mid_13_0" index="0" speed="11.87" length="5.04" shape="511.98,496.64 516.80,495.20"/>
+        <lane id=":mid_13_0" index="0" speed="10.45" length="5.04" shape="511.98,496.64 516.80,495.20"/>
     </edge>
     <edge id=":mid_14" function="internal">
-        <lane id=":mid_14_0" index="0" speed="11.07" length="2.76" shape="514.12,499.08 516.80,498.40"/>
+        <lane id=":mid_14_0" index="0" speed="10.45" length="2.76" shape="514.12,499.08 516.80,498.40"/>
     </edge>
     <edge id=":mid_4" function="internal">
         <lane id=":mid_4_0" index="0" speed="6.51" length="9.03" shape="511.20,483.20 511.55,485.65 512.60,487.40 514.35,488.45 516.80,488.80"/>
@@ -99,10 +99,10 @@
         <lane id="right_3" index="3" speed="13.89" length="83.20" shape="516.80,498.40 600.00,498.40"/>
     </edge>
     <edge id="top" from="south" to="mid" priority="-1">
-        <lane id="top_0" index="0" speed="13.89" length="83.19" shape="488.80,600.00 488.80,516.81"/>
-        <lane id="top_1" index="1" speed="13.89" length="83.19" shape="492.00,600.00 492.00,516.81"/>
-        <lane id="top_2" index="2" speed="13.89" length="83.19" shape="495.20,600.00 495.20,516.81"/>
-        <lane id="top_3" index="3" speed="13.89" length="83.19" shape="498.40,600.00 498.40,516.81"/>
+        <lane id="top_0" index="0" speed="7.00" length="83.19" shape="488.80,600.00 488.80,516.81"/>
+        <lane id="top_1" index="1" speed="7.00" length="83.19" shape="492.00,600.00 492.00,516.81"/>
+        <lane id="top_2" index="2" speed="7.00" length="83.19" shape="495.20,600.00 495.20,516.81"/>
+        <lane id="top_3" index="3" speed="7.00" length="83.19" shape="498.40,600.00 498.40,516.81"/>
     </edge>
 
     <junction id="J0" type="dead_end" x="483.21" y="489.33" incLanes="" intLanes="" shape="483.21,489.33 486.41,489.42"/>
