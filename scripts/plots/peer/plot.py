@@ -10,8 +10,8 @@ users = 50
 association_range = 50
 rate_range = 0.5
 cpu_base = 1.0
-deadline = [0.2,0.3,0.4,0.5,0.6]
-deadline_xplot = [10,20,30,40,50]
+deadline = [0.3,0.4,0.5,0.6]
+deadline_xplot = [10,20,30,40]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 0
 

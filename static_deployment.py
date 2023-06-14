@@ -26,7 +26,7 @@ c = 1
 #cpuFreq_static_limit = [c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A]
 cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A,c+1*A,c+2*A,c+3*A,c+1*A,c+2*A,c+3*A,c+1*A,c+2*A,c+3*A]
 upBW_DSRC_limit = [15,16,17,18]
-deadline = 0.5
+deadline = 0.6
 
 arguments= True
 #region arguments

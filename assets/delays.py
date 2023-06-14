@@ -359,6 +359,8 @@ def cars_within_sensor_2(users,sim):
         else:
             u.current_mask = 0
 
+    for u in users:
+        u.add_relative_perception_view([],sim.perception_range,sim=sim,add=False,calc_utility=True)
     return
 
 

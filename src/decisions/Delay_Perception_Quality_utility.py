@@ -207,6 +207,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         #for w in workers:
         #    ax.annotate(w.id, (w.x,w.y))
         #plt.show()
+        print(selected_workers)
     else:
         for i,u in enumerate(users):
             selected_workers_dict[u] = -1 #u.worker_associated

@@ -63,12 +63,12 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
 
     #--------no-loops------#
     ##y[0,1] = 1 or y[1,0] = 1 both
-    for i,_ in enumerate(workers):
-         for j,_ in enumerate(workers):
-            if i!=j:
-                assignmnet_model.add_constraint(
-                    y[i,j]     == y[j,i]
-                )
+    #for i,_ in enumerate(workers):
+    #     for j,_ in enumerate(workers):
+    #        if i!=j:
+    #            assignmnet_model.add_constraint(
+    #                y[i,j]     == y[j,i]
+    #            )
 
 
     #--------y_constraint-----------#
@@ -105,7 +105,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                 
     for j,w in enumerate(workers):
             assignmnet_model.add_constraint(
-                        sum(round(next_delay_matrix[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range))  <= users_out_of_range[0].service.deadline
+                        sum(next_delay_matrix[i,j]*x[i,j] for i,u in enumerate(users_out_of_range))  <= users_out_of_range[0].service.deadline
                         ,
                         ctname = 'deadline'
             )
@@ -207,7 +207,7 @@ def diff_delay(users:list[user],workers:list[worker]):
             prop_delay = delays.propagation_delay(dist)
             trans_delay = delays.transmission_delay(u,w)
             cpu_delay = delays.computation_delay(u,w)
-            next_delay = cpu_delay
+            next_delay = prop_delay + trans_delay+ cpu_delay
             next_power = w.get_energy_used()
             next_delay_matrix[i][j] = next_delay
 
