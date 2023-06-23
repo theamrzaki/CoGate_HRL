@@ -54,7 +54,7 @@ class logger():
         self.total_perception_matrix_vertical = np.zeros([20,20])
         self.total_perception_matrix_horizontal = np.zeros([20,20])
         self.worker_usage_for_each_worker = [] #for each worker
-
+        self.satisfaction_list = []
 
 
 
@@ -286,6 +286,16 @@ class logger():
     def get_num_of_messages_per_sec_per_sender(self):
         return (self.num_of_messages_counter/(self.sim.minutes*60)) / (self.sim.num_users)
     #endregion
+
+
+    #region percentage of offloading satisfaction
+    def add_percentage_offloading_satisfaction(self,satisfaction):
+        self.satisfaction_list.append(satisfaction)
+
+    def get_average_offloading_satisfaction(self):
+        return sorters.get_avg_no_neg_one(self.satisfaction_list)
+    #endregion
+
 
 
     def out(self):
@@ -644,7 +654,7 @@ class logger():
 
         return
 
-    def _print_step(self):
+    def _print_step(self,selected_peers):
         awarness_level_list = []
         awarness_level_list_len = []
         delay_list = []
@@ -657,22 +667,34 @@ class logger():
                 delay_list.append(u._delays[-1])
                 perception_intenisty_list.append(u._users_at_worker[-1])
                 users_start = True
-
+        selected_peers_str = []
+        if selected_peers != None:
+            for p in selected_peers:
+                if p == -1:
+                    selected_peers_str.append(".")
+                else:
+                    selected_peers_str.append(p)
         path = self.sim.sim_folder+'/'+'result_each_step.csv'
         solve_method = "("+self.sim.Solve_Method.name+")"
         if not os.path.exists(path):
             with open(path, 'w') as fd:
                 fd.write("time_step"+
-                 " ,avg_awareness_level"+
+                 " ,avg_awareness_level"+ ",len_peers" +
+                 ",worker_vehicles,,,,," +
                  " ,avg_delay"+ " ,avg_cooperation" +" ,execution_times" +"\n")
 
-
+        worker_vehicles = {}
+        for w in self.sim.workers:
+            worker_vehicles["w"+str(w.id)] = str([u.id for u in w.vehicle_list]).replace(",","/")
         with open(path, 'a') as fd:
             fd.write(
                         str(self.sim.simulation_sec)  +","+ 
                                                 
                         str(sorters.get_avg_with_no_zero_no_neg_one(awarness_level_list))         +","+
-                        
+                        str(selected_peers_str).replace(",","/")         +","+
+
+                        str(worker_vehicles)         +","+
+
                         str(sorters.get_avg_with_no_zero(delay_list))  +","+  
                         str(sorters.get_avg_with_no_zero(perception_intenisty_list))+","+
                         str(self.execution_times[-1]) +"\n"
@@ -706,7 +728,7 @@ class logger():
                  " ,path_loss"+
                  " ,packets_successful_%"+" ,packets_dropped_%"+
                  " ,percpetion_successful_%"+" ,percpetion_failed_%"+
-                 " ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                 " ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,offloading_satistfaction"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
             bad,no_offloading,good = self.sum_counters_percentage_agg(self.counters)
@@ -743,7 +765,7 @@ class logger():
                         str(bad)+","+
                         str(no_offloading)+","+
                         str(good)+","+
-                        str(self.get_percentage_total_worker_not_found()*100)+","+
+                        str(self.get_average_offloading_satisfaction())+","+
                         str(self.get_percentage_of_failed_optimizations()*100) +"," +
                         str(sorters.get_avg(self.execution_times)) +"\n"
                     )

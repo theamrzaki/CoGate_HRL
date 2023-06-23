@@ -298,9 +298,9 @@ class simulation:
             try:
                 if sec % 1 == 0:
                     if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER:
-                        selected_workers,selected_peers = Delay_Perception_Quality_utility_peer.solve(self.users,self.workers,first_offlading,self)
+                        selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
-                        selected_workers = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
+                        selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
                         selected_peers = None
             except Exception as e:
                 print("failed-" + str(e))
@@ -311,7 +311,7 @@ class simulation:
             self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
             self.simulation_sec = sec
             
-            run_offloading_if_needed(self.users,self.workers,selected_workers,self.log)
+            run_offloading_if_needed(self.users,self.workers,selected_workers,self.log,users_with_no_worker_percentage=users_with_no_worker_percentage)
             first_offlading = True #to just run first offloading (for case of no migration)
 
             #vehicle sends new batch of data (emiiter and reciever)
@@ -320,7 +320,7 @@ class simulation:
             
             log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=selected_peers,sim=self)
                        
-            self.log._print_step()
+            self.log._print_step(selected_peers)
 
     def _no_offloading(self):
         for sec in tqdm(range(60), position=0, leave=True): #each second

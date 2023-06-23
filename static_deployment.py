@@ -13,7 +13,7 @@ comm_range_moving = 50 #meter  #association range
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
+Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER
 System_Model = SystemModel.PEER_OFFLOADING
 
 #Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
@@ -22,9 +22,9 @@ trajectories = "/home/amr/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
 car_sensor_range = 30 ####70 #car traiangular sensor range
 perception_range = 10 #area of interset around vehicle
 A = 1
-c = 1
+c = 0.5
 #cpuFreq_static_limit = [c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A]
-cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A,c+1*A,c+2*A,c+3*A,c+1*A,c+2*A,c+3*A,c+1*A,c+2*A,c+3*A]
+cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.6
 

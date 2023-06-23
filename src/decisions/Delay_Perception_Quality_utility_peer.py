@@ -42,7 +42,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     names = 'service_at_one_node')
     
     ####--------one_peer_no_loops--------------#
-    assignmnet_model.add_constraints((sum(y[i,j] for j in range(workers_shape)) <= 2
+    assignmnet_model.add_constraints((sum(y[i,j] for j in range(workers_shape)) <= 3
                                     for i in range(workers_shape)),
                                     names = 'one_peer_no_loops')
     
@@ -105,7 +105,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                 
     for j,w in enumerate(workers):
             assignmnet_model.add_constraint(
-                        sum(next_delay_matrix[i,j]*x[i,j] for i,u in enumerate(users_out_of_range))  <= users_out_of_range[0].service.deadline
+                        sum(round(next_delay_matrix[i,j])*x[i,j] for i,u in enumerate(users_out_of_range))  <= users_out_of_range[0].service.deadline
                         ,
                         ctname = 'deadline'
             )
@@ -126,14 +126,15 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     obj_fn = 0
     for a in range(users_shape):
         for i,_ in enumerate(workers):
-            sum_for_i = sum(z[a,i,i]*x[b,i]*(users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b!=a ) 
-            sum_for_j = sum(z[a,i,j]*x[b,j]*(users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b!=a   for j,_ in enumerate(workers) if i!=j) 
+            sum_for_i = sum(z[a,i,i]*x[b,i]*round(users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b!=a ) 
+            sum_for_j = sum(z[a,i,j]*x[b,j]*round(users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b!=a   for j,_ in enumerate(workers) if i!=j) 
             obj_fn +=  sum_for_i + sum_for_j
     
     
 
 
-    #assignmnet_model.parameters.mip.tolerances.mipgap.set(float(0.3))                          
+    #assignmnet_model.parameters.mip.tolerances.mipgap.set(float(0.5))     
+    assignmnet_model.parameters.emphasis.mip = 2              
     assignmnet_model.set_objective('max',obj_fn)
 
     output = assignmnet_model.export_as_lp_string()
@@ -230,6 +231,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     users_out_of_range = [] 
     selected_workers_dict = {}
     selected_workers_dist_dict = {}
+    users_with_no_worker_percentage = -1
     for u in users:
         #if first_offlading_done:
         #    if u.current_mask != 0:
@@ -272,6 +274,11 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
              if u not in users_out_of_range:
                   selected_workers_dict[u] = -1
                   selected_workers_dist_dict[u] = -1
+        
+
+        #len(users_out_of_range) = len(list(selected_workers))
+        users_with_no_worker_percentage = (list(selected_workers).count(-1) / len(list(selected_workers))) *100
+
         #import matplotlib.pyplot as plt
         #import matplotlib.cm as cm
         #colors = cm.rainbow(np.linspace(0, 1, len(workers)+1))
@@ -295,6 +302,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
             workers_to_users[v] = []
         workers_to_users[v].append(k)
 
+    
     #for k,v in workers_to_users.items():
     #    print(len(workers_to_users[v]))
-    return selected_workers_dict,selected_peers
+    return selected_workers_dict,selected_peers,users_with_no_worker_percentage

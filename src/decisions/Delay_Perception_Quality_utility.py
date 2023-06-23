@@ -140,6 +140,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     users_out_of_range = [] 
     selected_workers_dict = {}
     selected_workers_dist_dict = {}
+    users_with_no_worker_percentage = -1
     for u in users:
         #if first_offlading_done:
         #    if u.current_mask != 0:
@@ -196,6 +197,10 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
              if u not in users_out_of_range:
                   selected_workers_dict[u] = -1
                   selected_workers_dist_dict[u] = -1
+        
+        #len(users_out_of_range) = len(list(selected_workers))
+        users_with_no_worker_percentage = (list(selected_workers).count(-1) / len(list(selected_workers))) *100
+        
         #import matplotlib.pyplot as plt
         #import matplotlib.cm as cm
         #colors = cm.rainbow(np.linspace(0, 1, len(workers)+1))
@@ -221,4 +226,4 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
 
     #for k,v in workers_to_users.items():
     #    print(len(workers_to_users[v]))
-    return selected_workers_dict
+    return selected_workers_dict,None, users_with_no_worker_percentage

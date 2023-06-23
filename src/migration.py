@@ -13,7 +13,7 @@ from assets    import path_loss
 
 
 
-def run_offloading_if_needed(users:list[user],workers:list[worker],selected_workers:dict,log:logger,no_offloading=False):
+def run_offloading_if_needed(users:list[user],workers:list[worker],selected_workers:dict,log:logger,no_offloading=False,users_with_no_worker_percentage=0):
     for u in selected_workers.keys():
         u.worker_associated_no_offloading = -1 #reset the worker assocaition when offloading
         if selected_workers[u] != -1:
@@ -73,6 +73,9 @@ def run_offloading_if_needed(users:list[user],workers:list[worker],selected_work
                 u.worker_associated = -1
                 log.worker_not_found(u)
 
+    log.add_percentage_offloading_satisfaction(users_with_no_worker_percentage)
+
+
     for w in workers:
         w.vehicle_list_len_history.append(len(w.vehicle_list))
 
@@ -113,6 +116,7 @@ def log_used_workers(users:list[user],workers:list[worker],sim):
 
 def log_redundancy_with_perception_intensity(users:list[user],workers:list[worker],selected_peers,sim,no_offloading=False,ad_hoc=False):
     if not no_offloading:
+        non_zero_percentage_all_DICT = {}
         for u in users:
             if u.worker_associated != -1 and u.start:
                 w = workers[u.worker_associated]
@@ -123,10 +127,11 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                         helper_vehicles = []
                         for peer_worker in selected_peers[u.worker_associated]:
                             helper_vehicles.extend(copy.deepcopy(workers[peer_worker].vehicle_list))
-                if sim.simulation_sec == 9:
+                if sim.simulation_sec == 10:
                     aaa=2
                 if len(helper_vehicles)>0:
                     non_zero_percentage_all = u.add_relative_perception_view(helper_vehicles,sim.perception_range,sim=sim)
+                    non_zero_percentage_all_DICT[u] = non_zero_percentage_all
                 else:
                     non_zero_percentage_all = 0#take ego
 
@@ -159,12 +164,14 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                     non_zero_percentage = u.add_relative_perception_view(helper_vehicles,sim.perception_range,sim=sim)
                     sim.association_quality[u.id] = non_zero_percentage
         #np.savetxt("test/association_quality_" +str(sim.simulation_sec)+".txt" , sim.association_quality)
-
+        if sim.simulation_sec == 10:
+            aaa=2
     elif no_offloading:
         for u in users:
             if u.start == False:
                 continue
             u.add_relative_perception_view([u],sim.perception_range,sim=sim)
+
 
     return
         

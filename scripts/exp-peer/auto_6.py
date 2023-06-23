@@ -7,18 +7,18 @@ import shutil
 command = "python3.9 /home/amr/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
-deadline = 0.7
-users = 40
+deadline = 0.9
+users = 60
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_PEER"]
+Solve_Method_List = ["DELAY_PERCEPTION_PEER"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 batch_size = 1
 inner_size = 25
-cpu_base = 1.0
+cpu_base = 0.5
 experiment_name = "peer-offload"
 trajectories = "Intersection-simple"
 clust_modifier_list = [2.5]
@@ -58,12 +58,12 @@ for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "deadline:"+str(deadline) +"---------------")
     for i in range(1,1+inner_size+1):
         print("---------------" + "[A_" + str(i)+"]"+"---------------")
-        commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],association_range = association_range)      
-        print("No Offloading")
-        process = subprocess.run(commadnd_str, shell=True)
-        delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
-                                        + "/" + "[[]A_"+str(i)+"[]]"\
-                                        + "/" + folder_name)
+        #commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],association_range = association_range)      
+        #print("No Offloading")
+        #process = subprocess.run(commadnd_str, shell=True)
+        #delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+        #                                + "/" + "[[]A_"+str(i)+"[]]"\
+        #                                + "/" + folder_name)
 
 
 
