@@ -17,6 +17,7 @@ class logger():
         self.total_avg_number_of_migs = []
         self.total_number_of_migs = 0
         self.total_avg_delays = []
+        self.total_avg_agg_delays = []
         self.total_avg_users_at_worker = []
         self.total_exceed_deadlines = []
         self.failed_optimizations = 0 
@@ -375,6 +376,7 @@ class logger():
                 if u.start:
                     #fd\.write\("user:" + str(u.id) + " avg_delay:" + str(u.get_avg_delay())+ "\n")
                     self.total_avg_delays.append(u.get_avg_delay())
+                    self.total_avg_agg_delays.append(u.get_avg_agg_delay())
             #fd\.write\("\n")
             #fd\.write\("total avg delay:"+str(sorters.get_avg_with_no_zero(self.total_avg_delays)) + "\n")
             #fd\.write\("\n")
@@ -721,21 +723,21 @@ class logger():
         if not os.path.exists(path):
             with open(path, 'w') as fd:
                 fd.write("batch"+" ,solve_method"+
-                 " ,cluster_modifier"+
+                 " ,peer_limit"+
                  " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
                  +" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
                  #" ,worker_usage"+
                  " ,path_loss"+
                  " ,packets_successful_%"+" ,packets_dropped_%"+
                  " ,percpetion_successful_%"+" ,percpetion_failed_%"+
-                 " ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,offloading_satistfaction"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                 " ,avg_migrations"+ " ,avg_delay"+" ,avg_agg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,offloading_satistfaction"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
             bad,no_offloading,good = self.sum_counters_percentage_agg(self.counters)
             fd.write(
                         self.sim.batch  +","+ 
                         solve_method+","+   
-                        str(self.sim.cluster_modifier)+","+
+                        str(self.sim.peer_limit)+","+
                         str(len(self.sim.users)) +","+ 
                         str(self.sim.comm_range_moving) +","+ 
                         str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.Moving]) ) +","+ 
@@ -760,6 +762,8 @@ class logger():
 
                         str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
                         str(sorters.get_avg_with_no_zero(self.total_avg_delays))  +","+  
+                        str(sorters.get_avg_with_no_zero(self.total_avg_agg_delays))  +","+ 
+                        
                         str(sorters.get_avg_with_no_zero(self.total_exceed_deadlines))  +","+ 
                         str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker))+","+
                         str(bad)+","+

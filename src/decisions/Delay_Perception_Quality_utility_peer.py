@@ -1,3 +1,4 @@
+from math import floor
 import numpy as np
 from docplex.cp.model import CpoModel
 from docplex.mp.model import Model
@@ -10,7 +11,7 @@ from src.decisions import filters
 from assets.helpers import converters,vehicle_in_worker,sorters
 
 
-def optimization_problem(users_out_of_range:list[user],workers:list[worker],total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim):
+def optimization_problem(users_out_of_range:list[user],workers:list[worker],total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim,peer_limit=1):
     assignmnet_model = Model('Assignment')
 
     users_shape   = total_delay.shape[0]
@@ -42,7 +43,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     names = 'service_at_one_node')
     
     ####--------one_peer_no_loops--------------#
-    assignmnet_model.add_constraints((sum(y[i,j] for j in range(workers_shape)) <= 3
+    assignmnet_model.add_constraints((sum(y[i,j] for j in range(workers_shape)) <= peer_limit
                                     for i in range(workers_shape)),
                                     names = 'one_peer_no_loops')
     
@@ -129,13 +130,14 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
             sum_for_i = sum(z[a,i,i]*x[b,i]*round(users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b!=a ) 
             sum_for_j = sum(z[a,i,j]*x[b,j]*round(users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b!=a   for j,_ in enumerate(workers) if i!=j) 
             obj_fn +=  sum_for_i + sum_for_j
-    
+    obj_fn += 500 * sum(y[i,j] for i in range(workers_shape) for j in range(workers_shape))
     
 
 
     #assignmnet_model.parameters.mip.tolerances.mipgap.set(float(0.5))     
-    assignmnet_model.parameters.emphasis.mip = 2              
+    #assignmnet_model.parameters.emphasis.mip = 2              
     assignmnet_model.set_objective('max',obj_fn)
+    #assignmnet_model.set_multi_objective('max',[obj_fn,Cooperative_Perception],[1,2],[1,2])
 
     output = assignmnet_model.export_as_lp_string()
     f = open("demofile2.txt", "w")
@@ -224,7 +226,7 @@ def diff_delay(users:list[user],workers:list[worker]):
                 #print(dec_percentage)
     return np.array(total_delay), np.array(next_delay_matrix),np.array(dec_percentage)
 
-def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
+def solve(users:list[user],workers:list[worker],first_offlading_done,sim,peer_limit):
     need_to_optimize = False
     selected_workers = []
     selected_peers = []
@@ -262,7 +264,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     print("------>"+str(len(users_out_of_range)))
     if need_to_optimize :
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
-        selected_workers,selected_peers = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim)
+        selected_workers,selected_peers = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim,peer_limit)
         
         for i,u in enumerate(users_out_of_range):
             selected_workers_dict[u] = selected_workers[i]

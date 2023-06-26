@@ -29,7 +29,7 @@ from assets    import services,static_evenly_distributed,delays,path_loss
 class simulation:
     def __init__(self,experiment_name,trajectories,trajectories_title,moving_workers,num_users,num_moving_workers,
                 cpuFreq_static_limit,cpuFreq_moving_limit,cpu_base,deadline,cluster_modifier,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
-                minutes,quality_memory,
+                minutes,quality_memory,peer_limit,
                 comm_range_static,comm_range_moving,interferance_range,perception_mask,car_perception_range,perception_range,
                 vel_thr,
                 System_Model,Solve_Method,DQN_Train,priorities,weights,constraints,
@@ -62,6 +62,8 @@ class simulation:
 
         self.minutes = minutes
         self.quality_memory = quality_memory
+        self.peer_limit = peer_limit
+        
         self.train_minutes = 15 #when training --> train on 15 minutes instead of just 5
         self.comm_range_static = comm_range_static
         self.comm_range_moving = comm_range_moving
@@ -184,14 +186,19 @@ class simulation:
         w_id = 0
         while True:
             if u_id < num_users:
+                req_perception = car_perception_range[u_id%len(car_perception_range)]
                 u = user(id=u_id, upBW_DSRC_limit=upBW_DSRC_limit[rands[u_id]%len(upBW_DSRC_limit)], 
                                   upBW_LTE_limit=upBW_LTE_limit[rands[u_id]%len(upBW_LTE_limit)], downBW=15, minutes=minutes,
                          perception_required=perception_limit[rands[u_id]%len(perception_limit)],
                          rssi_required = rssi_limit[rands[u_id]%len(rssi_limit)],
                          quality_limit = quality_limit[rands[u_id]%len(quality_limit)],
                          perception_mask = perception_mask[u_id%len(perception_mask)],
-                         car_perception_range = car_perception_range)
+                         car_perception_range = req_perception)
                 u.set_service(services.Image)
+                #if req_perception == 20:
+                #    u.set_computation_req = 2e8
+                #elif req_perception == 30:
+                #    u.set_computation_req = 5e8
                 u.service.deadline = self.deadline * 1000
                 u.set_input_file(trajectories[u_id],self.DQN_Train,self.minutes)
                 users.append(u)
@@ -298,7 +305,7 @@ class simulation:
             try:
                 if sec % 1 == 0:
                     if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER:
-                        selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer.solve(self.users,self.workers,first_offlading,self)
+                        selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer.solve(self.users,self.workers,first_offlading,self,peer_limit=self.peer_limit)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
                         selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
                         selected_peers = None

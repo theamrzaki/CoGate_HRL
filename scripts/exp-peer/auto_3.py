@@ -11,7 +11,8 @@ deadline = 0.4
 users = 60
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION_PEER"]
+peer_limit_list = [2,3,4]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_PEER"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
@@ -33,7 +34,8 @@ def delete_folder_except_for_random(folder_path):
             os.remove(cleanupFile)
 
 
-def prepare_command_foldername(command,user,w,solve_method,system_model,priority,i,perception_limit = perception_limit_list[0],quality_limit = quality_limit_list[0],quality_memory = quality_memory_list[0],association_range = association_range,cluster_modifier=2.3):
+def prepare_command_foldername(command,user,w,solve_method,system_model,priority,i,perception_limit = perception_limit_list[0],quality_limit = quality_limit_list[0],quality_memory = quality_memory_list[0],association_range = association_range,cluster_modifier=2.3,peer_limit=1):
+    command += " --" + "peer_limit" + " " + str(peer_limit)
     command += " --" + "experiment_name" + " " + str(experiment_name)
     command += " --" + "trajectories" + " " + str(trajectories)
     command += " --" + "users" + " " + str(user)
@@ -58,20 +60,29 @@ for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "deadline:"+str(deadline) +"---------------")
     for i in range(1,1+inner_size+1):
         print("---------------" + "[A_" + str(i)+"]"+"---------------")
-        #commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],association_range = association_range)      
-        #print("No Offloading")
-        #process = subprocess.run(commadnd_str, shell=True)
-        #delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
-        #                                + "/" + "[[]A_"+str(i)+"[]]"\
-        #                                + "/" + folder_name)
+        commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],association_range = association_range)      
+        print("No Offloading")
+        process = subprocess.run(commadnd_str, shell=True)
+        delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                        + "/" + "[[]A_"+str(i)+"[]]"\
+                                        + "/" + folder_name)
 
 
 
 
         for solve_method in Solve_Method_List:
-            commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"PEER_OFFLOADING","None",i,association_range = association_range)            
-            print(folder_name)
-            process = subprocess.run(commadnd_str, shell=True)
-            delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
-                                            + "/" + "[[]A_"+str(i)+"[]]"\
-                                            + "/" + folder_name)
+            if solve_method == "DELAY_PERCEPTION_PEER":
+                for p in peer_limit_list:
+                    commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"PEER_OFFLOADING","None",i,association_range = association_range,peer_limit=p)            
+                    print(folder_name)
+                    process = subprocess.run(commadnd_str, shell=True)
+                    delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                                    + "/" + "[[]A_"+str(i)+"[]]"\
+                                                    + "/" + folder_name)        
+            else:
+                commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"PEER_OFFLOADING","None",i,association_range = association_range)            
+                print(folder_name)
+                process = subprocess.run(commadnd_str, shell=True)
+                delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                                + "/" + "[[]A_"+str(i)+"[]]"\
+                                                + "/" + folder_name)

@@ -19,7 +19,7 @@ System_Model = SystemModel.PEER_OFFLOADING
 #Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 #System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 trajectories = "/home/amr/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = 30 ####70 #car traiangular sensor range
+car_sensor_range = [30] ####70 #car traiangular sensor range
 perception_range = 10 #area of interset around vehicle
 A = 1
 c = 0.5
@@ -27,6 +27,7 @@ c = 0.5
 cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.6
+peer_limit = 2
 
 arguments= True
 #region arguments
@@ -47,6 +48,7 @@ if arguments:
     parser.add_argument('--cpu_base',default="cpu_base", help='10,30,50,70', required=False)
     parser.add_argument('--cluster_modifier',default="cluster_modifier", help='10,30,50,70', required=False)
     parser.add_argument('--deadline',default="deadline", help='0.4,0.5,0.6,0.7', required=False)
+    parser.add_argument('--peer_limit',default="peer_limit", help='2,3,4', required=False)
 
     #parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
 
@@ -115,6 +117,9 @@ if arguments:
         System_Model = SystemModel.AD_HOC
 
 
+    if args["peer_limit"] is not None:
+        peer_limit = int(args["peer_limit"])
+
     if str(args["priorities"]) == "perception_first":
         priorities = [2,1]
     elif  str(args["priorities"]) == "delay_first":
@@ -175,6 +180,7 @@ sim = simulation(
 
     minutes = 1,
     quality_memory = quality_memory,
+    peer_limit = peer_limit,
 
     comm_range_static = comm_range_static,
     comm_range_moving = comm_range_moving,

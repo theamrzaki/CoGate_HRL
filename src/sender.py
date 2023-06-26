@@ -14,6 +14,7 @@ from entities.type import SystemModel
 def users_send_data(users:list[user],workers:list[worker],selected_peers,log:logger,sim,hybrid_action_multi=False,no_offloading=False):
     for u in users:
         if u.worker_associated != -1:
+            agg_delay = 0
             if selected_peers is None:
                 w = workers[u.worker_associated]
                 dist = delays.dist_between_2_devices(u,w)
@@ -24,7 +25,7 @@ def users_send_data(users:list[user],workers:list[worker],selected_peers,log:log
                 total_data_delay += prop_delay + trans_delay+ cpu_delay
             else:
                 selected_peer_element = selected_peers[u.worker_associated]
-                delay_list = []
+                delay_list = {}
                 for w in selected_peer_element:
                     w = workers[w]
                     dist = delays.dist_between_2_devices(u,w)
@@ -33,8 +34,15 @@ def users_send_data(users:list[user],workers:list[worker],selected_peers,log:log
                     cpu_delay = delays.computation_delay(u,w)
                     total_data_delay = 0
                     total_data_delay += prop_delay + trans_delay+ cpu_delay
-                    delay_list.append(total_data_delay)
-                total_data_delay = max(delay_list)
+                    delay_list[w] = total_data_delay
+                total_data_delay = max(delay_list.values())
+
+                cluster_size = len(selected_peer_element)
+                if cluster_size>1:
+                    #choose the least delay (most computational capable worker or the least congested as the cluster head)
+                    agg_delay = cluster_size * delays.computation_delay_aggregation( u.service.computation_intensity*0.1  , min(delay_list, key=delay_list.get)) #https://stackoverflow.com/a/280156
+                else:
+                    agg_delay = 0
             freq_message_sending = int(1000/total_data_delay)
             if freq_message_sending == 0:
                 freq_message_sending = 1
@@ -52,6 +60,7 @@ def users_send_data(users:list[user],workers:list[worker],selected_peers,log:log
                 else:
                     u.add_within_deadline()
                 u.add_delay(total_data_delay)
+                u.add_agg_delay(agg_delay)
                 u.add_users_at_worker(total_users_at_worker)
 
 

@@ -10,8 +10,8 @@ users = 60
 association_range = 50
 rate_range = 0.5
 cpu_base = 0.5
-deadline = [0.4,0.5,0.6,0.7,0.8,0.9]
-deadline_xplot = [10,20,30,40,50,60]
+deadline = [0.4,0.5,0.6,0.7,0.8]
+deadline_xplot = [10,20,30,40,50]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 0
 
@@ -94,6 +94,7 @@ avg_acc_by_ego_quality_utility = []
 
 migs_coop_peer = []
 delays_coop_peer = []
+delays_agg_coop_peer = []
 exceed_deadline_coop_peer = []
 percpetion_successful_coop_peer = []
 worker_not_found_coop_peer = []
@@ -106,6 +107,7 @@ avg_acc_by_ego_peer = []
 
 migs_coop_peer_3cluster = []
 delays_coop_peer_3cluster = []
+delays_agg_coop_peer_3cluster = []
 exceed_deadline_coop_peer_3cluster = []
 percpetion_successful_coop_peer_3cluster = []
 worker_not_found_coop_peer_3cluster = []
@@ -115,6 +117,19 @@ bad_offloading_new_to_ego_peer_3cluster = []
 no_offloading_new_to_ego_peer_3cluster = []
 effective_offloading_cars_new_to_ego_peer_3cluster = []
 avg_acc_by_ego_peer_3cluster = []
+
+migs_coop_peer_4cluster = []
+delays_coop_peer_4cluster = []
+delays_agg_coop_peer_4cluster = []
+exceed_deadline_coop_peer_4cluster = []
+percpetion_successful_coop_peer_4cluster = []
+worker_not_found_coop_peer_4cluster = []
+cooperation_coop_peer_4cluster = []
+execution_times_coop_peer_4cluster = []
+bad_offloading_new_to_ego_peer_4cluster = []
+no_offloading_new_to_ego_peer_4cluster = []
+effective_offloading_cars_new_to_ego_peer_4cluster = []
+avg_acc_by_ego_peer_4cluster = []
 
 import numpy as np
 import scipy.stats as st
@@ -250,10 +265,11 @@ for deadline_time in tqdm(deadline):
     effective_offloading_cars_new_to_ego_quality_utility.append(confidence_level(df_coop_quality_utility["goog-offloading "]).mean())
     #df_coop_quality_utility = None #just to be sure that it is not used in the next sections
 
-    df_coop_peer = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER)")]
+    df_coop_peer = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER)") and (df_filtered["peer_limit "]=="2")]
     avg_acc_by_ego_peer.append(confidence_level(df_coop_peer["avg_awareness_level "]).mean())
     migs_coop_peer.append(confidence_level(df_coop_peer["avg_migrations "]).mean())
     delays_coop_peer.append(confidence_level(df_coop_peer["avg_delay "]).mean())
+    delays_agg_coop_peer.append(confidence_level(df_coop_peer["avg_agg_delay "]).mean())
     exceed_deadline_coop_peer.append(confidence_level(100-df_coop_peer["avg_exceed_deadline "]*100).mean())
     percpetion_successful_coop_peer.append(confidence_level(df_coop_peer["percpetion_successful_% "]*100).mean())
     #worker_not_found_coop_peer.append(confidence_level(100-df_coop_peer["offloading_satistfaction "]).mean())
@@ -263,10 +279,11 @@ for deadline_time in tqdm(deadline):
     no_offloading_new_to_ego_peer.append(confidence_level(df_coop_peer["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_peer.append(confidence_level(df_coop_peer["goog-offloading "]).mean())
 
-    df_coop_peer_3cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER-3peers)")]
+    df_coop_peer_3cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER)") and (df_filtered["peer_limit "]=="3")]
     avg_acc_by_ego_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["avg_awareness_level "]).mean())
     migs_coop_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["avg_migrations "]).mean())
     delays_coop_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["avg_delay "]).mean())
+    delays_agg_coop_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["avg_agg_delay "]).mean())
     exceed_deadline_coop_peer_3cluster.append(confidence_level(100-df_coop_peer_3cluster["avg_exceed_deadline "]*100).mean())
     percpetion_successful_coop_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["percpetion_successful_% "]*100).mean())
     #worker_not_found_coop_peer_3cluster.append(confidence_level(100-df_coop_peer_3cluster["offloading_satistfaction "]).mean())
@@ -275,6 +292,20 @@ for deadline_time in tqdm(deadline):
     bad_offloading_new_to_ego_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["bad-offloading "]).mean())
     no_offloading_new_to_ego_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["goog-offloading "]).mean())
+
+    df_coop_peer_4cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER)") and (df_filtered["peer_limit "]=="4")]
+    avg_acc_by_ego_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["avg_awareness_level "]).mean())
+    migs_coop_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["avg_migrations "]).mean())
+    delays_coop_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["avg_delay "]).mean())
+    delays_agg_coop_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["avg_agg_delay "]).mean())
+    exceed_deadline_coop_peer_4cluster.append(confidence_level(100-df_coop_peer_4cluster["avg_exceed_deadline "]*100).mean())
+    percpetion_successful_coop_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["percpetion_successful_% "]*100).mean())
+    #worker_not_found_coop_peer_4cluster.append(confidence_level(100-df_coop_peer_4cluster["offloading_satistfaction "]).mean())
+    cooperation_coop_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["avg_cooperation "]).mean())
+    execution_times_coop_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["execution_times"]).mean())
+    bad_offloading_new_to_ego_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["bad-offloading "]).mean())
+    no_offloading_new_to_ego_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["no-offloading "]).mean())
+    effective_offloading_cars_new_to_ego_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["goog-offloading "]).mean())
 
     print()
 
@@ -343,8 +374,9 @@ ax[0,0].axis([None, None, 50, 67])
 #--delay-perception---#
 ax[0,0].bar(np.array(deadline_xplot)+1.5,avg_acc_by_ego_peer,width=1.5, color="tab:green",label="HO-2")
 ax[0,0].bar(np.array(deadline_xplot)+1.5*2,avg_acc_by_ego_peer_3cluster,width=1.5, color="tab:blue",label="HO-3")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*3,avg_acc_by_ego_peer_4cluster,width=1.5, color="tab:cyan",label="HO-4")
 #--delay-perception-quality---#
-ax[0,0].bar(np.array(deadline_xplot)+1.5*3,avg_acc_by_ego_quality_utility,width=1.5, color="tab:orange",label="Q-CPTO")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*4,avg_acc_by_ego_quality_utility,width=1.5, color="tab:orange",label="Q-CPTO")
 #ax[0,0].bar(users_range,avg_acc_by_ego_quality_mindelay,width=1.5,linestyle="dashed",color="tab:orange",label="Q-CPTO-no-constraint")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper left", prop={'size': 20})
@@ -368,8 +400,14 @@ ax[0,0].set_xticks(deadline_xplot,deadline)
 #--delay-perception-quality---#
 #ax[0,0].bar(users_range,delays_coop_random,width=1.5"tab:green",label="Random")
 ax[0,0].bar(np.array(deadline_xplot)+1.5,delays_coop_peer,width=1.5,color="tab:green",label="HO-2")
+ax[0,0].bar(np.array(deadline_xplot)+1.5, delays_agg_coop_peer, bottom = np.array(delays_coop_peer),width=1.5,color="tab:green", hatch=patterns[5], label='HO-2-agg',alpha=1)
 ax[0,0].bar(np.array(deadline_xplot)+1.5*2,delays_coop_peer_3cluster,width=1.5,color="tab:blue",label="HO-3")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*3,delays_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*2, delays_agg_coop_peer_3cluster, bottom = np.array(delays_coop_peer_3cluster),width=1.5,color="tab:blue", hatch=patterns[5], label='HO-3-agg',alpha=1)
+
+ax[0,0].bar(np.array(deadline_xplot)+1.5*3,delays_coop_peer_4cluster,width=1.5,color="tab:cyan",label="HO-4")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*3, delays_agg_coop_peer_4cluster, bottom = np.array(delays_coop_peer_4cluster),width=1.5,color="tab:cyan", hatch=patterns[5], label='HO-4-agg',alpha=1)
+
+ax[0,0].bar(np.array(deadline_xplot)+1.5*4,delays_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
 #ax[0,0].bar(users_range,delays_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:orange",label="Q-CPTO-no-constraint")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper left", prop={'size': 20})
@@ -450,7 +488,8 @@ ax[0,0].set_xticks(deadline_xplot,deadline)
 #ax[0,0].bar(users_range,cooperation_coop_random,width=1.5"tab:green",label="Random")
 ax[0,0].bar(np.array(deadline_xplot)+1.5,cooperation_coop_peer,width=1.5,color="tab:green",label="HO-2")
 ax[0,0].bar(np.array(deadline_xplot)+1.5*2,cooperation_coop_peer_3cluster,width=1.5,color="tab:blue",label="HO-3")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*3,cooperation_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*3,cooperation_coop_peer_4cluster,width=1.5,color="tab:cyan",label="HO-4")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*4,cooperation_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
 #ax[0,0].bar(users_range,cooperation_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:orange",label="Q-CPTO-no-constraint")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper left", prop={'size': 20})
@@ -466,18 +505,22 @@ plt.show()
 
 #------percentages---------#
 #awarness
-print("awarness PEER , Q-CPTO: "       + str(get_diff(avg_acc_by_ego_peer_3cluster,avg_acc_by_ego_quality_utility)))
-print("awarness PEER , PEER-3: "       + str(get_diff(avg_acc_by_ego_peer,avg_acc_by_ego_peer_3cluster)))
+avg_acc_by_ego_peer_4cluster
+print("awarness PEER-4 , Q-CPTO: "       + str(get_diff(avg_acc_by_ego_peer_4cluster,avg_acc_by_ego_quality_utility)))
+print("awarness PEER-3 , Q-CPTO: "       + str(get_diff(avg_acc_by_ego_peer_3cluster,avg_acc_by_ego_quality_utility)))
+print("awarness PEER-2 , Q-CPTO: "       + str(get_diff(avg_acc_by_ego_peer,avg_acc_by_ego_quality_utility)))
 print("----------------")
 
 #delay
-print("delay PEER , Q-CPTO: "       + str(get_diff(delays_coop_peer_3cluster,delays_coop_quality_utility)))
-print("delay PEER , PEER-3: "       + str(get_diff(delays_coop_peer,delays_coop_peer_3cluster)))
+print("delay PEER-4 , Q-CPTO: "       + str(get_diff(delays_coop_peer_4cluster,delays_coop_quality_utility)))
+print("delay PEER-3 , Q-CPTO: "       + str(get_diff(delays_coop_peer_3cluster,delays_coop_quality_utility)))
+print("delay PEER-2 , Q-CPTO: "       + str(get_diff(delays_coop_peer,delays_coop_quality_utility)))
 print("----------------")
 
 #cooperation
-print("cooperation PEER , Q-CPTO "          + str(get_diff(cooperation_coop_peer_3cluster,cooperation_coop_quality_utility)))
-print("cooperation Q-CPTO , PEER-3: "       + str(get_diff(cooperation_coop_peer,cooperation_coop_peer_3cluster)))
+print("cooperation PEER-4 , Q-CPTO "          + str(get_diff(cooperation_coop_peer_4cluster,cooperation_coop_quality_utility)))
+print("cooperation PEER-3 , Q-CPTO "          + str(get_diff(cooperation_coop_peer_3cluster,cooperation_coop_quality_utility)))
+print("cooperation peer-2 , Q-CPTO: "       + str(get_diff(cooperation_coop_peer,cooperation_coop_quality_utility)))
 print("----------------")
 
 

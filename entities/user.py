@@ -19,6 +19,7 @@ class user(vehicle):
         self.visited_nodes = []
         self._num_migrations = 0
         self._delays = []
+        self._agg_delays = []
         self._users_at_worker = []
         self._exceed_deadline = 0
         self._within_deadline = 0
@@ -59,7 +60,7 @@ class user(vehicle):
         self.car_perception_range = car_perception_range
         self.helper_vehicles = [] #used in Ad-Hoc
         self.path_loss = []
-        
+
         self.left_mask = np.array([[10,17],[2,10],[10,2]])/2
         self.right_mask = np.array([[10,17],[17,10],[10,2]])/2
         self.current_mask = 0
@@ -75,6 +76,9 @@ class user(vehicle):
 
     def set_service(self,service:service):
         self.service = service
+
+    def set_computation_req(self,computation_intensity):
+        self.service.computation_intensity = computation_intensity
 
     #region migrations
     def add_migration(self):
@@ -102,6 +106,13 @@ class user(vehicle):
         return sorters.get_avg_with_no_zero(self._delays)
     #endregion
 
+    #region agg_delay
+    def add_agg_delay(self,agg_delay):
+        self._agg_delays.append(agg_delay)
+
+    def get_avg_agg_delay(self):
+        return sorters.get_avg_with_no_zero(self._agg_delays)
+    #endregion
 
     #region users_@_worker
     def add_users_at_worker(self,users_at_worker):

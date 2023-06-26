@@ -72,22 +72,13 @@ def computation_delay(u,w:worker):
     return converters.sec_msec(cpu_delay)
 
 
-
-def computation_delay_cluster(computation_intensity,w:worker):
-    cpu_delay = (computation_intensity) / converters.Ghz_cyclepersec(w.getcpuFreq())
-    return converters.sec_msec(cpu_delay)
-
-
-
-def computation_delay_second_offloading(worker_sink:worker):
+def computation_delay_aggregation(computation_intensity,w:worker):
     # computation_intensity --> cycle/bit
     # cpu_delay = (user.service.computation_intensity * user.service.message_size) / converters.Ghz_cyclepersec(worker.cpuFreq)
     
     # computation_intensity --> cycle/sec
-    cpu_delay = (worker_sink._computation_intensity_fusion) / converters.Ghz_cyclepersec(worker_sink.getcpuFreq_second_offloading())
+    cpu_delay = (computation_intensity) / converters.Ghz_cyclepersec(w.getcpuFreq())
     return converters.sec_msec(cpu_delay)
-
-
 """
 https://stackoverflow.com/questions/5228383/how-do-i-find-the-distance-between-two-points
 """
