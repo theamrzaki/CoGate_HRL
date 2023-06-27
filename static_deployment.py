@@ -18,7 +18,7 @@ System_Model = SystemModel.PEER_OFFLOADING
 
 #Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 #System_Model = SystemModel.ONE_LEVEL_OFFLOADING
-trajectories = "/home/amr/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
+trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
 car_sensor_range = [30] ####70 #car traiangular sensor range
 perception_range = 10 #area of interset around vehicle
 A = 1

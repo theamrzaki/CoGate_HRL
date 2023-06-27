@@ -788,13 +788,14 @@ class logger():
         if not os.path.exists(path):
             with open(path, 'w') as fd:
                 fd.write("batch"+" ,solve_method"+
-                 " ,cluster_modifier"+
+                 " ,peer_limit"+
                  " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
                  +" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
+                 #" ,worker_usage"+
                  " ,path_loss"+
                  " ,packets_successful_%"+" ,packets_dropped_%"+
                  " ,percpetion_successful_%"+" ,percpetion_failed_%"+
-                 " ,avg_migrations"+ " ,avg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,worker_not_found"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                 " ,avg_migrations"+ " ,avg_delay"+" ,avg_agg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,offloading_satistfaction"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
             neg_avg_all_users,zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)
@@ -812,7 +813,7 @@ class logger():
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
                         str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))      +","+
-                        
+                        ","+","+
                         str(sorters.get_avg_with_no_zero(self.total_avg_perception_success)) +","+
                         str(sorters.get_avg_with_no_zero(self.total_avg_perception_failed)) +","+
                         

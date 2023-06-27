@@ -21,7 +21,7 @@ quality_memory_list    = [5]
 batch_size = 1
 inner_size = 25
 cpu_base = 1.5
-experiment_name = "users-Quality-cluster-cpu"
+experiment_name = "users-Quality-cluster-cpu-27june"
 trajectories = "RoundPostive-small-0.5"
 clust_modifier_list = [2.5]
 
@@ -36,6 +36,7 @@ def delete_folder_except_for_random(folder_path):
 
 
 def prepare_command_foldername(command,user,w,solve_method,system_model,priority,i,perception_limit = perception_limit_list[0],quality_limit = quality_limit_list[0],quality_memory = quality_memory_list[0],association_range = association_range,cluster_modifier=2.3):
+    command += " --" + "peer_limit" + " " + str(1)
     command += " --" + "experiment_name" + " " + str(experiment_name)
     command += " --" + "trajectories" + " " + str(trajectories)
     command += " --" + "users" + " " + str(user)
