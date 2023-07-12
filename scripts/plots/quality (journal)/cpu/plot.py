@@ -178,7 +178,7 @@ def get_diff(first_list,second_list):
     
 
 for cpu in tqdm(cpu_base):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-cpu/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-cpu-27june/"+\
              "(U_"+str(users)+")"+"("+str(cpu)+"m)"+"(RoundPostive-small-"+str(rate_range)+")(0.4)"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -205,7 +205,7 @@ for cpu in tqdm(cpu_base):
     delays_coop_random.append(confidence_level(df_coop_random["avg_delay "]).mean())
     exceed_deadline_coop_random.append(confidence_level(100-df_coop_random["avg_exceed_deadline "]*100).mean())
     percpetion_successful_coop_random.append(confidence_level(df_coop_random["percpetion_successful_% "]*100).mean())
-    worker_not_found_coop_random.append(confidence_level(100-df_coop_random["worker_not_found "]).mean())
+    #worker_not_found_coop_random.append(confidence_level(100-df_coop_random["worker_not_found "]).mean())
     cooperation_coop_random.append(confidence_level(df_coop_random["avg_cooperation "]).mean())
     execution_times_coop_random.append(confidence_level(df_coop_random["execution_times"]).mean())
     bad_offloading_new_to_ego_random.append(confidence_level(df_coop_random["bad-offloading "]).mean())
@@ -219,7 +219,7 @@ for cpu in tqdm(cpu_base):
     delays_coop_perception_only.append(confidence_level(df_coop_perception_only["avg_delay "]).mean())
     exceed_deadline_coop_perception_only.append(confidence_level(100-df_coop_perception_only["avg_exceed_deadline "]*100).mean())
     percpetion_successful_coop_perception_only.append(confidence_level(df_coop_perception_only["percpetion_successful_% "]*100).mean())
-    worker_not_found_coop_perception_only.append(confidence_level(100-df_coop_perception_only["worker_not_found "]).mean())
+    #worker_not_found_coop_perception_only.append(confidence_level(100-df_coop_perception_only["worker_not_found "]).mean())
     cooperation_coop_perception_only.append(confidence_level(df_coop_perception_only["avg_cooperation "]).mean())
     execution_times_coop_perception_only.append(confidence_level(df_coop_perception_only["execution_times"]).mean())
     bad_offloading_new_to_ego_perception_only.append(confidence_level(df_coop_perception_only["bad-offloading "]).mean())
@@ -233,7 +233,7 @@ for cpu in tqdm(cpu_base):
     delays_coop_cpto.append(confidence_level(df_coop_cpto["avg_delay "]).mean())
     exceed_deadline_coop_cpto.append(confidence_level(100-df_coop_cpto["avg_exceed_deadline "]*100).mean())
     percpetion_successful_coop_cpto.append(confidence_level(df_coop_cpto["percpetion_successful_% "]*100).mean())
-    worker_not_found_coop_cpto.append(confidence_level(100-df_coop_cpto["worker_not_found "]).mean())
+    #worker_not_found_coop_cpto.append(confidence_level(100-df_coop_cpto["worker_not_found "]).mean())
     cooperation_coop_cpto.append(confidence_level(df_coop_cpto["avg_cooperation "]).mean())
     execution_times_coop_cpto.append(confidence_level(df_coop_cpto["execution_times"]).mean())
     bad_offloading_new_to_ego_cpto.append(confidence_level(df_coop_cpto["bad-offloading "]).mean())
@@ -248,7 +248,7 @@ for cpu in tqdm(cpu_base):
     delays_coop_quality_utility.append(confidence_level(df_coop_quality_utility["avg_delay "]).mean())
     exceed_deadline_coop_quality_utility.append(confidence_level(100-df_coop_quality_utility["avg_exceed_deadline "]*100).mean())
     percpetion_successful_coop_quality_utility.append(confidence_level(df_coop_quality_utility["percpetion_successful_% "]*100).mean())
-    worker_not_found_coop_quality_utility.append(confidence_level(100-df_coop_quality_utility["worker_not_found "]).mean())
+    #worker_not_found_coop_quality_utility.append(confidence_level(100-df_coop_quality_utility["worker_not_found "]).mean())
     cooperation_coop_quality_utility.append(confidence_level(df_coop_quality_utility["avg_cooperation "]).mean())
     execution_times_coop_quality_utility.append(confidence_level(df_coop_quality_utility["execution_times"]).mean())
     bad_offloading_new_to_ego_quality_utility.append(confidence_level(df_coop_quality_utility["bad-offloading "]).mean())
@@ -263,7 +263,7 @@ for cpu in tqdm(cpu_base):
     delays_coop_cluster.append(confidence_level(df_coop_cluster["avg_delay "]).mean())
     exceed_deadline_coop_cluster.append(confidence_level(100-df_coop_cluster["avg_exceed_deadline "]*100).mean())
     percpetion_successful_coop_cluster.append(confidence_level(df_coop_cluster["percpetion_successful_% "]*100).mean())
-    worker_not_found_coop_cluster.append(confidence_level(100-df_coop_cluster["worker_not_found "]).mean())
+    #worker_not_found_coop_cluster.append(confidence_level(100-df_coop_cluster["worker_not_found "]).mean())
     cooperation_coop_cluster.append(confidence_level(df_coop_cluster["avg_cooperation "]).mean())
     execution_times_coop_cluster.append(confidence_level(df_coop_cluster["execution_times"]).mean())
     bad_offloading_new_to_ego_cluster.append(confidence_level(df_coop_cluster["bad-offloading "]).mean())
@@ -361,7 +361,7 @@ ax[0,0].legend(loc="lower left", prop={'size': 8})
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 8})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
-plt.savefig(save_path + 'Detected Awareness.pdf')
+#plt.savefig(save_path + 'Detected Awareness.pdf')
 plt.show()
 
 
@@ -386,7 +386,7 @@ ax[0,0].bar(np.array(cpu_base_xplot)+1.5*2,delays_coop_quality_utility,width=1.5
 ax[0,0].bar(np.array(cpu_base_xplot)+1.5*3,delays_coop_cluster,width=1.5,color="tab:purple",label="Q-CPTO-H")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 8})
-plt.savefig(save_path + 'Avg Delay.pdf')
+#plt.savefig(save_path + 'Avg Delay.pdf')
 plt.show()
 
 
@@ -409,7 +409,7 @@ plt.show()
 #ax[0,0].bar(np.array(cpu_base_xplot)+1.5*3,exceed_deadline_coop_cluster,width=1.5,color="tab:purple",label="Q-CPTO-H")
 #ax[0,0].grid(True)
 #ax[0,0].legend(loc="lower left", prop={'size': 8})
-#plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
+##plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
 #plt.show()
 
 
@@ -432,7 +432,7 @@ ax[0,0].bar(np.array(cpu_base_xplot)+1.5*2,percpetion_successful_coop_quality_ut
 ax[0,0].bar(np.array(cpu_base_xplot)+1.5*3,percpetion_successful_coop_cluster,width=1.5,color="tab:purple",label="Q-CPTO-H")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 8})
-plt.savefig(save_path + 'Satisfaction Ratio (better_than_no_offloading).pdf')
+#plt.savefig(save_path + 'Satisfaction Ratio (better_than_no_offloading).pdf')
 plt.show()
 
 
@@ -457,7 +457,7 @@ ax[0,0].bar(np.array(cpu_base_xplot)+1.5*2,cooperation_coop_quality_utility,widt
 ax[0,0].bar(np.array(cpu_base_xplot)+1.5*3,cooperation_coop_cluster,width=1.5,color="tab:purple",label="Q-CPTO-H")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="lower left", prop={'size': 8})
-plt.savefig(save_path + 'Average perception intensity.pdf')
+#plt.savefig(save_path + 'Average perception intensity.pdf')
 plt.show()
 
 

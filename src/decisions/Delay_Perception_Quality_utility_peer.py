@@ -131,7 +131,6 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
             sum_for_j = sum(z[a,i,j]*x[b,j]*round(users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b!=a   for j,_ in enumerate(workers) if i!=j) 
             obj_fn +=  sum_for_i + sum_for_j
     #obj_fn += 500 * sum(y[i,j] for i in range(workers_shape) for j in range(workers_shape))
-    
     #smaller the better --> 
     """
         Latency-Aware Task Peer Ofﬂoading on Overloaded
@@ -139,18 +138,18 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
         Interconnected by Metro Optical Networks
             Eq-34
     """
-    #load_balancing_index = 0 
-    #for i,_ in enumerate(workers):
-    #    total_workload = sum(
-    #                            sum(x[a,ww] for a in range(users_shape)) 
-    #                        for ww in range(workers_shape))
-    #    sum_of_users_at_worker_i = sum(x[a,i] for a in range(users_shape)) 
-    #    load_balancing_index +=  (sum_of_users_at_worker_i - total_workload/(workers_shape+1))**2
-    #load_balancing_index = load_balancing_index/(workers_shape+1)
-#
-#
-    #obj_fn -=  200 * load_balancing_index
-            
+    load_balancing_index = 0 
+    for i,_ in enumerate(workers):
+        total_workload = sum(
+                                sum(x[a,ww] for a in range(users_shape)) 
+                            for ww in range(workers_shape))
+        sum_of_users_at_worker_i = sum(x[a,i] for a in range(users_shape)) 
+        load_balancing_index +=  (sum_of_users_at_worker_i - total_workload/(workers_shape+1))**2
+    load_balancing_index = load_balancing_index/(workers_shape+1)
+
+    obj_fn -=  10* load_balancing_index
+    #assignmnet_model.parameters.mip.tolerances.mipgap.set(float(0.5))     
+    assignmnet_model.parameters.emphasis.mip = 2              
     assignmnet_model.set_objective('max',obj_fn)
 
 

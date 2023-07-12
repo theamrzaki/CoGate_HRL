@@ -187,7 +187,7 @@ def get_diff(first_list,second_list):
     
 
 for deadline_time in tqdm(deadline):
-    folder = "/home/amr/Desktop/Projects/PlatoonMigrate/sims/peer-offload-5july/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/peer-offload/"+\
              "(U_"+str(users)+")"+"("+str(cpu_base)+"m)"+"(Intersection-simple)"+"("+str(deadline_time)+")""/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -309,7 +309,7 @@ for deadline_time in tqdm(deadline):
 
     print()
 
-save_path = '/home/amr/Desktop/Projects/PlatoonMigrate/sims/peer-graphs/deadline-graphs/'
+save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/peer-graphs/deadline-graphs/'
 
 
 

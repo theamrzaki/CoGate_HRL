@@ -37,7 +37,7 @@ class simulation:
                 batch,
                  migrate):
 
-        self.home_folder = "/home/amr/Desktop/Projects/PlatoonMigrate"
+        self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate"
         self.experiment_name = experiment_name
 
         self.log = logger(self)
@@ -102,7 +102,7 @@ class simulation:
             else: #for (DelayOnly)
                 rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
         else:
-            rands = random_folders.read_random_file("/home/amr/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
+            rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         self.rands = rands
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
@@ -262,7 +262,7 @@ class simulation:
                     elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
                         selected_workers,selected_workers_inner = Perception_only.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
-                        selected_workers = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
+                        selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER:
                         selected_workers = Delay_Perception_Quality_utility_peer.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS:
@@ -277,16 +277,16 @@ class simulation:
             end = timer()
             self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
 
-            run_offloading_if_needed(self.users,self.workers,selected_workers,self.log)
+            run_offloading_if_needed(self.users,self.workers,selected_workers,self.log,-1)
             first_offlading = True #to just run first offloading (for case of no migration)
 
             #vehicle sends new batch of data (emiiter and reciever)
-            users_send_data(self.users,self.workers,self.log,self)
+            users_send_data(self.users,self.workers,None,self.log,self)
             self.simulation_sec = sec
             
-            log_redundancy_with_perception_intensity(self.users,self.workers,self)
+            log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=None,sim=self)
                        
-            self.log._print_step()
+            self.log._print_step(None)
 
     def _peer_offloading(self):
         first_offlading = False
@@ -348,7 +348,7 @@ class simulation:
             #print("cars_within_sensor: " + str(end - start))#https://stackoverflow.com/a/25823885
 
             start = timer()
-            log_redundancy_with_perception_intensity(self.users,self.workers,self,no_offloading=True)
+            log_redundancy_with_perception_intensity(self.users,self.workers,None,self,no_offloading=True)
             end = timer()
             #print("log perceptions: " + str(end - start))
             for u in self.users:
