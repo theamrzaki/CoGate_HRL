@@ -94,6 +94,24 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
         except: #if not found #TODO we can find a better condition
             selected_workers[i] = -1
 
+    ###import pickle 
+    ###utility_matrix = []
+    ###for a,_ in enumerate(users_out_of_range):
+    ###    inner_list = []
+    ###    for b,_ in enumerate(users_out_of_range):
+    ###        inner_list.append( users_out_of_range[a].get_utility_user_user(users_out_of_range[b]) )
+    ###    utility_matrix.append(inner_list )
+###
+    ###with open("input_"+str(sim.simulation_sec)+".pkl","wb") as fp:
+    ###    pickle.dump({
+    ###                    "users_len":len(users_out_of_range),
+    ###                    "workers_len":len(workers),
+    ###                    "utility_matrix":utility_matrix,
+    ###                    "next_delay_matrix":next_delay_matrix,
+    ###                    "deadline":users_out_of_range[0].service.deadline,
+    ###                    "selected_workers":selected_workers,
+    ###                    "solution_cplex":solution
+    ###                }, fp, protocol=pickle.HIGHEST_PROTOCOL)
     return selected_workers
 
 def diff_delay(users:list[user],workers:list[worker]):

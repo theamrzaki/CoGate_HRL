@@ -14,12 +14,13 @@ from timeit import default_timer as timer
 #import torch.nn.functional as F
 #import torchvision.transforms as T
 from random import choices
+from src.decisions import Delay_Perception_Quality_utility_peer_2
 #from decisions.test import Perception_only_gurobi
 
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Random,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility,Delay_Perception_Quality_utility_fcs,Perception_only,Perception_only_starting
+from src.decisions import Delay_Perception,Random,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -195,10 +196,10 @@ class simulation:
                          perception_mask = perception_mask[u_id%len(perception_mask)],
                          car_perception_range = req_perception)
                 u.set_service(services.Image)
-                #if req_perception == 20:
-                #    u.set_computation_req = 2e8
-                #elif req_perception == 30:
-                #    u.set_computation_req = 5e8
+                if req_perception == 25:
+                    u.set_computation_req = 2e8
+                elif req_perception == 30:
+                    u.set_computation_req = 4e8
                 u.service.deadline = self.deadline * 1000
                 u.set_input_file(trajectories[u_id],self.DQN_Train,self.minutes)
                 users.append(u)
@@ -267,7 +268,7 @@ class simulation:
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS:
                         #_,selected_workers_inner = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
                         _,selected_workers_inner = Perception_only_starting.solve(self.users,self.workers,first_offlading,self)
-                        selected_workers = Delay_Perception_Quality_utility_fcs.solve(self.users,self.workers,first_offlading,self,selected_workers_inner)
+                        selected_workers = Delay_Perception_Quality_utility_peer_2.solve(self.users,self.workers,first_offlading,self,selected_workers_inner)
             except Exception as e:
                 print("failed-" + str(e))
                 self.log.add_failed_optimizations()
@@ -304,8 +305,10 @@ class simulation:
             start = timer()
             try:
                 if sec % 1 == 0:
-                    if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER:
+                    if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST:
                         selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer.solve(self.users,self.workers,first_offlading,self,peer_limit=self.peer_limit)
+                    if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER:
+                        selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer_2.solve(self.users,self.workers,first_offlading,self,peer_limit=self.peer_limit)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
                         selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
                         selected_peers = None

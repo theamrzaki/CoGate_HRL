@@ -19,17 +19,17 @@ System_Model = SystemModel.PEER_OFFLOADING
 #Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 #System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 trajectories = "/home/amr/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [30] ####70 #car traiangular sensor range
+car_sensor_range = [25,30] ####70 #car traiangular sensor range
 perception_range = 10 #area of interset around vehicle
 A = 1
-c = 0.5
+c = 1
 #cpuFreq_static_limit = [c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A]
 cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A]
 upBW_DSRC_limit = [15,16,17,18]
-deadline = 0.6
-peer_limit = 2
+deadline = 0.8
+peer_limit = 4
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -102,6 +102,9 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_PEER": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_PEER_NO_LOAD_DIST": 
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST
+
     #-------------System Model-----------------#
     if str(args["System_Model"]) == "ONE_LEVEL_OFFLOADING":
         System_Model = SystemModel.ONE_LEVEL_OFFLOADING

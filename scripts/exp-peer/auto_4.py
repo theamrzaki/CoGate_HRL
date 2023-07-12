@@ -11,7 +11,7 @@ deadline = 0.5
 users = 60
 Moving_Workers = [0]
 association_range = 50
-peer_limit_list = [2,3,4]
+peer_limit_list = [2]
 Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_PEER"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
@@ -19,8 +19,8 @@ quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 batch_size = 1
 inner_size = 25
-cpu_base = 0.5
-experiment_name = "peer-offload"
+cpu_base = 1.0
+experiment_name = "peer-offload-5july"
 trajectories = "Intersection-simple"
 clust_modifier_list = [2.5]
  
@@ -71,7 +71,7 @@ for w in tqdm(Moving_Workers):
 
 
         for solve_method in Solve_Method_List:
-            if solve_method == "DELAY_PERCEPTION_PEER":
+            if solve_method == "DELAY_PERCEPTION_PEER" or solve_method == "DELAY_PERCEPTION_PEER_NO_LOAD_DIST":
                 for p in peer_limit_list:
                     commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"PEER_OFFLOADING","None",i,association_range = association_range,peer_limit=p)            
                     print(folder_name)

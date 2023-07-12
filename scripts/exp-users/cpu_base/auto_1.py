@@ -4,7 +4,6 @@ import os
 import glob 
 import shutil
 
-from traitlets import default
 
 command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]

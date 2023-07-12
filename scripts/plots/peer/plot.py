@@ -9,7 +9,7 @@ from tqdm import tqdm
 users = 60
 association_range = 50
 rate_range = 0.5
-cpu_base = 0.5
+cpu_base = 1.0
 deadline = [0.4,0.5,0.6,0.7,0.8]
 deadline_xplot = [10,20,30,40,50]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
@@ -187,7 +187,7 @@ def get_diff(first_list,second_list):
     
 
 for deadline_time in tqdm(deadline):
-    folder = "/home/amr/Desktop/Projects/PlatoonMigrate/sims/peer-offload/"+\
+    folder = "/home/amr/Desktop/Projects/PlatoonMigrate/sims/peer-offload-5july/"+\
              "(U_"+str(users)+")"+"("+str(cpu_base)+"m)"+"(Intersection-simple)"+"("+str(deadline_time)+")""/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -265,7 +265,7 @@ for deadline_time in tqdm(deadline):
     effective_offloading_cars_new_to_ego_quality_utility.append(confidence_level(df_coop_quality_utility["goog-offloading "]).mean())
     #df_coop_quality_utility = None #just to be sure that it is not used in the next sections
 
-    df_coop_peer = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER)") and (df_filtered["peer_limit "]=="2")]
+    df_coop_peer = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER)") & (df_filtered["peer_limit "]==2)]
     avg_acc_by_ego_peer.append(confidence_level(df_coop_peer["avg_awareness_level "]).mean())
     migs_coop_peer.append(confidence_level(df_coop_peer["avg_migrations "]).mean())
     delays_coop_peer.append(confidence_level(df_coop_peer["avg_delay "]).mean())
@@ -279,7 +279,7 @@ for deadline_time in tqdm(deadline):
     no_offloading_new_to_ego_peer.append(confidence_level(df_coop_peer["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_peer.append(confidence_level(df_coop_peer["goog-offloading "]).mean())
 
-    df_coop_peer_3cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER)") and (df_filtered["peer_limit "]=="3")]
+    df_coop_peer_3cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER)") & (df_filtered["peer_limit "]==3)]
     avg_acc_by_ego_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["avg_awareness_level "]).mean())
     migs_coop_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["avg_migrations "]).mean())
     delays_coop_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["avg_delay "]).mean())
@@ -293,7 +293,7 @@ for deadline_time in tqdm(deadline):
     no_offloading_new_to_ego_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["goog-offloading "]).mean())
 
-    df_coop_peer_4cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER)") and (df_filtered["peer_limit "]=="4")]
+    df_coop_peer_4cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER)") & (df_filtered["peer_limit "]==4)]
     avg_acc_by_ego_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["avg_awareness_level "]).mean())
     migs_coop_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["avg_migrations "]).mean())
     delays_coop_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["avg_delay "]).mean())
