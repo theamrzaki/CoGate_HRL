@@ -13,12 +13,12 @@ comm_range_moving = 50 #meter  #association range
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER
+Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER_GA
 System_Model = SystemModel.PEER_OFFLOADING
 
 #Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 #System_Model = SystemModel.ONE_LEVEL_OFFLOADING
-trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
+trajectories = "/home/amr/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
 car_sensor_range = [30] ####70 #car traiangular sensor range
 perception_range = 10 #area of interset around vehicle
 A = 1
@@ -26,10 +26,10 @@ c = 1
 #cpuFreq_static_limit = [c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A]
 cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A]
 upBW_DSRC_limit = [15,16,17,18]
-deadline = 0.8
+deadline = 0.3
 peer_limit = 4
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -104,6 +104,8 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_PEER_NO_LOAD_DIST": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_PEER_GA": 
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER_GA
 
     #-------------System Model-----------------#
     if str(args["System_Model"]) == "ONE_LEVEL_OFFLOADING":
@@ -138,9 +140,9 @@ if arguments:
 
 
 if arguments== False:
-    trajectories += "Intersection-simple"
+    trajectories += "Intersection-simple-more-cars"
     trajectories += "/out"
-    trajectories_title = "Intersection-simple"
+    trajectories_title = "Intersection-simple-more-cars"
 
 #params to be deleted
 moving_workers = True

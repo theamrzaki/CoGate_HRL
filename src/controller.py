@@ -20,7 +20,7 @@ from src.decisions import Delay_Perception_Quality_utility_peer_2
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Random,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting
+from src.decisions import Delay_Perception,Random,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -37,7 +37,7 @@ class simulation:
                 batch,
                  migrate):
 
-        self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate"
+        self.home_folder = "/home/amr/Desktop/Projects/PlatoonMigrate"
         self.experiment_name = experiment_name
 
         self.log = logger(self)
@@ -102,7 +102,7 @@ class simulation:
             else: #for (DelayOnly)
                 rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
         else:
-            rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
+            rands = random_folders.read_random_file("/home/amr/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         self.rands = rands
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
@@ -312,6 +312,8 @@ class simulation:
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
                         selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
                         selected_peers = None
+                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER_GA:
+                        selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer_2_GA.solve(self.users,self.workers,first_offlading,self,peer_limit=self.peer_limit)       
             except Exception as e:
                 print("failed-" + str(e))
                 self.log.add_failed_optimizations()

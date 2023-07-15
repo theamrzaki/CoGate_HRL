@@ -187,7 +187,7 @@ def get_diff(first_list,second_list):
     
 
 for deadline_time in tqdm(deadline):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/peer-offload/"+\
+    folder = "/home/amr/Desktop/Projects/PlatoonMigrate/sims/peer-offload-14july/"+\
              "(U_"+str(users)+")"+"("+str(cpu_base)+"m)"+"(Intersection-simple)"+"("+str(deadline_time)+")""/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -265,7 +265,7 @@ for deadline_time in tqdm(deadline):
     effective_offloading_cars_new_to_ego_quality_utility.append(confidence_level(df_coop_quality_utility["goog-offloading "]).mean())
     #df_coop_quality_utility = None #just to be sure that it is not used in the next sections
 
-    df_coop_peer = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER)") & (df_filtered["peer_limit "]==2)]
+    df_coop_peer = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER_GA_5*inner_divide_then_2**nemenator_bigger_2constraint)")]
     avg_acc_by_ego_peer.append(confidence_level(df_coop_peer["avg_awareness_level "]).mean())
     migs_coop_peer.append(confidence_level(df_coop_peer["avg_migrations "]).mean())
     delays_coop_peer.append(confidence_level(df_coop_peer["avg_delay "]).mean())
@@ -279,7 +279,7 @@ for deadline_time in tqdm(deadline):
     no_offloading_new_to_ego_peer.append(confidence_level(df_coop_peer["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_peer.append(confidence_level(df_coop_peer["goog-offloading "]).mean())
 
-    df_coop_peer_3cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER)") & (df_filtered["peer_limit "]==3)]
+    df_coop_peer_3cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER_GA_divide**2_then_normal**nemenator_1000_2constraint)") ]
     avg_acc_by_ego_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["avg_awareness_level "]).mean())
     migs_coop_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["avg_migrations "]).mean())
     delays_coop_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["avg_delay "]).mean())
@@ -293,7 +293,7 @@ for deadline_time in tqdm(deadline):
     no_offloading_new_to_ego_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_peer_3cluster.append(confidence_level(df_coop_peer_3cluster["goog-offloading "]).mean())
 
-    df_coop_peer_4cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER)") & (df_filtered["peer_limit "]==4)]
+    df_coop_peer_4cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER_GA)")]
     avg_acc_by_ego_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["avg_awareness_level "]).mean())
     migs_coop_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["avg_migrations "]).mean())
     delays_coop_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["avg_delay "]).mean())
@@ -309,7 +309,7 @@ for deadline_time in tqdm(deadline):
 
     print()
 
-save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/peer-graphs/deadline-graphs/'
+save_path = '/home/amr/Desktop/Projects/PlatoonMigrate/sims/peer-graphs/deadline-graphs/'
 
 
 
@@ -372,9 +372,9 @@ ax[0,0].set_xticks(deadline_xplot,deadline)
 ax[0,0].axis([None, None, 50, 67])
 #ax[0,0].bar(users_range,avg_acc_by_ego_list_no_offloading,width=1.5"tab:red",label="no-offloading")
 #--delay-perception---#
-ax[0,0].bar(np.array(deadline_xplot)+1.5,avg_acc_by_ego_peer,width=1.5, color="tab:green",label="HO-2")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*2,avg_acc_by_ego_peer_3cluster,width=1.5, color="tab:blue",label="HO-3")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*3,avg_acc_by_ego_peer_4cluster,width=1.5, color="tab:cyan",label="HO-4")
+ax[0,0].bar(np.array(deadline_xplot)+1.5,avg_acc_by_ego_peer,width=1.5, color="tab:green",label="HO-10*load")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*2,avg_acc_by_ego_peer_3cluster,width=1.5, color="tab:blue",label="HO-50*load")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*3,avg_acc_by_ego_peer_4cluster,width=1.5, color="tab:cyan",label="HO-100*load")
 #--delay-perception-quality---#
 ax[0,0].bar(np.array(deadline_xplot)+1.5*4,avg_acc_by_ego_quality_utility,width=1.5, color="tab:orange",label="Q-CPTO")
 #ax[0,0].bar(users_range,avg_acc_by_ego_quality_mindelay,width=1.5,linestyle="dashed",color="tab:orange",label="Q-CPTO-no-constraint")
@@ -399,12 +399,12 @@ ax[0,0].set_xticks(deadline_xplot,deadline)
 #--delay-perception---#
 #--delay-perception-quality---#
 #ax[0,0].bar(users_range,delays_coop_random,width=1.5"tab:green",label="Random")
-ax[0,0].bar(np.array(deadline_xplot)+1.5,delays_coop_peer,width=1.5,color="tab:green",label="HO-2")
+ax[0,0].bar(np.array(deadline_xplot)+1.5,delays_coop_peer,width=1.5,color="tab:green",label="HO-10*load")
 ax[0,0].bar(np.array(deadline_xplot)+1.5, delays_agg_coop_peer, bottom = np.array(delays_coop_peer),width=1.5,color="tab:green", hatch=patterns[5], label='HO-2-agg',alpha=1)
-ax[0,0].bar(np.array(deadline_xplot)+1.5*2,delays_coop_peer_3cluster,width=1.5,color="tab:blue",label="HO-3")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*2,delays_coop_peer_3cluster,width=1.5,color="tab:blue",label="HO-50*load")
 ax[0,0].bar(np.array(deadline_xplot)+1.5*2, delays_agg_coop_peer_3cluster, bottom = np.array(delays_coop_peer_3cluster),width=1.5,color="tab:blue", hatch=patterns[5], label='HO-3-agg',alpha=1)
 
-ax[0,0].bar(np.array(deadline_xplot)+1.5*3,delays_coop_peer_4cluster,width=1.5,color="tab:cyan",label="HO-4")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*3,delays_coop_peer_4cluster,width=1.5,color="tab:cyan",label="HO-100*load")
 ax[0,0].bar(np.array(deadline_xplot)+1.5*3, delays_agg_coop_peer_4cluster, bottom = np.array(delays_coop_peer_4cluster),width=1.5,color="tab:cyan", hatch=patterns[5], label='HO-4-agg',alpha=1)
 
 ax[0,0].bar(np.array(deadline_xplot)+1.5*4,delays_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
@@ -486,9 +486,9 @@ ax[0,0].set_xticks(deadline_xplot,deadline)
 #--delay-perception---#
 #--delay-perception-quality---#
 #ax[0,0].bar(users_range,cooperation_coop_random,width=1.5"tab:green",label="Random")
-ax[0,0].bar(np.array(deadline_xplot)+1.5,cooperation_coop_peer,width=1.5,color="tab:green",label="HO-2")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*2,cooperation_coop_peer_3cluster,width=1.5,color="tab:blue",label="HO-3")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*3,cooperation_coop_peer_4cluster,width=1.5,color="tab:cyan",label="HO-4")
+ax[0,0].bar(np.array(deadline_xplot)+1.5,cooperation_coop_peer,width=1.5,color="tab:green",label="HO-10*load")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*2,cooperation_coop_peer_3cluster,width=1.5,color="tab:blue",label="HO-50*load")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*3,cooperation_coop_peer_4cluster,width=1.5,color="tab:cyan",label="HO-100*load")
 ax[0,0].bar(np.array(deadline_xplot)+1.5*4,cooperation_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
 #ax[0,0].bar(users_range,cooperation_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:orange",label="Q-CPTO-no-constraint")
 ax[0,0].grid(True)

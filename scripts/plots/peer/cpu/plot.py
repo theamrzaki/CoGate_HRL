@@ -187,8 +187,8 @@ def get_diff(first_list,second_list):
     
 
 for cpu in tqdm(cpu_base):
-    folder = "/home/amr/Desktop/Projects/PlatoonMigrate/sims/peer-offload-5july-cpu/"+\
-             "(U_"+str(users)+")"+"("+str(cpu)+"m)"+"(Intersection-simple)"+"("+str(deadline_time)+")""/"
+    folder = "/home/amr/Desktop/Projects/PlatoonMigrate/sims/peer-offload-14july-cpu/"+\
+             "(U_"+str(users)+")"+"("+str(cpu)+"m)"+"(Intersection-simple-more-cars)"+"("+str(deadline_time)+")""/"
 
     df = pd.read_csv(folder+ 'results.csv')
     
@@ -265,7 +265,7 @@ for cpu in tqdm(cpu_base):
     effective_offloading_cars_new_to_ego_quality_utility.append(confidence_level(df_coop_quality_utility["goog-offloading "]).mean())
     #df_coop_quality_utility = None #just to be sure that it is not used in the next sections
 
-    df_coop_peer = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER)") & (df_filtered["peer_limit "]==2)]
+    df_coop_peer = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER_GA)") ]
     avg_acc_by_ego_peer.append(confidence_level(df_coop_peer["avg_awareness_level "]).mean())
     migs_coop_peer.append(confidence_level(df_coop_peer["avg_migrations "]).mean())
     delays_coop_peer.append(confidence_level(df_coop_peer["avg_delay "]).mean())
@@ -369,7 +369,7 @@ font = {
 ax[0,0].set_ylabel('Average Detected Awareness (%)')
 ax[0,0].set_xlabel('Deadline (sec)')
 ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
-ax[0,0].axis([None, None, 30, 67])
+ax[0,0].axis([None, None, 30, 75])
 #ax[0,0].bar(users_range,avg_acc_by_ego_list_no_offloading,width=1.5"tab:red",label="no-offloading")
 #--delay-perception---#
 ax[0,0].bar(np.array(cpu_base_xplot)+1.5,avg_acc_by_ego_peer,width=1.5, color="tab:green",label="HO-2")

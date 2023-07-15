@@ -12,7 +12,7 @@ users = 60
 Moving_Workers = [0]
 association_range = 50
 peer_limit_list = [2]
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_PEER"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_PEER_GA"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
@@ -20,7 +20,7 @@ quality_memory_list    = [5]
 batch_size = 1
 inner_size = 25
 cpu_base = 1.5
-experiment_name = "peer-offload-6July-cpu"
+experiment_name = "peer-offload-14july-cpu"
 trajectories = "Intersection-simple-more-cars"
 clust_modifier_list = [2.5]
  
