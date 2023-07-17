@@ -312,7 +312,7 @@ class user(vehicle):
     """
 
     #with masks
-    def add_relative_perception_view(self,helper_vehicles,perception_range,add=True,sim=None):
+    def add_relative_perception_view(self,helper_vehicles,perception_range,add=True,sim=None,calc_utility=False):
             """
             1-  get perceptions of nearby vehicles
                 transltated to origin point (x-50,y-50)
@@ -385,7 +385,13 @@ class user(vehicle):
                             matrix_result_user = np.count_nonzero(multiply_result_user)
                             non_zero_percentage_user = (matrix_result_user/np.count_nonzero(array))*100
                             self.user_user_utility[helper_vehicle.id] = non_zero_percentage_user
-
+                if calc_utility:
+                    for helper_vehicle,perception_view in total_perception_view_matrix_all.items():
+                        #if sim.association_quality[helper_vehicle.id]<30:
+                            multiply_result_user = array * perception_view
+                            matrix_result_user = np.count_nonzero(multiply_result_user)
+                            non_zero_percentage_user = (matrix_result_user/np.count_nonzero(array))*100
+                            self.user_user_utility[helper_vehicle.id] = non_zero_percentage_user
             else:
                 non_zero_percentage = -1#(non_zero_count/total_perception_view_matrix_sum.size)*100
 

@@ -1,0 +1,8 @@
+<edgedata>
+    <interval id="dst" begin="0" end="60">
+        <edge id="westbound2" value="100.00"/>
+        <edge id="northbound2" value="100.00"/>
+        <edge id="westbound1" value="0.00"/>
+        <edge id="northbound1" value="0.00"/>
+    </interval>
+</edgedata>

@@ -21,7 +21,7 @@ quality_memory_list    = [5]
 batch_size = 1
 inner_size = 25
 cpu_base = 2.0
-experiment_name = "users-Quality-cluster-cpu"
+experiment_name = "Quality-cpu-16july-20-10-2e8-8workers-0.4deadline"
 trajectories = "RoundPostive-small-0.5"
 clust_modifier_list = [2.5]
 

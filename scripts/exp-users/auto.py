@@ -22,7 +22,7 @@ quality_memory_list    = [5]
 batch_size = 1
 inner_size = 25
 cpu_base = 2
-experiment_name = "users-Quality-cluster-c1-constraint"
+experiment_name = "users-Quality-cluster-c1-constraint-16july-1"
 trajectories = "RoundPostive-small-0.5"
 clust_modifier_list = [2.5]
 

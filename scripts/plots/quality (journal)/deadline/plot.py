@@ -179,7 +179,7 @@ def get_diff(first_list,second_list):
     
 
 for deadline_time in tqdm(deadline):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-deadline/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-deadline-16june-1/"+\
              "(U_"+str(users)+")"+"("+str(cpu_base)+"m)"+"(RoundPostive-small-"+str(rate_range)+")"+"("+str(deadline_time)+")""/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -287,7 +287,7 @@ for deadline_time in tqdm(deadline):
     #df_coop_cluster_2 = None #just to be sure that it is not used in the next sections
     print()
 
-save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/Quality Journal/deadline-graphs/'
+save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/Quality Journal/deadline-graphs-17july/'
 
 
 

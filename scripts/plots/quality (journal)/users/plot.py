@@ -8,8 +8,8 @@ from tqdm import tqdm
 
 users = 10
 association_range = 50
-users_range = [10,20,30,40]
-denisty = [10,20,30,40]
+users_range = [10,20,30,40,50]
+denisty = [10,20,30,40,50]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 0
 
@@ -155,7 +155,7 @@ def get_diff(first_list,second_list):
     
 exps_at_the_end = ""
 for user in tqdm(users_range):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-c1-constraint"+exps_at_the_end+"/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-c1-constraint"+exps_at_the_end+"-16july-1/"+\
              "(U_"+str(user)+")"+"("+str(2.0)+"m)"+"(RoundPostive-small-"+str(0.5)+")(0.4)"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -304,7 +304,7 @@ plt.show()
 """
 
 
-save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/Quality Journal/users-graphs/'+exps_at_the_end[1:]+'/'
+save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/Quality Journal/users-graphs-17july/'+exps_at_the_end[1:]+'/'
 
 fig,ax = plt.subplots(1,1,squeeze=False)
 font = {
