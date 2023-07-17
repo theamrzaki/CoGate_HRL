@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2023-06-03 12:21:20 by Eclipse SUMO jtrrouter Version 1.16.0
+<!-- generated on 2023-07-16 08:45:13 by Eclipse SUMO jtrrouter Version 1.16.0
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/jtrrouterConfiguration.xsd">
 
     <input>
@@ -24,7 +24,7 @@
 <routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
     <vType id="passenger" vClass="passenger" color="white"/>
     <vehicle id="pass0.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="top right"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass1.0" type="passenger" depart="0.00" departLane="best">
         <route edges="bottom right"/>
@@ -33,7 +33,7 @@
         <route edges="top left"/>
     </vehicle>
     <vehicle id="pass11.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="bottom right"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass12.0" type="passenger" depart="0.00" departLane="best">
         <route edges="top right"/>
@@ -48,10 +48,10 @@
         <route edges="top left"/>
     </vehicle>
     <vehicle id="pass16.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="top right"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass17.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="bottom right"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass18.0" type="passenger" depart="0.00" departLane="best">
         <route edges="top left"/>
@@ -75,16 +75,16 @@
         <route edges="bottom left"/>
     </vehicle>
     <vehicle id="pass24.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="top right"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass25.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="bottom right"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass26.0" type="passenger" depart="0.00" departLane="best">
         <route edges="bottom right"/>
     </vehicle>
     <vehicle id="pass27.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="top left"/>
+        <route edges="right-2 left"/>
     </vehicle>
     <vehicle id="pass28.0" type="passenger" depart="0.00" departLane="best">
         <route edges="bottom right"/>
@@ -99,7 +99,7 @@
         <route edges="top right"/>
     </vehicle>
     <vehicle id="pass31.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="top right"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass32.0" type="passenger" depart="0.00" departLane="best">
         <route edges="top right"/>
@@ -117,7 +117,7 @@
         <route edges="top left"/>
     </vehicle>
     <vehicle id="pass37.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="top left"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass38.0" type="passenger" depart="0.00" departLane="best">
         <route edges="top right"/>
@@ -126,16 +126,16 @@
         <route edges="bottom right"/>
     </vehicle>
     <vehicle id="pass4.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="bottom right"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass40.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="top left"/>
+        <route edges="right-2 left"/>
     </vehicle>
     <vehicle id="pass41.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="top right"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass42.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="bottom right"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass43.0" type="passenger" depart="0.00" departLane="best">
         <route edges="top left"/>
@@ -174,13 +174,13 @@
         <route edges="bottom right"/>
     </vehicle>
     <vehicle id="pass54.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="bottom right"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass55.0" type="passenger" depart="0.00" departLane="best">
         <route edges="top right"/>
     </vehicle>
     <vehicle id="pass56.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="top right"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass57.0" type="passenger" depart="0.00" departLane="best">
         <route edges="top right"/>
@@ -189,13 +189,13 @@
         <route edges="bottom right"/>
     </vehicle>
     <vehicle id="pass59.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="top left"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass6.0" type="passenger" depart="0.00" departLane="best">
         <route edges="bottom right"/>
     </vehicle>
     <vehicle id="pass7.0" type="passenger" depart="0.00" departLane="best">
-        <route edges="top right"/>
+        <route edges="right-2 top-2"/>
     </vehicle>
     <vehicle id="pass8.0" type="passenger" depart="0.00" departLane="best">
         <route edges="bottom right"/>

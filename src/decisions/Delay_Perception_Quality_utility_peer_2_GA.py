@@ -64,7 +64,7 @@ class ga_Helper():
 
         for uu in users_at_workers.values():
             if uu < 2:
-                penalty += 1000
+                penalty += 2000
         return penalty
 
     def constraint__neg_ones(self,x):

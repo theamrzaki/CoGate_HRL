@@ -6,7 +6,7 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 60
+num_users = 100
 
 comm_range_moving = 50 #meter  #association range
 
@@ -140,9 +140,9 @@ if arguments:
 
 
 if arguments== False:
-    trajectories += "Intersection-simple-more-cars"
+    trajectories += "Intersection-simple-all-directions"
     trajectories += "/out"
-    trajectories_title = "Intersection-simple-more-cars"
+    trajectories_title = "Intersection-simple-all-directions"
 
 #params to be deleted
 moving_workers = True

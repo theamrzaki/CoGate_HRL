@@ -6,7 +6,7 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = 60
+users = 100
 association_range = 50
 rate_range = 0.5
 cpu_base = 1.0
@@ -91,6 +91,7 @@ bad_offloading_new_to_ego_quality_utility = []
 no_offloading_new_to_ego_quality_utility = []
 effective_offloading_cars_new_to_ego_quality_utility = []
 avg_acc_by_ego_quality_utility = []
+rejection_rate_quality_utility = []
 
 migs_coop_peer = []
 delays_coop_peer = []
@@ -130,6 +131,7 @@ bad_offloading_new_to_ego_peer_4cluster = []
 no_offloading_new_to_ego_peer_4cluster = []
 effective_offloading_cars_new_to_ego_peer_4cluster = []
 avg_acc_by_ego_peer_4cluster = []
+rejection_rate_peer_4cluster = []
 
 import numpy as np
 import scipy.stats as st
@@ -187,8 +189,8 @@ def get_diff(first_list,second_list):
     
 
 for deadline_time in tqdm(deadline):
-    folder = "/home/amr/Desktop/Projects/PlatoonMigrate/sims/peer-offload-14july/"+\
-             "(U_"+str(users)+")"+"("+str(cpu_base)+"m)"+"(Intersection-simple)"+"("+str(deadline_time)+")""/"
+    folder = "/home/amr/Desktop/Projects/PlatoonMigrate/sims/peer-offload-17july/"+\
+             "(U_"+str(users)+")"+"("+str(cpu_base)+"m)"+"(Intersection-simple-all-directions)"+"("+str(deadline_time)+")""/"
 
     df = pd.read_csv(folder+ 'results.csv')
     
@@ -263,6 +265,7 @@ for deadline_time in tqdm(deadline):
     bad_offloading_new_to_ego_quality_utility.append(confidence_level(df_coop_quality_utility["bad-offloading "]).mean())
     no_offloading_new_to_ego_quality_utility.append(confidence_level(df_coop_quality_utility["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_quality_utility.append(confidence_level(df_coop_quality_utility["goog-offloading "]).mean())
+    rejection_rate_quality_utility.append(confidence_level(df_coop_quality_utility["offloading_satistfaction "]).mean())
     #df_coop_quality_utility = None #just to be sure that it is not used in the next sections
 
     df_coop_peer = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_PEER_GA_5*inner_divide_then_2**nemenator_bigger_2constraint)")]
@@ -306,7 +309,7 @@ for deadline_time in tqdm(deadline):
     bad_offloading_new_to_ego_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["bad-offloading "]).mean())
     no_offloading_new_to_ego_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["no-offloading "]).mean())
     effective_offloading_cars_new_to_ego_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["goog-offloading "]).mean())
-
+    rejection_rate_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["offloading_satistfaction "]).mean())
     print()
 
 save_path = '/home/amr/Desktop/Projects/PlatoonMigrate/sims/peer-graphs/deadline-graphs/'
@@ -369,7 +372,7 @@ font = {
 ax[0,0].set_ylabel('Average Detected Awareness (%)')
 ax[0,0].set_xlabel('Deadline (sec)')
 ax[0,0].set_xticks(deadline_xplot,deadline)
-ax[0,0].axis([None, None, 50, 67])
+ax[0,0].axis([None, None, 50, 70])
 #ax[0,0].bar(users_range,avg_acc_by_ego_list_no_offloading,width=1.5"tab:red",label="no-offloading")
 #--delay-perception---#
 ax[0,0].bar(np.array(deadline_xplot)+1.5,avg_acc_by_ego_peer,width=1.5, color="tab:green",label="HO-10*load")
@@ -499,6 +502,29 @@ plt.show()
 
 
 
+
+
+
+
+fig,ax = plt.subplots(1,1,squeeze=False,figsize=(20,10))
+font = {
+        'size': 14,
+        }
+#---------Avg cooperation---------------
+#ax[0,0].set_title('Average perception intensity')
+ax[0,0].set_ylabel('Rejection Rate')
+ax[0,0].set_xlabel('Deadline (sec)')
+ax[0,0].set_xticks(deadline_xplot,deadline)
+#--delay-perception---#
+#--delay-perception-quality---#
+#ax[0,0].bar(users_range,cooperation_coop_random,width=1.5"tab:green",label="Random")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*3,rejection_rate_peer_4cluster,width=1.5,color="tab:cyan",label="HO-100*load")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*4,rejection_rate_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
+#ax[0,0].bar(users_range,cooperation_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:orange",label="Q-CPTO-no-constraint")
+ax[0,0].grid(True)
+ax[0,0].legend(loc="upper left", prop={'size': 20})
+#plt.savefig(save_path + 'Average perception intensity.pdf')
+plt.show()
 
 
 

@@ -167,18 +167,18 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
             inner_list.append( users_out_of_range[a].get_utility_user_user(users_out_of_range[b]) )
         utility_matrix.append(inner_list )    
     
-    print("input_"+str(sim.simulation_sec)+".pkl")
-    with open("input_"+str(sim.simulation_sec)+".pkl","wb") as fp:
-        pickle.dump({
-                        "users_len":len(users_out_of_range),
-                        "workers_len":len(workers),
-                        "utility_matrix":utility_matrix,
-                        "next_delay_matrix":next_delay_matrix,
-                        "deadline":users_out_of_range[0].service.deadline,
-                        "selected_workers":None,
-                        "selected_peers":None,
-                        "solution_cplex":None
-                    }, fp, protocol=pickle.HIGHEST_PROTOCOL)
+    #print("input_"+str(sim.simulation_sec)+".pkl")
+    #with open("input_"+str(sim.simulation_sec)+".pkl","wb") as fp:
+    #    pickle.dump({
+    #                    "users_len":len(users_out_of_range),
+    #                    "workers_len":len(workers),
+    #                    "utility_matrix":utility_matrix,
+    #                    "next_delay_matrix":next_delay_matrix,
+    #                    "deadline":users_out_of_range[0].service.deadline,
+    #                    "selected_workers":None,
+    #                    "selected_peers":None,
+    #                    "solution_cplex":None
+    #                }, fp, protocol=pickle.HIGHEST_PROTOCOL)
     solution = assignmnet_model.solve()
     ##print(solution)
 

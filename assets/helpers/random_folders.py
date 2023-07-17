@@ -11,7 +11,7 @@ def create_random_folder(path):
         #xU, xL = x + 0.5, x - 0.5 
         #prob = ss.norm.cdf(xU, scale = 3) - ss.norm.cdf(xL, scale = 3)
         #prob = prob / prob.sum() # normalize the probabilities so their sum is 1
-        nums = np.random.choice(x, size = 60, p = [0.1 for a in x]) #all with same prob
+        nums = np.random.choice(x, size = 200, p = [0.1 for a in x]) #all with same prob
         for n in nums:
             f.write("%s\n" % n)
         return nums

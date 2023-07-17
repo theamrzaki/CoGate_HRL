@@ -196,10 +196,10 @@ class simulation:
                          perception_mask = perception_mask[u_id%len(perception_mask)],
                          car_perception_range = req_perception)
                 u.set_service(services.Image)
-                if req_perception == 25:
-                    u.set_computation_req = 2e8
-                elif req_perception == 30:
-                    u.set_computation_req = 4e8
+                ##if req_perception == 25:
+                ##    u.set_computation_req = 4e8
+                ##elif req_perception == 30:
+                ##    u.set_computation_req = 4e8
                 u.service.deadline = self.deadline * 1000
                 u.set_input_file(trajectories[u_id],self.DQN_Train,self.minutes)
                 users.append(u)
@@ -290,7 +290,7 @@ class simulation:
 
     def _peer_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(30), position=0, leave=True): #each second
+        for sec in tqdm(range(35), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -335,6 +335,7 @@ class simulation:
             self.log._print_step(selected_peers)
 
     def _no_offloading(self):
+        return
         for sec in tqdm(range(60), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file

@@ -347,6 +347,10 @@ def cars_within_sensor_2(users,sim):
             u.current_mask = "right"
         elif u.state == "top":
             u.current_mask = "left"
+        elif u.state == "right":
+            u.current_mask = "right"
+        elif u.state == "left":
+            u.current_mask = "left"
         else:
             u.current_mask = 0
 
@@ -359,15 +363,50 @@ def cars_within_sensor_2(users,sim):
 
 def _check_state(u):
     #https://stackoverflow.com/a/36400130
-    top = [(487,505) ,(487,532) ,(500,532) ,(500,505), (487,505)]
-    bottom = [(500,477), (500,504), (513,504), (513,477), (500,477)]
+
+    top=\
+       [(483,536),
+        (500,536),
+        (500,514),
+        (483,514),
+        (483,536)]
+    bottom=\
+       [(500,486),
+        (514,486),
+        (514,465),
+        (500,465),
+        (500,486)]
+
+    right=\
+       [(514,514),
+        (538,514),
+        (538,500),
+        (514,500),
+        (514,514)]
+
+    left =\
+       [(454,500),
+        (483,500),
+        (483,485),
+        (453,485),
+        (454,500)]
+    #top = []
+    #bottom = [(500,477), (500,504), (513,504), (513,477), (500,477)]
+    #right  = [(513,514), (513,487), (544,488), (544,515), (513,514)]
+    #left  = [(487,514), (513,487), (544,488), (544,515), (513,514)]
     point = Point(u.x,u.y)
     polygon_top = Polygon(top)
     polygon_bottom = Polygon(bottom)
+    polygon_right  = Polygon(right)
+    polygon_left  = Polygon(left)
     if polygon_top.contains(point):
         return "top"
     elif polygon_bottom.contains(point):
         return "bottom"
+    elif polygon_right.contains(point):
+        return "right"
+    elif polygon_left.contains(point):
+        return "left"
 
 
 

@@ -67,7 +67,7 @@ Image              = service(
                                 deadline = 0.6*1000,#ms
                                 message_size = 200*1024,#bit --> F-Cooper
                                 message_size_fusion = 6*1024*8,#bit
-                                computation_intensity = 4e8, #----> 1000 cycle/bit  or from hybrid
+                                computation_intensity = 3.5e8, #----> 1000 cycle/bit  or from hybrid
                                 computation_intensity_fusion = 0.3e9, #--> cycle per bit = 6079.76
                                 freq = 1,#1000.0/2, 
                                 mig_file_size =  4.8/8 ,#Mbit
