@@ -386,7 +386,7 @@ class user(vehicle):
                 #    if x<10 and y<10 and x>=0 and y>=0:
                 #        array[x, y] = 1
                 #if sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
-                if (self.current_mask == "left" or self.current_mask == "right"):
+                if (self.current_mask == "right/left"):
                     pointsA = grid_system.rasterize_triangle(self.left_mask)
                     array = np.zeros([10,10])
                     #array[pointsA[:,1], pointsA[:,0]] = 1
@@ -396,6 +396,23 @@ class user(vehicle):
                         if x<10 and y<10 and x>=0 and y>=0:
                             array[x, y] = 1
                     pointsA = grid_system.rasterize_triangle(self.right_mask)
+                    for p in pointsA:
+                        x = p[1]
+                        y = p[0]
+                        if x<10 and y<10 and x>=0 and y>=0:
+                            array[x, y] = 1
+                elif (self.current_mask == "right"):
+                    array = np.zeros([10,10])
+                    pointsA = grid_system.rasterize_triangle(self.right_mask)
+                    for p in pointsA:
+                        x = p[1]
+                        y = p[0]
+                        if x<10 and y<10 and x>=0 and y>=0:
+                            array[x, y] = 1
+                elif (self.current_mask == "left"):
+                    pointsA = grid_system.rasterize_triangle(self.left_mask)
+                    array = np.zeros([10,10])
+                    #array[pointsA[:,1], pointsA[:,0]] = 1
                     for p in pointsA:
                         x = p[1]
                         y = p[0]

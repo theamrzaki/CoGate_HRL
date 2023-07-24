@@ -4,11 +4,11 @@ import os
 import glob 
 import shutil
 
-command = "python3.9 /home/amr/Desktop/Projects/PlatoonMigrate/static_deployment.py"
+command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
 
-deadline = 0.4
-users = 60
+deadline = 0.5
+users = 240
 Moving_Workers = [0]
 association_range = 50
 peer_limit_list = [2]
@@ -20,12 +20,12 @@ quality_memory_list    = [5]
 batch_size = 1
 inner_size = 25
 cpu_base = 2.0
-experiment_name = "peer-offload-14july-cpu"
-trajectories = "Intersection-simple-more-cars"
+experiment_name = "peer-offload-20july-cpu"
+trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
  
 def delete_folder_except_for_random(folder_path):
-    folder_path = "/home/amr/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"
+    folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"
     cleanupFiles = glob.glob(folder_path)
     for cleanupFile in cleanupFiles:
         if cleanupFile.endswith('_Random_integers_1_10.txt'):

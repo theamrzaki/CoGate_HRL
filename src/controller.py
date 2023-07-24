@@ -37,7 +37,7 @@ class simulation:
                 batch,
                  migrate):
 
-        self.home_folder = "/home/amr/Desktop/Projects/PlatoonMigrate"
+        self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate"
         self.experiment_name = experiment_name
 
         self.log = logger(self)
@@ -102,7 +102,7 @@ class simulation:
             else: #for (DelayOnly)
                 rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
         else:
-            rands = random_folders.read_random_file("/home/amr/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
+            rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         self.rands = rands
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
@@ -196,10 +196,10 @@ class simulation:
                          perception_mask = perception_mask[u_id%len(perception_mask)],
                          car_perception_range = req_perception)
                 u.set_service(services.Image)
-                ##if req_perception == 25:
-                ##    u.set_computation_req = 4e8
-                ##elif req_perception == 30:
-                ##    u.set_computation_req = 4e8
+                if req_perception == 10:
+                    u.set_computation_req = 4e8
+                elif req_perception == 30:
+                    u.set_computation_req = 5e8
                 u.service.deadline = self.deadline * 1000
                 u.set_input_file(trajectories[u_id],self.DQN_Train,self.minutes)
                 users.append(u)
@@ -290,7 +290,7 @@ class simulation:
 
     def _peer_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(35), position=0, leave=True): #each second
+        for sec in tqdm(range(30), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -299,7 +299,9 @@ class simulation:
                 if w.Worker_Type == Worker_Type.Moving:
                     #move moving worker according to its file
                     w.update_x_y_dir_speed()
-            
+            #--test specific timestamp
+            #if sec != 27:
+            #    continue
             delays.cars_within_sensor_2(self.users,self)
             print(sec)
             start = timer()
@@ -314,6 +316,10 @@ class simulation:
                         selected_peers = None
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER_GA:
                         selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer_2_GA.solve(self.users,self.workers,first_offlading,self,peer_limit=self.peer_limit)       
+                    elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
+                        selected_workers,selected_workers_inner,users_with_no_worker_percentage = Perception_only.solve(self.users,self.workers,first_offlading,self)
+                        selected_peers = None
+            
             except Exception as e:
                 print("failed-" + str(e))
                 self.log.add_failed_optimizations()

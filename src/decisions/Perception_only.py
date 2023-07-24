@@ -240,6 +240,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     users_out_of_range = [] 
     selected_workers_dict = {}
     selected_workers_dist_dict = {}
+    users_with_no_worker_percentage = -1
     for u in users:
         #if first_offlading_done:
         #    if u.current_mask != 0:
@@ -345,8 +346,9 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         #for w in workers:
         #    ax.annotate(w.id, (w.x,w.y))
         #plt.show()
+        users_with_no_worker_percentage = (list(selected_workers).count(-1) / len(list(selected_workers))) *100
     else:
         for i,u in enumerate(users):
             selected_workers_dict[u] = -1#u.worker_associated
 
-    return selected_workers_dict,selected_workers
+    return selected_workers_dict,selected_workers,users_with_no_worker_percentage

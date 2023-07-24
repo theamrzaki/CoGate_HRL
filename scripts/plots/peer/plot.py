@@ -6,10 +6,10 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = 100
+users = 240
 association_range = 50
 rate_range = 0.5
-cpu_base = 1.0
+cpu_base = 1.5
 deadline = [0.4,0.5,0.6,0.7,0.8]
 deadline_xplot = [10,20,30,40,50]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
@@ -42,6 +42,7 @@ execution_times_coop_perception_only = []
 bad_offloading_new_to_ego_perception_only = []
 no_offloading_new_to_ego_perception_only = []
 effective_offloading_cars_new_to_ego_perception_only = []
+rejection_rate_perception_only = []
 avg_acc_by_ego_perception_only = []
 
 migs_coop_cpto = []
@@ -189,7 +190,7 @@ def get_diff(first_list,second_list):
     
 
 for deadline_time in tqdm(deadline):
-    folder = "/home/amr/Desktop/Projects/PlatoonMigrate/sims/peer-offload-17july/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/peer-offload-20july/"+\
              "(U_"+str(users)+")"+"("+str(cpu_base)+"m)"+"(Intersection-simple-all-directions)"+"("+str(deadline_time)+")""/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -224,19 +225,21 @@ for deadline_time in tqdm(deadline):
     #effective_offloading_cars_new_to_ego_random.append(confidence_level(df_coop_random["goog-offloading "]).mean())
     ##df_coop_random = None #just to be sure that it is not used in the next sections
    #
-    #df_coop_perception_only = df_filtered.loc[(df_filtered["solve_method "]=="(PERCEPTION_ONLY)")]
-    #avg_acc_by_ego_perception_only.append(confidence_level(df_coop_perception_only["avg_awareness_level "]).mean())
-    #migs_coop_perception_only.append(confidence_level(df_coop_perception_only["avg_migrations "]).mean())
-    #delays_coop_perception_only.append(confidence_level(df_coop_perception_only["avg_delay "]).mean())
-    #exceed_deadline_coop_perception_only.append(confidence_level(100-df_coop_perception_only["avg_exceed_deadline "]*100).mean())
-    #percpetion_successful_coop_perception_only.append(confidence_level(df_coop_perception_only["percpetion_successful_% "]*100).mean())
-    #worker_not_found_coop_perception_only.append(confidence_level(100-df_coop_perception_only["offloading_satistfaction "]).mean())
-    #cooperation_coop_perception_only.append(confidence_level(df_coop_perception_only["avg_cooperation "]).mean())
-    #execution_times_coop_perception_only.append(confidence_level(df_coop_perception_only["execution_times"]).mean())
-    #bad_offloading_new_to_ego_perception_only.append(confidence_level(df_coop_perception_only["bad-offloading "]).mean())
-    #no_offloading_new_to_ego_perception_only.append(confidence_level(df_coop_perception_only["no-offloading "]).mean())
-    #effective_offloading_cars_new_to_ego_perception_only.append(confidence_level(df_coop_perception_only["goog-offloading "]).mean())
-    ##df_coop_perception_only = None #just to be sure that it is not used in the next sections
+    df_coop_perception_only = df_filtered.loc[(df_filtered["solve_method "]=="(PERCEPTION_ONLY)")]
+    avg_acc_by_ego_perception_only.append(confidence_level(df_coop_perception_only["avg_awareness_level "]).mean())
+    migs_coop_perception_only.append(confidence_level(df_coop_perception_only["avg_migrations "]).mean())
+    delays_coop_perception_only.append(confidence_level(df_coop_perception_only["avg_delay "]).mean())
+    exceed_deadline_coop_perception_only.append(confidence_level(100-df_coop_perception_only["avg_exceed_deadline "]*100).mean())
+    percpetion_successful_coop_perception_only.append(confidence_level(df_coop_perception_only["percpetion_successful_% "]*100).mean())
+    worker_not_found_coop_perception_only.append(confidence_level(100-df_coop_perception_only["offloading_satistfaction "]).mean())
+    cooperation_coop_perception_only.append(confidence_level(df_coop_perception_only["avg_cooperation "]).mean())
+    execution_times_coop_perception_only.append(confidence_level(df_coop_perception_only["execution_times"]).mean())
+    bad_offloading_new_to_ego_perception_only.append(confidence_level(df_coop_perception_only["bad-offloading "]).mean())
+    no_offloading_new_to_ego_perception_only.append(confidence_level(df_coop_perception_only["no-offloading "]).mean())
+    effective_offloading_cars_new_to_ego_perception_only.append(confidence_level(df_coop_perception_only["goog-offloading "]).mean())
+    rejection_rate_perception_only.append(confidence_level(df_coop_perception_only["offloading_satistfaction "]).mean())
+
+    #df_coop_perception_only = None #just to be sure that it is not used in the next sections
 #
     #df_coop_cpto = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)")]
     #avg_acc_by_ego_cpto.append(confidence_level(df_coop_cpto["avg_awareness_level "]).mean())
@@ -312,7 +315,7 @@ for deadline_time in tqdm(deadline):
     rejection_rate_peer_4cluster.append(confidence_level(df_coop_peer_4cluster["offloading_satistfaction "]).mean())
     print()
 
-save_path = '/home/amr/Desktop/Projects/PlatoonMigrate/sims/peer-graphs/deadline-graphs/'
+save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/peer-graphs/deadline-graphs/'
 
 
 
@@ -372,17 +375,17 @@ font = {
 ax[0,0].set_ylabel('Average Detected Awareness (%)')
 ax[0,0].set_xlabel('Deadline (sec)')
 ax[0,0].set_xticks(deadline_xplot,deadline)
-ax[0,0].axis([None, None, 50, 70])
+ax[0,0].axis([None, None, 30, 90])
 #ax[0,0].bar(users_range,avg_acc_by_ego_list_no_offloading,width=1.5"tab:red",label="no-offloading")
 #--delay-perception---#
-ax[0,0].bar(np.array(deadline_xplot)+1.5,avg_acc_by_ego_peer,width=1.5, color="tab:green",label="HO-10*load")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*2,avg_acc_by_ego_peer_3cluster,width=1.5, color="tab:blue",label="HO-50*load")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*3,avg_acc_by_ego_peer_4cluster,width=1.5, color="tab:cyan",label="HO-100*load")
+ax[0,0].bar(np.array(deadline_xplot)+1.5,avg_acc_by_ego_peer_4cluster,width=1.5, color="tab:cyan",label="HO-GA")
 #--delay-perception-quality---#
-ax[0,0].bar(np.array(deadline_xplot)+1.5*4,avg_acc_by_ego_quality_utility,width=1.5, color="tab:orange",label="Q-CPTO")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*2,avg_acc_by_ego_quality_utility,width=1.5, color="tab:orange",label="Q-CPTO")
+#ax[0,0].bar(np.array(deadline_xplot)+1.5*3,avg_acc_by_ego_perception_only,width=1.5, color="tab:red",label="Greedy")
+
 #ax[0,0].bar(users_range,avg_acc_by_ego_quality_mindelay,width=1.5,linestyle="dashed",color="tab:orange",label="Q-CPTO-no-constraint")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="upper left", prop={'size': 20})
+ax[0,0].legend(loc="lower right", prop={'size': 20})
 fig.suptitle(str(users)+" Users", fontsize=14)
 #plt.savefig(save_path + 'Detected Awareness.pdf')
 plt.show()
@@ -402,15 +405,13 @@ ax[0,0].set_xticks(deadline_xplot,deadline)
 #--delay-perception---#
 #--delay-perception-quality---#
 #ax[0,0].bar(users_range,delays_coop_random,width=1.5"tab:green",label="Random")
-ax[0,0].bar(np.array(deadline_xplot)+1.5,delays_coop_peer,width=1.5,color="tab:green",label="HO-10*load")
-ax[0,0].bar(np.array(deadline_xplot)+1.5, delays_agg_coop_peer, bottom = np.array(delays_coop_peer),width=1.5,color="tab:green", hatch=patterns[5], label='HO-2-agg',alpha=1)
-ax[0,0].bar(np.array(deadline_xplot)+1.5*2,delays_coop_peer_3cluster,width=1.5,color="tab:blue",label="HO-50*load")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*2, delays_agg_coop_peer_3cluster, bottom = np.array(delays_coop_peer_3cluster),width=1.5,color="tab:blue", hatch=patterns[5], label='HO-3-agg',alpha=1)
 
-ax[0,0].bar(np.array(deadline_xplot)+1.5*3,delays_coop_peer_4cluster,width=1.5,color="tab:cyan",label="HO-100*load")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*3, delays_agg_coop_peer_4cluster, bottom = np.array(delays_coop_peer_4cluster),width=1.5,color="tab:cyan", hatch=patterns[5], label='HO-4-agg',alpha=1)
+ax[0,0].bar(np.array(deadline_xplot)+1.5,delays_coop_peer_4cluster,width=1.5,color="tab:cyan",label="HO-GA")
+ax[0,0].bar(np.array(deadline_xplot)+1.5, delays_agg_coop_peer_4cluster, bottom = np.array(delays_coop_peer_4cluster),width=1.5,color="tab:cyan", hatch=patterns[5], label='HO-GA-agg',alpha=1)
 
-ax[0,0].bar(np.array(deadline_xplot)+1.5*4,delays_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*2,delays_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
+#ax[0,0].bar(np.array(deadline_xplot)+1.5*3,delays_coop_perception_only,width=1.5,color="tab:red",label="Greedy")
+
 #ax[0,0].bar(users_range,delays_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:orange",label="Q-CPTO-no-constraint")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper left", prop={'size': 20})
@@ -489,10 +490,10 @@ ax[0,0].set_xticks(deadline_xplot,deadline)
 #--delay-perception---#
 #--delay-perception-quality---#
 #ax[0,0].bar(users_range,cooperation_coop_random,width=1.5"tab:green",label="Random")
-ax[0,0].bar(np.array(deadline_xplot)+1.5,cooperation_coop_peer,width=1.5,color="tab:green",label="HO-10*load")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*2,cooperation_coop_peer_3cluster,width=1.5,color="tab:blue",label="HO-50*load")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*3,cooperation_coop_peer_4cluster,width=1.5,color="tab:cyan",label="HO-100*load")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*4,cooperation_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
+ax[0,0].bar(np.array(deadline_xplot)+1.5,cooperation_coop_peer_4cluster,width=1.5,color="tab:cyan",label="HO-GA")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*2,cooperation_coop_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
+#ax[0,0].bar(np.array(deadline_xplot)+1.5*3,cooperation_coop_perception_only,width=1.5,color="tab:red",label="Greedy")
+
 #ax[0,0].bar(users_range,cooperation_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:orange",label="Q-CPTO-no-constraint")
 ax[0,0].grid(True)
 ax[0,0].legend(loc="upper left", prop={'size': 20})
@@ -512,17 +513,19 @@ font = {
         }
 #---------Avg cooperation---------------
 #ax[0,0].set_title('Average perception intensity')
-ax[0,0].set_ylabel('Rejection Rate')
+ax[0,0].set_ylabel('Rejection Rate %')
 ax[0,0].set_xlabel('Deadline (sec)')
 ax[0,0].set_xticks(deadline_xplot,deadline)
 #--delay-perception---#
 #--delay-perception-quality---#
 #ax[0,0].bar(users_range,cooperation_coop_random,width=1.5"tab:green",label="Random")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*3,rejection_rate_peer_4cluster,width=1.5,color="tab:cyan",label="HO-100*load")
-ax[0,0].bar(np.array(deadline_xplot)+1.5*4,rejection_rate_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
+ax[0,0].bar(np.array(deadline_xplot)+1.5,rejection_rate_peer_4cluster,width=1.5,color="tab:cyan",label="HO-GA")
+ax[0,0].bar(np.array(deadline_xplot)+1.5*2,rejection_rate_quality_utility,width=1.5,color="tab:orange",label="Q-CPTO")
+#ax[0,0].bar(np.array(deadline_xplot)+1.5*3,rejection_rate_perception_only,width=1.5,color="tab:red",label="Greedy")
+
 #ax[0,0].bar(users_range,cooperation_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:orange",label="Q-CPTO-no-constraint")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="upper left", prop={'size': 20})
+ax[0,0].legend(loc="upper right", prop={'size': 20})
 #plt.savefig(save_path + 'Average perception intensity.pdf')
 plt.show()
 

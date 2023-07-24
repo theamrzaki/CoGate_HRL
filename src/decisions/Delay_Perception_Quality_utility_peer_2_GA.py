@@ -50,6 +50,8 @@ class ga_Helper():
         for delays in delay_at_workers.values():
             if delays > self.deadline:
                 penalty += 100*(delays-self.deadline)
+            else:
+                penalty -= 5*(self.deadline-delays)
         return penalty
 
     def constraint__2_users(self,x):
@@ -64,14 +66,14 @@ class ga_Helper():
 
         for uu in users_at_workers.values():
             if uu < 2:
-                penalty += 2000
+                penalty += 5000
         return penalty
 
     def constraint__neg_ones(self,x):
         penalty=0
         for user_index, worker_index in enumerate(x):
             if worker_index == int(-1):
-                penalty += 1000
+                penalty += 5000
         return penalty
 
     #-----------------------------------------------------#

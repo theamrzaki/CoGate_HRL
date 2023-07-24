@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2023-07-17 00:39:13.512944 by randomTrips.py UNKNOWN
+<!-- generated on 2023-07-18 21:35:53.248242 by randomTrips.py UNKNOWN
 <configuration>
     <end value="60"/>
     <flows value="1"/>
@@ -14,7 +14,7 @@
 </configuration>
 -->
 
-<!-- generated on 2023-07-17 00:39:13 by Eclipse SUMO duarouter Version 1.14.1
+<!-- generated on 2023-07-18 21:35:53 by Eclipse SUMO duarouter Version 1.16.0
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/duarouterConfiguration.xsd">
 
     <input>

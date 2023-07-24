@@ -6,20 +6,20 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 100
+num_users = 240
 
 comm_range_moving = 50 #meter  #association range
 
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER_GA
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 System_Model = SystemModel.PEER_OFFLOADING
 
 #Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 #System_Model = SystemModel.ONE_LEVEL_OFFLOADING
-trajectories = "/home/amr/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [30] ####70 #car traiangular sensor range
+trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
+car_sensor_range = [10,30] ####70 #car traiangular sensor range
 perception_range = 10 #area of interset around vehicle
 A = 1
 c = 1
