@@ -14,7 +14,7 @@ batch = "[A_01]"
 experiment_name = "test"
 
 Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
-System_Model = SystemModel.PEER_OFFLOADING
+System_Model = SystemModel.DQN
 
 #Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 #System_Model = SystemModel.ONE_LEVEL_OFFLOADING
@@ -26,10 +26,10 @@ c = 1
 #cpuFreq_static_limit = [c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A]
 cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A]
 upBW_DSRC_limit = [15,16,17,18]
-deadline = 0.3
+deadline = 0.9
 peer_limit = 4
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')

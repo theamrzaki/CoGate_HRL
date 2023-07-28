@@ -202,6 +202,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
 
 
     if need_to_optimize :
+        print("len_users: " + str(len(users_out_of_range)))
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
         selected_workers = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim)
         

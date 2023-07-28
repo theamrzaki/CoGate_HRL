@@ -20,7 +20,7 @@ quality_memory_list    = [5]
 batch_size = 1
 inner_size = 25
 cpu_base = 1.5
-experiment_name = "peer-offload-20july"
+experiment_name = "peer-offload-24july"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
  

@@ -43,6 +43,10 @@ def users_send_data(users:list[user],workers:list[worker],selected_peers,log:log
                     agg_delay = cluster_size * delays.computation_delay_aggregation( u.service.computation_intensity*0.1  , min(delay_list, key=delay_list.get)) #https://stackoverflow.com/a/280156
                 else:
                     agg_delay = 0
+                if cluster_size <= 0:
+                    a=1
+                u.add_cluster_size(cluster_size)
+                
             freq_message_sending = int(1000/total_data_delay)
             if freq_message_sending == 0:
                 freq_message_sending = 1

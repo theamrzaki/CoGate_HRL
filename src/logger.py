@@ -18,6 +18,7 @@ class logger():
         self.total_number_of_migs = 0
         self.total_avg_delays = []
         self.total_avg_agg_delays = []
+        self.total_avg_cluster_size = []
         self.total_avg_users_at_worker = []
         self.total_exceed_deadlines = []
         self.failed_optimizations = 0 
@@ -56,8 +57,8 @@ class logger():
         self.total_perception_matrix_horizontal = np.zeros([20,20])
         self.worker_usage_for_each_worker = [] #for each worker
         self.satisfaction_list = []
-
-
+        self.reward_list = []
+        self.training_cost_list = []
 
     #region sending_data
     def sending_data_per_user_per_second(self,user:user,workers:list[worker],selected_worker:int,
@@ -198,6 +199,23 @@ class logger():
     #endregion
 
 
+    #region reward
+    def add_reward(self,reward):
+        self.reward_list.append(reward)
+    
+    def get_avg_reward(self):
+        return sorters.get_avg_with_no_zero(self.reward_list)
+    #endregion
+
+    #region training_cost
+    def add_training_cost(self,training_cost):
+        self.training_cost_list.append(training_cost)
+    
+    def get_avg_training_cost(self):
+        return sorters.get_avg_no_neg_one(self.training_cost_list)
+    #endregion
+
+
     #region execution_time
     def add_execution_time(self,execution_time):
         self.execution_times.append(execution_time)
@@ -297,14 +315,13 @@ class logger():
         return sorters.get_avg_no_neg_one(self.satisfaction_list)
     #endregion
 
-
-
     def out(self):
         if self.sim.System_Model== SystemModel.ONE_LEVEL_OFFLOADING or self.sim.System_Model== SystemModel.PEER_OFFLOADING or self.sim.System_Model== SystemModel.DQN:
             self._print_out_migrations()
             self._print_out_avg_users_at_workers()
             self._print_exceed_deadline()
             self._print_out_avg_delays()
+            self._print_out_avg_cluster_size()
             self._print_worker_not_found()
             self._print_out_offloading_evaluation()
             self._print_energy_consumption()
@@ -315,7 +332,7 @@ class logger():
             self._print_out_packet_success_dropped()
             self._print_out_perception_success_dropped()
             self._print_out_worker_usage()
-            self._print_results()
+            self._print_results_DRL()
         elif self.sim.System_Model== SystemModel.NO_OFFLOADING or self.sim.System_Model== SystemModel.AD_HOC:
             ##self._print_out_unique_cars_sensed_by_ego_list()
             self._print_out_largest_detected_dist_list()
@@ -377,6 +394,19 @@ class logger():
                     #fd\.write\("user:" + str(u.id) + " avg_delay:" + str(u.get_avg_delay())+ "\n")
                     self.total_avg_delays.append(u.get_avg_delay())
                     self.total_avg_agg_delays.append(u.get_avg_agg_delay())
+            #fd\.write\("\n")
+            #fd\.write\("total avg delay:"+str(sorters.get_avg_with_no_zero(self.total_avg_delays)) + "\n")
+            #fd\.write\("\n")
+
+    def _print_out_avg_cluster_size(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            #fd\.write\("---------------------------\n")
+            #fd\.write\("---------cluster size---------"+ "\n")
+            #fd\.write\("---------------------------\n")
+            for u in self.sim.users:
+                if u.start:
+                    #fd\.write\("user:" + str(u.id) + " avg_delay:" + str(u.get_avg_delay())+ "\n")
+                    self.total_avg_cluster_size.append(u.get_avg_cluster_size())
             #fd\.write\("\n")
             #fd\.write\("total avg delay:"+str(sorters.get_avg_with_no_zero(self.total_avg_delays)) + "\n")
             #fd\.write\("\n")
@@ -730,7 +760,7 @@ class logger():
                  " ,path_loss"+
                  " ,packets_successful_%"+" ,packets_dropped_%"+
                  " ,percpetion_successful_%"+" ,percpetion_failed_%"+
-                 " ,avg_migrations"+ " ,avg_delay"+" ,avg_agg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,offloading_satistfaction"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                 " ,avg_migrations"+ " ,avg_delay"+" ,avg_agg_delay"+" ,avg_cluster_size"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,offloading_satistfaction"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
             bad,no_offloading,good = self.sum_counters_percentage_agg(self.counters)
@@ -764,6 +794,8 @@ class logger():
                         str(sorters.get_avg_with_no_zero(self.total_avg_delays))  +","+  
                         str(sorters.get_avg_with_no_zero(self.total_avg_agg_delays))  +","+ 
                         
+                        str(sorters.get_avg_with_no_zero(self.total_avg_cluster_size))  +","+ 
+
                         str(sorters.get_avg_with_no_zero(self.total_exceed_deadlines))  +","+ 
                         str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker))+","+
                         str(bad)+","+
@@ -773,6 +805,79 @@ class logger():
                         str(self.get_percentage_of_failed_optimizations()*100) +"," +
                         str(sorters.get_avg(self.execution_times)) +"\n"
                     )
+
+
+    def _print_results_DRL(self):
+        path = self.sim.sim_folder_results+'/'+'results.csv'
+
+        solve_method = "("+self.sim.Solve_Method.name+")"
+        if self.sim.System_Model == SystemModel.HYBRID_DQN:
+            solve_method = "(HYBRID_DQN)"
+            if self.sim.DQN_Train:
+                solve_method += "(train)"
+        elif self.sim.System_Model == SystemModel.HYBRID:
+            solve_method = "(HYBRID_RANDOM)"
+
+        if not os.path.exists(path):
+            with open(path, 'w') as fd:
+                fd.write("batch"+" ,solve_method"+
+                " ,loss"+
+                " ,reward"+
+                 " ,peer_limit"+
+                 " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
+                 +" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
+                 #" ,worker_usage"+
+                 " ,path_loss"+
+                 " ,packets_successful_%"+" ,packets_dropped_%"+
+                 " ,percpetion_successful_%"+" ,percpetion_failed_%"+
+                 " ,avg_migrations"+ " ,avg_delay"+" ,avg_agg_delay"+" ,avg_cluster_size"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,offloading_satistfaction"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+
+        with open(path, 'a') as fd:
+            bad,no_offloading,good = self.sum_counters_percentage_agg(self.counters)
+            fd.write(
+                        self.sim.batch  +","+ 
+                        solve_method+","+   
+                        str(self.get_avg_training_cost())  +","+ 
+                        str(self.get_avg_reward())  +","+ 
+                        str(self.sim.peer_limit)+","+
+                        str(len(self.sim.users)) +","+ 
+                        str(self.sim.comm_range_moving) +","+ 
+                        str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.Moving]) ) +","+ 
+                        str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.static]) ) +","+ 
+                        str(self.get_static_worker_percentage())  +","+
+                        str(self.get_moving_worker_percentage())  +","+
+                        str(self.get_not_used_worker_percentage())  +","+
+                        
+                        str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
+                        str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
+                        str(sorters.get_avg(self.total_avg_largest_detected_dist))  +","+
+
+                        #str(str(self.worker_usage_for_each_worker).replace(",","/")) +","+
+
+                        str(sorters.get_avg(self.total_avg_path_loss)) +","+
+
+                        str(sorters.get_avg(self.total_avg_packet_success)) +","+
+                        str(sorters.get_avg(self.total_avg_packet_dropped)) +","+
+
+                        str(sorters.get_avg_with_no_zero(self.total_avg_perception_success)) +","+
+                        str(sorters.get_avg_with_no_zero(self.total_avg_perception_failed)) +","+
+
+                        str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
+                        str(sorters.get_avg_with_no_zero(self.total_avg_delays))  +","+  
+                        str(sorters.get_avg_with_no_zero(self.total_avg_agg_delays))  +","+ 
+                        
+                        str(sorters.get_avg_with_no_zero(self.total_avg_cluster_size))  +","+ 
+
+                        str(sorters.get_avg_with_no_zero(self.total_exceed_deadlines))  +","+ 
+                        str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker))+","+
+                        str(bad)+","+
+                        str(no_offloading)+","+
+                        str(good)+","+
+                        str(self.get_average_offloading_satisfaction())+","+
+                        str(self.get_percentage_of_failed_optimizations()*100) +"," +
+                        str(sorters.get_avg(self.execution_times)) +"\n"
+                    )
+
 
     def _print_results_no_offloading(self):
         path = self.sim.sim_folder_results+'/'+'results.csv'
@@ -795,7 +900,7 @@ class logger():
                  " ,path_loss"+
                  " ,packets_successful_%"+" ,packets_dropped_%"+
                  " ,percpetion_successful_%"+" ,percpetion_failed_%"+
-                 " ,avg_migrations"+ " ,avg_delay"+" ,avg_agg_delay"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,offloading_satistfaction"+ " ,failed_optimizations"+" ,execution_times"+"\n")
+                 " ,avg_migrations"+ " ,avg_delay"+" ,avg_agg_delay"+" ,avg_cluster_size"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,offloading_satistfaction"+ " ,failed_optimizations"+" ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
             neg_avg_all_users,zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)
@@ -817,6 +922,7 @@ class logger():
                         str(sorters.get_avg_with_no_zero(self.total_avg_perception_success)) +","+
                         str(sorters.get_avg_with_no_zero(self.total_avg_perception_failed)) +","+
                         
+                        ","+  
                         ","+  
                         ","+ 
                         ","+

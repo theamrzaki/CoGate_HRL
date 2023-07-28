@@ -20,7 +20,7 @@ from src.decisions import Delay_Perception_Quality_utility_peer_2
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Random,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
+from src.decisions import DLO,Delay_Perception,Random,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -290,7 +290,7 @@ class simulation:
 
     def _peer_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(30), position=0, leave=True): #each second
+        for sec in tqdm(range(10), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -585,27 +585,27 @@ class simulation:
         self.users:list[user] = users
         self.workers:list[worker] = workers
 
-        N = 30                        # number of channel
+        N = 20                        # number of channel
         LEARNING_MAX_EPISODE = 60      # number of learning episodes
-        net_num = 15                   # number of DNNs
-        WD_num = self.num_users        # number of WDs in the MERCHANTABILITY
+        net_num = 20                   # number of DNNs
+        WD_num = 15                    # number of WDs in the MERCHANTABILITY
         task_num = len(workers)        # number of tasks per WD
-
-        mem = DLO.MemoryDNN(net = [(WD_num*WD_num)+task_num, 120, 80, WD_num*task_num],
+        #1+(WD_num*(task_num+1))+
+        mem = DLO.MemoryDNN(net = [(WD_num*WD_num), 120, 80, WD_num*(task_num+1)],
                         users = WD_num,
                         tasks = task_num,
                         net_num=net_num,
-                        learning_rate = 0.01,
-                        training_interval=10,
-                        batch_size=10,
-                        memory_size=300
+                        learning_rate = 0.001,
+                        training_interval=5,
+                        batch_size=20,
+                        memory_size=30
                         )
-
+        
         m_li=[]
         eps_counter = 0
         while eps_counter < LEARNING_MAX_EPISODE:
-            #if eps_counter >5:
-            #    mem.learning_rate = 0.001
+            ##if eps_counter >10:
+            ##    mem.learning_rate = 0.005
             # initialize
             self.log = logger(self)
             users,workers = self._initalize_users_workers(self.trajectories,self.moving_workers,self.num_users,self.num_moving_workers,
@@ -620,9 +620,9 @@ class simulation:
 
                 for u in self.users:
                     u.update_x_y_dir_speed()
-                delays.cars_within_sensor(self.users,self)
+                delays.cars_within_sensor_2(self.users,self)
 
-                state_flatten = DLO.get_state(users,workers)
+                state_flatten,users_need_to_offload = DLO.get_state(users,workers)
 
                 #produce offloading decision
                 m_list = mem.decode(state_flatten)
@@ -634,30 +634,38 @@ class simulation:
                         #if eps_counter==0:
                         #    selected_workers_inner = Delay_Perception_Quality_utility.solve(self.users,self.workers,True,self)
                         #else:
-                        selected_workers_inner = DLO.get_action(len(workers),users,m)
-                        r_list.append(DLO.get_reward(users,workers,selected_workers_inner,self))
+                        selected_workers_inner = DLO.get_action(len(workers),users_need_to_offload,m)
+                        r_list.append(DLO.get_reward(users_need_to_offload,workers,selected_workers_inner,self))
                         selected_workers_list.append(selected_workers_inner)
                     except Exception as e:
-                        print(e)                        
+                        #pass
+                        print(e)                      
                 # memorize the largest reward and train DNN
                 # the train process is included in mem.encode()
-
-                state_flatten = state_flatten.reshape(1,((len(users)*len(users)))+len(workers))
-                mem.encode(state_flatten, m_list[np.argmax(r_list)])
+                selected_workers = {}
+                #(WD_num*(task_num+1))+
+                state_flatten = state_flatten.reshape(1,(WD_num*WD_num))
+                cost = mem.encode(state_flatten, m_list[np.argmax(r_list)])
                 selected_workers = selected_workers_list[np.argmax(r_list)]
                 # record the index of largest reward
                 #gain_his.append(np.min(r_list))
                 #knm_idx_his.append(np.argmin(r_list))
-                print(r_list[np.argmax(r_list)])
+                print("i:"+str(i) +" reward:"+str(r_list[np.argmax(r_list)]) + " cost:" +str(cost)+ " selected_workers:"+str(selected_workers.values()))
+                
+                selected_peers = None
 
                 #run migration if needed
                 run_offloading_if_needed(users,workers,selected_workers,self.log)
                 first_offlading = True #to just run first offloading (for case of no migration)
 
                 #vehicle sends new batch of data (emiiter and reciever)
-                users_send_data(users,workers,self.log,self)
+                users_send_data(self.users,self.workers,selected_peers,self.log,self)
+            
+            
+                log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=selected_peers,sim=self)
 
-                log_redundancy_with_perception_intensity(users,workers,self)
+                self.log.add_reward(r_list[np.argmax(r_list)])
+                self.log.add_training_cost(cost)
                 #log_used_workers(users,workers,sim)
                 #path_loss.log_path_loss(users,workers,sim)
             eps_counter += 1

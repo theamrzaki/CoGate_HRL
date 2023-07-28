@@ -10,7 +10,7 @@ import random
 import math
 import tensorflow.compat.v1 as tf
 import numpy as np
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import Normalizer,StandardScaler
 
 from assets.helpers import sorters
 from assets import delays
@@ -34,82 +34,94 @@ total_delay_flatten = scaled.flatten()
 """
 #region state and reward
 def get_state(users,workers):
-    """
-    total_delay = [ [0.0]*len(workers) for i in users]
-    for i,u in enumerate(users):
-        #------------current step------------------#
-        current_worker = workers[u.worker_associated]
-        dist = delays.dist_between_2_devices(u,current_worker)
-        prop_delay = delays.propagation_delay(dist)
-        trans_delay = delays.transmission_delay(u,current_worker)
-        cpu_delay = delays.computation_delay(u,current_worker)
-        current_delay = prop_delay + trans_delay+ cpu_delay
+    
+    users_shape  = len(users)
+    usable_users = 15
+    users_need_to_offload = []
+    total_delay = np.full(shape=(usable_users,len(workers)+1),fill_value=0)
 
-        for j,w in enumerate(workers):
-            next_delay = 0
-            
-            #------------next step-------------#
-            dist = delays.dist_between_2_devices(u,w)
-            prop_delay = delays.propagation_delay(dist)
-            trans_delay = delays.transmission_delay(u,w)
-            cpu_delay = delays.computation_delay(u,w)
-            next_delay = prop_delay + trans_delay+ cpu_delay
-            
-            #--------total delay---------------#
-            total_delay[i][j] = next_delay 
-        #max_index = np.argmax(np.array(total_delay[i]))
-        #for j,w in enumerate(workers):
-        #    if j == max_index:
-        #        total_delay_rounded[i][j] = 1
-        #    else:
-        #        total_delay_rounded[i][j] = 0
+    i_u = 0
+    for _,u in enumerate(users):
+        if u.current_mask != 0:
+            for j,w in enumerate(workers):
+                next_delay = 0
+                #------------next step-------------#
+                dist = delays.dist_between_2_devices(u,w)
+                prop_delay = delays.propagation_delay(dist)
+                trans_delay = delays.transmission_delay(u,w)
+                cpu_delay = delays.computation_delay(u,w)
+                next_delay = prop_delay + trans_delay+ cpu_delay
+                
+                #--------total delay---------------#
+                total_delay[i_u][j] = round(next_delay,-1) 
+            i_u+=1
     total_delay = np.array(total_delay)
-    scaler = StandardScaler()
-    scaled = scaler.fit_transform(total_delay)
-    total_delay_flatten = scaled.flatten()
-    """
+    #scaler = StandardScaler()
+    total_delay_normalized = Normalizer().fit_transform(total_delay)
+    total_delay_flatten = total_delay_normalized.flatten()
+
     capacities = []
     for w in workers:
         capacities.append(int(w.getCapacity(users[0].service.deadline/1000)))
     scaler_caps = StandardScaler()
-    capacities_scaled = scaler_caps.fit_transform(np.array(capacities).reshape(-1,1)).reshape(1,-1)[0]
-    #start = []
-    #for i_a,u_a in enumerate(users):
-    #    if u_a.start:
-    #        start.append(1)
-    #    else:
-    #        start.append(0)
-    users_shape = len(users)
+    capacities_scaled = scaler_caps.fit_transform(np.array(capacities).reshape(-1,1)).reshape(1,-1)[0].round(decimals=1, out=None)
+
     #dist = np.full(shape=(users_shape,users_shape),fill_value=0.0)
     #for i_a,u_a in enumerate(users):
     #    for i_b,u_b in enumerate(users):
     #        dist[i_a][i_b] = delays.dist_between_2_devices(u_a,u_b)
 
     
-    platoon_score = np.full(shape=(users_shape,users_shape),fill_value=0.0)
-    for i_a,u_a in enumerate(users):
-        for i_b,u_b in enumerate(users):
-            if u_a.start == True and u_b.start==True:
+    platoon_score = np.full(shape=(usable_users,usable_users),fill_value=0)
+    i_a = -1
+    for _,u_a in enumerate(users):
+        if u_a.current_mask != 0:
+            i_a += 1
+            users_need_to_offload.append(u_a)
+        i_b = -1
+        for _,u_b in enumerate(users):
+            if u_b.current_mask != 0:
+                i_b += 1
+            if u_a.current_mask != 0 and u_b.current_mask!= 0:
                 score = u_a.get_utility_user_user(u_b)
-            else:
-                platoon_score[i_a][i_b]= 0
-    scaler = StandardScaler()
-    scaled = scaler.fit_transform(platoon_score)
-    platoon_score_flatten = scaled.flatten()
+                platoon_score[i_a][i_b]= round(score)
+    #platoon_score_np = np.array(platoon_score)
+
+    #rows=np.where(platoon_score_np[:,0]!=-100)
+    #platoon_score_usable = platoon_score_np[rows]
+    #platoon_score_usable =  np.concatenate((platoon_score_usable , np.array([[-100]*usable_users]*usable_users)))[:usable_users]
+    
+    #scaler = StandardScaler()
+    #scaled = scaler.fit_transform(platoon_score)
+    platoon_score_normalized = Normalizer().fit_transform(platoon_score).round(decimals=1, out=None)
+    platoon_score_flatten = platoon_score_normalized.flatten()
 
     #scaler_for_dist = StandardScaler()
     #dist_scaled = scaler_for_dist.fit_transform(dist)
     #dist_scaled_flatten = dist_scaled.flatten()
-    state_flattened = np.append(platoon_score_flatten,capacities_scaled)
-    return state_flattened
+    #state_flattened = np.append(platoon_score_flatten,total_delay_flatten)
+    #state_flattened = np.append(users[0].service.deadline/1000,state_flattened)
+    ##state_flattened = np.append(capacities_scaled,platoon_score_flatten)
+    return platoon_score_flatten,users_need_to_offload
 
+def get_load(selected_workers,workers_len,users):
+    load_balancing_index = 0 
+    for i in range(workers_len):
+        total_workload = sum(
+                                sum(get_x(selected_workers,a,ww) for a in users) 
+                            for ww in range(workers_len))
+        sum_of_users_at_worker_i = sum(get_x(selected_workers,a,i) for a in users) 
+        load_balancing_index +=  (sum_of_users_at_worker_i - total_workload/(workers_len+1))**2
+    load_balancing_index = load_balancing_index/(workers_len+1)
+    return load_balancing_index
+    
 def get_action(workers_shape,users,m):
     #users_shape   = total_delay.shape[0]
     #workers_shape = total_delay.shape[1]
     selected_workers = {}
     base = 0
     for _,u in enumerate(users):
-        prob_weights = m[0][base:base + workers_shape]
+        prob_weights = m[0][base:base + (workers_shape + 1)]
         #np.random.choice(range(len(prob_weights)), p=prob_weights.ravel())  # select action w.r.t the actions prob
         
         population = [1, 2]
@@ -120,24 +132,80 @@ def get_action(workers_shape,users,m):
         else:
             action = np.argmax(prob_weights)
         
+        if action >= workers_shape:
+            action = -1
         selected_workers[u] = action
-        base += workers_shape
+        base += workers_shape + 1
     return selected_workers
 
-def get_if_exceed_delay(u,w):
+def get_delay(u,w):
     dist = delays.dist_between_2_devices(u,w)
     prop_delay = delays.propagation_delay(dist)
     trans_delay = delays.transmission_delay(u,w)
     cpu_delay = delays.computation_delay(u,w)
     total_data_delay = 0
     total_data_delay += prop_delay + trans_delay+ cpu_delay
-    if total_data_delay > u.service.deadline:
-        exceed_deadline = True
+    return total_data_delay
+
+def get_x(selected_workers,user,worker_index):
+    action = selected_workers[user]
+    if int(action) == worker_index:
+        return 1
+    else:
+        return 0
+
+def constraint__deadline(users,workers,selected_workers):
+    penalty=0
+    for u in users:
+        action = selected_workers[u]
+        if action == -1:
+            continue
+        w = workers[action]
+        delay = get_delay(u,w)
+        deadline = u.service.deadline
+        if  delay>deadline:
+            penalty += 100#*(delay-deadline)
+    return penalty
+
+def exceed_delay(u,selected_workers,workers):
+    action = selected_workers[u]
+    if action == -1:
+        return False
+    w = workers[action]
+    delay = get_delay(u,w)
+    deadline = u.service.deadline
+    if delay > deadline:
         return True
     else:
         return False
     
 def get_reward(users,workers,selected_workers,sim):
+    platoon_score = np.full(shape=(len(users),len(users)),fill_value=-100)
+    for i_a,u_a in enumerate(users):
+        for i_b,u_b in enumerate(users):
+                score = u_a.get_utility_user_user(u_b)
+                platoon_score[i_a][i_b]= score
+
+    obj_fn = 0
+    for i_a,a in enumerate(users):
+        for i in range(len(workers)):
+            sum_for_i = sum(get_x(selected_workers,a,i)*get_x(selected_workers,b,i)*(platoon_score[i_a,i_b]) for i_b,b in enumerate(users) if b!=a ) 
+            #if exceed_delay(a,selected_workers,workers):
+            #    obj_fn +=  0 
+            #else:
+            obj_fn +=  sum_for_i 
+    
+    load = get_load(selected_workers,len(workers),users)
+    obj_fn =  (obj_fn)###/(load**2+1)
+
+    pen_deadline = constraint__deadline(users,workers,selected_workers)
+    obj_fn = obj_fn ##- pen_deadline
+    return obj_fn
+
+
+
+
+def get_reward_old(users,workers,selected_workers,sim):
     reward = 0
     all_perception = []
     for u in users:
@@ -313,9 +381,9 @@ class MemoryDNN:
                 # offloading (probability: 0 - 1)
                 trainable = True 
                 n_l = 10
-                net_net   = tf.layers.dense(h, 200,  name='l1', trainable=trainable)
-                net_net_2 = tf.layers.dense(net_net, 100,  name='l2', trainable=trainable)
-                net_net_3 = tf.layers.dense(net_net_2, 50,  name='l3', trainable=trainable)
+                net_net   = tf.layers.dense(h, 150,  name='l1', trainable=trainable)
+                #net_net_2 = tf.layers.dense(net_net, 100,  name='l2', trainable=trainable)
+                net_net_3 = tf.layers.dense(net_net, 50,  name='l3', trainable=trainable)
 
                 ###net_net   = tf.keras.layers.Conv2D(2, 3, activation='relu', input_shape=h.shape)(h)
                 # layer
@@ -330,8 +398,8 @@ class MemoryDNN:
                     #layer[user_id][0] = tf.layers.dense(net_net, net[2], activation=tf.nn.relu, name=name[user_id][0], trainable=trainable)
                     #layer[user_id][1] = tf.layers.dense(layer[user_id][0], self.tasks, activation=tf.nn.relu, name=name[user_id][1], trainable=trainable)
                     
-                    layer[user_id][0] = tf.layers.dense(net_net_3, n_l,  name=name[user_id][0], trainable=trainable)
-                    layer[user_id][1] = tf.layers.dense(layer[user_id][0], self.tasks,  name=name[user_id][3], trainable=trainable)
+                    layer[user_id][0] = tf.layers.dense(net_net_3, 10,  name=name[user_id][0], trainable=trainable)
+                    layer[user_id][1] = tf.layers.dense(layer[user_id][0], self.tasks+1,  name=name[user_id][3], trainable=trainable)
 
                     
                     user[user_id] = tf.nn.softmax(layer[user_id][1], name=softmax[user_id])
@@ -372,14 +440,17 @@ class MemoryDNN:
         self.remember(h, m)
         # train the DNN every 10 step
         if self.memory_counter>=10 and self.memory_counter % self.training_interval == 0:
-            self.learn()
-
+            cost = self.learn()
+            return cost
+        return -1
+    
     def learn(self):
         # sample batch memory from all memory
         sample_index=[]
         batch_memory=[]
         h_train=[]
         m_train=[]
+        learning_cost = []
         if self.memory_counter > self.memory_size:
             for j in range(self.net_num):
                 sample_index.append(np.random.choice(self.memory_size, size=self.batch_size))
@@ -394,6 +465,8 @@ class MemoryDNN:
                                          feed_dict={self.h: h_train[j], self.m: m_train[j]})
             assert(cost >0)
             self.cost_his[j].append(cost)
+            learning_cost.append(cost)
+        return sorters.get_avg(learning_cost)
 
     def decode(self, h):
         # to have batch dimension when feed into tf placeholder

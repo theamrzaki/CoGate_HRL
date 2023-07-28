@@ -1,63 +1,56 @@
-(all entropy in all directions), (reward for good delay), (hetero sensors and comp reqs)
+(log cluster size), (DRL prelimnary)
+
 
 
 
 #------------notes-----------------#
-(all entropy in all directions)
-    |--> to increase the RoI 
-         and to follow our story line 
+(log cluster size)
+    |--> but not useful as much 
+         as differences are somewhat small
 
-(reward for good delay)
-    |--> to try and get the placement with 
-         the lowest possible delay
-
-(hetero sensors and comp reqs)
-    |--> produced good difference of about 10 & 11%
-         with lower delay of 50 & 60% 
-         and lower number of users per worker 132 & 158% 
+(DRL prelimnary)
+    |--> simple obj of maximizing quality 
+         without any constraints for now 
+            - there is training (loss dec, reward inc)
+            - not always satisfactory maybe bec of the huge space
 
          
 #------------python----------------#
-###
-assets
-###
-    random.py 
-        |--> support more vehicles at the same time 
-             (generate bigger random files)
-
-    delays.py
-        |--> total entropy
-             in all directions (for now can be limited to 3 directions while one with a certain knowledge)
-        |--> cover all 4 directions 
-
-    services.py 
-        |--> not used now as it gets overriden in the controller
+user.py 
+    |--> add metric of cluster size
+         (not useful that much)
 
 
-
-###
-entities
-###
-    user.py
-        |--> cover cases of 
-                -right 
-                -left
-                -right and left
+test/DLO.py
+    |--> old version of DLO
 
 
-###
-src
-###
-    Delay_Percpetion_Quality_utility_peer_2_GA.py
-        |--> added reward for getting good delay 
-        |--> changed weights 
+Delay_Perception_Quality_utility.py 
+    |--> add simple print 
+         to know number of users involoved in the 
+         optimization
 
+DLO.py 
+    |--> prelimnary of DRL work 
+            State
+                -quality normalized (instead of scaler)
+                -room of adding delay and RSU capacity
+            
+            Action 
+                -with -1 to allow for no offloading 
 
-    Perception_only.py 
-        |--> compute users_with_no_worker_percentage
+            reward
+                -quality 
+            
+            log error/cost
 
+controller.py
+    |--> DRL now works with the new env updates of peer offloading 
 
-controller.py 
-    |--> multiple perception ranges 
-            -small (small comp req)
-            -large (high comp req)
+logger.py
+    |--> cluster size 
+    |--> DRL params 
+    
+sender.py
+    |--> log cluster size 
+
