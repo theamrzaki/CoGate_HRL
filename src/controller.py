@@ -16,15 +16,16 @@ from timeit import default_timer as timer
 from random import choices
 from src.decisions import Delay_Perception_Quality_utility_peer_2
 #from decisions.test import Perception_only_gurobi
+import copy
 
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import DLO,Delay_Perception,Random,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
+from src.decisions import Delay_Perception,Random,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
-from assets.helpers import random_folders,sorters
+from assets.helpers import random_folders,sorters,saver_loader
 from assets    import services,static_evenly_distributed,delays,path_loss
 #from src.decisions.DROO import memory
 class simulation:
@@ -196,10 +197,11 @@ class simulation:
                          perception_mask = perception_mask[u_id%len(perception_mask)],
                          car_perception_range = req_perception)
                 u.set_service(services.Image)
-                if req_perception == 10:
-                    u.set_computation_req = 4e8
-                elif req_perception == 30:
-                    u.set_computation_req = 5e8
+                u.set_computation_req(4e8)
+                ##############################if req_perception == 10:
+                ##############################    u.set_computation_req(4e8)
+                ##############################elif req_perception == 30:
+                ##############################    u.set_computation_req(5e8)
                 u.service.deadline = self.deadline * 1000
                 u.set_input_file(trajectories[u_id],self.DQN_Train,self.minutes)
                 users.append(u)
@@ -290,7 +292,7 @@ class simulation:
 
     def _peer_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(10), position=0, leave=True): #each second
+        for sec in tqdm(range(30), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -341,30 +343,107 @@ class simulation:
             self.log._print_step(selected_peers)
 
     def _no_offloading(self):
-        return
-        for sec in tqdm(range(60), position=0, leave=True): #each second
-            for u in self.users:
-                #move vehicle according to its file
-                u.update_x_y_dir_speed()
+        episodes = []
+        episodes_current_lane = []
+        episodes_dist = []
+        for run in range(1000):
+            print("--------run-----------"+str(run))
+            for ep in range(4):
+                step_data = []
+                dist_data = []
+                step_data_current_lane = []
+                self.log = logger(self)
+                users,workers = self._initalize_users_workers(self.trajectories,self.moving_workers,self.num_users,self.num_moving_workers,
+                                                self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
+                                                self.cpuFreq_static_limit,self.cpuFreq_moving_limit,self.upBW_DSRC_limit,self.upBW_LTE_limit,self.power_static,self.power_moving,self.perception_limit,self.quality_limit,
+                                                self.minutes,
+                                                self.rands)
 
-            for w in self.workers:
-                if w.Worker_Type == Worker_Type.Moving:
-                    #move moving worker according to its file
-                    w.update_x_y_dir_speed()
-            start = timer()
-            delays.cars_within_sensor(self.users,self)
-            end = timer()
-            #print("cars_within_sensor: " + str(end - start))#https://stackoverflow.com/a/25823885
+                self.users:list[user] = users
+                self.workers:list[worker] = workers
+                comp_req_list = []
+                comp_capability_list = []
+                #for u in users:
+                #    comp_req_list.append(u.service.computation_intensity)
+                #for w in workers:
+                #    comp_capability_list.append(w.cpuFreq)
+                #saver_loader.save({
+                #                        "comp_req_list":comp_req_list,
+                #                        "comp_capability_list":comp_capability_list
+                #                  },"comps_10x10_users_bigger_40runs_20secs_random_smapled.pkl")
+                #work with a random sample of 5 users for now 
+                
+                for sec in tqdm(range(10), position=0, leave=True): #each second
 
-            start = timer()
-            log_redundancy_with_perception_intensity(self.users,self.workers,None,self,no_offloading=True)
-            end = timer()
-            #print("log perceptions: " + str(end - start))
-            for u in self.users:
-                self.log.sending_data_per_user_per_second_simple(#per message
-                        user=u
-                    )
+                    #for u in self.users:
+                    #    #move vehicle according to its file
+                    #    u.update_x_y_dir_speed()
+        ##
+                    #for w in self.workers:
+                    #    if w.Worker_Type == Worker_Type.Moving:
+                    #        #move moving worker according to its file
+                    #        w.update_x_y_dir_speed()
+                    #start = timer()
+                    #delays.cars_within_sensor_2(self.users,self)
 
+                    if sec == 0:
+                        #skip the first 15 seconds
+                        #25 +10ep for the simple scenario
+                        for _ in range(10+10*ep):
+                            for u in self.users:
+                                u.update_x_y_dir_speed()
+                        delays.cars_within_sensor_2(self.users,self)
+                        ids = [u.id for u in users if u.current_mask != 0]
+                        print(ids,"len of ids:",len(ids))
+                        self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
+                        for _,u_a in enumerate(self.users[:10]):
+                            step_data_current_lane.append(u_a.state)
+                        print(step_data_current_lane)
+                        #self.users = copy.deepcopy(
+                        #        random.sample([u for u in users if u.current_mask != 0],10))
+                        continue
+                    else:
+                        for u in self.users:
+                            u.update_x_y_dir_speed()
+                        delays.cars_within_sensor_2(self.users,self)
+
+                    dist = np.full(shape=(10,10),fill_value=0)
+                    platoon_score = np.full(shape=(10,10),fill_value=0)
+                    users_need_to_offload = []
+                    
+                    i_a = -1
+                    for _,u_a in enumerate(self.users[:10]):
+                        if u_a.current_mask != 0:
+                            i_a += 1
+                            users_need_to_offload.append(u_a)
+                        i_b = -1
+                        for _,u_b in enumerate(self.users[:10]):
+                            if u_b.current_mask != 0:
+                                i_b += 1
+                            if u_a.current_mask != 0 and u_b.current_mask!= 0:
+                                score = u_a.get_utility_user_user(u_b)
+                                platoon_score[i_a][i_b]= score
+                                dist[i_a][i_b]= delays.dist_between_2_devices(u_a,u_b)
+                    end = timer()
+                    step_data.append(platoon_score)
+                    dist_data.append(dist)
+                    #print("cars_within_sensor: " + str(end - start))#https://stackoverflow.com/a/25823885
+
+                    #start = timer()
+                    #log_redundancy_with_perception_intensity(self.users,self.workers,None,self,no_offloading=True)
+                    #end = timer()
+                    ##print("log perceptions: " + str(end - start))
+                    #for u in self.users:
+                    #    self.log.sending_data_per_user_per_second_simple(#per message
+                    #            user=u
+                    #        )
+                episodes.append(step_data)
+                episodes_current_lane.append(step_data_current_lane)
+                episodes_dist.append(dist_data)
+
+        saver_loader.save(episodes,"utility_decimal.pkl")
+        saver_loader.save(episodes_dist,"dist_decimal.pkl")
+        saver_loader.save(episodes_current_lane,"current_lane_decimal.pkl")
         return
 
     def _DQN_offloading_DDPG(self):
@@ -588,19 +667,137 @@ class simulation:
         N = 20                        # number of channel
         LEARNING_MAX_EPISODE = 60      # number of learning episodes
         net_num = 20                   # number of DNNs
-        WD_num = 15                    # number of WDs in the MERCHANTABILITY
+        WD_num = 7                    # number of WDs in the MERCHANTABILITY
         task_num = len(workers)        # number of tasks per WD
         #1+(WD_num*(task_num+1))+
         mem = DLO.MemoryDNN(net = [(WD_num*WD_num), 120, 80, WD_num*(task_num+1)],
                         users = WD_num,
                         tasks = task_num,
                         net_num=net_num,
-                        learning_rate = 0.001,
-                        training_interval=5,
-                        batch_size=20,
-                        memory_size=30
+                        learning_rate = 0.01,
+                        training_interval=10,
+                        batch_size=50,
+                        memory_size=100
                         )
         
+        m_li=[]
+        eps_counter = 0
+        while eps_counter < LEARNING_MAX_EPISODE:
+            ##if eps_counter >10:
+            ##    mem.learning_rate = 0.005
+            # initialize
+            self.log = logger(self)
+            users,workers = self._initalize_users_workers(self.trajectories,self.moving_workers,self.num_users,self.num_moving_workers,
+                                            self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
+                                            self.cpuFreq_static_limit,self.cpuFreq_moving_limit,self.upBW_DSRC_limit,self.upBW_LTE_limit,self.power_static,self.power_moving,self.perception_limit,self.quality_limit,
+                                            self.minutes,
+                                            self.rands)
+
+            self.users:list[user] = users
+            self.workers:list[worker] = workers
+            for i in range(N):
+                if i == 0:
+                    #skip the first 10 seconds
+                    for _ in range(15):
+                        for u in self.users:
+                            u.update_x_y_dir_speed()
+                        delays.cars_within_sensor_2(self.users,self)
+                    continue
+                else:
+                    for u in self.users:
+                        u.update_x_y_dir_speed()
+                    delays.cars_within_sensor_2(self.users,self)
+                #work with a random sample of 5 users for now 
+                users_sampled = copy.deepcopy(random.sample([u for u in self.users if u.current_mask!=0], 7))
+                platoon_score_reshaped,state_flatten,users_need_to_offload = DLO.get_state(users_sampled,workers)
+
+                #produce offloading decision
+                m_list = mem.decode(platoon_score_reshaped)
+                m_li.append(m_list)
+                r_list = []
+                selected_workers_list = []
+                for m in m_list:
+                    try:
+                        #if eps_counter==0:
+                        #    selected_workers_inner = Delay_Perception_Quality_utility.solve(self.users,self.workers,True,self)
+                        #else:
+                        selected_workers_inner = DLO.get_action(len(workers),users_need_to_offload,m)
+                        r_list.append(DLO.get_reward(users_need_to_offload,workers,selected_workers_inner,self))
+                        selected_workers_list.append(selected_workers_inner)
+                    except Exception as e:
+                        #pass
+                        print(e)                      
+                # memorize the largest reward and train DNN
+                # the train process is included in mem.encode()
+                selected_workers = {}
+                #(WD_num*(task_num+1))+
+                #state_flatten = state_flatten.reshape(1,(WD_num*WD_num))
+                cost = mem.encode(platoon_score_reshaped, m_list[np.argmax(r_list)])
+                selected_workers = selected_workers_list[np.argmax(r_list)]
+                # record the index of largest reward
+                #gain_his.append(np.min(r_list))
+                #knm_idx_his.append(np.argmin(r_list))
+                print("i:"+str(i) +" reward:"+str(r_list[np.argmax(r_list)]) + " cost:" +str(cost)+ " selected_workers:"+str(selected_workers.values()))
+                
+                selected_peers = None
+
+                #run migration if needed
+                run_offloading_if_needed(users_sampled,workers,selected_workers,self.log)
+                first_offlading = True #to just run first offloading (for case of no migration)
+
+                #vehicle sends new batch of data (emiiter and reciever)
+                users_send_data(users_sampled,self.workers,selected_peers,self.log,self)
+            
+            
+                log_redundancy_with_perception_intensity(users_sampled,self.workers,selected_peers=selected_peers,sim=self)
+
+                self.log.add_reward(r_list[np.argmax(r_list)])
+                self.log.add_training_cost(cost)
+                #log_used_workers(users,workers,sim)
+                #path_loss.log_path_loss(users,workers,sim)
+            eps_counter += 1
+            #mem.plot_cost()
+            print("-----------------")
+            self.print_stats()
+
+
+    
+    def _DDPG(self):
+        self.log = logger(self)
+        users,workers = self._initalize_users_workers(self.trajectories,self.moving_workers,self.num_users,self.num_moving_workers,
+                                        self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
+                                        self.cpuFreq_static_limit,self.cpuFreq_moving_limit,self.upBW_DSRC_limit,self.upBW_LTE_limit,self.power_static,self.power_moving,self.perception_limit,self.quality_limit,
+                                        self.minutes,
+                                        self.rands)
+
+        self.users:list[user] = users
+        self.workers:list[worker] = workers
+
+        N = 20                         # number of channel (seconds or episodes)
+        LEARNING_MAX_EPISODE = 60      # number of learning episodes
+        WD_num = 15                    # number of WDs in the MERCHANTABILITY
+        task_num = len(workers)        # number of tasks per WD
+        #1+(WD_num*(task_num+1))+
+        #mem = DLO.MemoryDNN(net = [task_num+(WD_num*WD_num), 120, 80, WD_num*(task_num+1)],
+        #                users = WD_num,
+        #                tasks = task_num,
+        #                net_num=net_num,
+        #                learning_rate = 0.001,
+        #                training_interval=10,
+        #                batch_size=50,
+        #                memory_size=100
+        #                )
+        #task_num+
+        state_dim = (WD_num*WD_num)   +   WD_num
+        """
+            ##task_num         -> for capacities
+            (WD_num*WD_num)  -> for quality
+            WD_num           -> for reward per user
+        """
+        action_dim_per_user = WD_num*(task_num+1)
+        ddpg = DDPG_RL.DDPG(s_dim = state_dim, 
+                            users_len = WD_num , 
+                            o_dim = action_dim_per_user)
         m_li=[]
         eps_counter = 0
         while eps_counter < LEARNING_MAX_EPISODE:
@@ -622,35 +819,27 @@ class simulation:
                     u.update_x_y_dir_speed()
                 delays.cars_within_sensor_2(self.users,self)
 
-                state_flatten,users_need_to_offload = DLO.get_state(users,workers)
+                state_flatten,users_need_to_offload = DDPG_RL.get_state(users,workers)
 
                 #produce offloading decision
-                m_list = mem.decode(state_flatten)
-                m_li.append(m_list)
-                r_list = []
-                selected_workers_list = []
-                for m in m_list:
-                    try:
-                        #if eps_counter==0:
-                        #    selected_workers_inner = Delay_Perception_Quality_utility.solve(self.users,self.workers,True,self)
-                        #else:
-                        selected_workers_inner = DLO.get_action(len(workers),users_need_to_offload,m)
-                        r_list.append(DLO.get_reward(users_need_to_offload,workers,selected_workers_inner,self))
-                        selected_workers_list.append(selected_workers_inner)
-                    except Exception as e:
-                        #pass
-                        print(e)                      
-                # memorize the largest reward and train DNN
-                # the train process is included in mem.encode()
-                selected_workers = {}
-                #(WD_num*(task_num+1))+
-                state_flatten = state_flatten.reshape(1,(WD_num*WD_num))
-                cost = mem.encode(state_flatten, m_list[np.argmax(r_list)])
-                selected_workers = selected_workers_list[np.argmax(r_list)]
+                action = ddpg.choose_action(state_flatten)
+
+                selected_workers       = DDPG_RL.get_action(len(workers),users_need_to_offload,action)
+                reward,reward_per_user = DDPG_RL.get_reward(users_need_to_offload,workers,selected_workers,self)
+                    
+                #state_flatten = state_flatten.reshape(1,state_dim)
+                next_state = DDPG_RL.get_next_state(users,workers,selected_workers,reward_per_user)#.reshape(1,state_dim)
+
+                ddpg.store_transition(state_flatten, action, reward, next_state)
+                # learn
+                if ddpg.pointer == ddpg.memory_capacity:
+                    print("start learning")
+                if ddpg.pointer > ddpg.memory_capacity:
+                    ddpg.learn()
                 # record the index of largest reward
                 #gain_his.append(np.min(r_list))
                 #knm_idx_his.append(np.argmin(r_list))
-                print("i:"+str(i) +" reward:"+str(r_list[np.argmax(r_list)]) + " cost:" +str(cost)+ " selected_workers:"+str(selected_workers.values()))
+                print("i:"+str(i) +" reward:"+str(reward) + " selected_workers:"+str(selected_workers.values()))
                 
                 selected_peers = None
 
@@ -664,15 +853,15 @@ class simulation:
             
                 log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=selected_peers,sim=self)
 
-                self.log.add_reward(r_list[np.argmax(r_list)])
-                self.log.add_training_cost(cost)
+                self.log.add_reward(reward)
+                self.log.add_training_cost(0)
                 #log_used_workers(users,workers,sim)
                 #path_loss.log_path_loss(users,workers,sim)
             eps_counter += 1
             #mem.plot_cost()
             print("-----------------")
             self.print_stats()
-
+    
 
 
     def _DROO(self):
