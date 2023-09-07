@@ -346,11 +346,13 @@ class simulation:
         episodes = []
         episodes_current_lane = []
         episodes_dist = []
-        for run in range(1000):
+        episodes_location = []
+        for run in range(100):
             print("--------run-----------"+str(run))
             for ep in range(4):
                 step_data = []
                 dist_data = []
+                x_y_location = []
                 step_data_current_lane = []
                 self.log = logger(self)
                 users,workers = self._initalize_users_workers(self.trajectories,self.moving_workers,self.num_users,self.num_moving_workers,
@@ -373,7 +375,7 @@ class simulation:
                 #                  },"comps_10x10_users_bigger_40runs_20secs_random_smapled.pkl")
                 #work with a random sample of 5 users for now 
                 
-                for sec in tqdm(range(10), position=0, leave=True): #each second
+                for sec in tqdm(range(11), position=0, leave=True): #each m.second
 
                     #for u in self.users:
                     #    #move vehicle according to its file
@@ -398,26 +400,27 @@ class simulation:
                         self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
                         for _,u_a in enumerate(self.users[:10]):
                             step_data_current_lane.append(u_a.state)
-                        print(step_data_current_lane)
+                        #print(step_data_current_lane)
                         #self.users = copy.deepcopy(
                         #        random.sample([u for u in users if u.current_mask != 0],10))
-                        continue
+                        #continue
+                    
                     else:
                         for u in self.users:
                             u.update_x_y_dir_speed()
                         delays.cars_within_sensor_2(self.users,self)
-
+#
                     dist = np.full(shape=(10,10),fill_value=0)
                     platoon_score = np.full(shape=(10,10),fill_value=0)
                     users_need_to_offload = []
                     
                     i_a = -1
-                    for _,u_a in enumerate(self.users[:10]):
+                    for _,u_a in enumerate(self.users):
                         if u_a.current_mask != 0:
                             i_a += 1
                             users_need_to_offload.append(u_a)
                         i_b = -1
-                        for _,u_b in enumerate(self.users[:10]):
+                        for _,u_b in enumerate(self.users):
                             if u_b.current_mask != 0:
                                 i_b += 1
                             if u_a.current_mask != 0 and u_b.current_mask!= 0:
@@ -427,6 +430,8 @@ class simulation:
                     end = timer()
                     step_data.append(platoon_score)
                     dist_data.append(dist)
+
+                    x_y_location.append([(u.x,u.y,u.dir_rad_anti) for u in self.users])
                     #print("cars_within_sensor: " + str(end - start))#https://stackoverflow.com/a/25823885
 
                     #start = timer()
@@ -440,10 +445,12 @@ class simulation:
                 episodes.append(step_data)
                 episodes_current_lane.append(step_data_current_lane)
                 episodes_dist.append(dist_data)
+                episodes_location.append(x_y_location)
 
-        saver_loader.save(episodes,"utility_decimal.pkl")
-        saver_loader.save(episodes_dist,"dist_decimal.pkl")
-        saver_loader.save(episodes_current_lane,"current_lane_decimal.pkl")
+        saver_loader.save(episodes,"utility_decimal_opti_xy.pkl")
+        saver_loader.save(episodes_dist,"dist_decimal_opti_xy.pkl")
+        saver_loader.save(episodes_current_lane,"current_lane_decimal_opti_xy.pkl")
+        saver_loader.save(episodes_location,"location_opti_xy.pkl")
         return
 
     def _DQN_offloading_DDPG(self):
