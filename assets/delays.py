@@ -348,9 +348,9 @@ def cars_within_sensor_2(users,sim):
         elif u.state == "top":
             u.current_mask = "right/left"
         elif u.state == "right":
-            u.current_mask = "right/left"
+            u.current_mask = "right"
         elif u.state == "left":
-            u.current_mask = "right/left"
+            u.current_mask = "left"
         else:
             u.current_mask = 0
 
@@ -384,6 +384,14 @@ def _check_state(u):
         (500,500),
         (500,509)]
 
+
+    #right_simple_scenario=\
+    #   [(497,562),
+    #    (544,561),
+    #    (544,552),
+    #    (497,553),
+    #    (497,562)]
+    
     left =\
        [(454,500),
         (500,500),

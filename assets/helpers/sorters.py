@@ -94,10 +94,10 @@ def get_avg(list):
     return 0.0
 
 def get_percentiles(list):
-  p_25 = np.percentile(list,25)
-  p_50 = np.percentile(list,50)
-  p_75 = np.percentile(list,75)
-  p_95 = np.percentile(list,95)
+  p_25 = 0#np.percentile(list,25)
+  p_50 = 0#np.percentile(list,50)
+  p_75 = 0#np.percentile(list,75)
+  p_95 = 0#np.percentile(list,95)
   return str(p_25) + "/" +str(p_50) + "/" +str(p_75) + "/" +str(p_95) 
 
 def get_avg_no_neg_one(list):

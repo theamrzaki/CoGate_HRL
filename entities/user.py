@@ -353,7 +353,8 @@ class user(vehicle):
             total_perception_view_matrix_all = {}
             total_perception_view_matrix_ego = {}
             helper_vehicles_ids = [a.id for a in helper_vehicles]
-            for u in sim.users:
+            sample_users = [u for u in sim.users if u.current_mask!= 0]
+            for u in sample_users:
                 if u.start == False:
                     continue
                 #if delays.dist_between_2_devices(u,self) <= sim.car_perception_range: #50: #for now get the perception of ego vehicle
