@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2023-08-25 16:13:59.108337 by randomTrips.py UNKNOWN
+<configuration>
+    <end value="30"/>
+    <flows value="60"/>
+    <jtrrouter value="True"/>
+    <net-file value="map.net.xml"/>
+    <period value="0.3"/>
+    <route-file value="user_routes.rou.xml"/>
+    <trip-attributes value="color=&quot;255,255,255&quot; departLane=&quot;best&quot;"/>
+    <output-trip-file value="user_trips.xml"/>
+    <vehicle-class value="passenger"/>
+</configuration>
+-->
+
+<!-- generated on 2023-08-25 16:13:59 by Eclipse SUMO duarouter Version 1.16.0
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/duarouterConfiguration.xsd">
+
+    <input>
+        <net-file value="map.net.xml"/>
+        <route-files value="user_trips.xml"/>
+    </input>
+
+    <output>
+        <output-file value="user_routes.rou.xml"/>
+        <alternatives-output value="NUL"/>
+    </output>
+
+    <time>
+        <begin value="0"/>
+        <end value="30"/>
+    </time>
+
+    <report>
+        <no-warnings value="true"/>
+        <ignore-errors value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+</configuration>
+-->
+
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <vType id="passenger" vClass="passenger" color="white"/>
+    <vehicle id="0.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="1.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="10.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="11.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="12.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="13.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="14.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="15.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="16.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="17.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="18.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="19.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="2.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="20.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="21.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="22.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="23.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="24.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="25.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="26.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="27.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="28.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="29.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="3.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="30.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="31.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="32.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="33.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="34.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="35.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="36.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="37.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="38.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="39.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="4.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="40.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="41.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="42.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="43.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="44.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="45.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="46.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="47.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="48.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="49.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="5.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="50.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="51.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="52.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="53.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="54.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="55.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="56.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="57.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="58.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="59.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="6.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="7.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="8.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="9.0" type="passenger" depart="0.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="0.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="1.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="10.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="11.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="12.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="13.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="14.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="15.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="16.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="17.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="18.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="19.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="2.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="20.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="21.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="22.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="23.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="24.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="25.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="26.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="27.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="28.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="29.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="3.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="30.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="31.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="32.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="33.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="34.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="35.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="36.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="37.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="38.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="39.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="4.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="40.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="41.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="42.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="43.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="44.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="45.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="46.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="47.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="48.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="49.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="5.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="50.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="51.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="52.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="53.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="54.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="55.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="56.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="57.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+    <vehicle id="58.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="left"/>
+    </vehicle>
+    <vehicle id="59.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="6.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="7.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="right"/>
+    </vehicle>
+    <vehicle id="8.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="bottom"/>
+    </vehicle>
+    <vehicle id="9.1" type="passenger" depart="18.00" departLane="best">
+        <route edges="top"/>
+    </vehicle>
+</routes>

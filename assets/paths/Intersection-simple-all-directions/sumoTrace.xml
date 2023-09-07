@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2023-07-18 21:35:53 by Eclipse SUMO sumo Version 1.16.0
+<!-- generated on 2023-09-07 16:51:42 by Eclipse SUMO sumo Version 1.16.0
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
 
     <input>
@@ -11,6 +11,10 @@
     <output>
         <fcd-output value="sumoTrace.xml"/>
     </output>
+
+    <time>
+        <step-length value="1"/>
+    </time>
 
     <gui_only>
         <gui-settings-file value="settings.xml"/>

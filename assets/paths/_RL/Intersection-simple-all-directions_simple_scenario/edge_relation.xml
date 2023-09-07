@@ -1,0 +1,14 @@
+<turns>
+   <edgeRelations>
+      <interval begin="0" end="60">
+         
+
+         <edgeRelation from="right" to="top" probability="1"/>
+
+         <edgeRelation from="left" to="bottom" probability="1"/>
+      </interval>
+   </edgeRelations>
+
+   <sink edges="top"/>
+   <sink edges="bottom"/>
+</turns>

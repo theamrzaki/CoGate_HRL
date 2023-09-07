@@ -4,7 +4,10 @@
        <route-files value="user_routes.rou.xml,worker_routes.rou.xml"/>
     </input>
 
-
+   <time>
+        <step-length value="1"/>
+    </time>
+    
     <gui_only>
         <gui-settings-file value="settings.xml"/>
      </gui_only>

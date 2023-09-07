@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2023-08-22 15:08:27.833785 by randomTrips.py UNKNOWN
+<configuration>
+    <end value="30"/>
+    <flows value="1"/>
+    <jtrrouter value="True"/>
+    <net-file value="map.net.xml"/>
+    <period value="100.0"/>
+    <route-file value="worker_routes.rou.xml"/>
+    <trip-attributes value="color=&quot;179,223,183&quot;"/>
+    <output-trip-file value="worker_trips.xml"/>
+    <vehicle-class value="bus"/>
+</configuration>
+-->
+
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <vType id="bus" vClass="bus" color="179,223,183"/>
+    <flow id="0" begin="0" end="30" period="100" from="right" type="bus"/>
+</routes>
