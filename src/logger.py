@@ -837,7 +837,7 @@ class logger():
             fd.write(
                         self.sim.batch  +","+ 
                         solve_method+","+   
-                        str(self.get_avg_training_cost())  +","+ 
+                        str(self.sim.cpuFreq_static_limit)  +","+ 
                         str(self.get_avg_reward())  +","+ 
                         str(self.sim.peer_limit)+","+
                         str(len(self.sim.users)) +","+ 

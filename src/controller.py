@@ -166,6 +166,7 @@ class simulation:
                                     rands):
         trajectories = [join(trajectories_path,"user", f) for f in listdir(trajectories_path+"/user") if isfile(join(trajectories_path,"user", f))]
         trajectories = sorted(trajectories, key=lambda x: int(os.path.splitext(x.split('__')[1])[0]))
+        trajectories = trajectories[0::4] #--> 80    #[0::3] #--> 80   [0::4] #--> 60
         #random.seed(10)
         #trajectories = random.sample(trajectories, num_users)   
         users = [] 
@@ -197,7 +198,17 @@ class simulation:
                          perception_mask = perception_mask[u_id%len(perception_mask)],
                          car_perception_range = req_perception)
                 u.set_service(services.Image)
+                #u.set_computation_req(4e8)
+                if req_perception == 10:
+                    u.set_computation_req(3e8)
+                elif req_perception == 30:
                 u.set_computation_req(4e8)
+                u.set_computation_req(4e8)
+                ##############################if req_perception == 10:
+                ##############################    u.set_computation_req(4e8)
+                ##############################elif req_perception == 30:
+                ##############################    u.set_computation_req(5e8)
+                    u.set_computation_req(4e8)
                 ##############################if req_perception == 10:
                 ##############################    u.set_computation_req(4e8)
                 ##############################elif req_perception == 30:
@@ -292,7 +303,7 @@ class simulation:
 
     def _peer_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(30), position=0, leave=True): #each second
+        for sec in tqdm(range(60), position=0, leave=True): #each second
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()

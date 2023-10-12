@@ -6,25 +6,25 @@ from pickle import TRUE
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 
-num_users = 100
+num_users = 60
 
 comm_range_moving = 50 #meter  #association range
 
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER_GA
-System_Model = SystemModel.NO_OFFLOADING
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
+System_Model = SystemModel.PEER_OFFLOADING
 
 #Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 #System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [20] ####70 #car traiangular sensor range
-perception_range = 10 #area of interset around vehicle
+car_sensor_range = [10,30] ####70 #car traiangular sensor range
+perception_range = 5 #area of interset around vehicle
 A = 1
 c = 1
 #cpuFreq_static_limit = [c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A]
-cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A]
+cpuFreq_static_limit = [4,4,4,4]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.5
 peer_limit = 4
