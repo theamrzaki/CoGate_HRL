@@ -161,3 +161,43 @@ def range_converter_rssi(Value, OldMax=-40, OldMin=-100, NewMax=10, NewMin = -5)
 #print(range_converter_rssi(-100)) #for 120 --> -5
 #print(range_converter_rssi(-40)) #for 60 --> 10
 #print(range_converter_rssi(-84)) 
+
+import random
+def get_comp_caps(desired_mean,seed):
+    random.seed(seed)
+    # Define the range of computation capacities in GHz
+    min_capacity = 1
+    max_capacity = 4
+    allowed_capacities = [1,2,3,4]
+    # Number of workers
+    num_workers =8 
+    
+    # Create a list of random integers within the specified range
+    computation_capacities = [random.choice(allowed_capacities) for _ in range(num_workers)]
+    
+    # Calculate the current mean of the list
+    current_mean = sum(computation_capacities) / num_workers
+    
+    # Adjust the values to achieve the desired mean
+    adjustment = round(desired_mean - current_mean)
+    
+    # Ensure capacities don't fall below min_capacity or exceed max_capacity
+    computation_capacities = [
+        min(max_capacity, max(min_capacity, int(round(capacity + adjustment))) )
+        for capacity in computation_capacities
+    ]
+    return computation_capacities
+    #random.seed(seed)
+    #comp_list = []
+    #if desired_mean ==1:
+    #  comp_list = [1,1,1,1]
+    #elif desired_mean ==2:
+    #  comp_list = [1,1,1,5]
+    #elif desired_mean ==3:
+    #  comp_list = [1,1,5,5]
+    #elif desired_mean ==4:
+    #  comp_list = [1,5,5,5]
+    #elif desired_mean ==5:
+    #  comp_list = [5,5,5,5]
+    #random.shuffle(comp_list)
+    #return comp_list

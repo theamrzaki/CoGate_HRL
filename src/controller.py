@@ -8,6 +8,7 @@ from os import listdir
 from os.path import isfile, join
 import random
 from timeit import default_timer as timer
+import pickle
 #import torch
 #import torch.nn as nn
 #import torch.optim as optim
@@ -21,12 +22,21 @@ import copy
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions import Delay_Perception,Random,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_PathLoss,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
+from src.decisions.MultiAgent import Delay_Perception_Quality_utility_VDN
+
+
+from src.decisions import Delay_Perception,Random,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_fcs,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility_mutual_benefit,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
 from assets.helpers import random_folders,sorters,saver_loader
 from assets    import services,static_evenly_distributed,delays,path_loss
+
+from src.decisions.MultiAgent.DuelingLSTMCritic import DuelingLSTMCritic
+from src.decisions.MultiAgent.EpisodeBuffer import EpisodeBuffer
+from src.decisions.MultiAgent.EpisodeMemory import EpisodeMemory
+from src.decisions.MultiAgent.single_agent import SingleAgent
+from src.decisions.MultiAgent.CentralisedAgents import CentralisedAgents
 #from src.decisions.DROO import memory
 class simulation:
     def __init__(self,experiment_name,trajectories,trajectories_title,moving_workers,num_users,num_moving_workers,
@@ -36,18 +46,18 @@ class simulation:
                 vel_thr,
                 System_Model,Solve_Method,DQN_Train,priorities,weights,constraints,
                 batch,
-                 migrate):
+                 migrate,model_name):
 
         self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate"
         self.experiment_name = experiment_name
 
-        self.log = logger(self)
+        
         self.simulation_sec = 0 
 
         self.num_users = num_users
         self.num_moving_workers = num_moving_workers
         self.moving_workers = moving_workers
-        self.cpuFreq_static_limit = cpuFreq_static_limit
+        ##self.cpuFreq_static_limit = cpuFreq_static_limit
         self.cpuFreq_moving_limit = cpuFreq_moving_limit
         self.cpu_base = cpu_base
         self.deadline = deadline
@@ -91,11 +101,12 @@ class simulation:
         self.timestr = time.strftime("%d-%h-(%H#%M#%S)")
         self.trajectories_title = trajectories_title
         self.trajectories = trajectories
+        self.model_name = model_name
 
         self.migrate = migrate
 
         self._paths_create()
-
+        self.log = logger(self)
         #TODO  case of heursitic
         if self.experiment_name != "test":
             if self.System_Model == SystemModel.NO_OFFLOADING:
@@ -106,9 +117,11 @@ class simulation:
             rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
         self.rands = rands
+        self.cpuFreq_static_limit = cpuFreq_static_limit#sorters.get_comp_caps(cpu_base,self.rands[0])
+
         users,workers = self._initalize_users_workers(trajectories,moving_workers,num_users,num_moving_workers,
                                                     comm_range_static,comm_range_moving,perception_mask,car_perception_range,
-                                                    cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
+                                                    self.cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                                                     minutes,
                                                     rands)
 
@@ -138,7 +151,7 @@ class simulation:
         #users_movingworkers  folder
         if not os.path.exists(os.path.join(self.home_folder ,"sims", self.experiment_name)):
             os.mkdir(os.path.join(self.home_folder ,"sims", self.experiment_name))
-        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"("+str(self.cpu_base)+"m)"+"("+self.trajectories_title+")"+"("+str(self.deadline)+")")
+        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"("+str(self.cpu_base)+"m)"+"("+self.trajectories_title+")"+"("+str(self.deadline)+")"+"("+str(self.car_perception_range)+")")
         if not os.path.exists(folder_with_users_movingworkers):
             os.mkdir(folder_with_users_movingworkers)
         
@@ -166,7 +179,7 @@ class simulation:
                                     rands):
         trajectories = [join(trajectories_path,"user", f) for f in listdir(trajectories_path+"/user") if isfile(join(trajectories_path,"user", f))]
         trajectories = sorted(trajectories, key=lambda x: int(os.path.splitext(x.split('__')[1])[0]))
-        trajectories = trajectories[0::4] #--> 80    #[0::3] #--> 80   [0::4] #--> 60
+        #trajectories = trajectories[0::4] #--> 80    #[0::3] #--> 80   [0::4] #--> 60
         #random.seed(10)
         #trajectories = random.sample(trajectories, num_users)   
         users = [] 
@@ -198,21 +211,10 @@ class simulation:
                          perception_mask = perception_mask[u_id%len(perception_mask)],
                          car_perception_range = req_perception)
                 u.set_service(services.Image)
-                #u.set_computation_req(4e8)
-                if req_perception == 10:
-                    u.set_computation_req(3e8)
-                elif req_perception == 30:
+                #if req_perception == 10:
                 u.set_computation_req(4e8)
-                u.set_computation_req(4e8)
-                ##############################if req_perception == 10:
-                ##############################    u.set_computation_req(4e8)
-                ##############################elif req_perception == 30:
-                ##############################    u.set_computation_req(5e8)
-                    u.set_computation_req(4e8)
-                ##############################if req_perception == 10:
-                ##############################    u.set_computation_req(4e8)
-                ##############################elif req_perception == 30:
-                ##############################    u.set_computation_req(5e8)
+                #elif req_perception == 30:
+                #    u.set_computation_req(5e8)
                 u.service.deadline = self.deadline * 1000
                 u.set_input_file(trajectories[u_id],self.DQN_Train,self.minutes)
                 users.append(u)
@@ -243,17 +245,29 @@ class simulation:
 
     def run_simulation(self):
         if self.System_Model == SystemModel.ONE_LEVEL_OFFLOADING:
-            self._one_level_offloading()
+            self._one_level_offloading_episodes()
         elif self.System_Model == SystemModel.PEER_OFFLOADING:
             self._peer_offloading()
         elif self.System_Model == SystemModel.NO_OFFLOADING:
+            return
+            self._no_offloading()
+        elif self.System_Model == SystemModel.CREATE_DATA_SET:
             self._no_offloading()
         elif self.System_Model == SystemModel.DQN:
             self._DLO()
         
     def _one_level_offloading(self):
         first_offlading = False
-        for sec in tqdm(range(20), position=0, leave=True): #each second
+        for sec in tqdm(range(60), position=0, leave=True): #each second
+            if sec == 0:
+                    #skip the first 15 seconds
+                    #25 +10ep for the simple scenario
+                    for _ in range(18):
+                        for u in self.users:
+                            u.update_x_y_dir_speed()
+                    delays.cars_within_sensor(self.users,self)         
+                    self.users = copy.deepcopy(random.sample([u for u in self.users if u.current_mask != 0],10))
+                    continue
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
@@ -273,15 +287,16 @@ class simulation:
                     elif self.Solve_Method == SolveMethod.Random:
                         selected_workers = Random.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
-                        selected_workers,selected_workers_inner = Perception_only.solve(self.users,self.workers,first_offlading,self)
+                        selected_workers,selected_workers_inner,_ = Perception_only.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
                         selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER:
                         selected_workers = Delay_Perception_Quality_utility_peer.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS:
-                        #_,selected_workers_inner = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
+                        #_,selected_workers_inner = Delay_Perception.solve(self.users,self.workers,first_offlading,self)            
                         _,selected_workers_inner = Perception_only_starting.solve(self.users,self.workers,first_offlading,self)
-                        selected_workers = Delay_Perception_Quality_utility_peer_2.solve(self.users,self.workers,first_offlading,self,selected_workers_inner)
+                        selected_workers = Delay_Perception_Quality_utility_fcs.solve(self.users,self.workers,first_offlading,self,selected_workers_inner)
+            
             except Exception as e:
                 print("failed-" + str(e))
                 self.log.add_failed_optimizations()
@@ -300,6 +315,136 @@ class simulation:
             log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=None,sim=self)
                        
             self.log._print_step(None)
+        self.print_stats()
+
+    def _one_level_offloading_episodes(self):
+        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN:
+            
+            from src.decisions.MultiAgent import Delay_Perception_Quality_utility_VDN 
+            self.VDN_model = Delay_Perception_Quality_utility_VDN.load_model(self.model_name)
+                    
+        for ep in range(1):
+            self.log = logger(self)
+            users,workers = self._initalize_users_workers(self.trajectories,self.moving_workers,self.num_users,self.num_moving_workers,
+                                            self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
+                                            self.cpuFreq_static_limit,self.cpuFreq_moving_limit,self.upBW_DSRC_limit,self.upBW_LTE_limit,self.power_static,self.power_moving,self.perception_limit,self.quality_limit,
+                                            self.minutes,
+                                            self.rands)
+
+            self.users:list[user] = users
+            self.workers:list[worker] = workers
+            first_offlading = False
+            for sec in tqdm(range(11), position=0, leave=True): #each m.second
+                if sec == 0:
+                    for _ in range(18+5*ep):
+                        for u in self.users:
+                            u.update_x_y_dir_speed()
+                    delays.cars_within_sensor(self.users,self)
+                    ids = [u.id for u in users if u.current_mask != 0]
+                    print(ids,"len of ids:",len(ids))
+                    random.seed(self.rands[0])
+                    ##self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
+                    self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
+                
+                else:
+                    for u in self.users:
+                        #move vehicle according to its file
+                        u.update_x_y_dir_speed()
+                    
+                    delays.cars_within_sensor(self.users,self)
+                    print(sec)
+                    start = timer()
+                    #try:
+                    if sec % 1 == 0:
+                        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
+                            selected_workers,selected_workers_inner = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
+                        elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
+                            selected_workers,selected_workers_inner,_ = Perception_only.solve(self.users,self.workers,first_offlading,self)
+                        elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
+                            selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
+                        elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_MUTUAL_BENEFIT:
+                            selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_mutual_benefit.solve(self.users,self.workers,first_offlading,self)
+                        elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER_GA:
+                            selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer_2_GA.solve(self.users,self.workers,first_offlading,self)
+                        elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS:
+                            #_,selected_workers_inner = Delay_Perception.solve(self.users,self.workers,first_offlading,self)            
+                            _,selected_workers_inner = Perception_only_starting.solve(self.users,self.workers,first_offlading,self)
+                            selected_workers = Delay_Perception_Quality_utility_fcs.solve(self.users,self.workers,first_offlading,self,selected_workers_inner)
+                        elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN:
+                            selected_workers,selected_workers_inner,_ = Delay_Perception_Quality_utility_VDN.solve(self.users,self.workers,first_offlading,self)
+
+                    #except Exception as e:
+                    #    print("failed-" + str(e))
+                    #    self.log.add_failed_optimizations()
+                    #    #if self.log.get_percentage_of_failed_optimizations()*100 >= 10:
+                    #    #    os._exit(1)
+                    end = timer()
+                    self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
+
+                    run_offloading_if_needed(self.users,self.workers,selected_workers,self.log,-1)
+                    first_offlading = True #to just run first offloading (for case of no migration)
+
+                    #vehicle sends new batch of data (emiiter and reciever)
+                    users_send_data(self.users,self.workers,None,self.log,self)
+                    self.simulation_sec = sec
+                    
+                    log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=None,sim=self)
+                            
+                    self.log._print_step(None)
+            self.print_stats()
+
+    def _one_level_offloading_intersection(self):
+        for ep in range(4):
+            self.log = logger(self)
+            users,workers = self._initalize_users_workers(self.trajectories,self.moving_workers,self.num_users,self.num_moving_workers,
+                                            self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
+                                            self.cpuFreq_static_limit,self.cpuFreq_moving_limit,self.upBW_DSRC_limit,self.upBW_LTE_limit,self.power_static,self.power_moving,self.perception_limit,self.quality_limit,
+                                            self.minutes,
+                                            self.rands)
+
+            self.users:list[user] = users
+            self.workers:list[worker] = workers
+            first_offlading = False
+            for sec in tqdm(range(11), position=0, leave=True): #each m.second
+                if sec == 0:
+                    #skip the first 15 seconds
+                    #25 +10ep for the simple scenario
+                    for _ in range(10+10*ep):
+                        for u in self.users:
+                            u.update_x_y_dir_speed()
+                    delays.cars_within_sensor_2(self.users,self)         
+                    self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
+                else:
+                    for u in self.users:
+                        u.update_x_y_dir_speed()
+                    delays.cars_within_sensor_2(self.users,self)
+                    start = timer()
+                    try:
+                        if sec % 1 == 0:
+                            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
+                                selected_workers,selected_workers_inner = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
+                            elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
+                                selected_workers,selected_workers_inner,_ = Perception_only.solve(self.users,self.workers,first_offlading,self)
+                            elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
+                                selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
+                    except Exception as e:
+                        print("failed-" + str(e))
+                        self.log.add_failed_optimizations()
+                        #if self.log.get_percentage_of_failed_optimizations()*100 >= 10:
+                        #    os._exit(1)
+                    end = timer()
+                    self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
+
+                    run_offloading_if_needed(self.users,self.workers,selected_workers,self.log,-1)
+                    first_offlading = True #to just run first offloading (for case of no migration)
+
+                    #vehicle sends new batch of data (emiiter and reciever)
+                    users_send_data(self.users,self.workers,None,self.log,self)
+                    self.simulation_sec = sec
+                    
+                    log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=None,sim=self)
+                            
+            self.print_stats()
 
     def _peer_offloading(self):
         first_offlading = False
@@ -358,13 +503,12 @@ class simulation:
         episodes_current_lane = []
         episodes_dist = []
         episodes_location = []
-        for run in range(100):
+        for run in range(200):
             print("--------run-----------"+str(run))
-            for ep in range(4):
+            for ep in range(1):
                 step_data = []
                 dist_data = []
                 x_y_location = []
-                step_data_current_lane = []
                 self.log = logger(self)
                 users,workers = self._initalize_users_workers(self.trajectories,self.moving_workers,self.num_users,self.num_moving_workers,
                                                 self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
@@ -402,15 +546,16 @@ class simulation:
                     if sec == 0:
                         #skip the first 15 seconds
                         #25 +10ep for the simple scenario
-                        for _ in range(10+10*ep):
+                        for _ in range(18+5*ep):
                             for u in self.users:
                                 u.update_x_y_dir_speed()
-                        delays.cars_within_sensor_2(self.users,self)
+                        delays.cars_within_sensor(self.users,self)
                         ids = [u.id for u in users if u.current_mask != 0]
                         print(ids,"len of ids:",len(ids))
-                        self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
-                        for _,u_a in enumerate(self.users[:10]):
-                            step_data_current_lane.append(u_a.state)
+                        self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
+                        #self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
+                        #for _,u_a in enumerate(self.users[:10]):
+                        #    step_data_current_lane.append(u_a.state)
                         #print(step_data_current_lane)
                         #self.users = copy.deepcopy(
                         #        random.sample([u for u in users if u.current_mask != 0],10))
@@ -419,7 +564,7 @@ class simulation:
                     else:
                         for u in self.users:
                             u.update_x_y_dir_speed()
-                        delays.cars_within_sensor_2(self.users,self)
+                        delays.cars_within_sensor(self.users,self)
 #
                     dist = np.full(shape=(10,10),fill_value=0)
                     platoon_score = np.full(shape=(10,10),fill_value=0)
@@ -454,14 +599,12 @@ class simulation:
                     #            user=u
                     #        )
                 episodes.append(step_data)
-                episodes_current_lane.append(step_data_current_lane)
                 episodes_dist.append(dist_data)
                 episodes_location.append(x_y_location)
 
-        saver_loader.save(episodes,"utility_decimal_opti_xy.pkl")
-        saver_loader.save(episodes_dist,"dist_decimal_opti_xy.pkl")
-        saver_loader.save(episodes_current_lane,"current_lane_decimal_opti_xy.pkl")
-        saver_loader.save(episodes_location,"location_opti_xy.pkl")
+        saver_loader.save(episodes,"ROUND_4Nov_utility_decimal_opti_xy.pkl")
+        saver_loader.save(episodes_dist,"ROUND_4Nov_dist_decimal_opti_xy.pkl")
+        saver_loader.save(episodes_location,"ROUND_4Nov_location_opti_xy.pkl")
         return
 
     def print_trajectories(self):

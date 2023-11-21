@@ -147,10 +147,10 @@ class ga_Helper():
         
         pen_deadline     =  self.constraint__deadline(x)
         pen_users_coop   =  self.constraint__2_users(x)
-        pen_neg_ones     =  self.constraint__neg_ones(x)   
+        pen_neg_ones     =  0#self.constraint__neg_ones(x)   
 
         load = self.load(x)
-        obj_fn =  (obj_fn)/ (load**2+1)
+        obj_fn =  (obj_fn)#/ (load**2+1)
 
         return - ((obj_fn) - pen_deadline - pen_users_coop - pen_neg_ones)
 
@@ -189,7 +189,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                             'crossover_probability': 0.5,
                             'parents_portion': 0.3,
                             'crossover_type':'uniform',
-                            'max_iteration_without_improv':10}
+                            'max_iteration_without_improv':100}
 
     model=ga(function=ga_helper.fitness_function,
                     convergence_curve=False,function_timeout=100000000,dimension=dimension,
@@ -243,7 +243,7 @@ def diff_delay(users:list[user],workers:list[worker]):
                 #print(dec_percentage)
     return np.array(total_delay), np.array(next_delay_matrix),np.array(dec_percentage)
 
-def solve(users:list[user],workers:list[worker],first_offlading_done,sim,peer_limit):
+def solve(users:list[user],workers:list[worker],first_offlading_done,sim,peer_limit=1):
     need_to_optimize = False
     selected_workers = []
     selected_peers = []

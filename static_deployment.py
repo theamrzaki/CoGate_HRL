@@ -5,31 +5,53 @@ from pickle import TRUE
 
 from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
+from assets.helpers import sorters
+from src.decisions.MultiAgent.CentralisedAgents import CentralisedAgents
+from src.decisions.MultiAgent.DuelingLSTMCritic import DuelingLSTMCritic
+from src.decisions.MultiAgent.EpisodeBuffer import EpisodeBuffer
+from src.decisions.MultiAgent.EpisodeMemory import EpisodeMemory
+from src.decisions.MultiAgent.single_agent import SingleAgent
 
-num_users = 60
+class DQRN_Hyp():
+    batch_size = 100
+    gamma = 0.90
+    learning_rate = 1e-3
+    target_update_period = 30
+    train_freq = 10
+    eps_start = 1.0
+    eps_end = 0.001
+    eps_decay = 0.9995
+    tau = 1e-2
+    batch_sample = True
+    lookup_step = 1
+    min_epi_num = 200
+    max_epi_len = 50
+    max_epi_num = 1000
+    n_agents = 10
+    #env = Switch(num_agents=n_agents)
+    
+num_users = 120
 
 comm_range_moving = 50 #meter  #association range
 
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
-System_Model = SystemModel.PEER_OFFLOADING
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_MUTUAL_BENEFIT
+System_Model = SystemModel.CREATE_DATA_SET
 
-#Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
-#System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [10,30] ####70 #car traiangular sensor range
-perception_range = 5 #area of interset around vehicle
+car_sensor_range = [20] 
+perception_range = 5
 A = 1
-c = 1
-#cpuFreq_static_limit = [c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A,c+1*A,c+1.5*A,c+2*A]
-cpuFreq_static_limit = [4,4,4,4]
+c = 5
+cpuFreq_static_limit = [1,1,4,4]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.5
 peer_limit = 4
+model_name = ""
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     parser = argparse.ArgumentParser(description='Description of your program')
@@ -49,6 +71,8 @@ if arguments:
     parser.add_argument('--cluster_modifier',default="cluster_modifier", help='10,30,50,70', required=False)
     parser.add_argument('--deadline',default="deadline", help='0.4,0.5,0.6,0.7', required=False)
     parser.add_argument('--peer_limit',default="peer_limit", help='2,3,4', required=False)
+    parser.add_argument('--sensor_range',default="20", help='2,3,4', required=False)
+    parser.add_argument('--model_name',default=".", help='2,3,4', required=False)
 
     #parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
 
@@ -59,9 +83,13 @@ if arguments:
     num_moving_workers = int(args["moving_workers"])
     if args["association_range"] is not None:
         comm_range_moving = int(args["association_range"])
+    if "sensor_range" in args.keys():
+        car_sensor_range = [int(args["sensor_range"])]
+    if "model_name" in args.keys():
+        model_name = args["model_name"]
     if args["cpu_base"] is not None:
         c = float(args["cpu_base"])
-        cpuFreq_static_limit = [c+1*A,c+2*A,c+3*A]
+        cpuFreq_static_limit = [c+1*A,c+2*A]
     if args["cluster_modifier"] is not None:
         cluster_modifier = float(args["cluster_modifier"])
     if args["deadline"] is not None:
@@ -106,7 +134,12 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_PEER_GA": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER_GA
-
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_VDN": 
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_MUTUAL_BENEFIT": 
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_MUTUAL_BENEFIT
+    elif str(args["Solve_Method"]) == "CREATE_DATA_SET":
+        Solve_Method = SystemModel.CREATE_DATA_SET
     #-------------System Model-----------------#
     if str(args["System_Model"]) == "ONE_LEVEL_OFFLOADING":
         System_Model = SystemModel.ONE_LEVEL_OFFLOADING
@@ -140,9 +173,9 @@ if arguments:
 
 
 if arguments== False:
-    trajectories += "Intersection-simple-all-directions"
+    trajectories += "RoundPostive-small-0.5"
     trajectories += "/out"
-    trajectories_title = "Intersection-simple-all-directions"
+    trajectories_title = "RoundPostive-small-0.5"
 
 #params to be deleted
 moving_workers = True
@@ -182,7 +215,8 @@ sim = simulation(
     power_moving = power_moving,
     perception_limit=perception_limit,
     quality_limit = quality_limit,
-
+    model_name = model_name,
+    
     minutes = 1,
     quality_memory = quality_memory,
     peer_limit = peer_limit,
@@ -207,5 +241,3 @@ sim = simulation(
     migrate = True
 )
 sim.run_simulation()
-sim.print_stats()
-sim.print_trajectories()

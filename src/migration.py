@@ -135,6 +135,12 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 else:
                     non_zero_percentage_all = 0#take ego
 
+                non_zero_percentage_without_ego = u.add_relative_perception_view([h for h in helper_vehicles if h.id != u.id],sim.perception_range,sim=sim)
+                if non_zero_percentage_without_ego == 0:
+                    u.add_perception_failed()
+                else:
+                    u.add_perception_succed()
+
                 just_ego_vehicles = []
                 for h in helper_vehicles:
                     if h.id == u.id:
@@ -152,11 +158,11 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 else:
                     sim.association_quality[u.id] = non_zero_percentage_ego
                 
-                if u.current_mask != 0:
-                    if sim.association_quality[u.id] <35:
-                        u.add_perception_failed()
-                    else:
-                        u.add_perception_succed()
+                ##if u.current_mask != 0:
+                ##    if sim.association_quality[u.id] ==0:
+                ##        u.add_perception_failed()
+                ##    else:
+                ##        u.add_perception_succed()
 
             else:
                 if u.start:

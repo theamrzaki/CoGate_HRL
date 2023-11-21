@@ -290,6 +290,10 @@ def cars_within_sensor(users,sim):
                     u.predicted_true += 1
                 else:
                     u.predicted_wrong += 1
+    
+    for u in users:
+        u.add_relative_perception_view([],sim.perception_range,sim=sim,add=False,calc_utility=True)
+
     return
 
 
@@ -344,9 +348,9 @@ def cars_within_sensor_2(users,sim):
         state = _check_state(u)
         u.state = state
         if u.state == "bottom":
-            u.current_mask = "right/left"
+            u.current_mask = "right"
         elif u.state == "top":
-            u.current_mask = "right/left"
+            u.current_mask = "left"
         elif u.state == "right":
             u.current_mask = "right"
         elif u.state == "left":

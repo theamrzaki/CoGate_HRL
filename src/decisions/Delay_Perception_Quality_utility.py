@@ -78,12 +78,13 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
 
     #obj_fn = sum(sum([x[ia,j]*x[ib,j]*(users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib]))* (max(total_delay[ia][j] , total_delay[ib][j])) for ib in range(ia,users_shape)]) for ia in range(users_shape) for j in range(workers_shape))
 
+    #obj_fn = sum(sum([x[ia,j]*x[ib,j]*(users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib])-(round(next_delay_matrix[ia,j],2)/10)) for ib in range(users_shape)]) for ia in range(users_shape) for j in range(workers_shape))
     obj_fn = sum(sum([x[ia,j]*x[ib,j]*(users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib])) for ib in range(users_shape)]) for ia in range(users_shape) for j in range(workers_shape))
 
     assignmnet_model.set_objective('max',obj_fn)
 
     solution = assignmnet_model.solve()
-    #print(solution)
+    print(solution)
     for i in range(users_shape):
         for j in range(workers_shape):
             result[i][j] = x[(i,j)].solution_value

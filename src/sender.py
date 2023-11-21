@@ -65,6 +65,8 @@ def users_send_data(users:list[user],workers:list[worker],selected_peers,log:log
                     u.add_within_deadline()
                 u.add_delay(total_data_delay)
                 u.add_agg_delay(agg_delay)
+                ##if total_users_at_worker<2:
+                ##    print()
                 u.add_users_at_worker(total_users_at_worker)
 
 

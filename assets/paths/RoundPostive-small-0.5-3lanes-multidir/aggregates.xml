@@ -1,20 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2023-04-06 01:05:06 by Eclipse SUMO sumo Version 1.16.0
+<!-- generated on 2023-10-16 16:30:13 by Eclipse SUMO GUI Version 1.16.0
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
 
     <input>
-        <net-file value="map.net.xml"/>
-        <route-files value="user_routes.rou.xml,worker_routes.rou.xml"/>
-        <additional-files value="additional.xml"/>
+        <net-file value="/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/RoundPostive-small-0.5-3lanes-multidir/map.net.xml"/>
+        <route-files value="/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/RoundPostive-small-0.5-3lanes-multidir/user_routes.rou.xml,/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/RoundPostive-small-0.5-3lanes-multidir/worker_routes.rou.xml"/>
+        <additional-files value="/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/RoundPostive-small-0.5-3lanes-multidir/additional.xml"/>
     </input>
 
-    <output>
-        <fcd-output value="sumoTrace.xml"/>
-    </output>
-
     <gui_only>
-        <gui-settings-file value="settings.xml"/>
+        <gui-settings-file value="/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/RoundPostive-small-0.5-3lanes-multidir/settings.xml"/>
     </gui_only>
 
 </configuration>
@@ -23,11 +19,8 @@
 <meandata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/meandata_file.xsd">
     <interval begin="0.00" end="103.00" id="aggregates">
         <edge id="-E2">
-            <lane id="-E2_0" sampledSeconds="193.44" traveltime="10.38" overlapTraveltime="10.88" density="19.08" laneDensity="19.08" occupancy="9.17" waitingTime="0.00" timeLoss-->
-
-<meandata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/meandata_file.xsd">
-</meandata>
-2_1" sampledSeconds="204.54" traveltime="9.80" overlapTraveltime="10.28" density="20.18" laneDensity="20.18" occupancy="9.67" waitingTime="0.00" timeLoss="19.17" speed="10.06" speedRelative="0.91" departed="0" arrived="22" entered="19" left="0" laneChangedFrom="0" laneChangedTo="3"/>
+            <lane id="-E2_0" sampledSeconds="193.44" traveltime="10.38" overlapTraveltime="10.88" density="19.08" laneDensity="19.08" occupancy="9.17" waitingTime="0.00" timeLoss="22.48" speed="9.50" speedRelative="0.86" departed="0" arrived="18" entered="18" left="0" laneChangedFrom="0" laneChangedTo="0"/>
+            <lane id="-E2_1" sampledSeconds="204.54" traveltime="9.80" overlapTraveltime="10.28" density="20.18" laneDensity="20.18" occupancy="9.67" waitingTime="0.00" timeLoss="19.17" speed="10.06" speedRelative="0.91" departed="0" arrived="22" entered="19" left="0" laneChangedFrom="0" laneChangedTo="3"/>
             <lane id="-E2_2" sampledSeconds="193.15" traveltime="9.86" overlapTraveltime="10.33" density="19.05" laneDensity="19.05" occupancy="9.13" waitingTime="0.00" timeLoss="22.15" speed="10.01" speedRelative="0.90" departed="0" arrived="17" entered="20" left="0" laneChangedFrom="3" laneChangedTo="0"/>
         </edge>
         <edge id="-E3">

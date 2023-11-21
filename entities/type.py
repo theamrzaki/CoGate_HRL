@@ -42,6 +42,8 @@ class SolveMethod(Enum):
     DELAY_PERCEPTION_PEER = 15
     DELAY_PERCEPTION_PEER_NO_LOAD_DIST = 16
     DELAY_PERCEPTION_PEER_GA = 17
+    DELAY_PERCEPTION_QUALITY_UTILITY_VDN = 18
+    DELAY_PERCEPTION_QUALITY_MUTUAL_BENEFIT = 19
 
 
 class SystemModel(Enum):
@@ -52,6 +54,7 @@ class SystemModel(Enum):
     NO_OFFLOADING = 4
     AD_HOC = 5
     DQN = 6
+    CREATE_DATA_SET = 7
 
 
 class Constraints(Enum):

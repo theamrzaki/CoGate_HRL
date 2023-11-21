@@ -310,7 +310,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         users_assigned = []
         for w in workers:
             available_cpu = converters.Ghz_cyclepersec(w.cpuFreq)
-            workers_cap[w]  = int(((users_out_of_range[0].service.deadline /1000* available_cpu) /2e8)-0.25)
+            workers_cap[w]  = int((users_out_of_range[0].service.deadline /1000* available_cpu) /users_out_of_range[0].service.computation_intensity)
         workers_cap_sorted_list = sorters.sort_dict_by_value(workers_cap)
         workers_cap_sorted_list.reverse()
         for item in workers_cap_sorted_list:
