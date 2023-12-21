@@ -37,7 +37,7 @@ def _penalty_deadline(delay_list,actions,user_index):
     if worker_occupied<4:# for case of when no worker occupied
       delay = delay_list[worker_occupied]
       if delay > deadline:
-          return (delay -deadline)*250, delay  ########*300 22oct
+          return (delay -deadline)*1000000, delay  ########*300 22oct
       else:
           return 1,delay#-(deadline-delay)* 100, delay
       #pen = math.log2((delay/(deadline-0.2))+0.01)#*5
@@ -235,6 +235,7 @@ def rollout_centralised(state_n,steps,dist,current_lane,capabilities, agents, tr
 
   start_time = time.time() 
   actions = act(state, exploration)
+  print("exploration",exploration)
   end_time = time.time()
   elapsed_time = end_time- start_time
   print(elapsed_time)

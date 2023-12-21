@@ -11,7 +11,7 @@ from entities.type import SystemModel
     1- get transmitters_within_interferance_range
     2- get prob. of droping --> add new param for dropping as simple as this
 """
-def users_send_data(users:list[user],workers:list[worker],selected_peers,log:logger,sim,hybrid_action_multi=False,no_offloading=False):
+def users_send_data(users,workers,selected_peers,log,sim,hybrid_action_multi=False,no_offloading=False):
     for u in users:
         if u.worker_associated != -1:
             agg_delay = 0

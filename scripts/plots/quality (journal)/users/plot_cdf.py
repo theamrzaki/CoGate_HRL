@@ -15,7 +15,7 @@ users = 120
 association_range = 50
 rate = 0.5
 
-folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-cpu-13Nov/"+\
+folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-cpu-7dec/"+\
             "(U_"+str(users)+")"+"("+str(5)+".0m)"+"(RoundPostive-small-"+str(rate)+")(0.5)([20])"+"/[A_25]/"
 
 
@@ -61,10 +61,10 @@ df_coop_qual_cluster = None #just to be sure that it is not used in the next sec
 
 
 #------awarness-------#
-ecdf = sm.distributions.ECDF(avg_acc_by_ego_cpto)
-x = np.linspace(min(avg_acc_by_ego_cpto), max(avg_acc_by_ego_cpto))
-y = ecdf(x)
-plt.step(x, y,color="tab:blue",label="CPTO")
+#ecdf = sm.distributions.ECDF(avg_acc_by_ego_cpto)
+#x = np.linspace(min(avg_acc_by_ego_cpto), max(avg_acc_by_ego_cpto))
+#y = ecdf(x)
+#plt.step(x, y,color="tab:blue",label="CPTO")
 
 ecdf = sm.distributions.ECDF(avg_acc_by_ego_quality_utility)
 x = np.linspace(min(avg_acc_by_ego_quality_utility), max(avg_acc_by_ego_quality_utility))

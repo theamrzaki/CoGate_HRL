@@ -203,138 +203,55 @@ var_delays_coop_vdn_4 = []
 var_cooperation_coop_vdn_4 = []
 var_execution_times_coop_vdn_4 = []
 
-old_model_names = ["13-nov-dead0.5-noround-softpenx100-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx100-rewx1-r2x100-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx100-rewx2-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx100-rewx3-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx200-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx200-rewx1-r2x100-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx200-rewx2-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx200-rewx3-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx300-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx300-rewx2-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx300-rewx3-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx400-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx400-rewx2-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx400-rewx3-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx100-rewx1-r2x200-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx100-rewx2-r2x100-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx100-rewx2-r2x200-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx100-rewx3-r2x100-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx100-rewx3-r2x200-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx200-rewx1-r2x200-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx200-rewx2-r2x100-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx200-rewx2-r2x200-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx200-rewx3-r2x100-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx200-rewx3-r2x200-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx300-rewx1-r2x100-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx300-rewx1-r2x200-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx300-rewx2-r2x100-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx300-rewx2-r2x200-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx300-rewx3-r2x100-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx300-rewx3-r2x200-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx400-rewx1-r2x100-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx400-rewx1-r2x200-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx400-rewx2-r2x100-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx400-rewx2-r2x200-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx400-rewx3-r2x100-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx400-rewx3-r2x200-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "13-nov-dead0.5-noround-softpenx400-rewx3-r2x200-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "14-nov-dead0.5-noround-softpenx500-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"14-nov-dead0.5-noround-softpenx600-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"14-nov-dead0.5-noround-softpenx700-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"13-nov-dead0.5-noround-softpenx200-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"14-nov-dead0.5-noround-softpenx500-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"14-nov-dead0.5-noround-softpenx600-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"14-nov-dead0.5-noround-softpenx700-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
- "14-nov-dead0.5-noround-softpenx500-rewx2-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "14-nov-dead0.5-noround-softpenx600-rewx2-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "14-nov-dead0.5-noround-softpenx700-rewx2-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "new14-nov-dead0.5-noround-softpenx500-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "new14-nov-dead0.5-noround-softpenx600-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "new14-nov-dead0.5-noround-softpenx700-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-
-    "new14-nov-dead0.5-noround-softpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "new14-nov-dead0.5-noround-softpenx300-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "new14-nov-dead0.5-noround-softpenx400-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-
-    "new14-nov-dead0.5-noround-softpenx200-rewx1-r2x100-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "new14-nov-dead0.5-noround-softpenx300-rewx1-r2x100-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "new14-nov-dead0.5-noround-softpenx400-rewx1-r2x100-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-
-
-    "new14-nov-dead0.5-noround-softpenx200-rewx2-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "new14-nov-dead0.5-noround-softpenx300-rewx2-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "new14-nov-dead0.5-noround-softpenx400-rewx2-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-
-
-
-    "new14-nov-dead0.5-noround-softpenx200-rewx1-r2x0-1e4-100-200-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "new14-nov-dead0.5-noround-softpenx300-rewx1-r2x0-1e4-100-200-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "new14-nov-dead0.5-noround-softpenx400-rewx1-r2x0-1e4-100-200-8ksteps-9996-500MODEL-2lyrs-200batch-500mem"]
-
-a_16_model_names = [
-    "new14-nov-dead0.5-noround-softpenx300-rewx1-r2x0-1e4-100-200-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
- "16-0.1gamma-nov-dead0.5-noround-softpenx400-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-  "new14-nov-dead0.5-noround-softpenx400-rewx1-r2x0-1e4-100-200-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-  "16-0.1gamma-nov-dead0.5-noround-softpenx100-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "16-0.1gamma-nov-dead0.5-noround-softpenx200-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "16-0.1gamma-nov-dead0.5-noround-softpenx300-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-     "16-0.1gamma-nov-dead0.5-noround-softpenx100-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-100batch-500mem",
-    "16-0.1gamma-nov-dead0.5-noround-softpenx200-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-100batch-500mem",
-    "16-0.1gamma-nov-dead0.5-noround-softpenx300-rewx1-r2x0-1e4-10-30-8ksteps-9996-500MODEL-2lyrs-100batch-500mem",
-        "16-0.1gamma-nov-dead0.5-noround-softpenx100-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "16-0.1gamma-nov-dead0.5-noround-softpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "16-0.1gamma-nov-dead0.5-noround-softpenx300-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "16-0.1gamma-nov-dead0.5-noround-softpenx300-rewx1-r2x0-1e3-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "16-norelu-0.1gamma-nov-dead0.5-noround-softpenx300-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "16-norelu-0.1gamma-nov-dead0.5-noround-softpenx300-rewx1-r2x0-1e4-50-100-8ksteps-9996-100MODEL-2lyrs-200batch-500mem",
-    "16-norelu-0.999gamma-nov-dead0.5-noround-softpenx300-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "16-norelu-0.1gamma-nov-dead0.5-noround-softpenx100-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "16-norelu-0.1gamma-nov-dead0.5-noround-softpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "16-tanh-0.1gamma-nov-dead0.5-noround-softpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-]
 
 model_names = [
-    "16-0.1gamma-nov-dead0.5-noround-softpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "16-norelu-0.1gamma-nov-dead0.5-noround-softpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"16-norelu-0.1gamma-nov-dead0.5-noround-softpenx100-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
 
-    "17-norelu-0.1gamma-nov-dead0.5-noround-softpenx200-rewx2-r2x100-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-norelu-0.1gamma-nov-dead0.5-noround-softpenx200-rewx2-r2x200-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-norelu-0.1gamma-nov-dead0.5-noround-softpenx200-rewx3-r2x100-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-norelu-0.1gamma-nov-dead0.5-noround-softpenx200-rewx3-r2x200-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-norelu-0.1gamma-nov-dead0.5-noround-softpenx300-rewx2-r2x100-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-norelu-0.1gamma-nov-dead0.5-noround-softpenx300-rewx2-r2x200-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-norelu-0.1gamma-nov-dead0.5-noround-softpenx300-rewx3-r2x100-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-norelu-0.1gamma-nov-dead0.5-noround-softpenx300-rewx3-r2x200-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
+    "12dec-VDN-delaymul100",
+   "12dec-VDN-delaymul500",
+   "12dec-VDN-delaymul100-10-30",
+   "12dec-VDN-delaymul50-10-30",
 
-    "17-norelu-0.1gamma-nov-dead0.5-noround-softpenx200-rewx1.3-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-norelu-0.1gamma-nov-dead0.5-noround-softpenx200-rewx1-r2x100-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-norelu-0.1gamma-nov-dead0.5-noround-softpenx200-rewx1-r2x100-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-noreluatall-0.1gamma-nov-dead0.5-noround-softpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-tanh-noreluatall-0.1gamma-nov-dead0.5-noround-softpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-noreluatall-0.1gamma-nov-dead0.5-noround-hardpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-noreluatall-0.1gamma-nov-dead0.5-noround-hardpenx100-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-noreluatall-0.1gamma-nov-dead0.5-noround-hardpenx50-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-"17-noreluatall-0.1gamma-nov-dead0.5-noround-softpenx150-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-noreluatall-0.1gamma-nov-dead0.5-noround-softpenx180-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
+   "12dec-VDN-avgperception-delay100",
+   "12dec-VDN-singleperception-delay100-fixedsingle",
+   "12dec-VDN-singleperception-delay100",
+    "12dec-VDN-singleperception-delay100-fixedsingle-exp",
+    "12dec-VDN-singleperception-delay100-fixedsingle-exp-moretraining",
 
+     "13dec-VDN-No-single-delay100",
+   "13dec-VDN-with-single2-delay100",
+   "13dec-VDN-with-single5-delay100",
 
-        "17-noreluatall-0.1gamma-nov-dead0.5-noround-hardpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-1000batch-2000mem",
-    "17-noreluatall-0.1gamma-nov-dead0.5-noround-hardpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-1000batch-3000mem",
-    "17-noreluatall-0.1gamma-nov-dead0.5-noround-hardpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-500batch-2000mem",
-    "17-noreluatall-0.1gamma-nov-dead0.5-noround-hardpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-500batch-3000mem",
-    "17-noreluatall-0.1gamma-nov-dead0.5-noround-hardpenx200-rewx1-r2x0-1e4-50-100-15ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-    "17-nobneqa-noreluatall-0.1gamma-nov-dead0.5-noround-hardpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-        "17-night-nobneqa-noreluatall-0.1gamma-nov-dead0.5-noround-hardpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-
+       "13dec-VDN-gamma0.1-NO-single5-originalpen-delay100-lr1e4-singledelay----withreward-noexp",
+       "13dec-VDN-gamma0.1-NO-single5-originalpen-delay100-lr1e4-singledelay----Nowithreward-noexp",
+       "13dec-VDN-gamma0.1-NO-single5-originalpen-delay100-lr1e4-singledelay----Nowithreward-noexp-batch500",
+       "13dec-VDN-gamma0.1-WITH-single5-originalpen-delay100-lr1e4-singledela",
+       "13dec-VDN-gamma0.9999-NO-single5-originalpen-delay100-lr1e4-singledelay----withreward-noexp",
+       "13dec-VDN-gamma0.9999-withsingle-delay100-bathc500-1e3",
+       "14dec-VDN-gamma0.9999-withsingle-delay100-bathc700-1e3",
+       "14dec-VDN-gamma0.9999-withsingle-delay100-bathc700-1e4",
+       "14dec-VDN-gamma0.9999-withsingle-delay100-bathc500-single50-1e4-simplecombinations",
+       "14dec-VDN-gamma0.1-withsingle-delay100-bathc500-single50-1e4-simplecombinations",
+       "14dec-VDN-gamma0.1-withsinglesingle-delay100-bathc500-single50-1e4-simplecombinations",
+       "14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations",
+       "14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations-solid10",
+       "14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations-solid10-moretraining",
+       "14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations-newrewanddelay",
+       "FAST14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations-newrewanddelay",
+       "FAST0.2slope-14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations-newrewanddelay",
+       "FAST0.5slope-single500-14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations-newrewanddelay",
+       "FAST0.5slope-single500-14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations-newrewanddelay-moretraining",
+       "15dec-VDN-gamma0.1-NO-single5-originalpen-delay100-lr1e4-singledelay----Nowithreward-noexp",
+        "20dec-encourageexoplore",
+        "20dec-encourageexoplore-lstm"
 ]
+    
+
 model_names_plot = [
-    "16-norelu-0.1gamma-nov-dead0.5-noround-softpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-        "17-night-nobneqa-noreluatall-0.1gamma-nov-dead0.5-noround-hardpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-
-]
+  # "12dec-VDN-delaymul100-10-30",
+  # "15dec-VDN-gamma0.1-NO-single5-originalpen-delay100-lr1e4-singledelay----Nowithreward-noexp",
+   "20dec-encourageexoplore",
+   "20dec-encourageexoplore-lstm"
+]   
 
 import numpy as np
 import scipy.stats as st
@@ -393,7 +310,7 @@ def get_diff(first_list,second_list):
     
 
 for cpu in tqdm(cpu_base):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-cpu-13Nov/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-cpu-7dec/"+\
              "(U_"+str(users)+")"+"("+str(cpu)+"m)"+"(RoundPostive-small-0.5)(0.5)([20])"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -533,7 +450,7 @@ font = {
 #ax[0,0].set_title('Detected Awareness')
 ax[0,0].set_ylabel('Average Detected Awareness (%)')
 ax[0,0].set_xlabel('Base Computation Capability (c) (GHz)')
-ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
+#ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
 ax[0,0].axis([None, None, 0, 85])
 #ax[0,0].bar(users_range,avg_acc_by_ego_list_no_offloading,width=1.5"tab:red",label="no-offloading")
 #--delay-perception---#
@@ -563,7 +480,7 @@ ax[0,0].grid(True)
 #ax[0,0].set_title('Avg Delay')
 ax[0,1].set_ylabel('Average Delay (ms)')
 ax[0,1].set_xlabel('Base Computation Capability (c) (GHz)')
-ax[0,1].set_xticks(cpu_base_xplot,cpu_base)
+#ax[0,1].set_xticks(cpu_base_xplot,cpu_base)
 #--delay-perception---#
 ax[0,1].bar(cpu_base_xplot,delays_coop_cpto,width=1.5,color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
@@ -594,7 +511,7 @@ ax[0,1].grid(True)
 #ax[0,0].set_title('Average perception intensity')
 ax[1,0].set_ylabel('Average Number of Cooperating Vehicles')
 ax[1,0].set_xlabel('Base Computation Capability (c) (GHz)')
-ax[1,0].set_xticks(cpu_base_xplot,cpu_base)
+#ax[1,0].set_xticks(cpu_base_xplot,cpu_base)
 #--delay-perception---#
 ax[1,0].bar(cpu_base_xplot,cooperation_coop_cpto,width=1.5,color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
@@ -622,7 +539,7 @@ ax[1,0].grid(True)
 #ax[0,0].set_title('Detected Awareness')
 ax[1,1].set_ylabel('Effective offloading (%)')
 ax[1,1].set_xlabel('Base Computation Capability (c) (GHz)')
-ax[1,1].set_xticks(cpu_base_xplot,cpu_base)
+#ax[1,1].set_xticks(cpu_base_xplot,cpu_base)
 #ax[0,0].bar(users_range,avg_acc_by_ego_list_no_offloading,width=1.5"tab:red",label="no-offloading")
 #--delay-perception---#
 ax[1,1].bar(cpu_base_xplot,ineff_offloading_cpto,width=1.5, color="tab:blue",label="CPTO")

@@ -37,19 +37,19 @@ comm_range_moving = 50 #meter  #association range
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_MUTUAL_BENEFIT
-System_Model = SystemModel.CREATE_DATA_SET
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_STABLEBASELINE
+System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
 car_sensor_range = [20] 
 perception_range = 5
 A = 1
 c = 5
-cpuFreq_static_limit = [1,1,4,4]
+cpuFreq_static_limit = [5,6,5,6]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.5
 peer_limit = 4
-model_name = ""
+model_name = "20dec-encourageexoplore"
 
 arguments= True
 #region arguments

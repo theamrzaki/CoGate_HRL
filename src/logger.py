@@ -68,10 +68,10 @@ class logger():
                 " ,avg_delay"+ " ,avg_cooperation" +" ,execution_times" +"\n")
 
     #region sending_data
-    def sending_data_per_user_per_second(self,user:user,workers:list[worker],selected_worker:int,
-                                             distance:float,
-                                             total_prop_delay:float, total_trans_delay:float, total_cpu_delay:float,
-                                             total_data_delay:float,exceed_deadline:bool,packet_success_prob:str):
+    def sending_data_per_user_per_second(self,user,workers,selected_worker,
+                                             distance,
+                                             total_prop_delay, total_trans_delay, total_cpu_delay,
+                                             total_data_delay,exceed_deadline,packet_success_prob):
         path = self.sim.sim_folder+'/'+str(user.id)+'-delay.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
@@ -98,7 +98,7 @@ class logger():
                      " ," + str(user.worker_sink_surrounding_workers_count[-1])+ 
                      "\n")
 
-    def sending_data_per_user_per_second_offloading(self,user:user,workers:list[worker],sim):
+    def sending_data_per_user_per_second_offloading(self,user,workers):
         path = self.sim.sim_folder+'/'+str(user.id)+'-delay.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
@@ -121,7 +121,7 @@ class logger():
                      " ,"+ str(potential_workers)+
                      "\n")
 
-    def sending_data_per_user_per_second_simple(self,user:user):
+    def sending_data_per_user_per_second_simple(self,user):
         path = self.sim.sim_folder+'/'+str(user.id)+'-delay.csv'
         if not os.path.exists(path):
             with open(path, 'w') as fd:
@@ -168,7 +168,7 @@ class logger():
     #endregion
 
     #region migration
-    def migration(self,user:user,selected_worker:int,worker,mig_type):
+    def migration(self,user,selected_worker,worker,mig_type):
         sec = self.sim.simulation_sec
         with open(self.sim.sim_folder+'/'+'migrate.csv', 'a') as fd:
             fd.write('sec:'+str(sec)+' ,user:'+str(user.id)+' ,worker_vehicles:'+str([u.id for u in worker.vehicle_list])+ " ," + str(mig_type) + " ,worker:" + str(selected_worker)+ "\n")
@@ -182,7 +182,7 @@ class logger():
 
 
     #region worker_not_found
-    def worker_not_found(self,user:user):
+    def worker_not_found(self,user):
         sec = self.sim.simulation_sec
         with open(self.sim.sim_folder+'/'+'worker_not_found.csv', 'a') as fd:
             fd.write('sec:'+str(sec)+' ,user:'+str(user.id)+ "\n")
@@ -335,6 +335,7 @@ class logger():
             self._print_out_largest_detected_dist_list()
             self._print_out_detection_accuracy_list()
             self._print_out_awareness_level_list()
+            self._print_avg_duration_of_coverage()
             self._print_out_path_loss_list()
             self._print_out_packet_success_dropped()
             self._print_out_perception_success_dropped()
@@ -345,6 +346,7 @@ class logger():
             self._print_out_largest_detected_dist_list()
             self._print_out_detection_accuracy_list()
             self._print_out_awareness_level_list()
+            self._print_avg_duration_of_coverage()
             self._print_out_path_loss_list()
             self._print_results_no_offloading()
 
@@ -589,6 +591,24 @@ class logger():
             #fd\.write\("total total_aavg_awareness_level:"+str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level)) + "\n")
             #fd\.write\("\n")
 
+    def _print_avg_duration_of_coverage(self):
+        awarness_matrix = []
+        for u in self.sim.users:
+            awarness_matrix.append(np.array(u.awareness_level_list))
+
+        awarness_matrix_array = np.array(awarness_matrix)
+        # Set a threshold for coverage (more than 50%)
+        threshold = 0.5
+
+        # Calculate the duration of coverage more than 50% per user
+        high_coverage_durations = np.sum(awarness_matrix_array > threshold, axis=1)
+
+        # Calculate the average duration
+        self.avg_high_coverage_duration = np.mean(high_coverage_durations)
+
+
+
+
     def _print_out_path_loss_list(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
             #fd\.write\("----------------------------------\n")
@@ -730,12 +750,13 @@ class logger():
                         str(self.sim.simulation_sec)  +","+ 
                                                 
                         str(sorters.get_avg_with_no_zero_no_neg_one(awarness_level_list))         +","+
+                        
 
                         str(worker_vehicles).replace(",","/")         +","+
 
                         str(sorters.get_avg_with_no_zero(delay_list))  +","+  
-                        str(sorters.get_avg_with_no_zero(perception_intenisty_list))+","+
-                        str(self.execution_times[-1]) +"\n"
+                        str(sorters.get_avg_with_no_zero(perception_intenisty_list))
+                         +"\n"
                     )
 
 
@@ -758,10 +779,10 @@ class logger():
 
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("batch"+" ,solve_method"+
+                fd.write("aaabatch"+" ,solve_method"+
                  " ,peer_limit"+
                  " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
-                 +" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
+                 +" ,avg_awareness_level"+ " ,avg_duration_of_coverage" + " ,percentiles_awareness_level"+" ,largest_detected_dist"
                  #" ,worker_usage"+
                  " ,path_loss"+
                  " ,packets_successful_%"+" ,packets_dropped_%"+
@@ -783,6 +804,7 @@ class logger():
                         str(self.get_not_used_worker_percentage())  +","+
                         
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
+                        str(self.avg_high_coverage_duration)         +","+
                         str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg(self.total_avg_largest_detected_dist))  +","+
 
@@ -820,7 +842,7 @@ class logger():
 
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("batch"+" ,solve_method"+" ,model_name"+
+                fd.write("bbbbatch"+" ,solve_method"+" ,model_name"+
                 " ,worker_capacity"+
                 " ,avg_awareness_level"+
                 " ,avg_delay"+ " ,avg_cooperation"+ " ,ineff"+
@@ -834,7 +856,7 @@ class logger():
                         str(self.sim.cpuFreq_static_limit).replace(",","/").replace(" ","")  +","+
                         
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
-
+                        str(self.avg_high_coverage_duration)         +","+
                         str(sorters.get_avg_with_no_zero(self.total_avg_delays))  +","+  
                         
                         str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker))+","+

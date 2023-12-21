@@ -7,3 +7,6 @@
 /assets/paths/Intersection-rombus
 /sims
 assets/pickles/*
+*.pyc
+exp_results/
+looogs/

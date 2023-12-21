@@ -219,7 +219,7 @@ class qcptoEnv(MultiAgentEnv):
         if worker_occupied<4:# for case of when no worker occupied
             delay = delay_list[worker_occupied]
             if delay > deadline:
-                return (delay -deadline)* 200 , delay 
+                return (delay -deadline)* 10000 , delay 
             else:
                 return 0,delay
         else:

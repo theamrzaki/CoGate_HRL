@@ -7,7 +7,7 @@ from entities.vehicle import vehicle
 from entities.worker import worker
 
 
-def congestion(ego:user,users:list[user],workers:list[worker],sim):
+def congestion(ego,users,workers,sim):
     users_within_interferance = 0
     workers_within_interferance = 0
     
@@ -32,7 +32,7 @@ def congestion(ego:user,users:list[user],workers:list[worker],sim):
     return users_within_interferance , workers_within_interferance
 
 
-def congestion_second_offloading(ego:user,workers:list[worker],sim):
+def congestion_second_offloading(ego,workers,sim):
     workers_within_interferance = 0
     workers_used = []
     for w in workers:

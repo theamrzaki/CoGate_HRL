@@ -20,12 +20,11 @@ quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 25
 cpu_base = 1
-experiment_name = "users-Quality-cluster-cpu-13Nov"
+experiment_name = "users-Quality-cluster-cpu-7dec"
 trajectories = "RoundPostive-small-0.5"
 clust_modifier_list = [2.5]
 model_name_list = [
-    "17-night-nobneqa-noreluatall-0.1gamma-nov-dead0.5-noround-hardpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-
+   "20dec-encourageexoplore-lstm"
 ]
 
 def delete_folder_except_for_random(folder_path):

@@ -1,6 +1,4 @@
 import random
-import alphashape
-from descartes import PolygonPatch
 from shapely.geometry import Point
 from shapely.geometry.polygon import Polygon
 import matplotlib.pyplot as plt

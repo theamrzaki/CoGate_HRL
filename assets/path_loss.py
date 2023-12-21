@@ -58,7 +58,7 @@ def _geometric_locater(u:user,w:worker):
 
     return False, 0
 
-def _path_loss_dual_slope(u:user,w:worker,users:list[user],workers:list[worker]):
+def _path_loss_dual_slope(u,w,users,workers):
     d = delays.dist_between_2_devices(u,w)
     if (is_OLoS(u,w,users,workers)):
         p_ref = 72.3
@@ -111,7 +111,7 @@ def _NLoS_path_loss_dual_slope(dr , dt  ,wr  ,xt ):
 
 
 
-def log_path_loss(users:list[user],workers:list[worker],sim):
+def log_path_loss(users,workers,sim):
     for u in users:
         w = workers[u.worker_associated]
         if u.worker_associated!=-1:
@@ -131,20 +131,20 @@ def log_path_loss(users:list[user],workers:list[worker],sim):
 
 
 
-def get_path_loss(u:user,w:worker,users:list[user],workers:list[worker]):
+def get_path_loss(u,w,users,workers):
     is_NLoS, path_loss = _geometric_locater(u,w)
     if not is_NLoS:
         path_loss = _path_loss_dual_slope(u,w,users,workers)
     return path_loss
 
-def is_NLoS(u:user,w:worker):
+def is_NLoS(u,w):
     is_NLoS, _ = _geometric_locater(u,w)
     return is_NLoS
 
 
 
 
-def is_OLoS(u:user,w:worker,users:list[user],workers:list[worker]):
+def is_OLoS(u,w,users,workers):
     if w.Worker_Type == Worker_Type.static:
         return False
     line_of_communication = ((u.x, u.y), (w.x, w.y))

@@ -113,7 +113,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     ###                    "selected_workers":selected_workers,
     ###                    "solution_cplex":solution
     ###                }, fp, protocol=pickle.HIGHEST_PROTOCOL)
-    return selected_workers
+    return selected_workers,solution.objective_value
 
 def diff_delay(users:list[user],workers:list[worker]):
     total_delay = [ [0.0]*len(workers) for i in users]
@@ -205,7 +205,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     if need_to_optimize :
         print("len_users: " + str(len(users_out_of_range)))
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
-        selected_workers = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim)
+        selected_workers,obj_value = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim)
         
         for i,u in enumerate(users_out_of_range):
             selected_workers_dict[u] = selected_workers[i]
@@ -246,4 +246,4 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
 
     #for k,v in workers_to_users.items():
     #    print(len(workers_to_users[v]))
-    return selected_workers_dict,None, users_with_no_worker_percentage
+    return selected_workers_dict,None, users_with_no_worker_percentage,obj_value

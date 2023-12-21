@@ -106,7 +106,20 @@ def get_avg_no_neg_one(list):
     return sum(list) / len(list)
   else:
     return 0.0
-
+  
+  
+def get_coverage_score(coverage_percentages):
+    coverage_percentages = [i for i in coverage_percentages if i != -1]
+    T = len(coverage_percentages)
+    
+    if T >= 1:
+        max_coverage_per_time_step = 100
+        cumulative_coverage = sum(coverage_percentages)
+        coverage_score = cumulative_coverage / (max_coverage_per_time_step * T)
+        return coverage_score
+    else:
+        return 0.0
+  
 def get_avg_with_no_zero(list):
   list = [i for i in list if i != 0]
   if len(list)>=1:

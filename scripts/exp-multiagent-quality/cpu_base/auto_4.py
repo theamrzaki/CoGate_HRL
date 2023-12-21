@@ -20,12 +20,11 @@ quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 25
 cpu_base = 4
-experiment_name = "users-Quality-cluster-cpu-13Nov"
+experiment_name = "users-Quality-cluster-cpu-7dec"
 trajectories = "RoundPostive-small-0.5"
 clust_modifier_list = [2.5]
 model_name_list = [
-    "17-night-nobneqa-noreluatall-0.1gamma-nov-dead0.5-noround-hardpenx200-rewx1-r2x0-1e4-50-100-8ksteps-9996-500MODEL-2lyrs-200batch-500mem",
-
+   "20dec-encourageexoplore-lstm"
 ]
 
 
@@ -65,7 +64,7 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
 for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "trajectories:"+str(trajectories) , "association_range:" + str(association_range)+"---------------")
     for i in range(25,25+inner_size+1):
-        #print("---------------" + "[A_" + str(i)+"]"+"---------------")
+        print("---------------" + "[A_" + str(i)+"]"+"---------------")
         #commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],association_range = association_range, model_name="-")      
         #print("No Offloading")
         #process = subprocess.run(commadnd_str, shell=True)

@@ -15,14 +15,12 @@ import pickle
 #import torch.nn.functional as F
 #import torchvision.transforms as T
 from random import choices
-from src.decisions import Delay_Perception_Quality_utility_peer_2
 #from decisions.test import Perception_only_gurobi
 import copy
 
 from entities.user import user
 from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
-from src.decisions.MultiAgent import Delay_Perception_Quality_utility_VDN
 
 
 from src.decisions import Delay_Perception,Random,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_fcs,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility_mutual_benefit,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
@@ -318,6 +316,87 @@ class simulation:
         self.print_stats()
 
     def _one_level_offloading_episodes(self):
+        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_MULTILIB_VDN:        
+            from marllib import marl
+            from marllib.envs.base_env import ENV_REGISTRY
+            from src.envs.QCpto_env import qcptoEnv
+
+            ENV_REGISTRY["qcpto"] = qcptoEnv
+            for _ in range(18+5*0):
+                for u in self.users:
+                    u.update_x_y_dir_speed()
+            delays.cars_within_sensor(self.users,self)
+
+            random.seed(self.rands[0])
+            self.users = copy.deepcopy(random.sample([u for u in self.users if u.current_mask != 0],10))
+            
+
+            env = marl.make_env(environment_name="qcpto", map_name="road", 
+                                abs_path="/home/zaki/Desktop/Projects/PlatoonMigrate/marllib/examples/config/env_config/qcpto.yaml",
+                                simulation = self)
+            mappo = marl.algos.vdn(hyperparam_source="mpe")
+            model = marl.build_model(env, mappo, {"core_arch": "mlp", "encode_layer": "128"})
+            
+            mappo.render(
+                env, model, 
+                local_mode=True, 
+                num_gpus=0,
+                share_policy='all',
+                restore_path={'params_path': "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models/VDN_grouped_qcpto_road_877e2_00000_0_2023-12-11_16-59-17/params.json",
+                                'model_path': "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models/VDN_grouped_qcpto_road_877e2_00000_0_2023-12-11_16-59-17/checkpoint_000018/checkpoint-18",
+                                'render': True},
+                checkpoint_end=False
+            )
+            
+            return
+        
+        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_STABLEBASELINE:  
+    
+            import gym
+            from gym import spaces
+            from stable_baselines3 import A2C
+            from stable_baselines3.common.evaluation import evaluate_policy
+            from torch.utils.tensorboard import SummaryWriter
+            from stable_baselines3 import DQN
+
+            import numpy as np
+            import pickle
+            from collections import Counter
+            from src.envs.QCpto_env_single import qcptoEnv_single
+            import torch 
+            
+            seed = 42
+            np.random.seed(seed)
+            torch.manual_seed(seed)  
+            for _ in range(18+5*0):
+                for u in self.users:
+                    u.update_x_y_dir_speed()
+            delays.cars_within_sensor(self.users,self)
+
+            random.seed(self.rands[0])
+            self.users = copy.deepcopy(random.sample([u for u in self.users if u.current_mask != 0],10))
+            
+            # Train and evaluate DQN agent
+            env = qcptoEnv_single(self)
+
+            # Instantiate the A2C agent
+            model = A2C("MlpPolicy", env, verbose=1, tensorboard_log="./a2c_qmkp_tensorboard/")
+            model.load("assets/pickles/models/a2c_qmkp_model")
+            # Train the agent
+            ##model.learn(total_timesteps=80000)
+
+            # Evaluate the trained agent
+            mean_reward, _ = evaluate_policy(model, env, n_eval_episodes=1, deterministic=True)
+            print(f"Mean reward: {mean_reward}")
+
+            # Save the trained model
+            ###model.save("a2c_qmkp_model")
+
+            env.close()
+            
+            return
+        
+
         if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN:
             
             from src.decisions.MultiAgent import Delay_Perception_Quality_utility_VDN 
@@ -334,6 +413,8 @@ class simulation:
             self.users:list[user] = users
             self.workers:list[worker] = workers
             first_offlading = False
+            step_data = []
+            obj_value_list = []
             for sec in tqdm(range(11), position=0, leave=True): #each m.second
                 if sec == 0:
                     for _ in range(18+5*ep):
@@ -341,11 +422,11 @@ class simulation:
                             u.update_x_y_dir_speed()
                     delays.cars_within_sensor(self.users,self)
                     ids = [u.id for u in users if u.current_mask != 0]
-                    print(ids,"len of ids:",len(ids))
+                    ##print(ids,"len of ids:",len(ids))
                     random.seed(self.rands[0])
                     ##self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
                     self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
-                
+                    print([u.id for u in self.users])
                 else:
                     for u in self.users:
                         #move vehicle according to its file
@@ -361,7 +442,7 @@ class simulation:
                         elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
                             selected_workers,selected_workers_inner,_ = Perception_only.solve(self.users,self.workers,first_offlading,self)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
-                            selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
+                            selected_workers,selected_peers,users_with_no_worker_percentage,obj_value = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_MUTUAL_BENEFIT:
                             selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_mutual_benefit.solve(self.users,self.workers,first_offlading,self)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER_GA:
@@ -390,8 +471,28 @@ class simulation:
                     
                     log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=None,sim=self)
                             
+                    #platoon_score = np.full(shape=(10,10),fill_value=0)
+                    #users_need_to_offload = []
+                    #i_a = -1
+                    #for _,u_a in enumerate(self.users):
+                    #    if u_a.current_mask != 0:
+                    #        i_a += 1
+                    #        users_need_to_offload.append(u_a)
+                    #    i_b = -1
+                    #    for _,u_b in enumerate(self.users):
+                    #        if u_b.current_mask != 0:
+                    #            i_b += 1
+                    #        if u_a.current_mask != 0 and u_b.current_mask!= 0:
+                    #            score = u_a.get_utility_user_user(u_b)
+                    #            platoon_score[i_a][i_b]= score
+#
+                    #step_data.append(platoon_score)
+                    #obj_value_list.append(obj_value)    
                     self.log._print_step(None)
             self.print_stats()
+            ##saver_loader.save(step_data,"platoon_data.pkl")
+            ##saver_loader.save(obj_value_list,"obj_value_list.pkl")
+            
 
     def _one_level_offloading_intersection(self):
         for ep in range(4):

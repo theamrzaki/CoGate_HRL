@@ -13,7 +13,7 @@ from assets    import path_loss
 
 
 
-def run_offloading_if_needed(users:list[user],workers:list[worker],selected_workers:dict,log:logger,no_offloading=False,users_with_no_worker_percentage=0):
+def run_offloading_if_needed(users,workers,selected_workers,log,no_offloading=False,users_with_no_worker_percentage=0):
     for u in selected_workers.keys():
         u.worker_associated_no_offloading = -1 #reset the worker assocaition when offloading
         if selected_workers[u] != -1:
@@ -82,7 +82,7 @@ def run_offloading_if_needed(users:list[user],workers:list[worker],selected_work
 
 
 
-def log_used_workers(users:list[user],workers:list[worker],sim):
+def log_used_workers(users,workers,sim):
     #for u in users:
     #    if u.worker_associated != -1:
     #        w = workers[u.worker_associated]
@@ -114,7 +114,7 @@ def log_used_workers(users:list[user],workers:list[worker],sim):
             
 
 
-def log_redundancy_with_perception_intensity(users:list[user],workers:list[worker],selected_peers,sim,no_offloading=False,ad_hoc=False):
+def log_redundancy_with_perception_intensity(users,workers,selected_peers,sim,no_offloading=False,ad_hoc=False):
     if not no_offloading:
         non_zero_percentage_all_DICT = {}
         for u in users:
@@ -135,11 +135,11 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 else:
                     non_zero_percentage_all = 0#take ego
 
-                non_zero_percentage_without_ego = u.add_relative_perception_view([h for h in helper_vehicles if h.id != u.id],sim.perception_range,sim=sim)
-                if non_zero_percentage_without_ego == 0:
-                    u.add_perception_failed()
-                else:
-                    u.add_perception_succed()
+                ##non_zero_percentage_without_ego = u.add_relative_perception_view([h for h in helper_vehicles if h.id != u.id],sim.perception_range,sim=sim)
+                ##if non_zero_percentage_without_ego == 0:
+                ##    u.add_perception_failed()
+                ##else:
+                ##    u.add_perception_succed()
 
                 just_ego_vehicles = []
                 for h in helper_vehicles:
@@ -153,10 +153,10 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 else:#no new helper vehicles
                     diff_non_zero_percentage = 0
 
-                if u.true_mask == u.current_mask:
-                    sim.association_quality[u.id] = non_zero_percentage_all
-                else:
-                    sim.association_quality[u.id] = non_zero_percentage_ego
+                #if u.true_mask == u.current_mask:
+                #    sim.association_quality[u.id] = non_zero_percentage_all
+                #else:
+                #    sim.association_quality[u.id] = non_zero_percentage_ego
                 
                 ##if u.current_mask != 0:
                 ##    if sim.association_quality[u.id] ==0:
@@ -168,7 +168,7 @@ def log_redundancy_with_perception_intensity(users:list[user],workers:list[worke
                 if u.start:
                     helper_vehicles = [u]
                     non_zero_percentage = u.add_relative_perception_view(helper_vehicles,sim.perception_range,sim=sim)
-                    sim.association_quality[u.id] = non_zero_percentage
+                    #sim.association_quality[u.id] = non_zero_percentage
         #np.savetxt("test/association_quality_" +str(sim.simulation_sec)+".txt" , sim.association_quality)
         if sim.simulation_sec == 10:
             aaa=2

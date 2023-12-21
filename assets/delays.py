@@ -463,7 +463,7 @@ def unique_cars_sensed(users_in_worker):
 
     return len(cars_sensed_with_repeations_counted)
 
-def unique_cars_sensed_multi_tier(associated_worker,second_offloaded_workers:list[worker]):
+def unique_cars_sensed_multi_tier(associated_worker,second_offloaded_workers):
     #first append all workers (primary associate worker) with the 2nd offloaded workers
     primary_secondary_workers = [associated_worker]
     primary_secondary_workers.extend(second_offloaded_workers)
@@ -498,7 +498,7 @@ def avg_dist(ego,detected_vehicles):
         max_ = -1
     return max_
 
-def new_sensed_cars_multi_tier(sensed_by_ego,associated_worker,second_offloaded_workers:list[worker]):
+def new_sensed_cars_multi_tier(sensed_by_ego,associated_worker,second_offloaded_workers):
     #first append all workers (primary associate worker) with the 2nd offloaded workers
     primary_secondary_workers = [associated_worker]
     primary_secondary_workers.extend(second_offloaded_workers)
