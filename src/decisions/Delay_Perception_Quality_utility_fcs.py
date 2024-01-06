@@ -14,7 +14,7 @@ from entities.user import user
 from entities.worker import worker
 from assets import delays,grid_system
 from src.decisions import filters
-from assets.helpers import converters,vehicle_in_worker,sorters
+from assets.helpers import converters,vehicle_in_worker,sorters,budget
 from src.decisions.qmkpy import total_profit_qmkp, QMKProblem
 from src.decisions.qmkpy import algorithms
 from src.decisions.qmkpy import util
@@ -65,7 +65,14 @@ def fcs(users_out_of_range, workers, sim,starting_assignment=None):
 
     selected_workers = {}
     for i,worker_selected in enumerate(chromosome):
-            selected_workers[users_out_of_range[i]]=worker_selected
+        if sim.budget == True:
+            drop_probability = budget.calculate_drop_probability(users_out_of_range[i].budget)
+            if budget.drop_decision(drop_probability):
+                worker_selected = -1
+
+        selected_workers[users_out_of_range[i]]=worker_selected
+        if worker_selected!= -1:
+            users_out_of_range[i].budget -=1
     return selected_workers
 
 

@@ -6,7 +6,7 @@ from entities.user import user
 from entities.worker import worker
 from assets import delays
 from src.decisions import filters
-from assets.helpers import converters,vehicle_in_worker,sorters
+from assets.helpers import converters,vehicle_in_worker,sorters,budget
 
 
 def optimization_problem(users_out_of_range:list[user],workers:list[worker],total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim):
@@ -208,9 +208,19 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         selected_workers,obj_value = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim)
         
         for i,u in enumerate(users_out_of_range):
+            
+            if sim.budget == True:
+                drop_probability = budget.calculate_drop_probability(u.budget)
+                if budget.drop_decision(drop_probability):
+                    selected_workers[i] = -1
+            #if u.budget >0:
+            #    pass
+            #else:
+            #    selected_workers[i] = -1
             selected_workers_dict[u] = selected_workers[i]
             if selected_workers[i] != -1:
                 selected_workers_dist_dict[u] = delays.dist_between_2_devices(u,workers[selected_workers[i]]) 
+                u.budget -=1
             else:
                 selected_workers_dist_dict[u] = -1
         for u in users:

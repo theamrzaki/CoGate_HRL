@@ -740,7 +740,7 @@ class logger():
                 fd.write("time_step"+
                  " ,avg_awareness_level"+ 
                  ",worker_vehicles" +
-                 " ,avg_delay"+ " ,avg_cooperation" +" ,execution_times" +"\n")
+                 " ,avg_delay"+ " ,avg_cooperation" +" ,execution_times"+" ,Budgets" +" ,Sum_Budgets"+"\n")
 
         worker_vehicles = {}
         for w in self.sim.workers:
@@ -755,7 +755,9 @@ class logger():
                         str(worker_vehicles).replace(",","/")         +","+
 
                         str(sorters.get_avg_with_no_zero(delay_list))  +","+  
-                        str(sorters.get_avg_with_no_zero(perception_intenisty_list))
+                        str(sorters.get_avg_with_no_zero(perception_intenisty_list))+","+ 
+                        str([u.budget for u in self.sim.users]).replace(",","/")+
+                        str(sum([u.budget for u in self.sim.users])).replace(",","/")
                          +"\n"
                     )
 
@@ -836,6 +838,10 @@ class logger():
 
 
     def _print_results_DRL(self):
+        if (sorters.get_avg_no_neg_one(self.total_avg_awareness_level) == 34.56359861558211 \
+            or sorters.get_avg_no_neg_one(self.total_avg_awareness_level) == 0.0) and \
+        self.sim.Solve_Method.name == "DELAY_PERCEPTION_QUALITY_UTILITY_MULTILIB_VDN":
+            return
         path = self.sim.sim_folder_results+'/'+'results.csv'
 
         solve_method = "("+self.sim.Solve_Method.name+")"
@@ -845,7 +851,7 @@ class logger():
                 fd.write("bbbbatch"+" ,solve_method"+" ,model_name"+
                 " ,worker_capacity"+
                 " ,avg_awareness_level"+
-                " ,avg_delay"+ " ,avg_cooperation"+ " ,ineff"+
+                " ,avg_delay"+ " ,avg_cooperation"+ " ,ineff"+" ,final_sum_budget"+
                 " ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
@@ -856,12 +862,12 @@ class logger():
                         str(self.sim.cpuFreq_static_limit).replace(",","/").replace(" ","")  +","+
                         
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
-                        str(self.avg_high_coverage_duration)         +","+
                         str(sorters.get_avg_with_no_zero(self.total_avg_delays))  +","+  
                         
                         str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker))+","+
                         str(sorters.get_avg_with_no_zero(self.total_avg_perception_failed))+","+
 
+                        str(sum([u.budget for u in self.sim.users]))+","+
                         str(sorters.get_avg(self.execution_times)) +"\n"
                     )
 

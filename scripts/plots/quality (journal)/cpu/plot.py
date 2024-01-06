@@ -205,52 +205,47 @@ var_execution_times_coop_vdn_4 = []
 
 
 model_names = [
-
-    "12dec-VDN-delaymul100",
-   "12dec-VDN-delaymul500",
-   "12dec-VDN-delaymul100-10-30",
-   "12dec-VDN-delaymul50-10-30",
-
-   "12dec-VDN-avgperception-delay100",
-   "12dec-VDN-singleperception-delay100-fixedsingle",
-   "12dec-VDN-singleperception-delay100",
-    "12dec-VDN-singleperception-delay100-fixedsingle-exp",
-    "12dec-VDN-singleperception-delay100-fixedsingle-exp-moretraining",
-
-     "13dec-VDN-No-single-delay100",
-   "13dec-VDN-with-single2-delay100",
-   "13dec-VDN-with-single5-delay100",
-
-       "13dec-VDN-gamma0.1-NO-single5-originalpen-delay100-lr1e4-singledelay----withreward-noexp",
-       "13dec-VDN-gamma0.1-NO-single5-originalpen-delay100-lr1e4-singledelay----Nowithreward-noexp",
-       "13dec-VDN-gamma0.1-NO-single5-originalpen-delay100-lr1e4-singledelay----Nowithreward-noexp-batch500",
-       "13dec-VDN-gamma0.1-WITH-single5-originalpen-delay100-lr1e4-singledela",
-       "13dec-VDN-gamma0.9999-NO-single5-originalpen-delay100-lr1e4-singledelay----withreward-noexp",
-       "13dec-VDN-gamma0.9999-withsingle-delay100-bathc500-1e3",
-       "14dec-VDN-gamma0.9999-withsingle-delay100-bathc700-1e3",
-       "14dec-VDN-gamma0.9999-withsingle-delay100-bathc700-1e4",
-       "14dec-VDN-gamma0.9999-withsingle-delay100-bathc500-single50-1e4-simplecombinations",
-       "14dec-VDN-gamma0.1-withsingle-delay100-bathc500-single50-1e4-simplecombinations",
-       "14dec-VDN-gamma0.1-withsinglesingle-delay100-bathc500-single50-1e4-simplecombinations",
-       "14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations",
-       "14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations-solid10",
-       "14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations-solid10-moretraining",
-       "14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations-newrewanddelay",
-       "FAST14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations-newrewanddelay",
-       "FAST0.2slope-14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations-newrewanddelay",
-       "FAST0.5slope-single500-14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations-newrewanddelay",
-       "FAST0.5slope-single500-14dec-VDN-gamma0.1-single5-delay100-simplecorrectcombinations-newrewanddelay-moretraining",
-       "15dec-VDN-gamma0.1-NO-single5-originalpen-delay100-lr1e4-singledelay----Nowithreward-noexp",
-        "20dec-encourageexoplore",
-        "20dec-encourageexoplore-lstm"
+        #"31dec-delay50",
+        "31dec-delay50-strictd",
+        #"31dec-delay50-avg-strict-encourage",
+        #"31dec-delay50-avg-strict-encourage0.5-noP0",
+        #"31dec-delay10-avg-strict-encourage0.5-noP0-batch500",
+        "31dec-delay50",
+        #"1jan-delay100-Noavg-strict-encourage0-noP0-batch500-40k",
+        #"1jan-delay100-Noavg-strict-WITHencourage1-noP0-batch500-40k",
+        #"1jan-delay100-Noavg-strict-WITHencourage0.5-noP0-batch500-40k",
+        #"-",
+        #"VDN_grouped_qcpto_road_7d7c7_00000_0_2024-01-02_15-42-48-vdn200",
+        #"VDN_grouped_qcpto_road_7d7c7_00000_0_2024-01-02_15-42-48-vdn200-2",
+        #"VDN_grouped_qcpto_road_26a2a_00000_0_2024-01-02_15-26-03-longertraining",
+        #"VDN_grouped_qcpto_road_52e62_00000_0_2023-12-29_13-44-40_max",
+        #"VDN_grouped_qcpto_road_eb820_00000_0_2024-01-02_18-37-41-4k",
+        #"QMIX_grouped_qcpto_road_3ac94_00000_0_2024-01-02_18-47-03",
+        #"VDN_grouped_qcpto_road_8722b_00000_0_2024-01-02_20-43-43-batch10",
+        #"QMIX_grouped_qcpto_road_5366a_00000_0_2024-01-02_21-25-13-qmix10",
+        #"VDN_grouped_qcpto_road_b10ba_00000_0_2024-01-03_00-33-57-40k",
+        #"VDN_grouped_qcpto_road_b10ba_00000_0_2024-01-03_00-33-57-40k----amended",
+        "3jan-delaystrict-100",
+        "3jan-delaystrict-100-150-250",
+        "3jan-delaystrict-100-lstm-100-200"
 ]
-    
 
 model_names_plot = [
   # "12dec-VDN-delaymul100-10-30",
   # "15dec-VDN-gamma0.1-NO-single5-originalpen-delay100-lr1e4-singledelay----Nowithreward-noexp",
-   "20dec-encourageexoplore",
-   "20dec-encourageexoplore-lstm"
+  ## "20dec-encourageexoplore",
+  ## "20dec-encourageexoplore-lstm",
+  ##"21dec-NoBudget-single-testing-encourage-finertraining-2lstms-50-100-1000budgetweight-100delaypen-0.2rewardexp"
+ ##"28dec_linear_withbudget_mul30-10-30-LSTM-withTRUEsingle-500batch-200x2-morrtraining-delay50"
+    #"31dec-delay50",
+    #"31dec-delay50-strictd",
+   #"VDN_grouped_qcpto_road_eb820_00000_0_2024-01-02_18-37-41-4k",
+   #"VDN_grouped_qcpto_road_b10ba_00000_0_2024-01-03_00-33-57-40k",
+   #"VDN_grouped_qcpto_road_b10ba_00000_0_2024-01-03_00-33-57-40k----amended"
+    ##"1jan-delay100-Noavg-strict-encourage0-noP0-batch500",
+    ##"1jan-delay10-avg-strict-encourage0.5-noP0-batch500",
+    "3jan-delaystrict-100",
+    "3jan-delaystrict-100-lstm-100-200"
 ]   
 
 import numpy as np
@@ -310,7 +305,7 @@ def get_diff(first_list,second_list):
     
 
 for cpu in tqdm(cpu_base):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-cpu-7dec/"+\
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/users-Quality-cluster-cpu-31dec/"+\
              "(U_"+str(users)+")"+"("+str(cpu)+"m)"+"(RoundPostive-small-0.5)(0.5)([20])"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
@@ -318,11 +313,11 @@ for cpu in tqdm(cpu_base):
     #remove batch with many failed optimizations
     #to remove if even 1 element is 99% failed optimizations
     keys = []
-    df_groups = df.groupby("batch ")
+    df_groups = df.groupby("bbbbatch ")
     for key,elems in df_groups:
         if True : 
             keys.append(key)
-    df_filtered = df.loc[df["batch "].isin(keys)]
+    df_filtered = df.loc[df["bbbbatch "].isin(keys)]
     
 
 

@@ -42,14 +42,14 @@ def restore_config_update(exp_info, run_config, stop_config):
                 "evaluation_num_workers": 0,
                 "evaluation_config": {
                     "record_env": False,
-                    "render_env": True,
+                    "render_env": False,
                 }
             }
 
             run_config = recursive_dict_update(run_config, render_config)
 
             render_stop_config = {
-                "training_iteration": 1,
+                "training_iteration": 0,
             }
 
             stop_config = recursive_dict_update(stop_config, render_stop_config)

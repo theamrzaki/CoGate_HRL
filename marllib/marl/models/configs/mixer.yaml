@@ -23,6 +23,6 @@
 # rnn parameters
 
 model_arch_args:
-  mixer_embedding: 500
-  mixer_arch: "vdn" # qmix or vdn
+  mixer_embedding: 30
+  mixer_arch: "qmix" # qmix or vdn
 

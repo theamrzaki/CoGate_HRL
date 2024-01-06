@@ -188,7 +188,7 @@ def run_vd(exp_info, env, model, stop=None):
             "policy_mapping_fn": policy_mapping_fn
         },
         "framework": exp_info["framework"],
-        "evaluation_interval": exp_info["evaluation_interval"],
+        "evaluation_interval": 1,
         "simple_optimizer": False  # force using better optimizer
     }
 

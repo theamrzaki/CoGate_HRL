@@ -23,8 +23,6 @@ class qcptoEnv(MultiAgentEnv):
     def __init__(
         self, env_config
     ):
-        log_dir = "looogs"
-        self.writer = SummaryWriter(log_dir)
         ##self.utility = np.array(self._load("/home/zaki/Desktop/Projects/MARLlib-qcpto/data/ROUND_4Nov_utility_decimal_opti_xy.pkl.pkl")*20)
 
 
@@ -38,7 +36,7 @@ class qcptoEnv(MultiAgentEnv):
         self.agents = ["AV"+str(i) for i in range(self.num_agents )]
         
         self.action_dim = self.n_workers +1 #for the case of -1  # 4+1
-        self.state_dim =   self.num_agents+  (self.action_dim-1)  # 10+4
+        self.state_dim =   self.num_agents+  (self.action_dim-1) #+1 # 10+4
 
         self.action_space = gym.spaces.Discrete(self.action_dim) 
         self.observation_space = GymDict({"obs": Box(
@@ -118,7 +116,7 @@ class qcptoEnv(MultiAgentEnv):
                     platoon_score[i_a][i_b]= score
         print(list(actions.values()))
         observations, r, done_list, infos = self._qcpto_env_step(platoon_score,list(actions.values()))
-        
+        action_amender = infos["action_amended"]
         #self.obs = obs
         #done = False
         #if all(done_list):
@@ -143,14 +141,21 @@ class qcptoEnv(MultiAgentEnv):
         self.time_step_pen_delay.append(infos["pen_delay"])
         self.time_step_reward.append(sum(r))
         if self.time_step >0:
-            selected_workers = list(actions.values())
+            selected_workers = action_amender ####list(actions.values())
             selected_workers_dict = {}
             selected_workers = [-1 if s == 4 else s for s in selected_workers]
             for i,u in enumerate(self.sim.users):
                 selected_workers_dict[u] = selected_workers[i]
                 if selected_workers[i] == 4:
                     selected_workers[i] = -1
+                if u.budget >0:
+                    pass
+                else:
+                    selected_workers[i] = -1
             #print("selected_workers",selected_workers)
+                if selected_workers[i] != -1:
+                    u.budget -=1
+                    
             print("self.time_step",self.time_step)
             run_offloading_if_needed(self.sim.users,self.sim.workers,selected_workers_dict,self.sim.log,-1)
             self.sim.first_offlading = True #to just run first offloading (for case of no migration)
@@ -175,10 +180,6 @@ class qcptoEnv(MultiAgentEnv):
         for i, name in enumerate(self.agents):
             obs[name] = {"obs": np.array([0 for i in range(self.state_dim)])}
         
-        self.writer.add_scalar("qcpto/perception",np.mean(self.time_step_perception),self.current_episode)
-        self.writer.add_scalar("qcpto/delay",np.mean(self.time_step_delay),self.current_episode)
-        self.writer.add_scalar("qcpto/pen_delay",np.mean(self.time_step_pen_delay),self.current_episode)
-        self.writer.add_scalar("qcpto/reward",np.mean(self.time_step_reward),self.current_episode)
         self.time_step_perception = []
         self.time_step_pen_delay = []
         self.time_step_delay = []
@@ -258,28 +259,58 @@ class qcptoEnv(MultiAgentEnv):
     def _get_state(self,agents_utilites):
         states_appended = []
         for i,s in enumerate(agents_utilites):
-            s = [round(ss,-1) for ss in s]
+            s = [round(ss) for ss in s]
             state = np.append(s,[c for c in self.cpu_caps ])
+            #state = np.append(state,self.sim.users[i].budget)
             states_appended.append(state)
+        print(self.cpu_caps)
         return np.array(states_appended)
     
     def _penalty_var(self,actions):
         var = sum(Counter(actions).values())/len(Counter(actions).values())
         return var
     
+    def _get_num_coop_users(self,actions,user_index):
+        worker_occupied = actions[user_index]
+        number_of_users_cooperating = Counter(actions)[worker_occupied]
+        return number_of_users_cooperating
+    
+    def _penalty_single_users(self,actions,user_index):
+        pen = 0
+        number_of_users_cooperating = self._get_num_coop_users(actions,user_index)
+        if number_of_users_cooperating<2:
+            pen = 1
+        return pen
+    
     def _qcpto_env_step(self,utility, actions):
         actions = np.array(actions)
+        action_amended = []
 
         reward_fn = []
         perception_sum_eq_list = []
         pen_deadline_sum = []
         delay_users = []
+        pen_single_user_list = []
+        pen_single_user_list_amended = []
+
 
         delay_list = self._get_delays(actions)
         var = self._penalty_var(actions)
         for a in range(self.num_agents):
             perception_per_user = 1
+            pen_single_user          = self._penalty_single_users(actions,a)
             pen_deadline ,delay_of_user   = self._penalty_deadline(delay_list,actions,a)
+
+            if pen_single_user == 1 and actions[a]!=4:
+                exclude_index = actions[a]
+                min_non_zero_index = min(
+                    (index, value) for index, value in enumerate(delay_list) if value != 0 and index != exclude_index
+                )[0]
+                action_amended.append(min_non_zero_index)
+            else:
+                action_amended.append(actions[a])
+
+
             for i in range(self.n_workers):
                 sum_for_i =sum(self._get_x(actions,a,i)*self._get_x(actions,b,i)*(self.if_0(utility[a,b])) for b in range(self.num_agents) if a!=b)
                 perception_per_user += sum_for_i
@@ -288,6 +319,16 @@ class qcptoEnv(MultiAgentEnv):
             pen_deadline_sum.append(pen_deadline)
             delay_users.append(delay_of_user)
             perception_sum_eq_list.append(perception_per_user)
+            if actions[a]!=4:
+                pen_single_user_list.append(pen_single_user)
+
+        for a in range(self.num_agents):
+            pen_single_user  = self._penalty_single_users(action_amended,a)
+            if actions[a]!=4:
+                pen_single_user_list_amended.append(pen_single_user)
+
+
+
             #perception_sum_eq += perception_per_user
         if self.time_step != self.episode_limit:
             next_utility = utility
@@ -297,11 +338,14 @@ class qcptoEnv(MultiAgentEnv):
             next_utility = utility
             next_state_n = self._get_state(next_utility)
             done_n = [1 for n in range(self.num_agents)]
-
+        if sum(pen_single_user_list_amended) == 1:
+            print()
+        print("single:" ,sum(pen_single_user_list) , "amended:",sum(pen_single_user_list_amended))
         infos = {
             "delay_list":np.array(delay_users).mean(),
             "pen_delay":sum(pen_deadline_sum),
-            "perception_sum_eq":sum(perception_sum_eq_list)
+            "perception_sum_eq":sum(perception_sum_eq_list),
+            "action_amended":action_amended
         }
         return next_state_n,reward_fn,done_n,infos
 

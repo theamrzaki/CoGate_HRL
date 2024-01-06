@@ -37,7 +37,7 @@ comm_range_moving = 50 #meter  #association range
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_STABLEBASELINE
+Solve_Method = SolveMethod.PERCEPTION_ONLY
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
@@ -49,7 +49,8 @@ cpuFreq_static_limit = [5,6,5,6]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.5
 peer_limit = 4
-model_name = "20dec-encourageexoplore"
+model_name = "4jan-100-150-randomrand-lstm-consume-all-budget"
+budget = True
 
 arguments= True
 #region arguments
@@ -116,6 +117,8 @@ if arguments:
         Solve_Method = SolveMethod.Random
     elif  str(args["Solve_Method"]) == "PERCEPTION_ONLY":
         Solve_Method = SolveMethod.PERCEPTION_ONLY
+    elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_MULTILIB_VDN":
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_MULTILIB_VDN
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_MINDELAY":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_MINDELAY
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_PATHLOSS":
@@ -217,6 +220,8 @@ sim = simulation(
     quality_limit = quality_limit,
     model_name = model_name,
     
+    budget=budget, 
+
     minutes = 1,
     quality_memory = quality_memory,
     peer_limit = peer_limit,

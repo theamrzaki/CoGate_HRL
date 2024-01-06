@@ -12,7 +12,7 @@ F = torch.nn.functional
 optim = torch.optim
 
 class DuelingLSTMCritic(nn.Module):
-  def __init__(self, state_dim, action_dim, h = 500):
+  def __init__(self, state_dim, action_dim, h = 100):
     super().__init__()
     self.device = 'cpu'
     if torch.cuda.is_available(): self.device = torch.cuda.current_device()
@@ -22,19 +22,19 @@ class DuelingLSTMCritic(nn.Module):
     self.Head = nn.Sequential(nn.Linear(state_dim, h), nn.ReLU())
     self.LSTM = nn.LSTM(h, h, batch_first=True)
 
-    self.V = nn.Sequential(nn.Linear(h, h), nn.ReLU(),nn.Linear(h, 1))
-    self.A = nn.Sequential(nn.Linear(h, h), nn.ReLU(),nn.Linear(h, action_dim))
+    self.V = nn.Sequential(nn.Linear(h, h), nn.ReLU(),nn.Linear(h, h), nn.ReLU(),nn.Linear(h, 1))
+    self.A = nn.Sequential(nn.Linear(h, h), nn.ReLU(),nn.Linear(h, h), nn.ReLU(),nn.Linear(h, action_dim))
     # Replace LSTM with fully connected layers
-    #self.V = nn.Sequential(
-    #    nn.Linear(h, h),  nn.ReLU(),
-    #    nn.Linear(h, h),  nn.ReLU(),
-    #    nn.Linear(h, 1)
-    #)
-    #self.A = nn.Sequential(
-    #    nn.Linear(h, h),  nn.ReLU(),
-    #    nn.Linear(h, h),  nn.ReLU(),
-    #    nn.Linear(h, action_dim)
-    #)
+    ##self.V = nn.Sequential(
+    ##    nn.Linear(h, h), nn.ReLU(),
+    ##    nn.Linear(h, h), nn.ReLU(),
+    ##    nn.Linear(h, 1)
+    ##)
+    ##self.A = nn.Sequential(
+    ##    nn.Linear(h, h), nn.ReLU(), 
+    ##    nn.Linear(h, h), nn.ReLU(), 
+    ##    nn.Linear(h, action_dim)
+    ##)
     self.to(self.device)
 
   def forward(self, obs, hc):
@@ -51,16 +51,16 @@ class DuelingLSTMCritic(nn.Module):
     q = v + a
     return q if b else (q, hc) # dim = action dim (i.e. it computes Q(S, A) for all A)
 
-  #def forward(self, obs,hc):
-  #  x = self.Head(obs.to(self.device))
-  #  v = self.V(x)
-  #  a = self.A(x)
-#
-  #  # re-center (apx) advantage
-  #  a = a - a.mean(dim=-1, keepdim=True)
-#
-  #  q = v + a
-  #  return q,None
+  ##def forward(self, obs,hc):
+  ##  x = self.Head(obs.to(self.device))
+  ##  v = self.V(x)
+  ##  a = self.A(x)
+##
+  ##  # re-center (apx) advantage
+  ##  a = a - a.mean(dim=-1, keepdim=True)
+##
+  ##  q = v + a
+  ##  return q,None
   
   def sample_action(self, obs, hc, epsilon, exploration):
     ''' episilon greedy, for all agents, the agent dimension is 0 in obs '''

@@ -44,13 +44,17 @@ class simulation:
                 vel_thr,
                 System_Model,Solve_Method,DQN_Train,priorities,weights,constraints,
                 batch,
-                 migrate,model_name):
+                 migrate,model_name,budget):
 
         self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate"
         self.experiment_name = experiment_name
 
         
         self.simulation_sec = 0 
+
+
+        self.budget = budget
+
 
         self.num_users = num_users
         self.num_moving_workers = num_moving_workers
@@ -195,19 +199,20 @@ class simulation:
         #elif num_moving_workers == 30:
         #    rssi_limit = [70]
         rssi_limit = [12]#--> -0.5 score
-
+        random.seed(self.rands[0])
         u_id = 0
         w_id = 0
         while True:
             if u_id < num_users:
                 req_perception = car_perception_range[u_id%len(car_perception_range)]
+                budget = random.randint(5,8)
                 u = user(id=u_id, upBW_DSRC_limit=upBW_DSRC_limit[rands[u_id]%len(upBW_DSRC_limit)], 
                                   upBW_LTE_limit=upBW_LTE_limit[rands[u_id]%len(upBW_LTE_limit)], downBW=15, minutes=minutes,
                          perception_required=perception_limit[rands[u_id]%len(perception_limit)],
                          rssi_required = rssi_limit[rands[u_id]%len(rssi_limit)],
                          quality_limit = quality_limit[rands[u_id]%len(quality_limit)],
                          perception_mask = perception_mask[u_id%len(perception_mask)],
-                         car_perception_range = req_perception)
+                         car_perception_range = req_perception,budget=budget)
                 u.set_service(services.Image)
                 #if req_perception == 10:
                 u.set_computation_req(4e8)
@@ -335,15 +340,15 @@ class simulation:
                                 abs_path="/home/zaki/Desktop/Projects/PlatoonMigrate/marllib/examples/config/env_config/qcpto.yaml",
                                 simulation = self)
             mappo = marl.algos.vdn(hyperparam_source="mpe")
-            model = marl.build_model(env, mappo, {"core_arch": "mlp", "encode_layer": "128"})
+            model = marl.build_model(env, mappo, {"core_arch": "mlp"})
             
             mappo.render(
                 env, model, 
                 local_mode=True, 
                 num_gpus=0,
                 share_policy='all',
-                restore_path={'params_path': "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models/VDN_grouped_qcpto_road_877e2_00000_0_2023-12-11_16-59-17/params.json",
-                                'model_path': "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models/VDN_grouped_qcpto_road_877e2_00000_0_2023-12-11_16-59-17/checkpoint_000018/checkpoint-18",
+                restore_path={'params_path': "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models/"+self.model_name+"/params.json",
+                                'model_path': "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models/"+self.model_name+"/checkpoint_000350/checkpoint-350",
                                 'render': True},
                 checkpoint_end=False
             )
@@ -404,6 +409,7 @@ class simulation:
                     
         for ep in range(1):
             self.log = logger(self)
+            random.seed(self.rands[0])
             users,workers = self._initalize_users_workers(self.trajectories,self.moving_workers,self.num_users,self.num_moving_workers,
                                             self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
                                             self.cpuFreq_static_limit,self.cpuFreq_moving_limit,self.upBW_DSRC_limit,self.upBW_LTE_limit,self.power_static,self.power_moving,self.perception_limit,self.quality_limit,
@@ -417,16 +423,17 @@ class simulation:
             obj_value_list = []
             for sec in tqdm(range(11), position=0, leave=True): #each m.second
                 if sec == 0:
-                    for _ in range(18+5*ep):
+                    for _ in range(18+5*1):
                         for u in self.users:
                             u.update_x_y_dir_speed()
                     delays.cars_within_sensor(self.users,self)
                     ids = [u.id for u in users if u.current_mask != 0]
                     ##print(ids,"len of ids:",len(ids))
-                    random.seed(self.rands[0])
+                    
                     ##self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
                     self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
-                    print([u.id for u in self.users])
+                    print("ids", [u.id for u in self.users])
+                    print("budget", [u.budget for u in self.users])
                 else:
                     for u in self.users:
                         #move vehicle according to its file
@@ -453,7 +460,7 @@ class simulation:
                             selected_workers = Delay_Perception_Quality_utility_fcs.solve(self.users,self.workers,first_offlading,self,selected_workers_inner)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN:
                             selected_workers,selected_workers_inner,_ = Delay_Perception_Quality_utility_VDN.solve(self.users,self.workers,first_offlading,self)
-
+                    budgets = [u.budget for u in self.users]
                     #except Exception as e:
                     #    print("failed-" + str(e))
                     #    self.log.add_failed_optimizations()
@@ -604,7 +611,7 @@ class simulation:
         episodes_current_lane = []
         episodes_dist = []
         episodes_location = []
-        for run in range(200):
+        for run in tqdm(range(8000)):
             print("--------run-----------"+str(run))
             for ep in range(1):
                 step_data = []
@@ -631,7 +638,7 @@ class simulation:
                 #                  },"comps_10x10_users_bigger_40runs_20secs_random_smapled.pkl")
                 #work with a random sample of 5 users for now 
                 
-                for sec in tqdm(range(11), position=0, leave=True): #each m.second
+                for sec in tqdm(range(21), position=0, leave=True): #each m.second
 
                     #for u in self.users:
                     #    #move vehicle according to its file
@@ -647,14 +654,15 @@ class simulation:
                     if sec == 0:
                         #skip the first 15 seconds
                         #25 +10ep for the simple scenario
-                        for _ in range(18+5*ep):
+                        for _ in range(18+5*1):
                             for u in self.users:
                                 u.update_x_y_dir_speed()
                         delays.cars_within_sensor(self.users,self)
                         ids = [u.id for u in users if u.current_mask != 0]
                         print(ids,"len of ids:",len(ids))
-                        self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
-                        #self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
+                        #####self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
+                        self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
+                        print([u.id for u in self.users])
                         #for _,u_a in enumerate(self.users[:10]):
                         #    step_data_current_lane.append(u_a.state)
                         #print(step_data_current_lane)
@@ -703,9 +711,9 @@ class simulation:
                 episodes_dist.append(dist_data)
                 episodes_location.append(x_y_location)
 
-        saver_loader.save(episodes,"ROUND_4Nov_utility_decimal_opti_xy.pkl")
-        saver_loader.save(episodes_dist,"ROUND_4Nov_dist_decimal_opti_xy.pkl")
-        saver_loader.save(episodes_location,"ROUND_4Nov_location_opti_xy.pkl")
+        saver_loader.save(episodes,"ROUND_4jan-20timstep_utility_decimal_opti_xy-20-5.pkl")
+        saver_loader.save(episodes_dist,"ROUND_4jan-20timstep_dist_decimal_opti_xy-20-5.pkl")
+        saver_loader.save(episodes_location,"ROUND_4jan-20timstep_location_opti_xy-20-5.pkl")
         return
 
     def print_trajectories(self):

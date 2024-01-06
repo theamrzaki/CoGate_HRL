@@ -11,9 +11,12 @@ import numpy as np
 from scipy.ndimage.interpolation import rotate
 import math
 import matplotlib.pyplot as plt
+import random
+import copy 
+
 class user(vehicle):
 
-    def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,rssi_required=-1,quality_limit=-4,perception_mask="",car_perception_range=0):
+    def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,rssi_required=-1,quality_limit=-4,perception_mask="",car_perception_range=0,budget=0):
         super().__init__(id, type.user,upBW_DSRC_limit,upBW_LTE_limit,downBW)
         self.service = ""
         self.visited_nodes = []
@@ -74,6 +77,10 @@ class user(vehicle):
         self.perception_failed = 0
 
         self.masked_perception_matrix  = np.zeros([20,20])
+        
+        self.budget = budget
+        self.init_budget = copy.deepcopy(budget)
+
 
     def set_service(self,service:service):
         self.service = service

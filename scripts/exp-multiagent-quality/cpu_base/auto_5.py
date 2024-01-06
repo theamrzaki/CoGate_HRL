@@ -6,6 +6,7 @@ import shutil
 
 
 command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
+#command = "/home/zaki/miniconda3/envs/marllib/bin/python /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","MODEL","Solve_Method","priorities"]
 
 deadline = 0.5
@@ -20,11 +21,11 @@ quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 25
 cpu_base = 5
-experiment_name = "users-Quality-cluster-cpu-7dec"
+experiment_name = "users-Quality-cluster-cpu-31dec"
 trajectories = "RoundPostive-small-0.5"
 clust_modifier_list = [2.5]
 model_name_list = [
-   "20dec-encourageexoplore-lstm"
+   "3jan-delaystrict-100-lstm-100-200"
 ]
 
 def delete_folder_except_for_random(folder_path):
@@ -75,7 +76,7 @@ for w in tqdm(Moving_Workers):
 
 
         for solve_method in Solve_Method_List:
-                if solve_method == "DELAY_PERCEPTION_QUALITY_UTILITY_VDN":
+                if solve_method == "DELAY_PERCEPTION_QUALITY_UTILITY_VDN" or "DELAY_PERCEPTION_QUALITY_UTILITY_MULTILIB_VDN":
                     for model in model_name_list:
                         commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"ONE_LEVEL_OFFLOADING","None",i,association_range = association_range, model_name=model)            
                         print(folder_name,model)
