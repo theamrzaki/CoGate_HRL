@@ -44,7 +44,8 @@ class simulation:
                 vel_thr,
                 System_Model,Solve_Method,DQN_Train,priorities,weights,constraints,
                 batch,
-                 migrate,model_name,budget):
+                 migrate,model_name,budget,required_budget=-1,
+                 random_scheule_budget=False,limit_50percent=False):
 
         self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate"
         self.experiment_name = experiment_name
@@ -54,7 +55,9 @@ class simulation:
 
 
         self.budget = budget
-
+        self.required_budget = required_budget
+        self.random_scheule_budget = random_scheule_budget
+        self.limit_50percent = limit_50percent
 
         self.num_users = num_users
         self.num_moving_workers = num_moving_workers
@@ -125,7 +128,7 @@ class simulation:
                                                     comm_range_static,comm_range_moving,perception_mask,car_perception_range,
                                                     self.cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                                                     minutes,
-                                                    rands)
+                                                    rands,required_budget)
 
         self.users:list[user] = users
         self.workers:list[worker] = workers
@@ -148,12 +151,22 @@ class simulation:
         if self.System_Model == SystemModel.NO_OFFLOADING or self.System_Model == SystemModel.AD_HOC:
             self.sim_folder = "("+self.System_Model.name+")"
         else:
-            self.sim_folder = "("+self.Solve_Method.name+")"
+
+            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN:
+                self.sim_folder = "("+self.Solve_Method.name+")"+"("+self.model_name+")"
+
+            if self.random_scheule_budget or self.limit_50percent:
+                if self.random_scheule_budget:
+                    self.sim_folder = "("+self.Solve_Method.name+"_random_scheule_budget)"
+                if self.limit_50percent:
+                    self.sim_folder = "("+self.Solve_Method.name+"_limit_50percent)"
+            else:
+                self.sim_folder = "("+self.Solve_Method.name+")"
 
         #users_movingworkers  folder
         if not os.path.exists(os.path.join(self.home_folder ,"sims", self.experiment_name)):
             os.mkdir(os.path.join(self.home_folder ,"sims", self.experiment_name))
-        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"("+str(self.cpu_base)+"m)"+"("+self.trajectories_title+")"+"("+str(self.deadline)+")"+"("+str(self.car_perception_range)+")")
+        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"("+str(self.cpu_base)+"m)"+"("+str(self.required_budget)+"budget)"+"("+self.trajectories_title+")"+"("+str(self.deadline)+")"+"("+str(self.car_perception_range)+")")
         if not os.path.exists(folder_with_users_movingworkers):
             os.mkdir(folder_with_users_movingworkers)
         
@@ -178,7 +191,7 @@ class simulation:
                                     comm_range_static,comm_range_moving,perception_mask,car_perception_range,
                                     cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                                     minutes,
-                                    rands):
+                                    rands,required_budget):
         trajectories = [join(trajectories_path,"user", f) for f in listdir(trajectories_path+"/user") if isfile(join(trajectories_path,"user", f))]
         trajectories = sorted(trajectories, key=lambda x: int(os.path.splitext(x.split('__')[1])[0]))
         #trajectories = trajectories[0::4] #--> 80    #[0::3] #--> 80   [0::4] #--> 60
@@ -202,10 +215,14 @@ class simulation:
         random.seed(self.rands[0])
         u_id = 0
         w_id = 0
+        budget_list = [3,9]
         while True:
             if u_id < num_users:
                 req_perception = car_perception_range[u_id%len(car_perception_range)]
-                budget = random.randint(5,8)
+                if required_budget == -1:
+                    budget = random.randint(1,10) #random.randint(5,8)#
+                else:
+                    budget = budget_list[rands[u_id]%len(budget_list)]#random.randint(required_budget-1,required_budget+1)
                 u = user(id=u_id, upBW_DSRC_limit=upBW_DSRC_limit[rands[u_id]%len(upBW_DSRC_limit)], 
                                   upBW_LTE_limit=upBW_LTE_limit[rands[u_id]%len(upBW_LTE_limit)], downBW=15, minutes=minutes,
                          perception_required=perception_limit[rands[u_id]%len(perception_limit)],
@@ -414,7 +431,7 @@ class simulation:
                                             self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
                                             self.cpuFreq_static_limit,self.cpuFreq_moving_limit,self.upBW_DSRC_limit,self.upBW_LTE_limit,self.power_static,self.power_moving,self.perception_limit,self.quality_limit,
                                             self.minutes,
-                                            self.rands)
+                                            self.rands,self.required_budget)
 
             self.users:list[user] = users
             self.workers:list[worker] = workers

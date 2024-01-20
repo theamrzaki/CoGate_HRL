@@ -3,6 +3,8 @@ from src.decisions.MultiAgent.DuelingLSTMCritic import DuelingLSTMCritic
 from src.decisions.MultiAgent.EpisodeBuffer import EpisodeBuffer
 from src.decisions.MultiAgent.EpisodeMemory import EpisodeMemory
 from src.decisions.MultiAgent.single_agent import SingleAgent
+from src.decisions.MultiAgent.Qmixer import QMIXMixer,QMIXMixer_attention
+
 import matplotlib.pyplot as plt
 from typing import Dict, List, Tuple
 from tqdm import tqdm
@@ -15,59 +17,6 @@ from itertools import product
 nn = torch.nn
 F = torch.nn.functional
 optim = torch.optim
-
-class QMIXMixer(nn.Module):
-    def __init__(self, num_agents, state_dim, hidden_dim=100):
-        super(QMIXMixer, self).__init__()
-        self.device = 'cpu'
-        if torch.cuda.is_available():
-            self.device = torch.cuda.current_device()
-        self.state_dim = state_dim
-        self.num_agents = num_agents
-        self.hidden_dim = hidden_dim
-        num_proj_layers = 5
-
-        # Linear layer to project the global state to a joint hidden layer
-        self.proj_layers = nn.ModuleList([
-            nn.Linear(state_dim, hidden_dim) if i == 0 else nn.Linear(hidden_dim, hidden_dim)
-            for i in range(num_proj_layers)
-        ])
-
-        # Hypernetworks to generate individual weights for each agent
-        self.hyper_w = nn.ModuleList([nn.Linear(hidden_dim, 1) for _ in range(num_agents)])
-        self.hyper_b = nn.ModuleList([nn.Linear(hidden_dim, 1) for _ in range(num_agents)])
-
-    def forward(self, state, individual_qs):
-          """
-          Args:
-              state (torch.Tensor): Global state tensor.
-              individual_qs (list of torch.Tensor): List of individual Q-values for each agent.
-
-          Returns:
-              torch.Tensor: Joint Q-value.
-          """
-          self.to(individual_qs.device)
-          
-          # Project the global state to a joint hidden layer using convolutional layers
-          x = state
-          for layer in self.proj_layers:
-              x = F.relu(layer(x))
-          
-          # Global average pooling to reduce spatial dimensions
-          x = F.adaptive_avg_pool2d(x, 1)
-          x = x.view(x.size(0), -1)  # Flatten the spatial dimensions
-          
-          # Generate weights for each agent using hypernetworks
-          weights = [F.softmax(hyper(x), dim=1) for hyper in self.hyper_w]
-          biases = [hyper(x) for hyper in self.hyper_b]
-
-          # Combine individual Q-values with learned weights
-          weighted_qs = [w * q + b for w, q, b in zip(weights, individual_qs, biases)]
-
-          # Sum up the weighted individual Q-values to get the joint Q-value
-          joint_q = torch.sum(torch.stack(weighted_qs, dim=-1), dim=-1)
-
-          return joint_q
 
 
 class CentralisedAgents:
@@ -156,16 +105,17 @@ class CentralisedAgents:
     targets = r_s + self.hyp.gamma * q_target_max * dones
 
     o_ = torch.cat((self.batched_roles[:,:,:T], o_s), dim=-1)
-    q_ = self.critic(o_.reshape(A*B,T,-1), A*B)[0].reshape(A, B, T, -1).contiguous()
-    q = q_.gather(-1, a_s)
+    q_ = self.critic(o_.reshape(A*B,T,-1), A*B).reshape(A, B, T, -1).contiguous()
+    q = q_.gather(-1, a_s).sum(0)
 
-    joint_q_value = self.mixer(o_s,q)
-    joint_q_value = joint_q_value.view(A, B, T, -1)
-    targets = targets.view(A, B, T, -1)
-
-    loss = F.smooth_l1_loss(q, targets)
+   
+    joint_q = self.mixer(o_s, q_.gather(-1, a_s))
+    
+    mix_loss = F.smooth_l1_loss(joint_q.sum(0), targets.sum(0))
+    critic_loss = F.smooth_l1_loss(q.sum(0), targets.sum(0))
+    total_loss = critic_loss + mix_loss
 
     self.optimiser.zero_grad()
-    loss.backward()
+    total_loss.backward()
     self.optimiser.step()
 

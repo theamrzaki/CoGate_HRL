@@ -19,13 +19,13 @@ perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 MODEL_size = 1
-inner_size = 25
+inner_size = 50
 cpu_base = 5
-experiment_name = "5jan-bugdet-7"
+experiment_name = "17jan-bugdet-random1-10"
 trajectories = "RoundPostive-small-0.5"
 clust_modifier_list = [2.5]
 model_name_list = [
-   "5jan-budget-40k",
+   "15jan-VDN-ratio-10xbudget-2xp-simple-256-50-40k-500batch-5kreplay-100-150-lr0.5e-4-budget1-10"
 ]
 
 def delete_folder_except_for_random(folder_path):
@@ -55,6 +55,7 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
     command += " --" + "cpu_base" + " " + str(cpu_base)
     command += " --" + "cluster_modifier" + " " + str(cluster_modifier)
     command += " --" + "deadline" + " " + str(deadline)
+    command += " --" + "required_budget" + " " + str(-1)
     command += " --" + "model_name" + " " + str(model_name)
 
     folder_name = "("+str(solve_method)+")"+"("+str(priority)+")"
@@ -76,7 +77,7 @@ for w in tqdm(Moving_Workers):
 
 
         for solve_method in Solve_Method_List:
-                if solve_method == "DELAY_PERCEPTION_QUALITY_UTILITY_VDN" or "DELAY_PERCEPTION_QUALITY_UTILITY_MULTILIB_VDN":
+                if solve_method == "DELAY_PERCEPTION_QUALITY_UTILITY_VDN":
                     for model in model_name_list:
                         commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"ONE_LEVEL_OFFLOADING","None",i,association_range = association_range, model_name=model)            
                         print(folder_name,model)

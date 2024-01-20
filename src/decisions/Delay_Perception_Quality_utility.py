@@ -176,8 +176,19 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
             if u.current_mask != 0:
                 #out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
                 #if out_of_range or sim.association_quality[u.id]<30:
-                    need_to_optimize = True
-                    users_out_of_range.append(u)
+                    
+                    
+                    if sim.random_scheule_budget:
+                        drop_probability = budget.calculate_drop_probability(u.budget)
+                        if budget.drop_decision(drop_probability):
+                            pass
+                        else:
+                            users_out_of_range.append(u)
+                            need_to_optimize = True
+                    else:
+                        users_out_of_range.append(u)
+                        need_to_optimize = True
+
     #if len(users_out_of_range) > 0:
     #    import matplotlib.pyplot as plt
     #    import matplotlib.cm as cm
@@ -201,7 +212,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     #    plt.plot(xs,ys,color="orange") 
     #    plt.show()
 
-
+    obj_value = -1
     if need_to_optimize :
         print("len_users: " + str(len(users_out_of_range)))
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
@@ -209,14 +220,15 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         
         for i,u in enumerate(users_out_of_range):
             
-            if sim.budget == True:
-                drop_probability = budget.calculate_drop_probability(u.budget)
-                if budget.drop_decision(drop_probability):
+
+            if sim.limit_50percent:
+                if u.budget < u.init_budget/2:
                     selected_workers[i] = -1
-            #if u.budget >0:
-            #    pass
-            #else:
-            #    selected_workers[i] = -1
+
+            if u.budget >0:
+                pass
+            else:
+                selected_workers[i] = -1
             selected_workers_dict[u] = selected_workers[i]
             if selected_workers[i] != -1:
                 selected_workers_dist_dict[u] = delays.dist_between_2_devices(u,workers[selected_workers[i]]) 

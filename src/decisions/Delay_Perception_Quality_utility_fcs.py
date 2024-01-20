@@ -65,11 +65,14 @@ def fcs(users_out_of_range, workers, sim,starting_assignment=None):
 
     selected_workers = {}
     for i,worker_selected in enumerate(chromosome):
-        if sim.budget == True:
-            drop_probability = budget.calculate_drop_probability(users_out_of_range[i].budget)
-            if budget.drop_decision(drop_probability):
-                worker_selected = -1
-
+        #if sim.budget == True:
+        #    drop_probability = budget.calculate_drop_probability(users_out_of_range[i].budget)
+        #    if budget.drop_decision(drop_probability):
+        #        worker_selected = -1
+        if users_out_of_range[i].budget >0:
+            pass
+        else:
+            worker_selected = -1
         selected_workers[users_out_of_range[i]]=worker_selected
         if worker_selected!= -1:
             users_out_of_range[i].budget -=1

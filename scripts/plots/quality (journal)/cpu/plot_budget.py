@@ -9,8 +9,8 @@ from tqdm import tqdm
 users = 120
 association_range = 50
 rate_range = 0.5
-cpu_base = [1.0,2.0,3.0,4.0,5.0]
-cpu_base_xplot = [10,20,30,40,50]
+cpu_base = [2.0,3.0,4.0,5.0]
+cpu_base_xplot = [10,20,30,40]
 patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
 num_moving_workers = 0
 
@@ -211,20 +211,36 @@ var_execution_times_coop_vdn_4 = []
 
 
 model_names = [
-        "4jan-100-150-randomrand-lstm-consume-all-budget",
-        "4jan-100-150-randomrand-lstm-fixed-mul5",
-        "3jan-delaystrict-100",
-        "4jan-100-150-randomrand-mlp-NObudget",
-        "4jan-100-150-randomrand-mlp-NObudget-prob-budget",
-        "5jan-budget-40k",
-        "5jan-NObudget-40k",
-        "5jan-NObudget-40k-500buffer",
-        "5jan-NObudget-40k-50lstm"
+  #      "4jan-100-150-randomrand-lstm-consume-all-budget",
+  #      "4jan-100-150-randomrand-lstm-fixed-mul5",
+  #      "3jan-delaystrict-100",
+  #      "4jan-100-150-randomrand-mlp-NObudget",
+  #      "4jan-100-150-randomrand-mlp-NObudget-prob-budget",
+  #      "5jan-budget-40k",
+  #      "5jan-NObudget-40k",
+  #      "5jan-NObudget-40k-500buffer",
+  #      "5jan-NObudget-40k-50lstm",
+  #      "9jan-QMIX-Budget-Simple-40k-500batch",
+  #         "9jan-VDN-NOBudget-Simple-40k-500batch",
+  # "9jan-QMIX-NOBudget-simple-256-50-40k-500batch",
+#
+  #    "9jan-VDN-WITHBudget-simple-256-50-40k-500batch",
+  #    "9jan-QMIX-WITHBudget-simple-256-50-40k-500batch",
+  #    "9jan-QMIX-attention-WITHBudget-simple-256-50-40k-500batch",
+#
+  #    "9jan-fix-QMIX-attention-innerattention-NOBudget-Noexceedfix-simple-256-50-40k-500batch",
+  #  "9jan-fix-QMIX-attention-NOinnerattention-WITHBudget-Noexceedfix-simple-256-50-40k-1000batch",
+
+    "13jan-absQMIX-budget-simple-256-50-40k-500batch",
+    "13jan-absQmix-budgetneg10x-simple-256-50-40k-500batch",
+    "13jan-absQmix-NObudget-simple-256-50-40k-500batch"
+
 ]
 
 model_names_plot = [
-   "5jan-budget-40k",
-   "5jan-NObudget-40k",
+    "13jan-absQMIX-budget-simple-256-50-40k-500batch",
+    "13jan-absQmix-budgetneg10x-simple-256-50-40k-500batch",
+    "13jan-absQmix-NObudget-simple-256-50-40k-500batch"
 ]   
 
 import numpy as np
@@ -284,8 +300,8 @@ def get_diff(first_list,second_list):
     
 
 for cpu in tqdm(cpu_base):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/4jan-bugdet-fixed/"+\
-             "(U_"+str(users)+")"+"("+str(cpu)+"m)"+"(RoundPostive-small-0.5)(0.5)([20])"+"/"
+    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13jan-bugdet-random/"+\
+             "(U_"+str(users)+")"+"("+str(cpu)+"m)"+"(-1budget)(RoundPostive-small-0.5)(0.5)([20])"+"/"
 
     df = pd.read_csv(folder+ 'results.csv')
     
@@ -430,7 +446,7 @@ font = {
 #ax[0,0].set_title('Detected Awareness')
 ax[0,0].set_ylabel('Average Detected Awareness (%)')
 ax[0,0].set_xlabel('Base Computation Capability (c) (GHz)')
-#ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
+ax[0,0].set_xticks(cpu_base_xplot,cpu_base)
 ax[0,0].axis([None, None, 0, 60])
 #ax[0,0].bar(users_range,avg_acc_by_ego_list_no_offloading,width=1.5"tab:red",label="no-offloading")
 #--delay-perception---#
@@ -460,7 +476,7 @@ ax[0,0].grid(True)
 #ax[0,0].set_title('Avg Delay')
 ax[0,1].set_ylabel('Average Delay (ms)')
 ax[0,1].set_xlabel('Base Computation Capability (c) (GHz)')
-#ax[0,1].set_xticks(cpu_base_xplot,cpu_base)
+ax[0,1].set_xticks(cpu_base_xplot,cpu_base)
 #--delay-perception---#
 ax[0,1].bar(cpu_base_xplot,delays_coop_cpto,width=1.5,color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
@@ -491,7 +507,7 @@ ax[0,1].grid(True)
 #ax[0,0].set_title('Average perception intensity')
 ax[1,0].set_ylabel('Average Number of Cooperating Vehicles')
 ax[1,0].set_xlabel('Base Computation Capability (c) (GHz)')
-#ax[1,0].set_xticks(cpu_base_xplot,cpu_base)
+ax[1,0].set_xticks(cpu_base_xplot,cpu_base)
 #--delay-perception---#
 ax[1,0].bar(cpu_base_xplot,cooperation_coop_cpto,width=1.5,color="tab:blue",label="CPTO")
 #--delay-perception-quality---#
@@ -519,7 +535,7 @@ ax[1,0].grid(True)
 #ax[0,0].set_title('Detected Awareness')
 ax[1,1].set_ylabel('Remaining Budget (max 80)')
 ax[1,1].set_xlabel('Base Computation Capability (c) (GHz)')
-#ax[1,1].set_xticks(cpu_base_xplot,cpu_base)
+ax[1,1].set_xticks(cpu_base_xplot,cpu_base)
 #ax[0,0].bar(users_range,avg_acc_by_ego_list_no_offloading,width=1.5"tab:red",label="no-offloading")
 #--delay-perception---#
 ax[1,1].bar(cpu_base_xplot,budget_cpto,width=1.5, color="tab:blue",label="CPTO")
@@ -534,7 +550,7 @@ for i,model in enumerate(model_names_plot):
 #ax[1,1].bar(np.array(cpu_base_xplot)+1.5*7,ineff_offloading_vdn_4,width=1.5, color="tab:cyan",label="x400-2k")
 
 ax[1,1].grid(True)
-ax[1,1].legend(loc="upper right", prop={'size': 8})
+ax[1,1].legend(loc="upper right", prop={'size': 5})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
 #plt.savefig(save_path + 'Detected Awareness.pdf')
 plt.show()

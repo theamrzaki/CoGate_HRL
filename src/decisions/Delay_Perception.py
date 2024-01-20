@@ -259,11 +259,14 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         selected_workers = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,first_offlading_done,sim)
         
         for i,u in enumerate(users_out_of_range):
-            if sim.budget == True:
-                drop_probability = budget.calculate_drop_probability(u.budget)
-                if budget.drop_decision(drop_probability):
-                    selected_workers[i] = -1
-
+            #if sim.budget == True:
+            #    drop_probability = budget.calculate_drop_probability(users_out_of_range[i].budget)
+            #    if budget.drop_decision(drop_probability):
+            #        worker_selected = -1
+            if u.budget >0:
+                pass
+            else:
+                selected_workers[i] = -1
             selected_workers_dict[u] = selected_workers[i]
             if selected_workers[i] != -1:
                 u.budget -=1

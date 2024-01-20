@@ -7,6 +7,7 @@ from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 from assets.helpers import sorters
 from src.decisions.MultiAgent.CentralisedAgents import CentralisedAgents
+from src.decisions.MultiAgent.Qmixer import QMIXMixer,QMIXMixer_attention
 from src.decisions.MultiAgent.DuelingLSTMCritic import DuelingLSTMCritic
 from src.decisions.MultiAgent.EpisodeBuffer import EpisodeBuffer
 from src.decisions.MultiAgent.EpisodeMemory import EpisodeMemory
@@ -37,7 +38,7 @@ comm_range_moving = 50 #meter  #association range
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.PERCEPTION_ONLY
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
@@ -45,16 +46,21 @@ car_sensor_range = [20]
 perception_range = 5
 A = 1
 c = 5
-cpuFreq_static_limit = [5,6,5,6]
+cpuFreq_static_limit = [3,4,3,4]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.5
 peer_limit = 4
-model_name = "4jan-100-150-randomrand-lstm-consume-all-budget"
+model_name = "15jan-VDN-ratio-10xbudget-2xp-simple-256-50-40k-500batch-5kreplay-100-150-lr0.5e-4-budget1-10"
 budget = True
+required_budget = 5#random from 5-8
+random_scheule_budget  = False
+limit_50percent = False
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
+    random_scheule_budget  = False
+    limit_50percent = False
     parser = argparse.ArgumentParser(description='Description of your program')
     parser.add_argument('--experiment_name',default="testing", help='Experiment Name', required=True)
     parser.add_argument('--trajectories',default="Intersection", help='trajectories path', required=True)
@@ -74,7 +80,8 @@ if arguments:
     parser.add_argument('--peer_limit',default="peer_limit", help='2,3,4', required=False)
     parser.add_argument('--sensor_range',default="20", help='2,3,4', required=False)
     parser.add_argument('--model_name',default=".", help='2,3,4', required=False)
-
+    parser.add_argument('--required_budget')
+    
     #parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
 
     args = vars(parser.parse_args())
@@ -91,6 +98,8 @@ if arguments:
     if args["cpu_base"] is not None:
         c = float(args["cpu_base"])
         cpuFreq_static_limit = [c+1*A,c+2*A]
+    if args["required_budget"] is not None:
+        required_budget = int(args["required_budget"])
     if args["cluster_modifier"] is not None:
         cluster_modifier = float(args["cluster_modifier"])
     if args["deadline"] is not None:
@@ -129,6 +138,12 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_simple
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_random_scheule_budget": 
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
+        random_scheule_budget = True
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_limit_50percent": 
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
+        limit_50percent = True
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_FCS": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_PEER": 
@@ -221,6 +236,9 @@ sim = simulation(
     model_name = model_name,
     
     budget=budget, 
+    required_budget=required_budget,
+    random_scheule_budget = random_scheule_budget,
+    limit_50percent = limit_50percent,
 
     minutes = 1,
     quality_memory = quality_memory,

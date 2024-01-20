@@ -468,6 +468,7 @@ from src.decisions.MultiAgent.DuelingLSTMCritic import DuelingLSTMCritic
 from src.decisions.MultiAgent.EpisodeBuffer import EpisodeBuffer
 from src.decisions.MultiAgent.EpisodeMemory import EpisodeMemory
 from src.decisions.MultiAgent.single_agent import SingleAgent
+from src.decisions.MultiAgent.Qmixer import QMIXMixer_complicated
 
 def VDN(agents,time_step,users, cpu_caps):
         budgets = np.full(shape=(10),fill_value=5)
@@ -589,11 +590,13 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         cpu_caps = [w.cpuFreq for w in workers]
         selected_workers = VDN(sim.VDN_model,sim.simulation_sec,users_out_of_range, cpu_caps)
         selected_workers = [-1 if s == 4 else s for s in selected_workers]
+        selected_workers = fix_repeated_once(selected_workers)
         for i,u in enumerate(users_out_of_range):
 
             if selected_workers[i] == 4:
               selected_workers[i] = -1
         
+
             if u.budget >0:
                 pass
             else:
@@ -642,6 +645,29 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     #    print(len(workers_to_users[v]))
     return selected_workers_dict,None, users_with_no_worker_percentage
 
+def fix_repeated_once(elements):
+    element_counts = Counter(elements)
+    
+    while any(count == 1 for count in element_counts.values()):
+        # Find the element repeated once
+        element_repeated_once = next((key for key, value in element_counts.items() if value == 1), None)
+        
+        # Find the second minimum repetition element that is not -1
+        eligible_elements = [key for key, value in element_counts.items() if key != -1 and value > 1]
+        second_min_element = min(eligible_elements, default=None)
+        
+        # Check if both elements were found
+        if element_repeated_once is not None and second_min_element is not None:
+            # Fix the element repeated once to be with the second minimum repetition element
+            elements = [second_min_element if ele == element_repeated_once else ele for ele in elements]
+            
+            # Update the counts
+            element_counts = Counter(elements)
+        else:
+            # Break the loop if no more fixes can be made
+            break
+    
+    return elements
 
 import os
 def load_model(model_name):
@@ -671,5 +697,7 @@ def load_model(model_name):
     action_dim = 4+1
     state_dim =   10+  (action_dim-1)
     VDN_model = CentralisedAgents(hyp, state_dim, action_dim, n_agents)
+    
+
     VDN_model = torch.load('/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models/'+model_name+'.torch', map_location=torch.device('cpu'))
     return VDN_model

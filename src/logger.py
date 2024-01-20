@@ -59,14 +59,16 @@ class logger():
         self.satisfaction_list = []
         self.reward_list = []
         self.training_cost_list = []
+        self.remaining_budget = []
+        self.remaining_budget_val = []
         path = self.sim.sim_folder+'/'+'result_each_step.csv'
         solve_method = "("+self.sim.Solve_Method.name+")"
         with open(path, 'w') as fd:
-            fd.write("time_step"+
-                " ,avg_awareness_level"+ 
-                ",worker_vehicles" +
-                " ,avg_delay"+ " ,avg_cooperation" +" ,execution_times" +"\n")
-
+                fd.write("time_step"+
+                 " ,avg_awareness_level"+ 
+                 ",worker_vehicles" +
+                 " ,avg_delay"+ " ,avg_cooperation" +" ,Budgets" +" ,Sum_Budgets"+"\n")
+            
     #region sending_data
     def sending_data_per_user_per_second(self,user,workers,selected_worker,
                                              distance,
@@ -340,6 +342,8 @@ class logger():
             self._print_out_packet_success_dropped()
             self._print_out_perception_success_dropped()
             self._print_out_worker_usage()
+            self._print_out_remainging_budget()
+            self._print_user_report()
             self._print_results_DRL()
         elif self.sim.System_Model== SystemModel.NO_OFFLOADING or self.sim.System_Model== SystemModel.AD_HOC:
             ##self._print_out_unique_cars_sensed_by_ego_list()
@@ -670,9 +674,38 @@ class logger():
             #fd\.write\("\n")
 
 
+    def _print_out_remainging_budget(self):
+        with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
+            #fd\.write\("----------------------------------\n")
+            #fd\.write\("---------perception_success_dropped---------"+ "\n")
+            #fd\.write\("----------------------------------\n")
+            for u in self.sim.users:
+                    self.remaining_budget.append((1- (u.init_budget - u.budget) /u.init_budget)*100 )
+                    self.remaining_budget_val.append(u.budget)
+            #fd\.write\("\n")
+            #fd\.write\("total total_avg_packet_success:"+str(sorters.get_avg(self.total_avg_packet_success)) + "\n")
+            #fd\.write\("total total_avg_packet_dropped:"+str(sorters.get_avg(self.total_avg_packet_dropped)) + "\n")
+            #fd\.write\("\n")
+        return
 
+    def _print_user_report(self):
+        with open(self.sim.sim_folder+'/'+'user_report.csv', 'w') as fd:
+            fd.write("user_id"+",avg_awareness_level"+",avg_delay"+",avg_cooperation"+",reserved_budget"+",init_budget"+"\n")
+            
+            for i,u in enumerate(self.sim.users):
+                    fd.write(
+                                str(u.id)  +","+ 
 
+                                str(self.total_avg_awareness_level[i])         +","+
+                                str(self.total_avg_delays[i])  +","+  
+                                
+                                str(self.total_avg_users_at_worker[i])+","+
 
+                                str(self.remaining_budget_val[i])+"," +
+                                str(u.init_budget) +"\n"
+                            )
+        return
+    
     def _print_per_N_steps(self,N):
         awarness_level_list = []
         delay_list = []
@@ -726,6 +759,23 @@ class logger():
                 delay_list.append(u._delays[-1])
                 perception_intenisty_list.append(u._users_at_worker[-1])
                 users_start = True
+                ##path = self.sim.sim_folder+'/'+'result_user_'+str(u.id)+'.csv'
+                ##if not os.path.exists(path):
+                ##    with open(path, 'w') as fd_user:
+                ##        fd_user.write("time_step"+
+                ##                " ,avg_awareness_level"+ 
+                ##                " ,avg_delay"+ " ,avg_cooperation" +" ,current_budget" +"\n")
+                ##with open(path, 'a') as fd_user:
+                ##    fd_user.write(
+                ##            str(self.sim.simulation_sec)  +","+
+                ##            str(u.awareness_level_list[-1]) +","+
+                ##            str(u._delays[-1]) +","+
+                ##            str(u._users_at_worker[-1]) +","+
+                ##            str(u.budget)+"\n"
+                ##        )
+
+
+
         selected_peers_str = []
         if selected_peers != None:
             for p in selected_peers:
@@ -740,7 +790,7 @@ class logger():
                 fd.write("time_step"+
                  " ,avg_awareness_level"+ 
                  ",worker_vehicles" +
-                 " ,avg_delay"+ " ,avg_cooperation" +" ,execution_times"+" ,Budgets" +" ,Sum_Budgets"+"\n")
+                 " ,avg_delay"+ " ,avg_cooperation" +" ,Budgets" +" ,Sum_Budgets"+"\n")
 
         worker_vehicles = {}
         for w in self.sim.workers:
@@ -756,7 +806,7 @@ class logger():
 
                         str(sorters.get_avg_with_no_zero(delay_list))  +","+  
                         str(sorters.get_avg_with_no_zero(perception_intenisty_list))+","+ 
-                        str([u.budget for u in self.sim.users]).replace(",","/")+
+                        str([u.budget for u in self.sim.users]).replace(",","/")+","+ 
                         str(sum([u.budget for u in self.sim.users])).replace(",","/")
                          +"\n"
                     )
@@ -848,7 +898,7 @@ class logger():
 
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("bbbbatch"+" ,solve_method"+" ,model_name"+
+                fd.write("bbbbatch"+" ,solve_method"+" ,random_scheule_budget"+" ,limit_50percent"+" ,model_name"+
                 " ,worker_capacity"+
                 " ,avg_awareness_level"+
                 " ,avg_delay"+ " ,avg_cooperation"+ " ,ineff"+" ,final_sum_budget"+
@@ -859,6 +909,8 @@ class logger():
                         self.sim.batch  +","+ 
                         solve_method+"-x1,"+ 
                         self.sim.model_name+","+  
+                        str(self.sim.random_scheule_budget)+","+  
+                        str(self.sim.limit_50percent)+","+  
                         str(self.sim.cpuFreq_static_limit).replace(",","/").replace(" ","")  +","+
                         
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
@@ -867,7 +919,7 @@ class logger():
                         str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker))+","+
                         str(sorters.get_avg_with_no_zero(self.total_avg_perception_failed))+","+
 
-                        str(sum([u.budget for u in self.sim.users]))+","+
+                        str(sorters.get_avg(self.remaining_budget))+","+
                         str(sorters.get_avg(self.execution_times)) +"\n"
                     )
 

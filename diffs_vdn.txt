@@ -1,11 +1,5 @@
-4jan-100-150-randomrand-lstm-consume-all-budget: AW Diff: 14.707208148720447, Delay Diff: 3.851774370670526, Coop Diff: 8.543275027960714
-4jan-100-150-randomrand-lstm-fixed-mul5: AW Diff: 12.9753884149523, Delay Diff: 39.19073499815533, Coop Diff: 56.011098152965275
-3jan-delaystrict-100: AW Diff: 5.066104159256304, Delay Diff: 21.09461464846998, Coop Diff: 34.14149415538803
-4jan-100-150-randomrand-mlp-NObudget: AW Diff: 3.1806125980078352, Delay Diff: 32.26836587776901, Coop Diff: 48.57526891104538
-4jan-100-150-randomrand-mlp-NObudget-prob-budget: AW Diff: 7.262255724536894, Delay Diff: 13.019305434243993, Coop Diff: 22.536669935368963
-5jan-budget-40k: AW Diff: 15.653255228832545, Delay Diff: 8.921409504064984, Coop Diff: 14.538159147707901
-5jan-NObudget-40k: AW Diff: 8.564867594113036, Delay Diff: 17.57620560035261, Coop Diff: 31.341410921794484
-5jan-NObudget-40k-500buffer: AW Diff: 8.919801911633563, Delay Diff: 16.97694581386496, Coop Diff: 30.471313876637776
-5jan-NObudget-40k-50lstm: AW Diff: 13.185389789106807, Delay Diff: 13.152496369016209, Coop Diff: 26.129892474164496
+13jan-absQMIX-budget-simple-256-50-40k-500batch: AW Diff: 22.69502065698921, Delay Diff: 19.209266400472355, Coop Diff: 12.087244764132132
+13jan-absQmix-budgetneg10x-simple-256-50-40k-500batch: AW Diff: 18.59089172422096, Delay Diff: 4.403553271505781, Coop Diff: 13.148504484551932
+13jan-absQmix-NObudget-simple-256-50-40k-500batch: AW Diff: 14.3736656597128, Delay Diff: 6.192945708528699, Coop Diff: 12.59703438018135
 ----------------------------------------------------------------------
-Heursitic: AW Diff: 2.9168264098908456, Delay Diff: 7.705647679611649, Coop Diff: 9.361097327129437
+Heursitic: AW Diff: 1.1783257938690914, Delay Diff: 8.449647442130011, Coop Diff: 13.895236239639951
