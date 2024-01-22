@@ -177,8 +177,13 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
                 #out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
                 #if out_of_range or sim.association_quality[u.id]<30:
                     
-                    
-                    if sim.random_scheule_budget:
+                    if sim.limit_50percent:
+                        if u.budget <= u.init_budget/2:
+                            pass
+                        else:
+                            users_out_of_range.append(u)
+                            need_to_optimize = True
+                    elif sim.random_scheule_budget:
                         drop_probability = budget.calculate_drop_probability(u.budget)
                         if budget.drop_decision(drop_probability):
                             pass
@@ -221,9 +226,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         for i,u in enumerate(users_out_of_range):
             
 
-            if sim.limit_50percent:
-                if u.budget < u.init_budget/2:
-                    selected_workers[i] = -1
+
 
             if u.budget >0:
                 pass

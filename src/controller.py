@@ -215,14 +215,14 @@ class simulation:
         random.seed(self.rands[0])
         u_id = 0
         w_id = 0
-        budget_list = [3,9]
+        ###budget_list = [3,9]
         while True:
             if u_id < num_users:
                 req_perception = car_perception_range[u_id%len(car_perception_range)]
                 if required_budget == -1:
                     budget = random.randint(1,10) #random.randint(5,8)#
                 else:
-                    budget = budget_list[rands[u_id]%len(budget_list)]#random.randint(required_budget-1,required_budget+1)
+                    budget = 1#budget_list[rands[u_id]%len(budget_list)]#random.randint(required_budget-1,required_budget+1)
                 u = user(id=u_id, upBW_DSRC_limit=upBW_DSRC_limit[rands[u_id]%len(upBW_DSRC_limit)], 
                                   upBW_LTE_limit=upBW_LTE_limit[rands[u_id]%len(upBW_LTE_limit)], downBW=15, minutes=minutes,
                          perception_required=perception_limit[rands[u_id]%len(perception_limit)],
@@ -451,6 +451,11 @@ class simulation:
                     self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
+                    
+                    budget_fixed_list = [2] * 5 + [9] * 5
+                    for u_index,u in enumerate(self.users):
+                        u.budget = budget_fixed_list[u_index]
+                        u.init_budget = copy.deepcopy(u.budget)
                 else:
                     for u in self.users:
                         #move vehicle according to its file

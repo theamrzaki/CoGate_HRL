@@ -645,6 +645,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     #    print(len(workers_to_users[v]))
     return selected_workers_dict,None, users_with_no_worker_percentage
 
+
 def fix_repeated_once(elements):
     element_counts = Counter(elements)
     
