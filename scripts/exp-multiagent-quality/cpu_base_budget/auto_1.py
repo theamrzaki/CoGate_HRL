@@ -13,19 +13,20 @@ deadline = 0.5
 users = 120
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_random_scheule_budget",
+"DELAY_PERCEPTION_QUALITY_UTILITY_limit_50percent"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 50
-cpu_base = 3
-experiment_name = "19jan-bugdet-random1-10"
+cpu_base = 1
+experiment_name = "25jan-2-7budget-15user"
 trajectories = "RoundPostive-small-0.5"
 clust_modifier_list = [2.5]
 model_name_list = [
-   "new95jan-VDN-ratio-10xbudget-2xp-simple-256-50-40k-500batch-5kreplay-100-150-lr0.5e-4-budget1-10"
+   "22jan-QMIX-correctratio-100xbudget-x0.3-1xperception-256-50-40k-200batch-5kreplay-100-150-lr0.5e-4-budget1-10"
 ]
 
 def delete_folder_except_for_random(folder_path):

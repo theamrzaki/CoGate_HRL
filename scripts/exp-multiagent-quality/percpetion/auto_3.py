@@ -6,26 +6,29 @@ import shutil
 
 
 command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
-args_names = ["users","moving_workers","batch","Solve_Method","priorities"]
+#command = "/home/zaki/miniconda3/envs/marllib/bin/python /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
+args_names = ["users","moving_workers","MODEL","Solve_Method","priorities"]
 
 deadline = 0.5
 users = 120
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["PERCEPTION_ONLY","DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_FCS","DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_random_scheule_budget",
+"DELAY_PERCEPTION_QUALITY_UTILITY_limit_50percent",
+"DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
-batch_size = 1
-inner_size = 25
+MODEL_size = 1
+inner_size = 50
 cpu_base = 3
-sensor_range = 20
-experiment_name = "users-Quality-cluster-cpu-310ct-perceptionrange"
+sensor_range = 15
+experiment_name = "23jan-2-9budget-perception"
 trajectories = "RoundPostive-small-0.5"
 clust_modifier_list = [2.5]
 model_name_list = [
-     "q-cpto-multi-31oct-penx400-1e4-1epdata-lessvars-30-50-dead0.5-8ksteps-500MODEL-1000batch-4layers",
+   "22jan-QMIX-correctratio-100xbudget-x0.3-1xperception-256-50-40k-200batch-5kreplay-100-150-lr0.5e-4-budget1-10"
 ]
 
 def delete_folder_except_for_random(folder_path):
@@ -38,7 +41,7 @@ def delete_folder_except_for_random(folder_path):
             os.remove(cleanupFile)
 
 
-def prepare_command_foldername(command,user,w,solve_method,system_model,priority,i,perception_limit = perception_limit_list[0],quality_limit = quality_limit_list[0],quality_memory = quality_memory_list[0],association_range = association_range,cluster_modifier=2.3):
+def prepare_command_foldername(command,user,w,solve_method,system_model,priority,i,perception_limit = perception_limit_list[0],quality_limit = quality_limit_list[0],quality_memory = quality_memory_list[0],association_range = association_range,cluster_modifier=2.3,model_name=""):
     command += " --" + "peer_limit" + " " + str(1)
     command += " --" + "sensor_range" + " " + str(sensor_range)
     command += " --" + "experiment_name" + " " + str(experiment_name)
@@ -56,7 +59,8 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
     command += " --" + "cpu_base" + " " + str(cpu_base)
     command += " --" + "cluster_modifier" + " " + str(cluster_modifier)
     command += " --" + "deadline" + " " + str(deadline)
-    command += " --" + "model_name" + " " + str(model_name_list[0])
+    command += " --" + "required_budget" + " " + str(-1)
+    command += " --" + "model_name" + " " + str(model_name)
 
     folder_name = "("+str(solve_method)+")"+"("+str(priority)+")"
     return command, folder_name
@@ -66,7 +70,7 @@ for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "trajectories:"+str(trajectories) , "association_range:" + str(association_range)+"---------------")
     for i in range(25,25+inner_size+1):
         print("---------------" + "[A_" + str(i)+"]"+"---------------")
-        commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],association_range = association_range)      
+        commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],association_range = association_range, model_name="-")      
         print("No Offloading")
         process = subprocess.run(commadnd_str, shell=True)
         delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
@@ -77,9 +81,18 @@ for w in tqdm(Moving_Workers):
 
 
         for solve_method in Solve_Method_List:
-                commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"ONE_LEVEL_OFFLOADING","None",i,association_range = association_range)            
-                print(folder_name)
-                process = subprocess.run(commadnd_str, shell=True)
-                delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
-                                                + "/" + "[[]A_"+str(i)+"[]]"\
-                                                + "/" + folder_name)
+                if solve_method == "DELAY_PERCEPTION_QUALITY_UTILITY_VDN":
+                    for model in model_name_list:
+                        commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"ONE_LEVEL_OFFLOADING","None",i,association_range = association_range, model_name=model)            
+                        print(folder_name,model)
+                        process = subprocess.run(commadnd_str, shell=True)
+                        delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                                        + "/" + "[[]A_"+str(i)+"[]]"\
+                                                        + "/" + folder_name)
+                else:
+                        commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"ONE_LEVEL_OFFLOADING","None",i,association_range = association_range, model_name="-")            
+                        print(folder_name)
+                        process = subprocess.run(commadnd_str, shell=True)
+                        delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                                        + "/" + "[[]A_"+str(i)+"[]]"\
+                                                        + "/" + folder_name)

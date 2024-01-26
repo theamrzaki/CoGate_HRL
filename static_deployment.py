@@ -38,7 +38,7 @@ comm_range_moving = 50 #meter  #association range
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
@@ -46,17 +46,17 @@ car_sensor_range = [20]
 perception_range = 5
 A = 1
 c = 5
-cpuFreq_static_limit = [3,4,3,4]
+cpuFreq_static_limit = [5,6,5,6]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.5
 peer_limit = 4
-model_name = "21jan-budgetx100-rewreservedx0.3-rand1-10"
+model_name = "22jan-QMIX-correctratio-100xbudget-x0.3-1xperception-256-50-40k-200batch-5kreplay-100-150-lr0.5e-4-budget1-10"
 budget = True
 required_budget = 5#random from 5-8
 random_scheule_budget  = False
 limit_50percent = False
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     random_scheule_budget  = False

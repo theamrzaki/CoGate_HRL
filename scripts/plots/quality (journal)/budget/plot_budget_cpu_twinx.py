@@ -6,8 +6,8 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 users = 120
-cpu_base = [1.0,2.0, 3.0, 4.0, 5.0]
-cpu_base_xplot = [1, 2, 3, 4,5]
+cpu_base = [2.0, 3.0, 4.0, 5.0]
+cpu_base_xplot = [1, 2, 3, 4]
 
 moving_workers = []
 
@@ -18,9 +18,7 @@ scenarios = [
 ]
 
 model_names = [
-   #"15jan-absQmix-10xbudget-2xp-simple-256-50-40k-500batch-100-150-lr0.5e-4-budget7-10-amender",
-    #"15jan-absQmix-10xbudget-attention-2xp-simple-256-50-40k-500batch-5kreplay-100-150-lr0.5e-4-budget7-10",
-   "15jan-absQmix-10xbudget-2xp-simple-256-50-40k-500batch-5kreplay-100-150-lr0.5e-4-budget1-10",
+   "22jan-QMIX-correctratio-100xbudget-x0.3-1xperception-256-50-40k-200batch-5kreplay-100-150-lr0.5e-4-budget1-10"
    
 ]
 
@@ -50,7 +48,7 @@ def load_and_process_data(folder, solve_method,case,model_name):
         print()
     avg_delay = confidence_level_mean(df_coop["avg_delay "])
     avg_cooperation = confidence_level_mean(df_coop["avg_cooperation "])
-    final_sum_budget = confidence_level_mean(df_coop["final_sum_budget "])
+    final_sum_budget = confidence_level_mean(df_coop["remaining_budget_large"])
     return avg_acc, avg_delay, avg_cooperation, final_sum_budget
 
 
@@ -82,7 +80,7 @@ def plot_simulation_scenarios(ax, x,i, scenario,case,case_name, model_names,mode
             final_sum_budget_data = []
 
             for cpu in tqdm(cpu_base):
-                folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17jan-bugdet-random1-10/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
+                folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/22jan-2-9budget/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
                 avg_acc, delays, cooperation, final_sum_budget = load_and_process_data(
                     folder, scenario, case, None
                 )
@@ -118,7 +116,7 @@ def plot_simulation_scenarios(ax, x,i, scenario,case,case_name, model_names,mode
                 final_sum_budget_data = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17jan-bugdet-random1-10/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/22jan-2-9budget/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
                     avg_acc, delays, cooperation, final_sum_budget = load_and_process_data(
                         folder, scenario, None, model
                     )

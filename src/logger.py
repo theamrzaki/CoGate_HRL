@@ -61,6 +61,11 @@ class logger():
         self.training_cost_list = []
         self.remaining_budget = []
         self.remaining_budget_val = []
+        self.budget_list = [2,7]
+        self.remaining_budget_val_small = []
+        self.remaining_budget_val_large = []
+        self.total_avg_awareness_level_small = []
+        self.total_avg_awareness_level_large = []
         path = self.sim.sim_folder+'/'+'result_each_step.csv'
         solve_method = "("+self.sim.Solve_Method.name+")"
         with open(path, 'w') as fd:
@@ -591,6 +596,11 @@ class logger():
                     if avg_awareness_level != 0:#--> user didn't enter the curve just yet
                         #fd\.write\("user:" + str(u.id) + " avg_awareness_level:" + str(avg_awareness_level)+ "\n")
                         self.total_avg_awareness_level.append(avg_awareness_level)
+                    if avg_awareness_level != 0:
+                        if u.init_budget == self.budget_list[0]:
+                            self.total_avg_awareness_level_small.append(avg_awareness_level)
+                        elif u.init_budget == self.budget_list[1]:
+                            self.total_avg_awareness_level_large.append(avg_awareness_level)
             #fd\.write\("\n")
             #fd\.write\("total total_aavg_awareness_level:"+str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level)) + "\n")
             #fd\.write\("\n")
@@ -680,8 +690,12 @@ class logger():
             #fd\.write\("---------perception_success_dropped---------"+ "\n")
             #fd\.write\("----------------------------------\n")
             for u in self.sim.users:
-                    self.remaining_budget.append((1- (u.init_budget - u.budget) /u.init_budget)*100 )
-                    self.remaining_budget_val.append(u.budget)
+                if u.init_budget == self.budget_list[0]:
+                    #self.remaining_budget.append((1- (u.init_budget - u.budget) /u.init_budget)*100 )
+                    self.remaining_budget_val_small.append(u.budget)
+                elif u.init_budget == self.budget_list[1]:
+                    self.remaining_budget_val_large.append(u.budget)
+                self.remaining_budget_val.append(u.budget)
             #fd\.write\("\n")
             #fd\.write\("total total_avg_packet_success:"+str(sorters.get_avg(self.total_avg_packet_success)) + "\n")
             #fd\.write\("total total_avg_packet_dropped:"+str(sorters.get_avg(self.total_avg_packet_dropped)) + "\n")
@@ -901,7 +915,11 @@ class logger():
                 fd.write("bbbbatch"+" ,solve_method"+" ,random_scheule_budget"+" ,limit_50percent"+" ,model_name"+
                 " ,worker_capacity"+
                 " ,avg_awareness_level"+
-                " ,avg_delay"+ " ,avg_cooperation"+ " ,ineff"+" ,final_sum_budget"+
+                " ,avg_delay"+ " ,avg_cooperation"+ " ,ineff"
+                +",remaining_budget_small"
+                +",remaining_budget_large"
+                +",avg_awareness_level_small"
+                +",avg_awareness_level_large"
                 " ,execution_times"+"\n")
 
         with open(path, 'a') as fd:
@@ -919,7 +937,10 @@ class logger():
                         str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker))+","+
                         str(sorters.get_avg_with_no_zero(self.total_avg_perception_failed))+","+
 
-                        str(sorters.get_avg(self.remaining_budget))+","+
+                        str(sorters.get_avg(self.remaining_budget_val_small))+","+
+                        str(sorters.get_avg(self.remaining_budget_val_large))+","+
+                        str(sorters.get_avg(self.total_avg_awareness_level_small))+","+
+                        str(sorters.get_avg(self.total_avg_awareness_level_large))+","+
                         str(sorters.get_avg(self.execution_times)) +"\n"
                     )
 

@@ -440,7 +440,7 @@ class simulation:
             obj_value_list = []
             for sec in tqdm(range(11), position=0, leave=True): #each m.second
                 if sec == 0:
-                    for _ in range(18+5*1):
+                    for _ in range(18+5*2):
                         for u in self.users:
                             u.update_x_y_dir_speed()
                     delays.cars_within_sensor(self.users,self)
@@ -448,11 +448,11 @@ class simulation:
                     ##print(ids,"len of ids:",len(ids))
                     
                     ##self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
-                    self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
+                    self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],15))
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
                     
-                    budget_fixed_list = [2] * 5 + [9] * 5
+                    budget_fixed_list = [2] * 8 + [7] * 7
                     for u_index,u in enumerate(self.users):
                         u.budget = budget_fixed_list[u_index]
                         u.init_budget = copy.deepcopy(u.budget)
@@ -644,7 +644,7 @@ class simulation:
                                                 self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
                                                 self.cpuFreq_static_limit,self.cpuFreq_moving_limit,self.upBW_DSRC_limit,self.upBW_LTE_limit,self.power_static,self.power_moving,self.perception_limit,self.quality_limit,
                                                 self.minutes,
-                                                self.rands)
+                                                self.rands,-1)
 
                 self.users:list[user] = users
                 self.workers:list[worker] = workers
@@ -660,7 +660,7 @@ class simulation:
                 #                  },"comps_10x10_users_bigger_40runs_20secs_random_smapled.pkl")
                 #work with a random sample of 5 users for now 
                 
-                for sec in tqdm(range(21), position=0, leave=True): #each m.second
+                for sec in tqdm(range(11), position=0, leave=True): #each m.second
 
                     #for u in self.users:
                     #    #move vehicle according to its file
@@ -683,7 +683,7 @@ class simulation:
                         ids = [u.id for u in users if u.current_mask != 0]
                         print(ids,"len of ids:",len(ids))
                         #####self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
-                        self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
+                        self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],15))
                         print([u.id for u in self.users])
                         #for _,u_a in enumerate(self.users[:10]):
                         #    step_data_current_lane.append(u_a.state)
@@ -697,8 +697,8 @@ class simulation:
                             u.update_x_y_dir_speed()
                         delays.cars_within_sensor(self.users,self)
 #
-                    dist = np.full(shape=(10,10),fill_value=0)
-                    platoon_score = np.full(shape=(10,10),fill_value=0)
+                    dist = np.full(shape=(15,15),fill_value=0)
+                    platoon_score = np.full(shape=(15,15),fill_value=0)
                     users_need_to_offload = []
                     
                     i_a = -1
@@ -733,9 +733,9 @@ class simulation:
                 episodes_dist.append(dist_data)
                 episodes_location.append(x_y_location)
 
-        saver_loader.save(episodes,"ROUND_4jan-20timstep_utility_decimal_opti_xy-20-5.pkl")
-        saver_loader.save(episodes_dist,"ROUND_4jan-20timstep_dist_decimal_opti_xy-20-5.pkl")
-        saver_loader.save(episodes_location,"ROUND_4jan-20timstep_location_opti_xy-20-5.pkl")
+        saver_loader.save(episodes,"ROUND_25jan-10timstep_utility_decimal_opti_xy-20-5.pkl")
+        saver_loader.save(episodes_dist,"ROUND_25jan-10timstep_dist_decimal_opti_xy-20-5.pkl")
+        saver_loader.save(episodes_location,"ROUND_25jan-10timstep_location_opti_xy-20-5.pkl")
         return
 
     def print_trajectories(self):
