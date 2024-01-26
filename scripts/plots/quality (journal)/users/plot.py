@@ -284,7 +284,7 @@ ax[0,0].bar(users_range,execution_times_coop_cpto,width=1.5"tab:blue",label="CPT
 ax[0,0].bar(users_range,execution_times_coop_quality_utility,width=1.5"tab:green",label="Q-CPTO")
 ax[0,0].bar(users_range,execution_times_coop_cluster,width=1.5"tab:purple",label="Cluster-cbrt")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="upper left", prop={'size': 8})
+ax[0,0].legend(loc="upper left", prop={'size': 12})
 
 
 #---------execution_times WITHOUT QAP---------------
@@ -298,13 +298,13 @@ ax[0,1].bar(users_range,execution_times_coop_cpto,width=1.5"tab:blue",label="CPT
 #--delay-perception-quality---#
 ax[0,1].bar(users_range,execution_times_coop_cluster,width=1.5"tab:purple",label="Q-CPTO-H")
 ax[0,1].grid(True)
-ax[0,1].legend(loc="upper left", prop={'size': 8})
+ax[0,1].legend(loc="upper left", prop={'size': 12})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
 plt.show()
 """
 
 
-save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/Quality Journal/users-graphs-17july/'+exps_at_the_end[1:]+'/'
+save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/Quality Journal/users-graphs-26jan/'+exps_at_the_end[1:]+'/'
 
 fig,ax = plt.subplots(1,1,squeeze=False)
 font = {
@@ -312,8 +312,8 @@ font = {
         }
 #---------detected accuracy---------------
 #ax[0,0].set_title('Detected Awareness')
-ax[0,0].set_ylabel('Average Detected Awareness (%)')
-ax[0,0].set_xlabel('Number of Users')
+ax[0,0].set_ylabel('Average Detected Awareness (%)', fontsize=15)
+ax[0,0].set_xlabel('Number of Users', fontsize=15)
 ax[0,0].set_xticks(users_range,denisty)
 ax[0,0].axis([None, None, 30, 70])
 #ax[0,0].bar(users_range,avg_acc_by_ego_list_no_offloading,width=1.5"tab:red",label="no-offloading")
@@ -325,9 +325,9 @@ ax[0,0].bar(np.array(users_range)+1.5*2,avg_acc_by_ego_quality_utility,width=1.5
 #ax[0,0].bar(users_range,avg_acc_by_ego_quality_mindelay,width=1.5,linestyle="dashed",color="tab:green",label="Q-CPTO-no-constraint")
 ax[0,0].bar(np.array(users_range)+1.5*3,avg_acc_by_ego_cluster,width=1.5, color="tab:purple",label="Q-CPTO-H")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 8})
+ax[0,0].legend(loc="lower right", prop={'size': 12})
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 8})
+ax[0,0].legend(loc="lower right", prop={'size': 12})
 #fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
 plt.savefig(save_path + 'Detected Awareness'+exps_at_the_end+'.pdf')
 plt.show()
@@ -341,8 +341,8 @@ font = {
         }
 #---------Avg Delay---------------
 #ax[0,0].set_title('Avg Delay')
-ax[0,0].set_ylabel('Average Delay (ms)')
-ax[0,0].set_xlabel('Number of Users')
+ax[0,0].set_ylabel('Average Delay (ms)', fontsize=15)
+ax[0,0].set_xlabel('Number of Users', fontsize=15)
 ax[0,0].set_xticks(users_range,denisty)
 #--delay-perception---#
 ax[0,0].bar(users_range,delays_coop_cpto,width=1.5,color="tab:blue",label="CPTO")
@@ -353,7 +353,7 @@ ax[0,0].bar(np.array(users_range)+1.5*2,delays_coop_quality_utility,width=1.5,co
 #ax[0,0].bar(users_range,delays_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:green",label="Q-CPTO-no-constraint")
 ax[0,0].bar(np.array(users_range)+1.5*3,delays_coop_cluster,width=1.5,color="tab:purple",label="Q-CPTO-H")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 8})
+ax[0,0].legend(loc="lower right", prop={'size': 12})
 plt.savefig(save_path + 'Avg Delay'+exps_at_the_end+'.pdf')
 plt.show()
 
@@ -364,7 +364,7 @@ font = {
         }
 #---------Avg within_deadline---------------
 #ax[0,0].set_title('Satisfaction Ratio (within_deadline)')
-ax[0,0].set_ylabel('Awareness Satisfaction Ratio (%)')
+ax[0,0].set_ylabel('Satisfaction Ratio (%) (%)')
 ax[0,0].set_xlabel('Number of Users')
 ax[0,0].set_xticks(users_range,denisty)
 #--delay-perception---#
@@ -376,7 +376,7 @@ ax[0,0].bar(np.array(users_range)+1.5*2,exceed_deadline_coop_quality_utility,wid
 #ax[0,0].bar(users_range,exceed_deadline_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:green",label="Q-CPTO-no-constraint")
 ax[0,0].bar(np.array(users_range)+1.5*3,exceed_deadline_coop_cluster,width=1.5,color="tab:purple",label="Q-CPTO-H")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 8})
+ax[0,0].legend(loc="lower right", prop={'size': 12})
 plt.savefig(save_path + 'Satisfaction Ratio (within_deadline).pdf')
 plt.show()
 """
@@ -393,8 +393,8 @@ font = {
 ax[0,0].axis([None, None, 30, 80])
 #---------Satisfaction Ratio (better than no-offloading---------------
 #ax[0,0].set_title('Satisfaction Ratio (within_deadline)')
-ax[0,0].set_ylabel('Awareness Satisfaction Ratio (%)')
-ax[0,0].set_xlabel('Number of Users')
+ax[0,0].set_ylabel('Satisfaction Ratio (%)', fontsize=15)
+ax[0,0].set_xlabel('Number of Users', fontsize=15)
 ax[0,0].set_xticks(users_range,denisty)
 #--delay-perception---#
 ax[0,0].bar(users_range,percpetion_successful_coop_cpto,width=1.5,color="tab:blue",label="CPTO")
@@ -405,7 +405,7 @@ ax[0,0].bar(np.array(users_range)+1.5*2,percpetion_successful_coop_quality_utili
 #ax[0,0].bar(users_range,percpetion_successful_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:green",label="Q-CPTO-no-constraint")
 ax[0,0].bar(np.array(users_range)+1.5*3,percpetion_successful_coop_cluster,width=1.5,color="tab:purple",label="Q-CPTO-H")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 8})
+ax[0,0].legend(loc="lower right", prop={'size': 12})
 plt.savefig(save_path + 'Satisfaction Ratio (better_than_no_offloading).pdf')
 plt.show()
 
@@ -420,8 +420,8 @@ font = {
         }
 #---------Avg cooperation---------------
 #ax[0,0].set_title('Average perception intensity')
-ax[0,0].set_ylabel('Average Number of Cooperating Vehicles')
-ax[0,0].set_xlabel('Number of Users')
+ax[0,0].set_ylabel('Average Number of Cooperating Vehicles', fontsize=15)
+ax[0,0].set_xlabel('Number of Users', fontsize=15)
 ax[0,0].set_xticks(users_range,denisty)
 #--delay-perception---#
 ax[0,0].bar(users_range,cooperation_coop_cpto,width=1.5,color="tab:blue",label="CPTO")
@@ -432,7 +432,7 @@ ax[0,0].bar(np.array(users_range)+1.5*2,cooperation_coop_quality_utility,width=1
 #ax[0,0].bar(users_range,cooperation_coop_quality_mindelay,width=1.5,linestyle="dashed""tab:green",label="Q-CPTO-no-constraint")
 ax[0,0].bar(np.array(users_range)+1.5*3,cooperation_coop_cluster,width=1.5,color="tab:purple",label="Q-CPTO-H")
 ax[0,0].grid(True)
-ax[0,0].legend(loc="lower left", prop={'size': 8})
+ax[0,0].legend(loc="lower right", prop={'size': 12})
 plt.savefig(save_path + 'Average perception intensity'+exps_at_the_end+'.pdf')
 plt.show()
 
