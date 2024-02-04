@@ -61,7 +61,7 @@ class logger():
         self.training_cost_list = []
         self.remaining_budget = []
         self.remaining_budget_val = []
-        self.budget_list = [2,7]
+        self.budget_list = [2,9]
         self.remaining_budget_val_small = []
         self.remaining_budget_val_large = []
         self.total_avg_awareness_level_small = []

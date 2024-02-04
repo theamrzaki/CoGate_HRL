@@ -5,12 +5,12 @@ import numpy as np
 
 # List of file paths for each module
 file_paths = {
-        "optimal" :"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/test/(U_120)(5m)(5budget)(RoundPostive-small-0.5)(0.5)([15])/[A_01]/(DELAY_PERCEPTION_QUALITY_UTILITY)/user_report.csv",
+        "optimal" :"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/test/(U_120)(5m)(5budget)(RoundPostive-small-0.5)(0.5)([20])/[A_01]/(DELAY_PERCEPTION_QUALITY_UTILITY)/user_report.csv",
 
-     "random" :"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/test/(U_120)(5m)(5budget)(RoundPostive-small-0.5)(0.5)([15])/[A_01]/(DELAY_PERCEPTION_QUALITY_UTILITY_random_scheule_budget)/user_report.csv",
-    "50%" :"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/test/(U_120)(5m)(5budget)(RoundPostive-small-0.5)(0.5)([15])/[A_01]/(DELAY_PERCEPTION_QUALITY_UTILITY_limit_50percent)/user_report.csv",
+     "random" :"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/test/(U_120)(5m)(5budget)(RoundPostive-small-0.5)(0.5)([20])/[A_01]/(DELAY_PERCEPTION_QUALITY_UTILITY_random_scheule_budget)/user_report.csv",
+    "50%" :"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/test/(U_120)(5m)(5budget)(RoundPostive-small-0.5)(0.5)([20])/[A_01]/(DELAY_PERCEPTION_QUALITY_UTILITY_limit_50percent)/user_report.csv",
 
-    "QMIX" :"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/test/(U_120)(5m)(5budget)(RoundPostive-small-0.5)(0.5)([15])/[A_01]/(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)/user_report.csv"
+    "QMIX" :"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/test/(U_120)(5m)(5budget)(RoundPostive-small-0.5)(0.5)([20])/[A_01]/(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)/user_report.csv"
 }
    
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 12))

@@ -440,7 +440,7 @@ class simulation:
             obj_value_list = []
             for sec in tqdm(range(11), position=0, leave=True): #each m.second
                 if sec == 0:
-                    for _ in range(18+5*2):
+                    for _ in range(18+5*1):
                         for u in self.users:
                             u.update_x_y_dir_speed()
                     delays.cars_within_sensor(self.users,self)
@@ -448,11 +448,11 @@ class simulation:
                     ##print(ids,"len of ids:",len(ids))
                     
                     ##self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
-                    self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],15))
+                    self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
                     
-                    budget_fixed_list = [2] * 8 + [7] * 7
+                    budget_fixed_list = [2] * 5 + [9] * 5
                     for u_index,u in enumerate(self.users):
                         u.budget = budget_fixed_list[u_index]
                         u.init_budget = copy.deepcopy(u.budget)

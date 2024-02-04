@@ -23,7 +23,7 @@ class DuelingLSTMCritic(nn.Module):
     self.Head = nn.Sequential(nn.Linear(state_dim, h), nn.ReLU())
 
     # Add multi-head self-attention
-    self.attention = nn.MultiheadAttention(embed_dim=h, num_heads=5)
+    #self.attention = nn.MultiheadAttention(embed_dim=h, num_heads=5)
 
     self.LSTM = nn.LSTM(h, h, batch_first=True)
 
