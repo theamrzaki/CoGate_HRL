@@ -1,0 +1,535 @@
+import pandas as pd
+from pprint import pprint
+import statistics
+import matplotlib.pyplot as plt
+import numpy as np, scipy.stats as st
+from tqdm import tqdm
+
+
+users = 120
+cpu_base = [1.0,2.0,3.0,4.0,5.0]
+cpu_base_xplot = [1,2,3,4,5]
+
+moving_workers = []
+
+# Define simulation scenarios
+scenarios = [
+    "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1",
+]
+
+model_names = [
+ #  "22jan-QMIX-correctratio-100xbudget-x0.3-1xperception-256-50-40k-200batch-5kreplay-100-150-lr0.5e-4-budget1-10--again",
+#"1Feb-FIXQMIX-single0.3-x0.3-256-50-40k-200batch-1000kreplay-100-150-lr1e-3-budget5",
+#"1Feb-FIXQMIX-single0.3-x0.3-256-50-40k-200batch-5000kreplay-100-150-lr1e-3-budget5",
+"1Feb-FIXQMIX-single0.3-x0.3-256-50-40k-200batch-1000kreplay-100-150-lr1e-3-budget1-10"
+]
+
+model_names_plot = [
+   "QMIX",
+]
+
+
+def load_and_process_data(folder, solve_method,case,model_name):
+
+    df = pd.read_csv(folder + 'results.csv')
+    df_groups = df.groupby("bbbbatch ")
+    keys = [key for key, elems in df_groups]
+    df_filtered = df.loc[df["bbbbatch "].isin(keys)]
+    if solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)
+                                & (df_filtered["limit_50percent "]==case[0]) & (df_filtered["limit_10percent "]==case[1])
+                                & (df_filtered["model_name "]==case[2])]
+    elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1":
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)
+                        & (df_filtered["random_scheule_budget "]== model_name)]
+    elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1":
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
+    
+    avg_acc_small = confidence_level_mean(df_coop["avg_awareness_level_small"])
+    avg_acc_large = confidence_level_mean(df_coop["avg_awareness_level_large "])
+
+    avg_delay_small = confidence_level_mean(df_coop["avg_delay_small "])
+    avg_delay_large = confidence_level_mean(df_coop["avg_delay_large "])
+    avg_cooperation_small = confidence_level_mean(df_coop["avg_cooperation_small "])
+    avg_cooperation_large = confidence_level_mean(df_coop["avg_cooperation_large "])
+    final_sum_budget_small = confidence_level_mean((df_coop["remaining_budget_small"]/ (df_coop['ineff']+6))*100)
+    final_sum_budget_large = confidence_level_mean((df_coop["remaining_budget_large"]/ (df_coop['ineff']+8))*100)
+
+
+
+    df_coop["consumed"] = (((df_coop['ineff']+6) - df_coop['remaining_budget_small']) / (df_coop['ineff']+6))*100
+    df_coop['gain_to_budget_ratio'] = (df_coop['avg_awareness_level_small'] / (df_coop["consumed"])) *100
+    # Apply the modification to ensure the values are bounded by 100%
+    df_coop['consumed'] = df_coop['consumed'].apply(lambda x: min(x, 100))
+    df_coop['gain_to_budget_ratio'] = df_coop['gain_to_budget_ratio'].apply(lambda x: min(x, 100))
+    gain_to_budget_ratio_small = confidence_level_mean(df_coop['gain_to_budget_ratio'])
+
+    df_coop["consumed"] = (((df_coop['ineff']+8) - df_coop['remaining_budget_large']) / (df_coop['ineff']+8))*100
+    df_coop['gain_to_budget_ratio'] = (df_coop['avg_awareness_level_large '] / (df_coop["consumed"])) *100
+    # Apply the modification to ensure the values are bounded by 100%
+    df_coop['consumed'] = df_coop['consumed'].apply(lambda x: min(x, 100))
+    df_coop['gain_to_budget_ratio'] = df_coop['gain_to_budget_ratio'].apply(lambda x: min(x, 100))
+    gain_to_budget_ratio_large = confidence_level_mean(df_coop['gain_to_budget_ratio'])
+
+
+    return avg_acc_small,avg_acc_large, avg_delay_small,avg_delay_large, avg_cooperation_small, avg_cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large
+
+
+def plot_bar(ax, x, data, width,  label,color,min=0):
+    means = [d[0] for d in data]
+    conf_intervals = [d[1] for d in data]
+    ax[1].bar(x, means, width=width, label=label, color=color[0])  # Adjust alpha for transparency
+    # Plot the confidence interval using error bars
+    eb1=ax[1].errorbar(x, means, yerr=[(ci[1] - mean) / 2 for mean, ci in zip(means, conf_intervals)], fmt='none', color='black', capsize=3)
+    ##eb1[-1][0].set_linestyle('--')  # Adjust capsize as needed
+
+
+    #ax[1].bar(x, [d[0] for d in data], width=width,  label=label,color=color[0])#, hatch=color[1])#, edgecolor='black')
+    if min!=0:
+        ax[1].set_ylim(bottom=min,top=100)
+
+
+def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
+    i=0
+    colors = {
+        "greedy":["red","....."],
+        #"50%thres":["dodgerblue",".."],
+        "50%thres":["brown",".."],
+        "balanced":["orange","//"],
+        "prob_dist":["blue",""],
+        "VDN":["green",""],
+    }
+    for _, scenario in enumerate(scenarios):
+        if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
+            cases_names = ["greedy","50%thres"]
+            for c,case in enumerate([[False,False,False],[False,True,False]]):
+                avg_acc_data_small = []
+                avg_acc_data_large = []
+                delays_data_small = []
+                cooperation_data_small = []
+                delays_data_large = []
+                cooperation_data_large = []
+                final_sum_budget_data_small = []
+                final_sum_budget_data_large = []
+                ROI_small = []
+                ROI_large = []
+                delay_list= []
+                coop_list = []
+
+                for cpu in tqdm(cpu_base):
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/6feb-7-9budget/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
+                    avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
+                        folder, scenario, case, None
+                    )
+
+                    avg_acc_data_small.append(avg_acc_small)
+                    avg_acc_data_large.append(avg_acc_large)
+                    delays_data_small.append(delays_small)
+                    cooperation_data_small.append(cooperation_small)
+                    delays_data_large.append(delays_large)
+                    cooperation_data_large.append(cooperation_large)
+                    final_sum_budget_data_small.append(final_sum_budget_small)
+                    final_sum_budget_data_large.append(final_sum_budget_large)
+                    ROI_small.append(gain_to_budget_ratio_small)
+                    ROI_large.append(gain_to_budget_ratio_large)
+
+
+                if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
+                    scenario_plot = "opti"
+                if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1":
+                    scenario_plot = "VDN"
+                model=None
+                plot_bar(
+                    ax[0],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_small,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[1],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_large,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[2],
+                    np.array(x) + i * width,
+                    avg_acc_data_small,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[3],
+                    np.array(x) + i * width,
+                    avg_acc_data_large,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[4],
+                    np.array(x) + i * width,
+                    ROI_small,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]],
+                    50
+                )
+                plot_bar(
+                    ax[5],
+                    np.array(x) + i * width,
+                    ROI_large,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]],
+                    50
+                )
+                plot_bar(
+                    ax[6],
+                    np.array(x) + i * width,
+                    delays_data_small,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[7],
+                    np.array(x) + i * width,
+                    delays_data_large,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[8],
+                    np.array(x) + i * width,
+                    cooperation_data_small,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[9],
+                    np.array(x) + i * width,
+                    cooperation_data_large,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                i+=1
+        
+        if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1":
+            cases_names = ["balanced"]
+            for c,case in enumerate([[False,False]]):
+                avg_acc_data_small = []
+                avg_acc_data_large = []
+                delays_data_small = []
+                cooperation_data_small = []
+                delays_data_large = []
+                cooperation_data_large = []
+                final_sum_budget_data_small = []
+                final_sum_budget_data_large = []
+                ROI_small = []
+                ROI_large = []
+
+                for cpu in tqdm(cpu_base):
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/6feb-7-9budget/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
+                    avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
+                        folder, scenario, case, None
+                    )
+
+                    avg_acc_data_small.append(avg_acc_small)
+                    avg_acc_data_large.append(avg_acc_large)
+                    delays_data_small.append(delays_small)
+                    cooperation_data_small.append(cooperation_small)
+                    delays_data_large.append(delays_large)
+                    cooperation_data_large.append(cooperation_large)
+                    final_sum_budget_data_small.append(final_sum_budget_small)
+                    final_sum_budget_data_large.append(final_sum_budget_large)
+                    ROI_small.append(gain_to_budget_ratio_small)
+                    ROI_large.append(gain_to_budget_ratio_large)
+
+
+
+                scenario_plot = "opti"
+                model=None
+                plot_bar(
+                    ax[0],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_small,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors["balanced"]
+                )
+                plot_bar(
+                    ax[1],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_large,
+                    width,
+                    f"{scenario_plot} - balanced ",
+                    colors["balanced"]
+                )
+                plot_bar(
+                    ax[2],
+                    np.array(x) + i * width,
+                    avg_acc_data_small,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors["balanced"]
+                )
+                plot_bar(
+                    ax[3],
+                    np.array(x) + i * width,
+                    avg_acc_data_large,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors["balanced"]
+                )
+                plot_bar(
+                    ax[4],
+                    np.array(x) + i * width,
+                    ROI_small,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors["balanced"],
+                    50
+                )
+                plot_bar(
+                    ax[5],
+                    np.array(x) + i * width,
+                    ROI_large,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors["balanced"],
+                    50
+                )
+                plot_bar(
+                    ax[6],
+                    np.array(x) + i * width,
+                    delays_data_small,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[7],
+                    np.array(x) + i * width,
+                    delays_data_large,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[8],
+                    np.array(x) + i * width,
+                    cooperation_data_small,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[9],
+                    np.array(x) + i * width,
+                    cooperation_data_large,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors[cases_names[c]]
+                )
+                i+=1
+
+
+        if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1":
+            for m,model in enumerate(model_names):
+                avg_acc_data_small = []
+                avg_acc_data_large = []
+                delays_data_small = []
+                cooperation_data_small = []
+                delays_data_large = []
+                cooperation_data_large = []
+                final_sum_budget_data_small = []
+                final_sum_budget_data_large = []
+                ROI_small = []
+                ROI_large = []
+
+                for cpu in tqdm(cpu_base):
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/6feb-7-9budget/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
+                    avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
+                        folder, scenario, None, model
+                    )
+
+                    avg_acc_data_small.append(avg_acc_small)
+                    avg_acc_data_large.append(avg_acc_large)
+                    delays_data_small.append(delays_small)
+                    cooperation_data_small.append(cooperation_small)
+                    delays_data_large.append(delays_large)
+                    cooperation_data_large.append(cooperation_large)
+                    final_sum_budget_data_small.append(final_sum_budget_small)
+                    final_sum_budget_data_large.append(final_sum_budget_large)
+                    ROI_small.append(gain_to_budget_ratio_small)
+                    ROI_large.append(gain_to_budget_ratio_large)
+
+
+                if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
+                    scenario_plot = "opti"
+                if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1":
+                    scenario_plot = "VDN"
+                case=None
+                
+                plot_bar(
+                    ax[0],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_small,
+                    width,
+                    f"{scenario_plot}- {model_names_plot[m]}",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[1],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_large,
+                    width,
+                    f"{scenario_plot}- {model_names_plot[m]}",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[2],
+                    np.array(x) + i * width,
+                    avg_acc_data_small,
+                    width,
+                    f"{scenario_plot}- {model_names_plot[m]}",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[3],
+                    np.array(x) + i * width,
+                    avg_acc_data_large,
+                    width,
+                    f"{scenario_plot}- {model_names_plot[m]}",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[4],
+                    np.array(x) + i * width,
+                    ROI_small,
+                    width,
+                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    colors["VDN"],
+                    50
+                )
+                plot_bar(
+                    ax[5],
+                    np.array(x) + i * width,
+                    ROI_large,
+                    width,
+                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    colors["VDN"],
+                    50
+                )
+                plot_bar(
+                    ax[6],
+                    np.array(x) + i * width,
+                    delays_data_small,
+                    width,
+                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[7],
+                    np.array(x) + i * width,
+                    delays_data_large,
+                    width,
+                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[8],
+                    np.array(x) + i * width,
+                    cooperation_data_small,
+                    width,
+                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[9],
+                    np.array(x) + i * width,
+                    cooperation_data_large,
+                    width,
+                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    colors["VDN"]
+                )
+                i+=1
+
+
+def confidence_interval(data):
+    z = st.norm.ppf(0.975)
+    mean_value = statistics.mean(data)
+    margin_error = z * statistics.stdev(data) / len(data) ** 0.5
+    lower_bound = mean_value - margin_error
+    upper_bound = mean_value + margin_error
+    return lower_bound, upper_bound
+
+
+def confidence_level_mean(data):
+    mean_value = statistics.mean(data)
+    interval = confidence_interval(data)
+    return mean_value, interval
+
+
+def main():
+    width = 0.15
+    x = np.arange(len(cpu_base_xplot))
+    plots = []
+    for _ in range(10):
+        plots.append(plt.subplots(1, 1, figsize=(8, 6)))
+
+    plot_simulation_scenarios(plots, x, scenarios, model_names, width)
+
+    plots[0][1].set_ylabel("Remaining Budget (%)")##small (%)")
+    plots[1][1].set_ylabel("Remaining Budget (%)")##large (%)")
+
+    plots[2][1].set_ylabel("Average Awareness Level (%)")##small (%)")
+    plots[3][1].set_ylabel("Average Awareness Level (%)")##large (%)")
+
+    plots[4][1].set_ylabel("Efficiency (%)")
+    plots[5][1].set_ylabel("Efficiency (%)")
+
+    plots[6][1].set_ylabel("Latency (ms)")
+    plots[7][1].set_ylabel("Latency (ms)")
+    plots[8][1].set_ylabel("Number of Cooperating vehicles")
+    plots[9][1].set_ylabel("Number of Cooperating vehicles")
+
+    plots_names = [
+        "Remaining Budget small",
+        "Remaining Budget large",
+
+        "Average Awareness Level small",
+        "Average Awareness Level large",
+
+        "Efficiency small",
+        "Efficiency large",
+
+        "Latency small",
+        "Latency large",
+
+        "Number of Cooperating vehicles small",
+        "Number of Cooperating vehicles large"
+    ]
+    for i,p in enumerate(plots):
+        p[1].set_xticks(x + width * 2)
+        p[1].set_xticklabels(cpu_base_xplot)
+        p[1].set_xlabel("CPU base (GHz)")
+        p[1].grid(True, linestyle='--', alpha=0.7)
+        p[1].legend(loc='lower right')
+        p[0].savefig('sims/Budget_results/'+plots_names[i]+'.pdf', format='pdf')  # Save the plots to a PDF file
+
+
+
+if __name__ == "__main__":
+    main()
