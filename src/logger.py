@@ -17,9 +17,13 @@ class logger():
         self.total_avg_number_of_migs = []
         self.total_number_of_migs = 0
         self.total_avg_delays = []
+        self.total_avg_delays_small = []
+        self.total_avg_delays_large = []
         self.total_avg_agg_delays = []
         self.total_avg_cluster_size = []
         self.total_avg_users_at_worker = []
+        self.total_avg_users_at_worker_small = []
+        self.total_avg_users_at_worker_large = []
         self.total_exceed_deadlines = []
         self.failed_optimizations = 0 
         self.total_worker_not_found = 0
@@ -61,7 +65,8 @@ class logger():
         self.training_cost_list = []
         self.remaining_budget = []
         self.remaining_budget_val = []
-        self.budget_list = [2,9]
+        self.consumed_budget_val  = []
+        self.budget_list = [7,9]
         self.remaining_budget_val_small = []
         self.remaining_budget_val_large = []
         self.total_avg_awareness_level_small = []
@@ -398,6 +403,10 @@ class logger():
                     avg_users_at_worker = u.get_avg_users_at_worker()
                     #fd\.write\("user:" + str(u.id) + " users_at_workers:" + str(avg_users_at_worker)+ "\n")
                     self.total_avg_users_at_worker.append(avg_users_at_worker)
+                    if u.init_budget == self.budget_list[0]:
+                        self.total_avg_users_at_worker_small.append(avg_users_at_worker)
+                    elif u.init_budget == self.budget_list[1]:
+                        self.total_avg_users_at_worker_large.append(avg_users_at_worker)
             #fd\.write\("\n")
             #fd\.write\("total avg users at worker:"+str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker)) + "\n")
             #fd\.write\("\n")
@@ -412,6 +421,10 @@ class logger():
                     #fd\.write\("user:" + str(u.id) + " avg_delay:" + str(u.get_avg_delay())+ "\n")
                     self.total_avg_delays.append(u.get_avg_delay())
                     self.total_avg_agg_delays.append(u.get_avg_agg_delay())
+                    if u.init_budget == self.budget_list[0]:
+                        self.total_avg_delays_small.append(u.get_avg_delay())
+                    elif u.init_budget == self.budget_list[1]:
+                        self.total_avg_delays_large.append(u.get_avg_delay())
             #fd\.write\("\n")
             #fd\.write\("total avg delay:"+str(sorters.get_avg_with_no_zero(self.total_avg_delays)) + "\n")
             #fd\.write\("\n")
@@ -695,7 +708,8 @@ class logger():
                     self.remaining_budget_val_small.append(u.budget)
                 elif u.init_budget == self.budget_list[1]:
                     self.remaining_budget_val_large.append(u.budget)
-                self.remaining_budget_val.append(u.budget)
+                self.remaining_budget_val.append((u.budget/u.init_budget)*100)
+                self.consumed_budget_val.append(((u.init_budget - u.budget)/u.init_budget)*100)
             #fd\.write\("\n")
             #fd\.write\("total total_avg_packet_success:"+str(sorters.get_avg(self.total_avg_packet_success)) + "\n")
             #fd\.write\("total total_avg_packet_dropped:"+str(sorters.get_avg(self.total_avg_packet_dropped)) + "\n")
@@ -706,18 +720,18 @@ class logger():
         with open(self.sim.sim_folder+'/'+'user_report.csv', 'w') as fd:
             fd.write("user_id"+",avg_awareness_level"+",avg_delay"+",avg_cooperation"+",reserved_budget"+",init_budget"+"\n")
             
-            for i,u in enumerate(self.sim.users):
-                    fd.write(
-                                str(u.id)  +","+ 
-
-                                str(self.total_avg_awareness_level[i])         +","+
-                                str(self.total_avg_delays[i])  +","+  
-                                
-                                str(self.total_avg_users_at_worker[i])+","+
-
-                                str(self.remaining_budget_val[i])+"," +
-                                str(u.init_budget) +"\n"
-                            )
+            #for i,u in enumerate(self.sim.users):
+            #        fd.write(
+            #                    str(u.id)  +","+ 
+#
+            #                    str(self.total_avg_awareness_level[i])         +","+
+            #                    str(self.total_avg_delays[i])  +","+  
+            #                    
+            #                    str(self.total_avg_users_at_worker[i])+","+
+#
+            #                    str(self.remaining_budget_val[i])+"," +
+            #                    str(u.init_budget) +"\n"
+            #                )
         return
     
     def _print_per_N_steps(self,N):
@@ -912,12 +926,20 @@ class logger():
 
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("bbbbatch"+" ,solve_method"+" ,random_scheule_budget"+" ,limit_50percent"+" ,model_name"+
+                fd.write("bbbbatch"+" ,solve_method"+" ,model_name"+" ,random_scheule_budget"+" ,limit_50percent"+" ,limit_10percent"+
                 " ,worker_capacity"+
+                " ,efficiency"+
                 " ,avg_awareness_level"+
-                " ,avg_delay"+ " ,avg_cooperation"+ " ,ineff"
+                " ,avg_delay"+ 
+                " ,remaining_budget_avg"+ 
+                ",consumed_budget_avg"+
+                " ,avg_delay_small"+ 
+                " ,avg_delay_large"+ " ,avg_cooperation"+
+                " ,avg_cooperation_small"+
+                " ,avg_cooperation_large"+ " ,ineff"
                 +",remaining_budget_small"
                 +",remaining_budget_large"
+                
                 +",avg_awareness_level_small"
                 +",avg_awareness_level_large"
                 " ,execution_times"+"\n")
@@ -929,16 +951,26 @@ class logger():
                         self.sim.model_name+","+  
                         str(self.sim.random_scheule_budget)+","+  
                         str(self.sim.limit_50percent)+","+  
+                        str(self.sim.limit_10percent)+","+ 
                         str(self.sim.cpuFreq_static_limit).replace(",","/").replace(" ","")  +","+
                         
+                        str((sorters.get_avg_no_neg_one(self.total_avg_awareness_level)/sorters.get_avg(self.consumed_budget_val))*100)         +","+
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg_with_no_zero(self.total_avg_delays))  +","+  
+                        str(sorters.get_avg(self.remaining_budget_val))+","+
+                        str(sorters.get_avg(self.consumed_budget_val))+","+
+                        
+                        str(sorters.get_avg_with_no_zero(self.total_avg_delays_small))  +","+  
+                        str(sorters.get_avg_with_no_zero(self.total_avg_delays_large))  +","+  
                         
                         str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker))+","+
+                        str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker_small))+","+
+                        str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker_large))+","+
                         str(sorters.get_avg_with_no_zero(self.total_avg_perception_failed))+","+
 
                         str(sorters.get_avg(self.remaining_budget_val_small))+","+
                         str(sorters.get_avg(self.remaining_budget_val_large))+","+
+
                         str(sorters.get_avg(self.total_avg_awareness_level_small))+","+
                         str(sorters.get_avg(self.total_avg_awareness_level_large))+","+
                         str(sorters.get_avg(self.execution_times)) +"\n"

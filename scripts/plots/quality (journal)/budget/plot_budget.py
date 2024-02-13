@@ -20,14 +20,17 @@ scenarios = [
 ]
 
 model_names = [
- #  "22jan-QMIX-correctratio-100xbudget-x0.3-1xperception-256-50-40k-200batch-5kreplay-100-150-lr0.5e-4-budget1-10--again",
-#"1Feb-FIXQMIX-single0.3-x0.3-256-50-40k-200batch-1000kreplay-100-150-lr1e-3-budget5",
-#"1Feb-FIXQMIX-single0.3-x0.3-256-50-40k-200batch-5000kreplay-100-150-lr1e-3-budget5",
-"1Feb-FIXQMIX-single0.3-x0.3-256-50-40k-200batch-1000kreplay-100-150-lr1e-3-budget1-10"
+  # "11feb-FIXEDQmix-single0.3-x0.3-px2-256-50-40kx2-200batch-1000kreplay-100-150-lr1e-4-bydget7-9"
+    "11Feb-moreCPUcombinations-10agents-QMIX-single0.5-256-50-40kx2-200batch-1000kreplay-100-150-lr1e-3-budget1-10",
+    #"12Feb-moreCPUcombinations-10agents-QMIX-single0.1--0.9-256-50-40kx2-200batch-1000kreplay-100-150-lr1e-3-budget1-10"
 ]
 
 model_names_plot = [
-   "",
+ ###   "0.3",
+    #"0.3",
+    "0.5",
+    "both",
+    ""
 ]
 
 
@@ -39,35 +42,35 @@ def load_and_process_data(folder, solve_method,case,model_name):
     df_filtered = df.loc[df["bbbbatch "].isin(keys)]
     if solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)
-                                & (df_filtered["limit_50percent "]==case[0]) & (df_filtered["limit_10percent "]==case[1])
-                                & (df_filtered["model_name "]==case[2])]
+                                & (df_filtered["random_scheule_budget "]==case[0]) & (df_filtered["limit_50percent "]==case[1])
+                                & (df_filtered["limit_10percent "]==case[2])]
     elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1":
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)
-                        & (df_filtered["random_scheule_budget "]== model_name)]
+                        & (df_filtered["model_name "]== model_name)]
     elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1":
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
     
-    avg_acc_small = confidence_level_mean(df_coop["avg_awareness_level_small"])
-    avg_acc_large = confidence_level_mean(df_coop["avg_awareness_level_large "])
+    avg_acc_small = [0]#confidence_level_mean(df_coop["avg_awareness_level_small"])
+    avg_acc_large = confidence_level_mean(df_coop["avg_awareness_level "])
 
-    avg_delay_small = confidence_level_mean(df_coop["avg_delay_small "])
-    avg_delay_large = confidence_level_mean(df_coop["avg_delay_large "])
-    avg_cooperation_small = confidence_level_mean(df_coop["avg_cooperation_small "])
-    avg_cooperation_large = confidence_level_mean(df_coop["avg_cooperation_large "])
-    final_sum_budget_small = confidence_level_mean((df_coop["remaining_budget_small"]/ (df_coop['ineff']+6))*100)
-    final_sum_budget_large = confidence_level_mean((df_coop["remaining_budget_large"]/ (df_coop['ineff']+8))*100)
+    avg_delay_small = [0]#confidence_level_mean(df_coop["avg_delay_small "])
+    avg_delay_large = confidence_level_mean(df_coop["avg_delay "])
+    avg_cooperation_small = [0]#confidence_level_mean(df_coop["avg_cooperation_small "])
+    avg_cooperation_large = confidence_level_mean(df_coop["avg_cooperation "])
+    final_sum_budget_small = [0]#confidence_level_mean((df_coop["remaining_budget_small"]/ (df_coop['ineff']+6))*100)
+    final_sum_budget_large = confidence_level_mean((df_coop["remaining_budget_avg"]))
 
 
 
-    df_coop["consumed"] = (((df_coop['ineff']+6) - df_coop['remaining_budget_small']) / (df_coop['ineff']+6))*100
-    df_coop['gain_to_budget_ratio'] = (df_coop['avg_awareness_level_small'] / (df_coop["consumed"])) *100
-    # Apply the modification to ensure the values are bounded by 100%
-    df_coop['consumed'] = df_coop['consumed'].apply(lambda x: min(x, 100))
-    df_coop['gain_to_budget_ratio'] = df_coop['gain_to_budget_ratio'].apply(lambda x: min(x, 100))
-    gain_to_budget_ratio_small = confidence_level_mean(df_coop['gain_to_budget_ratio'])
+    ###df_coop["consumed"] = (((df_coop['ineff']+6) - df_coop['remaining_budget_small']) / (df_coop['ineff']+6))*100
+    ###df_coop['gain_to_budget_ratio'] = (df_coop['avg_awareness_level_small'] / (df_coop["consumed"])) *100
+    #### Apply the modification to ensure the values are bounded by 100%
+    ###df_coop['consumed'] = df_coop['consumed'].apply(lambda x: min(x, 100))
+    ###df_coop['gain_to_budget_ratio'] = df_coop['gain_to_budget_ratio'].apply(lambda x: min(x, 100))
+    gain_to_budget_ratio_small = [0]#confidence_level_mean(df_coop['gain_to_budget_ratio'])
 
-    df_coop["consumed"] = (((df_coop['ineff']+8) - df_coop['remaining_budget_large']) / (df_coop['ineff']+8))*100
-    df_coop['gain_to_budget_ratio'] = (df_coop['avg_awareness_level_large '] / (df_coop["consumed"])) *100
+    df_coop["consumed"] = df_coop['consumed_budget_avg ']
+    df_coop['gain_to_budget_ratio'] = (df_coop['avg_awareness_level '] / (df_coop["consumed"])) *100
     # Apply the modification to ensure the values are bounded by 100%
     df_coop['consumed'] = df_coop['consumed'].apply(lambda x: min(x, 100))
     df_coop['gain_to_budget_ratio'] = df_coop['gain_to_budget_ratio'].apply(lambda x: min(x, 100))
@@ -109,7 +112,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 coop_list = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/6feb-7-9budget/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10feb-7-9budget30-5/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -228,7 +231,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/6feb-7-9budget/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10feb-7-9budget30-5/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -345,7 +348,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/6feb-7-9budget/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10feb-7-9budget30-5/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, None, model
                     )
@@ -405,7 +408,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     ROI_small,
                     width,
-                    f"{scenario_plot} - {model_names_plot[c]} ",
+                    f"{scenario_plot} - {model_names_plot[m]} ",
                     colors["VDN"]
                 )
                 plot_bar(
@@ -413,7 +416,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     ROI_large,
                     width,
-                    f"{scenario_plot} - {model_names_plot[c]} ",
+                    f"{scenario_plot} - {model_names_plot[m]} ",
                     colors["VDN"]
                 )
                 plot_bar(
@@ -421,7 +424,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     delays_data_small,
                     width,
-                    f"{scenario_plot} - {model_names_plot[c]} ",
+                    f"{scenario_plot} - {model_names_plot[m]} ",
                     colors["VDN"]
                 )
                 plot_bar(
@@ -429,7 +432,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     delays_data_large,
                     width,
-                    f"{scenario_plot} - {model_names_plot[c]} ",
+                    f"{scenario_plot} - {model_names_plot[m]} ",
                     colors["VDN"]
                 )
                 plot_bar(
@@ -437,7 +440,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     cooperation_data_small,
                     width,
-                    f"{scenario_plot} - {model_names_plot[c]} ",
+                    f"{scenario_plot} - {model_names_plot[m]} ",
                     colors["VDN"]
                 )
                 plot_bar(
@@ -445,7 +448,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     cooperation_data_large,
                     width,
-                    f"{scenario_plot} - {model_names_plot[c]} ",
+                    f"{scenario_plot} - {model_names_plot[m]} ",
                     colors["VDN"]
                 )
                 i+=1

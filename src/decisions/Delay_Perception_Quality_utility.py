@@ -183,6 +183,12 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
                         else:
                             users_out_of_range.append(u)
                             need_to_optimize = True
+                    elif sim.limit_10percent:
+                        if u.budget <= u.init_budget*0.9:
+                            pass
+                        else:
+                            users_out_of_range.append(u)
+                            need_to_optimize = True
                     elif sim.random_scheule_budget:
                         drop_probability = budget.calculate_drop_probability(u.budget)
                         if budget.drop_decision(drop_probability):

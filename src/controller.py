@@ -24,6 +24,7 @@ from entities.type import Worker_Type,SolveMethod,SystemModel
 
 
 from src.decisions import Delay_Perception,Random,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_fcs,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility_mutual_benefit,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
+from src.decisions import Delay_Perception_Quality_utility_budget
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -36,6 +37,9 @@ from src.decisions.MultiAgent.EpisodeMemory import EpisodeMemory
 from src.decisions.MultiAgent.single_agent import SingleAgent
 from src.decisions.MultiAgent.CentralisedAgents import CentralisedAgents
 #from src.decisions.DROO import memory
+import concurrent.futures
+from multiprocessing import Manager
+
 class simulation:
     def __init__(self,experiment_name,trajectories,trajectories_title,moving_workers,num_users,num_moving_workers,
                 cpuFreq_static_limit,cpuFreq_moving_limit,cpu_base,deadline,cluster_modifier,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
@@ -45,7 +49,7 @@ class simulation:
                 System_Model,Solve_Method,DQN_Train,priorities,weights,constraints,
                 batch,
                  migrate,model_name,budget,required_budget=-1,
-                 random_scheule_budget=False,limit_50percent=False):
+                 random_scheule_budget=False,limit_50percent=False,limit_10percent=False):
 
         self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate"
         self.experiment_name = experiment_name
@@ -58,6 +62,7 @@ class simulation:
         self.required_budget = required_budget
         self.random_scheule_budget = random_scheule_budget
         self.limit_50percent = limit_50percent
+        self.limit_10percent = limit_10percent
 
         self.num_users = num_users
         self.num_moving_workers = num_moving_workers
@@ -155,11 +160,13 @@ class simulation:
             if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN:
                 self.sim_folder = "("+self.Solve_Method.name+")"+"("+self.model_name+")"
 
-            if self.random_scheule_budget or self.limit_50percent:
+            if self.random_scheule_budget or self.limit_50percent or self.limit_10percent:
                 if self.random_scheule_budget:
                     self.sim_folder = "("+self.Solve_Method.name+"_random_scheule_budget)"
                 if self.limit_50percent:
                     self.sim_folder = "("+self.Solve_Method.name+"_limit_50percent)"
+                if self.limit_10percent:
+                    self.sim_folder = "("+self.Solve_Method.name+"_limit_10percent)"
             else:
                 self.sim_folder = "("+self.Solve_Method.name+")"
 
@@ -445,14 +452,14 @@ class simulation:
                             u.update_x_y_dir_speed()
                     delays.cars_within_sensor(self.users,self)
                     ids = [u.id for u in users if u.current_mask != 0]
-                    ##print(ids,"len of ids:",len(ids))
+                    print(ids,"len of ids:",len(ids))
                     
                     ##self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
                     self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
                     
-                    budget_fixed_list = [2] * 5 + [9] * 5
+                    budget_fixed_list = [7] * 5 + [9] * 5
                     for u_index,u in enumerate(self.users):
                         u.budget = budget_fixed_list[u_index]
                         u.init_budget = copy.deepcopy(u.budget)
@@ -472,6 +479,8 @@ class simulation:
                             selected_workers,selected_workers_inner,_ = Perception_only.solve(self.users,self.workers,first_offlading,self)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
                             selected_workers,selected_peers,users_with_no_worker_percentage,obj_value = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
+                        elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget:
+                            selected_workers,selected_peers,users_with_no_worker_percentage,obj_value = Delay_Perception_Quality_utility_budget.solve(self.users,self.workers,first_offlading,self)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_MUTUAL_BENEFIT:
                             selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_mutual_benefit.solve(self.users,self.workers,first_offlading,self)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER_GA:

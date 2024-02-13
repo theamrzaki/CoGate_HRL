@@ -23,7 +23,7 @@ model_names = [
  #  "22jan-QMIX-correctratio-100xbudget-x0.3-1xperception-256-50-40k-200batch-5kreplay-100-150-lr0.5e-4-budget1-10--again",
 #"1Feb-FIXQMIX-single0.3-x0.3-256-50-40k-200batch-1000kreplay-100-150-lr1e-3-budget5",
 #"1Feb-FIXQMIX-single0.3-x0.3-256-50-40k-200batch-5000kreplay-100-150-lr1e-3-budget5",
-"1Feb-FIXQMIX-single0.3-x0.3-256-50-40k-200batch-1000kreplay-100-150-lr1e-3-budget1-10"
+"7Feb-moreCPUcombinations-10agents-QMIX-single0.3-x0.3-256-50-40k-200batch-1000kreplay-100-150-lr1e-3-budget1-10"
 ]
 
 model_names_plot = [

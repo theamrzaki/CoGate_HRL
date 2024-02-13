@@ -38,29 +38,31 @@ comm_range_moving = 50 #meter  #association range
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [20] 
+car_sensor_range = [30] 
 perception_range = 5
 A = 1
 c = 5
-cpuFreq_static_limit = [5,6,5,6]
+cpuFreq_static_limit = [4,5,4,5]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.5
 peer_limit = 4
-model_name = "30jan-QMIX-MAKESURE-200xbudget-dead100-single10-x0.3-1xperception-256-50-40k-200batch-5kreplay-100-150-lr0.5e-4-budget1-10"
+model_name = "1Feb-FIXQMIX-single0.3-x0.3-256-50-40k-200batch-1000kreplay-100-150-lr1e-3-budget5"
 budget = True
 required_budget = 5#random from 5-8
 random_scheule_budget  = False
 limit_50percent = False
+limit_10percent = False
 
 arguments= True
 #region arguments
 if arguments:
     random_scheule_budget  = False
     limit_50percent = False
+    limit_10percent = False
     parser = argparse.ArgumentParser(description='Description of your program')
     parser.add_argument('--experiment_name',default="testing", help='Experiment Name', required=True)
     parser.add_argument('--trajectories',default="Intersection", help='trajectories path', required=True)
@@ -138,12 +140,17 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_PathLoss_simple
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget": 
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_random_scheule_budget": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
         random_scheule_budget = True
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_limit_50percent": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
         limit_50percent = True
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_limit_10percent": 
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
+        limit_10percent = True
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_FCS": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_PEER": 
@@ -239,6 +246,7 @@ sim = simulation(
     required_budget=required_budget,
     random_scheule_budget = random_scheule_budget,
     limit_50percent = limit_50percent,
+    limit_10percent = limit_10percent,
 
     minutes = 1,
     quality_memory = quality_memory,

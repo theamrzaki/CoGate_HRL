@@ -373,6 +373,7 @@ class user(vehicle):
                 tri = tri / divide_by
                 perception_view = grid_system.get_perception_views(tri.astype(int),max_x=int(perception_range/divide_by),max_y=int(perception_range/divide_by))
                 if u.id in helper_vehicles_ids:
+                    #if u.id != self.id:
                     total_perception_view_matrix[u]=(perception_view)
                 total_perception_view_matrix_all[u]=(perception_view)
 
