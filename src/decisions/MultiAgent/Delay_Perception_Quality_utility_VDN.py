@@ -590,7 +590,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         cpu_caps = [w.cpuFreq for w in workers]
         selected_workers = VDN(sim.VDN_model,sim.simulation_sec,users_out_of_range, cpu_caps)
         selected_workers = [-1 if s == 4 else s for s in selected_workers]
-        #selected_workers = fix_repeated_once(selected_workers)
+        ##selected_workers = fix_repeated_once(selected_workers)
         for i,u in enumerate(users_out_of_range):
 
             if selected_workers[i] == 4:

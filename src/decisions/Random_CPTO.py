@@ -70,7 +70,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         if u.current_mask != 0:
             #need_to_optimize = True
             #users_out_of_range.append(u)
-            if sim.association_quality[u.id]<30:#/sim.#association_quality_number_of_updates[u.id][w.id] <28:
+            #if sim.association_quality[u.id]<30:#/sim.#association_quality_number_of_updates[u.id][w.id] <28:
                 need_to_optimize = True
                 users_out_of_range.append(u)
 
@@ -79,8 +79,16 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         selected_workers = optimization_problem(users_out_of_range,workers,total_delay,dec_percentage,first_offlading_done,sim)
         
         for i,u in enumerate(users_out_of_range):
+            
+            if u.budget >0:
+                pass
+            else:
+                selected_workers[i] = -1
+
             selected_workers_dict[u] = selected_workers[i]
-        
+
+            if selected_workers[i] != -1:
+                u.budget -=1
     else:
         for i,u in enumerate(users):
             selected_workers_dict[u] = u.worker_associated

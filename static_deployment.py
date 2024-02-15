@@ -7,7 +7,7 @@ from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 from assets.helpers import sorters
 from src.decisions.MultiAgent.CentralisedAgents import CentralisedAgents
-from src.decisions.MultiAgent.Qmixer import QMIXMixer,QMIXMixer_attention
+from src.decisions.MultiAgent.Qmixer import QMIXMixer,QMIXMixer_attention,QMIXMixer_GNN
 from src.decisions.MultiAgent.DuelingLSTMCritic import DuelingLSTMCritic
 from src.decisions.MultiAgent.EpisodeBuffer import EpisodeBuffer
 from src.decisions.MultiAgent.EpisodeMemory import EpisodeMemory
@@ -42,8 +42,8 @@ Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [30] 
-perception_range = 5
+car_sensor_range = [20] 
+perception_range = 10
 A = 1
 c = 5
 cpuFreq_static_limit = [4,5,4,5]
@@ -93,8 +93,9 @@ if arguments:
     num_moving_workers = int(args["moving_workers"])
     if args["association_range"] is not None:
         comm_range_moving = int(args["association_range"])
-    if "sensor_range" in args.keys():
-        car_sensor_range = [int(args["sensor_range"])]
+    ##if "sensor_range" in args.keys():
+    ##    car_sensor_range = [int(args["sensor_range"])]
+    ##    print(car_sensor_range)
     if "model_name" in args.keys():
         model_name = args["model_name"]
     if args["cpu_base"] is not None:

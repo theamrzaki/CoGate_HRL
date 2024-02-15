@@ -125,7 +125,40 @@ class QMIXMixer(nn.Module):
         joint_q = torch.sum(individual_qs_expanded * mixing_weights_expanded, dim=-1)
         
         return joint_q
-    
+from torch_geometric.nn import GCNConv
+
+class QMIXMixer_GNN(nn.Module):
+    def __init__(self, num_agents, state_dim, hidden_dim=211):
+        super(QMIXMixer_GNN, self).__init__()
+        self.device = 'cuda' if torch.cuda.is_available() else 'cpu'
+        self.state_dim = state_dim
+        self.num_agents = num_agents
+        self.hidden_dim = hidden_dim
+
+        # Define the GCN layers
+        self.gcn_layer1 = GCNConv(state_dim*num_agents, hidden_dim)
+        self.gcn_layer2 = GCNConv(hidden_dim, 50)
+
+        # Use a single linear layer for mixing weights
+        self.mixing_layer = nn.Linear(50, num_agents)
+
+    def forward(self, state, individual_qs):
+        edge_index = torch.cartesian_prod(torch.arange(self.num_agents), torch.arange(self.num_agents)).t().contiguous()
+        edge_index = edge_index.to(state.device)
+        self.to(individual_qs.device)
+        x = F.relu(self.gcn_layer1(state,edge_index))
+        x = F.relu(self.gcn_layer2(x,edge_index))
+
+        mixing_weights = F.softmax(self.mixing_layer(x), dim=-1)
+
+        # Expand dimensions to prepare for element-wise multiplication
+        individual_qs_expanded = individual_qs.unsqueeze(-1)  # shape: (batch_size, num_agents, 1)
+        mixing_weights_expanded = mixing_weights.unsqueeze(-2)  # shape: (batch_size, 1, num_agents)
+
+        # Element-wise multiplication
+        joint_q = torch.sum(individual_qs_expanded * mixing_weights_expanded, dim=-1)
+        
+        return joint_q
 class QMIXMixer_attention(nn.Module):
     def __init__(self, num_agents, state_dim, hidden_dim=211):
         super(QMIXMixer_attention, self).__init__()

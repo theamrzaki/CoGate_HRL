@@ -23,8 +23,8 @@ from entities.worker import worker
 from entities.type import Worker_Type,SolveMethod,SystemModel
 
 
-from src.decisions import Delay_Perception,Random,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_fcs,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility_mutual_benefit,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
-from src.decisions import Delay_Perception_Quality_utility_budget
+from src.decisions import Delay_Perception,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_fcs,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility_mutual_benefit,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
+from src.decisions import Delay_Perception_Quality_utility_budget,Random_CPTO
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -312,7 +312,7 @@ class simulation:
                     if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
                         selected_workers,selected_workers_inner = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.Random:
-                        selected_workers = Random.solve(self.users,self.workers,first_offlading,self)
+                        selected_workers = Random_CPTO.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
                         selected_workers,selected_workers_inner,_ = Perception_only.solve(self.users,self.workers,first_offlading,self)
                     elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
@@ -459,7 +459,7 @@ class simulation:
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
                     
-                    budget_fixed_list = [7] * 5 + [9] * 5
+                    budget_fixed_list = [random.randint(3,9) for i in range(10)]#[3] * 5 + [9] * 5
                     for u_index,u in enumerate(self.users):
                         u.budget = budget_fixed_list[u_index]
                         u.init_budget = copy.deepcopy(u.budget)
@@ -475,6 +475,8 @@ class simulation:
                     if sec % 1 == 0:
                         if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
                             selected_workers,selected_workers_inner = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
+                        if self.Solve_Method == SolveMethod.Random:
+                            selected_workers = Random_CPTO.solve(self.users,self.workers,first_offlading,self)
                         elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
                             selected_workers,selected_workers_inner,_ = Perception_only.solve(self.users,self.workers,first_offlading,self)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
@@ -642,7 +644,7 @@ class simulation:
         episodes_current_lane = []
         episodes_dist = []
         episodes_location = []
-        for run in tqdm(range(8000)):
+        for run in tqdm(range(1000)):
             print("--------run-----------"+str(run))
             for ep in range(1):
                 step_data = []
@@ -685,14 +687,14 @@ class simulation:
                     if sec == 0:
                         #skip the first 15 seconds
                         #25 +10ep for the simple scenario
-                        for _ in range(18+5*1):
+                        for _ in range(18+5*3):
                             for u in self.users:
                                 u.update_x_y_dir_speed()
                         delays.cars_within_sensor(self.users,self)
                         ids = [u.id for u in users if u.current_mask != 0]
                         print(ids,"len of ids:",len(ids))
                         #####self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
-                        self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],15))
+                        self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],20))
                         print([u.id for u in self.users])
                         #for _,u_a in enumerate(self.users[:10]):
                         #    step_data_current_lane.append(u_a.state)
@@ -706,8 +708,8 @@ class simulation:
                             u.update_x_y_dir_speed()
                         delays.cars_within_sensor(self.users,self)
 #
-                    dist = np.full(shape=(15,15),fill_value=0)
-                    platoon_score = np.full(shape=(15,15),fill_value=0)
+                    dist = np.full(shape=(20,20),fill_value=0)
+                    platoon_score = np.full(shape=(20,20),fill_value=0)
                     users_need_to_offload = []
                     
                     i_a = -1
@@ -742,9 +744,9 @@ class simulation:
                 episodes_dist.append(dist_data)
                 episodes_location.append(x_y_location)
 
-        saver_loader.save(episodes,"ROUND_25jan-10timstep_utility_decimal_opti_xy-20-5.pkl")
-        saver_loader.save(episodes_dist,"ROUND_25jan-10timstep_dist_decimal_opti_xy-20-5.pkl")
-        saver_loader.save(episodes_location,"ROUND_25jan-10timstep_location_opti_xy-20-5.pkl")
+        saver_loader.save(episodes,"ROUND_12feb-20user-10timstep_utility_decimal_opti_xy-30-5_8.pkl")
+        saver_loader.save(episodes_dist,"ROUND_12feb-20user-10timstep_dist_decimal_opti_xy-30-5_8.pkl")
+        saver_loader.save(episodes_location,"ROUND_12feb-20user-10timstep_location_opti_xy-30-5_8.pkl")
         return
 
     def print_trajectories(self):

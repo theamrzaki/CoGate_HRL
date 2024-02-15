@@ -3,7 +3,7 @@ from src.decisions.MultiAgent.DuelingLSTMCritic import DuelingLSTMCritic
 from src.decisions.MultiAgent.EpisodeBuffer import EpisodeBuffer
 from src.decisions.MultiAgent.EpisodeMemory import EpisodeMemory
 from src.decisions.MultiAgent.single_agent import SingleAgent
-from src.decisions.MultiAgent.Qmixer import QMIXMixer,QMIXMixer_attention
+from src.decisions.MultiAgent.Qmixer import QMIXMixer,QMIXMixer_attention,QMIXMixer_GNN
 
 import matplotlib.pyplot as plt
 from typing import Dict, List, Tuple

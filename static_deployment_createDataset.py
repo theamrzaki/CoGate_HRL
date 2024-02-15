@@ -42,7 +42,7 @@ Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 System_Model = SystemModel.CREATE_DATA_SET
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [20] 
+car_sensor_range = [30] 
 perception_range = 5
 A = 1
 c = 5
@@ -57,7 +57,7 @@ random_scheule_budget  = False
 limit_50percent = False
 limit_10percent = True
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     random_scheule_budget  = False

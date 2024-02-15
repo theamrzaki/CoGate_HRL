@@ -14,22 +14,29 @@ moving_workers = []
 
 # Define simulation scenarios
 scenarios = [
+    "(PERCEPTION_ONLY)-x1",
+    #"(Random)-x1",
+    #"(DELAY_PERCEPTION)-x1",
     "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1",
     "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1",
     "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1",
 ]
 
 model_names = [
-  # "11feb-FIXEDQmix-single0.3-x0.3-px2-256-50-40kx2-200batch-1000kreplay-100-150-lr1e-4-bydget7-9"
-    "11Feb-moreCPUcombinations-10agents-QMIX-single0.5-256-50-40kx2-200batch-1000kreplay-100-150-lr1e-3-budget1-10",
-    #"12Feb-moreCPUcombinations-10agents-QMIX-single0.1--0.9-256-50-40kx2-200batch-1000kreplay-100-150-lr1e-3-budget1-10"
-]
+  # "11Feb-moreCPUcombinations-10agents-QMIX-single0.5-256-50-40kx2-200batch-1000kreplay-100-150-lr1e-3-budget1-10-action",
+  # "13Feb-moreCPUcombinations-10agents-QMIX-single0.5-256-50-40kx2-100batch-1000kreplay-100-150-lr1e-3-budget1-10"
+   "11Feb-moreCPUcombinations-10agents-QMIX-single0.5-256-50-40kx2-200batch-1000kreplay-100-150-lr1e-3-budget1-10",
+  # "13Feb-moreCPUcombinations-10agents-QMIX-single0.5-256-50-40kx2-300batch-1000kreplay-100-150-lr1e-3-budget1-10",
+   #"13Feb-moreCPUcombinations-10agents-QMIX-single0.5-256-50-40kx2-300batch-1000kreplay-100-150-lr1e-3-budget1-10",
+   #"14Feb-GNN-moreCPUcombinations-10agents-QMIX-single0.5-256-50-40kx2-300batch-1000kreplay-100-150-lr1e-3-budget1-10",
+
+ ]
 
 model_names_plot = [
  ###   "0.3",
     #"0.3",
     "0.5",
-    "both",
+    "200batch",
     ""
 ]
 
@@ -48,6 +55,8 @@ def load_and_process_data(folder, solve_method,case,model_name):
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)
                         & (df_filtered["model_name "]== model_name)]
     elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1":
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
+    elif solve_method == "(PERCEPTION_ONLY)-x1" or solve_method =="(DELAY_PERCEPTION)-x1" or solve_method =="(Random)-x1" :
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
     
     avg_acc_small = [0]#confidence_level_mean(df_coop["avg_awareness_level_small"])
@@ -88,6 +97,9 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
     i=0
     colors = {
         "greedy":["red","....."],
+        "(PERCEPTION_ONLY)-x1":["blue","....."],
+        "(DELAY_PERCEPTION)-x1":["navy","....."],
+        "(Random)-x1":["gray","....."],
         #"50%thres":["dodgerblue",".."],
         "50%thres":["brown",".."],
         "balanced":["orange","//"],
@@ -97,7 +109,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
     for _, scenario in enumerate(scenarios):
         if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
             cases_names = ["greedy","50%thres"]
-            for c,case in enumerate([[False,False,False],[False,True,False]]):
+            for c,case in enumerate([[False,False,False]]):
                 avg_acc_data_small = []
                 avg_acc_data_large = []
                 delays_data_small = []
@@ -112,7 +124,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 coop_list = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10feb-7-9budget30-5/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14feb-10user-3-rand-9budget20-10-again/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -231,7 +243,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10feb-7-9budget30-5/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14feb-10user-3-rand-9budget20-10-again/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -333,6 +345,124 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 )
                 i+=1
 
+        
+        if scenario == "(PERCEPTION_ONLY)-x1" or scenario == "(DELAY_PERCEPTION)-x1" or scenario == "(Random)-x1":
+            cases_names = ["balanced"]
+            for c,case in enumerate([[False,False]]):
+                avg_acc_data_small = []
+                avg_acc_data_large = []
+                delays_data_small = []
+                cooperation_data_small = []
+                delays_data_large = []
+                cooperation_data_large = []
+                final_sum_budget_data_small = []
+                final_sum_budget_data_large = []
+                ROI_small = []
+                ROI_large = []
+
+                for cpu in tqdm(cpu_base):
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14feb-10user-3-rand-9budget20-10-again/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
+                    avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
+                        folder, scenario, case, None
+                    )
+
+                    avg_acc_data_small.append(avg_acc_small)
+                    avg_acc_data_large.append(avg_acc_large)
+                    delays_data_small.append(delays_small)
+                    cooperation_data_small.append(cooperation_small)
+                    delays_data_large.append(delays_large)
+                    cooperation_data_large.append(cooperation_large)
+                    final_sum_budget_data_small.append(final_sum_budget_small)
+                    final_sum_budget_data_large.append(final_sum_budget_large)
+                    ROI_small.append(gain_to_budget_ratio_small)
+                    ROI_large.append(gain_to_budget_ratio_large)
+
+
+
+                scenario_plot = scenario
+                model=None
+                plot_bar(
+                    ax[0][0],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_small,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[0][1],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_large,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[1][0],
+                    np.array(x) + i * width,
+                    avg_acc_data_small,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[1][1],
+                    np.array(x) + i * width,
+                    avg_acc_data_large,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[2][0],
+                    np.array(x) + i * width,
+                    ROI_small,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[2][1],
+                    np.array(x) + i * width,
+                    ROI_large,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[3][0],
+                    np.array(x) + i * width,
+                    delays_data_small,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[3][1],
+                    np.array(x) + i * width,
+                    delays_data_large,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[4][0],
+                    np.array(x) + i * width,
+                    cooperation_data_small,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[4][1],
+                    np.array(x) + i * width,
+                    cooperation_data_large,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                i+=1
+
 
         if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1":
             for m,model in enumerate(model_names):
@@ -348,7 +478,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10feb-7-9budget30-5/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14feb-10user-3-rand-9budget20-10-again/(U_{users})({cpu}m)(-1budget)(RoundPostive-small-0.5)(0.5)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, None, model
                     )

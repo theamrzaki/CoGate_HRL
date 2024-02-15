@@ -13,7 +13,8 @@ deadline = 0.5
 users = 120
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = [
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget",
+"DELAY_PERCEPTION_QUALITY_UTILITY_limit_50percent","PERCEPTION_ONLY","DELAY_PERCEPTION","Random",
 "DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
@@ -22,11 +23,11 @@ quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 50
 cpu_base = 3
-experiment_name = "10feb-7-9budget30-5"
+experiment_name = "14feb-10user-3-rand-9budget20-10-again"
 trajectories = "RoundPostive-small-0.5"
 clust_modifier_list = [2.5]
 model_name_list = [
-   "12Feb-moreCPUcombinations-10agents-QMIX-single0.1--0.9-256-50-40kx2-200batch-1000kreplay-100-150-lr1e-3-budget1-10"
+   "11Feb-moreCPUcombinations-10agents-QMIX-single0.5-256-50-40kx2-200batch-1000kreplay-100-150-lr1e-3-budget1-10",
 ]
 
 def delete_folder_except_for_random(folder_path):
