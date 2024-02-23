@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2023-04-03 23:45:41.477327 by randomTrips.py UNKNOWN
+<!-- generated on 2024-02-18 13:30:50.821281 by randomTrips.py UNKNOWN
 <configuration>
-    <end value="60"/>
-    <min-distance value="250.0"/>
     <net-file value="map.net.xml"/>
-    <period value="0.5"/>
+    <output-trip-file value="user_trips.xml"/>
     <route-file value="user_routes.rou.xml"/>
     <trip-attributes value="color=&quot;255,255,255&quot; departLane=&quot;best&quot;"/>
-    <output-trip-file value="user_trips.xml"/>
     <vehicle-class value="passenger"/>
+    <min-distance value="250.0"/>
+    <end value="60.0"/>
+    <period value="0.5"/>
 </configuration>
 -->
 
-<!-- generated on 2023-04-03 23:45:41 by Eclipse SUMO duarouter Version 1.16.0
+<!-- generated on 2024-02-18 13:30:50 by Eclipse SUMO duarouter Version 1.19.0
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/duarouterConfiguration.xsd">
 
     <input>
@@ -28,7 +28,7 @@
 
     <time>
         <begin value="0"/>
-        <end value="60"/>
+        <end value="60.0"/>
     </time>
 
     <report>

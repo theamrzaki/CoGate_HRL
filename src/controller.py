@@ -229,7 +229,7 @@ class simulation:
                 if required_budget == -1:
                     budget = random.randint(1,10) #random.randint(5,8)#
                 else:
-                    budget = 1#budget_list[rands[u_id]%len(budget_list)]#random.randint(required_budget-1,required_budget+1)
+                    budget = 1#required_budget#1#budget_list[rands[u_id]%len(budget_list)]#random.randint(required_budget-1,required_budget+1)
                 u = user(id=u_id, upBW_DSRC_limit=upBW_DSRC_limit[rands[u_id]%len(upBW_DSRC_limit)], 
                                   upBW_LTE_limit=upBW_LTE_limit[rands[u_id]%len(upBW_LTE_limit)], downBW=15, minutes=minutes,
                          perception_required=perception_limit[rands[u_id]%len(perception_limit)],
@@ -447,7 +447,7 @@ class simulation:
             obj_value_list = []
             for sec in tqdm(range(11), position=0, leave=True): #each m.second
                 if sec == 0:
-                    for _ in range(18+5*1):
+                    for _ in range(15):
                         for u in self.users:
                             u.update_x_y_dir_speed()
                     delays.cars_within_sensor(self.users,self)
@@ -459,7 +459,8 @@ class simulation:
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
                     
-                    budget_fixed_list = [random.randint(3,9) for i in range(10)]#[3] * 5 + [9] * 5
+                    budget_fixed_list = [random.randint(3,7) for i in range(10)]#[3] * 10 + [7] * 10
+                    #[self.required_budget for i in range(10)]
                     for u_index,u in enumerate(self.users):
                         u.budget = budget_fixed_list[u_index]
                         u.init_budget = copy.deepcopy(u.budget)
@@ -644,7 +645,7 @@ class simulation:
         episodes_current_lane = []
         episodes_dist = []
         episodes_location = []
-        for run in tqdm(range(1000)):
+        for run in tqdm(range(3000)):
             print("--------run-----------"+str(run))
             for ep in range(1):
                 step_data = []
@@ -744,9 +745,9 @@ class simulation:
                 episodes_dist.append(dist_data)
                 episodes_location.append(x_y_location)
 
-        saver_loader.save(episodes,"ROUND_12feb-20user-10timstep_utility_decimal_opti_xy-30-5_8.pkl")
-        saver_loader.save(episodes_dist,"ROUND_12feb-20user-10timstep_dist_decimal_opti_xy-30-5_8.pkl")
-        saver_loader.save(episodes_location,"ROUND_12feb-20user-10timstep_location_opti_xy-30-5_8.pkl")
+        saver_loader.save(episodes,"ROUND_21feb-20user-10timstep_utility_decimal_opti_xy-20-10_8.pkl")
+        saver_loader.save(episodes_dist,"ROUND_21feb-20user-10timstep_dist_decimal_opti_xy-20-10_8.pkl")
+        saver_loader.save(episodes_location,"ROUND_21feb-20user-10timstep_location_opti_xy-20-10_8.pkl")
         return
 
     def print_trajectories(self):

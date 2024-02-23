@@ -22,12 +22,12 @@ quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 50
-cpu_base = 6
-experiment_name = "14feb-10user-3-rand-9budget20-10-again"
-trajectories = "RoundPostive-small-0.5"
+cpu_base = 1
+experiment_name = "23feb-10user-budget-3-rand-7-30-5-intersection"
+trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-   "11Feb-moreCPUcombinations-10agents-QMIX-single0.5-256-50-40kx2-200batch-1000kreplay-100-150-lr1e-3-budget1-10",
+   "22feb-NOLSTM64x2nn-GNN-simplecpu-default-10agents-QMIX-single1-256-50-40kx22-300batch-5000kreplay-100-150-lr1e-3-budget7"
 ]
 
 def delete_folder_except_for_random(folder_path):

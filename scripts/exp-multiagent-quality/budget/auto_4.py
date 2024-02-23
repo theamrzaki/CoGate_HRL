@@ -14,7 +14,9 @@ deadline = 0.5
 users = 120
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_random_scheule_budget","DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget",
+"DELAY_PERCEPTION_QUALITY_UTILITY_limit_50percent","PERCEPTION_ONLY","DELAY_PERCEPTION","Random",
+"DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
@@ -22,13 +24,11 @@ quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 25
 cpu_base = 5
-experiment_name = "17jan-bugdet-fixed-cpu-5"
+experiment_name = "14feb-budget-fixed-cpu-3"
 trajectories = "RoundPostive-small-0.5"
 clust_modifier_list = [2.5]
 model_name_list = [
-   "15jan-absQmix-10xbudget-2xp-simple-256-50-40k-500batch-100-150-lr0.5e-4-budget7-10-amender",
-   "15jan-absQmix-10xbudget-2xp-simple-256-50-40k-500batch-5kreplay-100-150-lr0.5e-4-budget1-10",
-   "15jan-absQmix-10xbudget-attention-2xp-simple-256-50-40k-500batch-5kreplay-100-150-lr0.5e-4-budget7-10"
+     "11Feb-moreCPUcombinations-10agents-QMIX-single0.5-256-50-40kx2-200batch-1000kreplay-100-150-lr1e-3-budget1-10",
 ]
 
 

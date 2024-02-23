@@ -38,19 +38,19 @@ comm_range_moving = 50 #meter  #association range
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
+Solve_Method = SolveMethod.Random
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [20] 
-perception_range = 10
+car_sensor_range = [30] 
+perception_range = 5
 A = 1
 c = 5
-cpuFreq_static_limit = [4,5,4,5]
+cpuFreq_static_limit = [5,6,5,6]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.5
 peer_limit = 4
-model_name = "1Feb-FIXQMIX-single0.3-x0.3-256-50-40k-200batch-1000kreplay-100-150-lr1e-3-budget5"
+model_name = "22feb-NOLSTM64x2nn-GNN-simplecpu-default-10agents-QMIX-single1-256-50-40kx22-300batch-5000kreplay-100-150-lr1e-3-budget7"
 budget = True
 required_budget = 5#random from 5-8
 random_scheule_budget  = False
@@ -199,9 +199,9 @@ if arguments:
 
 
 if arguments== False:
-    trajectories += "RoundPostive-small-0.5"
+    trajectories += "Intersection-simple-all-directions"
     trajectories += "/out"
-    trajectories_title = "RoundPostive-small-0.5"
+    trajectories_title = "Intersection-simple-all-directions"
 
 #params to be deleted
 moving_workers = True

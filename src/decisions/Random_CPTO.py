@@ -14,13 +14,22 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     users_shape   = total_delay.shape[0]
     selected_workers = np.full(shape=(users_shape),fill_value=-1)
     selected_workers = selected_workers.astype(int)
+    workers_cap = {}
+    for w in workers:
+        available_cpu = converters.Ghz_cyclepersec(w.cpuFreq)
+        workers_cap[w]  = int((users_out_of_range[0].service.deadline /1000* available_cpu) /users_out_of_range[0].service.computation_intensity)
+
     for i,u in enumerate(users_out_of_range):
         potential_workers = []
         for w in workers:
             #if delays.dist_between_2_devices(u,w) <= sim.comm_range_moving:
                 potential_workers.append(w.id)
         if len(potential_workers)>0:
-            selected_workers[i] = random.choice(potential_workers)
+            potential_w_id = random.choice(potential_workers)
+            potential_worker_obj = workers[potential_w_id]
+            if workers_cap[potential_worker_obj]>0:
+                workers_cap[potential_worker_obj] -= 1
+                selected_workers[i] = potential_worker_obj.id
         else:
             selected_workers[i] = -1
     return selected_workers

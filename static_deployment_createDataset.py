@@ -42,8 +42,8 @@ Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 System_Model = SystemModel.CREATE_DATA_SET
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [30] 
-perception_range = 5
+car_sensor_range = [20] 
+perception_range = 10
 A = 1
 c = 5
 cpuFreq_static_limit = [5,6,5,6]
