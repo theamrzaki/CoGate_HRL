@@ -928,6 +928,7 @@ class logger():
             with open(path, 'w') as fd:
                 fd.write("bbbbatch"+" ,solve_method"+" ,model_name"+" ,random_scheule_budget"+" ,limit_50percent"+" ,limit_10percent"+
                 " ,worker_capacity"+
+                " ,V_lyapnouv"+
                 " ,efficiency"+
                 " ,avg_awareness_level"+
                 " ,avg_delay"+ 
@@ -953,6 +954,8 @@ class logger():
                         str(self.sim.limit_50percent)+","+  
                         str(self.sim.limit_10percent)+","+ 
                         str(self.sim.cpuFreq_static_limit).replace(",","/").replace(" ","")  +","+
+
+                        str(self.sim.V)+","+ 
                         
                         str((sorters.get_avg_no_neg_one(self.total_avg_awareness_level)/sorters.get_avg(self.consumed_budget_val))*100)         +","+
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
