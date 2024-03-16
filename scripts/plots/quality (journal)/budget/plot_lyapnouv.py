@@ -2,8 +2,9 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 # Read the data from CSV
-df = pd.read_csv('sims/test/(U_120)(5m)(5budget)(Intersection-simple-all-directions)(0.5)([30])/results.csv')
-
+#df = pd.read_csv('sims/test/(U_120)(5m)(-1budget)(Intersection-simple-all-directions)(0.5)([40])/results.csv')
+df = pd.read_csv('sims/test/(U_120)(5m)(5budget)(Intersection-simple-all-directions)(0.5)([40])/results.csv')
+df = df.sort_values(by='V_lyapnouv ')
 # Extracting columns
 V_lyapnouv = df['V_lyapnouv ']
 avg_awareness_level = df['avg_awareness_level ']

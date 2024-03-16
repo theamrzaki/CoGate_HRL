@@ -957,7 +957,7 @@ class logger():
 
                         str(self.sim.V)+","+ 
                         
-                        str((sorters.get_avg_no_neg_one(self.total_avg_awareness_level)/sorters.get_avg(self.consumed_budget_val))*100)         +","+
+                        str((sorters.get_avg_no_neg_one(self.total_avg_awareness_level)/sorters.get_avg_ifzero_become_1(self.consumed_budget_val))*100)         +","+
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
                         str(sorters.get_avg_with_no_zero(self.total_avg_delays))  +","+  
                         str(sorters.get_avg(self.remaining_budget_val))+","+

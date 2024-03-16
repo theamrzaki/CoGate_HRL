@@ -93,6 +93,17 @@ def get_avg(list):
   else:
     return 0.0
 
+def get_avg_ifzero_become_1(list):
+    avg = 0
+    if len(list)>=1:
+      avg = sum(list) / len(list)
+    else:
+      avg = sum(list)
+    if avg == 0:
+      return 1
+    else:
+      return avg
+
 def get_percentiles(list):
   p_25 = 0#np.percentile(list,25)
   p_50 = 0#np.percentile(list,50)

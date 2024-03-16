@@ -7,7 +7,7 @@ from entities.type    import SolveMethod,Constraints,SystemModel
 from src.controller import simulation
 from assets.helpers import sorters
 from src.decisions.MultiAgent.CentralisedAgents import CentralisedAgents
-from src.decisions.MultiAgent.Qmixer import QMIXMixer,QMIXMixer_attention,QMIXMixer_GNN
+from src.decisions.MultiAgent.Qmixer import QMIXMixer,QMIXMixer_attention,QMIXMixer_GNN,QMIXMixer_simple
 from src.decisions.MultiAgent.DuelingLSTMCritic import DuelingLSTMCritic
 from src.decisions.MultiAgent.EpisodeBuffer import EpisodeBuffer
 from src.decisions.MultiAgent.EpisodeMemory import EpisodeMemory
@@ -38,19 +38,19 @@ comm_range_moving = 50 #meter  #association range
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.Random
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [30] 
-perception_range = 5
+car_sensor_range = [40] 
+perception_range = 10
 A = 1
 c = 5
-cpuFreq_static_limit = [5,6,5,6]
+cpuFreq_static_limit = [3,4,3,4]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.5
 peer_limit = 4
-model_name = "22feb-NOLSTM64x2nn-GNN-simplecpu-default-10agents-QMIX-single1-256-50-40kx22-300batch-5000kreplay-100-150-lr1e-3-budget7"
+model_name = "8March112-64debug-GRUmakesure-QUEUEfixed-REALVDN-GRU32-simpleCPU-default-10agents-single0.01-256-50-8k-300batch-1000kreplay-64real-13state-50-70-lr1e-3-budget1-10"
 budget = True
 required_budget = 5#random from 5-8
 random_scheule_budget  = False
@@ -164,6 +164,8 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_MUTUAL_BENEFIT": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_MUTUAL_BENEFIT
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed": 
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed
     elif str(args["Solve_Method"]) == "CREATE_DATA_SET":
         Solve_Method = SystemModel.CREATE_DATA_SET
     #-------------System Model-----------------#

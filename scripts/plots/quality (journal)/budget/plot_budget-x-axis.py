@@ -7,607 +7,692 @@ from tqdm import tqdm
 
 
 users = 120
-association_range = 50
-rate_range = 0.5
-cpu_base = 3.0
-budget = [5,6,7,8]
-budget_xplot = [10,20,30,40]
-patterns = [ "/" ,"....."  , "|" , "-" , "+" , "xxxx", "o", "O", "\\\\\\\\", "*" ]#https://stackoverflow.com/questions/14279344/how-can-i-add-textures-to-my-bars-and-wedges
-num_moving_workers = 0
+budget_base = [3,4,5,6,7]
+budget_base_xplot = [3,4,5,6,7]
 
 moving_workers = []
 
-
-avg_acc_by_ego_list_no_offloading = []
-
-migs_coop_random = []
-delays_coop_random = []
-exceed_deadline_coop_random = []
-percpetion_successful_coop_random = []
-worker_not_found_coop_random = []
-cooperation_coop_random = []
-execution_times_coop_random = []
-ineff_offloading_random = []
-no_offloading_new_to_ego_random = []
-effective_offloading_cars_new_to_ego_random = []
-avg_acc_by_ego_random = []
-
-migs_coop_perception_only = []
-delays_coop_perception_only = []
-exceed_deadline_coop_perception_only = []
-percpetion_successful_coop_perception_only = []
-worker_not_found_coop_perception_only = []
-cooperation_coop_perception_only = []
-execution_times_coop_perception_only = []
-ineff_offloading_perception_only = []
-no_offloading_new_to_ego_perception_only = []
-effective_offloading_cars_new_to_ego_perception_only = []
-avg_acc_by_ego_perception_only = []
-budget_perception_only = []
-
-migs_coop_cpto = []
-delays_coop_cpto = []
-exceed_deadline_coop_cpto = []
-percpetion_successful_coop_cpto = []
-worker_not_found_coop_cpto = []
-cooperation_coop_cpto = []
-execution_times_coop_cpto = []
-ineff_offloading_cpto = []
-no_offloading_new_to_ego_cpto = []
-effective_offloading_cars_new_to_ego_cpto = []
-avg_acc_by_ego_cpto = []
-budget_cpto = []
-
-migs_coop_cpto = []
-delays_coop_cpto = []
-exceed_deadline_coop_cpto = []
-percpetion_successful_coop_cpto = []
-worker_not_found_coop_cpto = []
-cooperation_coop_cpto = []
-execution_times_coop_cpto = []
-ineff_offloading_cpto = []
-no_offloading_new_to_ego_cpto = []
-effective_offloading_cars_new_to_ego_cpto = []
-avg_acc_by_ego_cpto = []
-budget_cpto = []
-
-migs_coop_quality_ineff1 = []
-delays_coop_quality_ineff1 = []
-exceed_deadline_coop_quality_ineff1 = []
-percpetion_successful_coop_quality_ineff1 = []
-worker_not_found_coop_quality_ineff1 = []
-cooperation_coop_quality_ineff1 = []
-execution_times_coop_quality_ineff1 = []
-ineff_offloading_quality_ineff1 = []
-no_offloading_new_to_ego_quality_ineff1 = []
-effective_offloading_cars_new_to_ego_quality_ineff1 = []
-avg_acc_by_ego_quality_ineff1 = []
-
-migs_coop_quality_utility = []
-delays_coop_quality_utility = []
-exceed_deadline_coop_quality_utility = []
-percpetion_successful_coop_quality_utility = []
-worker_not_found_coop_quality_utility = []
-cooperation_coop_quality_utility = []
-execution_times_coop_quality_utility = []
-ineff_offloading_quality_utility = []
-no_offloading_new_to_ego_quality_utility = []
-effective_offloading_cars_new_to_ego_quality_utility = []
-avg_acc_by_ego_quality_utility = []
-budget_quality_utility = []
-
-migs_coop_quality_utility_mutual = []
-delays_coop_quality_utility_mutual = []
-exceed_deadline_coop_quality_utility_mutual = []
-percpetion_successful_coop_quality_utility_mutual = []
-worker_not_found_coop_quality_utility_mutual = []
-cooperation_coop_quality_utility_mutual = []
-execution_times_coop_quality_utility_mutual = []
-ineff_offloading_quality_utility_mutual = []
-no_offloading_new_to_ego_quality_utility_mutual = []
-effective_offloading_cars_new_to_ego_quality_utility_mutual = []
-avg_acc_by_ego_quality_utility_mutual = []
-
-migs_coop_cluster = []
-delays_coop_cluster = []
-exceed_deadline_coop_cluster = []
-percpetion_successful_coop_cluster = []
-worker_not_found_coop_cluster = []
-cooperation_coop_cluster = []
-execution_times_coop_cluster = []
-ineff_offloading_coop_cluster = []
-no_offloading_new_to_ego_cluster = []
-effective_offloading_cars_new_to_ego_cluster = []
-avg_acc_by_ego_cluster = []
-budget_cluster = []
-
-migs_coop_cluster_2 = []
-delays_coop_cluster_2 = []
-exceed_deadline_coop_cluster_2 = []
-percpetion_successful_coop_cluster_2 = []
-worker_not_found_coop_cluster_2 = []
-cooperation_coop_cluster_2 = []
-execution_times_coop_cluster_2 = []
-ineff_offloading_cluster_2 = []
-no_offloading_new_to_ego_cluster_2 = []
-effective_offloading_cars_new_to_ego_cluster_2 = []
-avg_acc_by_ego_cluster_2 = []
-
-avg_acc_by_ego_vdn = []
-delays_coop_vdn = []
-cooperation_coop_vdn = []
-execution_times_coop_vdn = []
-ineff_offloading_vdn = []
-
-avg_acc_by_ego_vdn_2 = []
-delays_coop_vdn_2 = []
-cooperation_coop_vdn_2 = []
-execution_times_coop_vdn_2 = []
-ineff_offloading_vdn_2 = []
-
-
-avg_acc_by_ego_vdn_3 = []
-delays_coop_vdn_3 = []
-cooperation_coop_vdn_3 = []
-execution_times_coop_vdn_3 = []
-ineff_offloading_vdn_3 = []
-
-
-avg_acc_by_ego_vdn_4 = []
-delays_coop_vdn_4 = []
-cooperation_coop_vdn_4 = []
-execution_times_coop_vdn_4 = []
-ineff_offloading_vdn_4 = []
-
-
-avg_acc_by_ego_vdn_dict = {}
-delays_coop_vdn_dict = {}
-cooperation_coop_vdn_dict = {}
-execution_times_coop_vdn_dict = {}
-ineff_offloading_vdn_dict = {}
-budget_vdn_dict = {}
-
-var_avg_acc_by_ego_perception_only = []
-var_delays_coop_perception_only = []
-var_cooperation_coop_perception_only = []
-var_execution_times_coop_perception_only = []
-budget_perception_only = []
-
-var_avg_acc_by_ego_cpto = []
-var_delays_coop_cpto = []
-var_cooperation_coop_cpto = []
-var_execution_times_coop_cpto = []
-
-
-var_avg_acc_by_ego_quality_utility = []
-var_delays_coop_quality_utility = []
-var_cooperation_coop_quality_utility = []
-var_execution_times_coop_quality_utility = []
-
-
-var_avg_acc_by_ego_cluster = []
-var_delays_coop_cluster = []
-var_cooperation_coop_cluster = []
-var_execution_times_coop_cluster = []
-
-var_avg_acc_by_ego_vdn = []
-var_delays_coop_vdn = []
-var_cooperation_coop_vdn = []
-var_execution_times_coop_vdn = []
-
-var_avg_acc_by_ego_vdn_2 = []
-var_delays_coop_vdn_2 = []
-var_cooperation_coop_vdn_2 = []
-var_execution_times_coop_vdn_2 = []
-
-var_avg_acc_by_ego_vdn_3 = []
-var_delays_coop_vdn_3 = []
-var_cooperation_coop_vdn_3 = []
-var_execution_times_coop_vdn_3 = []
-
-var_avg_acc_by_ego_vdn_4 = []
-var_delays_coop_vdn_4 = []
-var_cooperation_coop_vdn_4 = []
-var_execution_times_coop_vdn_4 = []
-
-
-model_names = [
-        "5jan-budget-40k",
-        "9jan-QMIX-Budget-Simple-40k-500batch"
+# Define simulation scenarios
+scenarios = [
+    "(Random)-x1",
+    "(PERCEPTION_ONLY)-x1",
+    #"(DELAY_PERCEPTION)-x1",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1"
 ]
 
+model_names = [
+
+#"7March112-64debug-GRUmakesure-QUEUEfixed-REALVDN-GRU32-simpleCPU-default-10agents-single0.06-256-50-8k-300batch-1000kreplay-64real-13state-50-70-lr1e-3-budget1-10",
+#"13March112-6simple-10agents-single10-256-50-16k-300batch-1000kreplay-64real-11state-50-70-lr1e-3-budget1-10-eps97",
+#"14March112-6simple-10agents-single10-256-50-16k-300batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97"
+"15March112-VDN-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97",
+#"15March112-VDN-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97"
+"15March112-QMIX-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97"
+
+ ]
+
 model_names_plot = [
-   #"5jan-budget-40k",
-    "9jan-QMIX-Budget-Simple-40k-500batch"
-]   
-
-import numpy as np
-import scipy.stats as st
-
-from itertools import groupby
-
-def all_equal(iterable):
-    """
-        https://stackoverflow.com/questions/38356250/why-does-scipy-return-nan-for-a-t-test-with-samples-with-0-variance
-        https://stackoverflow.com/questions/3844801/check-if-all-elements-in-a-list-are-identical
-    """
-    g = groupby(iterable)
-    return next(g, True) and not next(g, False)
+    "VDN","200","300","400","500","","",""
+    #"1GNN",
+    #"2GNN",
+]
 
 
-def confidence_level_mean(a):
-    if type(a) != type([]):
-        a = a.to_list()
-    a = [aa for aa in a if aa!=0]
-    if all_equal(a):
-        return get_avg_with_no_zero(a),0
+def load_and_process_data(folder, solve_method,case,model_name):
 
-    else:
-        #https://www.statology.org/confidence-intervals-python/
-        result = st.t.interval(0.95, len(a)-1, loc=np.mean(a), scale=st.sem(a))
-        return get_avg_with_no_zero(result),statistics.variance(a)
-
-def get_avg_with_no_zero(list):
-  list = [i for i in list if i != 0]
-  if len(list)>=1:
-    return sum(list) / len(list)
-  else:
-    return 0.0
-  
-#------percentage of decrease delay---------#
-#https://getcalc.com/math-percent-change-800to500.htm
-"""
-(Difference/Initial Value) * 100
-percent_worker_not_found = []
-i=0
-for val in worker_not_found_coop_list_heuristic:
-    diff = abs(val - worker_not_found_coop_list[i])
-    percent_worker_not_found.append((diff/worker_not_found_coop_list[i])*100)
-    i+=1
-avg_worker_not_found = statistics.mean(confidence_level_mean(percent_worker_not_found))
-"""
-
-def get_diff(first_list,second_list):
-    percent = []
-    i=0
-    for val in first_list:
-        diff = abs(val - second_list[i])
-        percent.append((diff/val)*100)
-        i+=1
-    return statistics.mean(percent)
-    
-
-for budget_val in tqdm(budget):
-    folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/8jan-bugdet/"+\
-             "(U_"+str(users)+")"+"(3.0m)"+"("+str(budget_val)+"budget)"+"(RoundPostive-small-0.5)(0.5)([20])"+"/"
-
-    df = pd.read_csv(folder+ 'results.csv')
-    
-    #remove batch with many failed optimizations
-    #to remove if even 1 element is 99% failed optimizations
-    keys = []
+    df = pd.read_csv(folder + 'results.csv')
     df_groups = df.groupby("bbbbatch ")
-    for key,elems in df_groups:
-        if True : 
-            keys.append(key)
+    keys = [key for key, elems in df_groups]
     df_filtered = df.loc[df["bbbbatch "].isin(keys)]
+    if solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)
+                                & (df_filtered["random_scheule_budget "]==case[0]) & (df_filtered["limit_50percent "]==case[1])
+                                & (df_filtered["limit_10percent "]==case[2])]
+    elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1":
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)
+                        & (df_filtered["model_name "]== model_name)]
+    elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1":
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
+    elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1":
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method) & (df_filtered["V_lyapnouv "] == 1.75)]
+    elif solve_method == "(PERCEPTION_ONLY)-x1" or solve_method =="(DELAY_PERCEPTION)-x1" or solve_method =="(Random)-x1" :
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
     
+    avg_acc_small = [0]#confidence_level_mean(df_coop["avg_awareness_level_small"])
+    avg_acc_large = confidence_level_mean(df_coop["avg_awareness_level "])
+
+    avg_delay_small = [0]#confidence_level_mean(df_coop["avg_delay_small "])
+    avg_delay_large = confidence_level_mean(df_coop["avg_delay "])
+    avg_cooperation_small = [0]#confidence_level_mean(df_coop["avg_cooperation_small "])
+    avg_cooperation_large = confidence_level_mean(df_coop["avg_cooperation "])
+    final_sum_budget_small = [0]#confidence_level_mean(df_coop["remaining_budget_small"]/ (df_coop['ineff']+6))*100)
+    final_sum_budget_large = confidence_level_mean(df_coop["remaining_budget_avg"])
 
 
 
-    df_coop_no_offloading = df_filtered.loc[df_filtered["solve_method "]=="(NO_OFFLOADING)"]
-    avg_acc_by_ego_list_no_offloading.append(confidence_level_mean(df_coop_no_offloading["avg_awareness_level "])[0])
-    df_coop_no_offloading = None #just to be sure that it is not used in the next sections
-   
-    df_coop_perception_only = df_filtered.loc[(df_filtered["solve_method "]=="(PERCEPTION_ONLY)-x1")]
-    avg_acc_by_ego_perception_only.append(confidence_level_mean(df_coop_perception_only["avg_awareness_level "])[0])
-    delays_coop_perception_only.append(confidence_level_mean(df_coop_perception_only["avg_delay "])[0])
-    cooperation_coop_perception_only.append(confidence_level_mean(df_coop_perception_only["avg_cooperation "])[0])
-    execution_times_coop_perception_only.append(confidence_level_mean(df_coop_perception_only["execution_times"])[0])
-    ineff_offloading_perception_only.append(1-confidence_level_mean(df_coop_perception_only["ineff "])[0])
-    var_avg_acc_by_ego_perception_only.append(confidence_level_mean(df_coop_perception_only["avg_awareness_level "])[1])
-    var_delays_coop_perception_only.append(confidence_level_mean(df_coop_perception_only["avg_delay "])[1])
-    var_cooperation_coop_perception_only.append(confidence_level_mean(df_coop_perception_only["avg_cooperation "])[1])
-    var_execution_times_coop_perception_only.append(confidence_level_mean(df_coop_perception_only["execution_times"])[1])
-    budget_perception_only.append(confidence_level_mean(df_coop_perception_only["final_sum_budget "])[0])
+    ###df_coop["consumed"] = (((df_coop['ineff']+6) - df_coop['remaining_budget_small']) / (df_coop['ineff']+6))*100
+    ###df_coop['gain_to_budget_ratio'] = (df_coop['avg_awareness_level_small'] / (df_coop["consumed"])) *100
+    #### Apply the modification to ensure the values are bounded by 100%
+    ###df_coop['consumed'] = df_coop['consumed'].apply(lambda x: min(x, 100))
+    ###df_coop['gain_to_budget_ratio'] = df_coop['gain_to_budget_ratio'].apply(lambda x: min(x, 100))
+    gain_to_budget_ratio_small = [0]#confidence_level_mean(df_coop['gain_to_budget_ratio'])
 
-    df_coop_cpto = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION)-x1")]
-    avg_acc_by_ego_cpto.append(confidence_level_mean(df_coop_cpto["avg_awareness_level "])[0])
-    delays_coop_cpto.append(confidence_level_mean(df_coop_cpto["avg_delay "])[0])
-    cooperation_coop_cpto.append(confidence_level_mean(df_coop_cpto["avg_cooperation "])[0])
-    execution_times_coop_cpto.append(confidence_level_mean(df_coop_cpto["execution_times"])[0])
-    ineff_offloading_cpto.append(1-confidence_level_mean(df_coop_cpto["ineff "])[0])
-    var_avg_acc_by_ego_cpto.append(confidence_level_mean(df_coop_cpto["avg_awareness_level "])[1])
-    var_delays_coop_cpto.append(confidence_level_mean(df_coop_cpto["avg_delay "])[1])
-    var_cooperation_coop_cpto.append(confidence_level_mean(df_coop_cpto["avg_cooperation "])[1])
-    var_execution_times_coop_cpto.append(confidence_level_mean(df_coop_cpto["execution_times"])[1])
-    budget_cpto.append(confidence_level_mean(df_coop_cpto["final_sum_budget "])[0])
-
-    df_coop_quality_utility = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY)-x1")]
-    avg_acc_by_ego_quality_utility.append(confidence_level_mean(df_coop_quality_utility["avg_awareness_level "])[0])
-    delays_coop_quality_utility.append(confidence_level_mean(df_coop_quality_utility["avg_delay "])[0])
-    cooperation_coop_quality_utility.append(confidence_level_mean(df_coop_quality_utility["avg_cooperation "])[0])
-    execution_times_coop_quality_utility.append(confidence_level_mean(df_coop_quality_utility["execution_times"])[0])
-    ineff_offloading_quality_utility.append(1-confidence_level_mean(df_coop_quality_utility["ineff "])[0])
-    var_avg_acc_by_ego_quality_utility.append(confidence_level_mean(df_coop_quality_utility["avg_awareness_level "])[1])
-    var_delays_coop_quality_utility.append(confidence_level_mean(df_coop_quality_utility["avg_delay "])[1])
-    var_cooperation_coop_quality_utility.append(confidence_level_mean(df_coop_quality_utility["avg_cooperation "])[1])
-    var_execution_times_coop_quality_utility.append(confidence_level_mean(df_coop_quality_utility["execution_times"])[1])
-    budget_quality_utility.append(confidence_level_mean(df_coop_quality_utility["final_sum_budget "])[0])
-
-    df_coop_cluster = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY_FCS)-x1")]
-    avg_acc_by_ego_cluster.append(confidence_level_mean(df_coop_cluster["avg_awareness_level "])[0])
-    delays_coop_cluster.append(confidence_level_mean(df_coop_cluster["avg_delay "])[0])
-    cooperation_coop_cluster.append(confidence_level_mean(df_coop_cluster["avg_cooperation "])[0])
-    execution_times_coop_cluster.append(confidence_level_mean(df_coop_cluster["execution_times"])[0])
-    ineff_offloading_coop_cluster.append(1-confidence_level_mean(df_coop_cluster["ineff "])[0])
-    var_avg_acc_by_ego_cluster.append(confidence_level_mean(df_coop_cluster["avg_awareness_level "])[1])
-    var_delays_coop_cluster.append(confidence_level_mean(df_coop_cluster["avg_delay "])[1])
-    var_cooperation_coop_cluster.append(confidence_level_mean(df_coop_cluster["avg_cooperation "])[1])
-    var_execution_times_coop_cluster.append(confidence_level_mean(df_coop_cluster["execution_times"])[1])
-    budget_cluster.append(confidence_level_mean(df_coop_cluster["final_sum_budget "])[0])
-
-    df_mutual = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_MUTUAL_BENEFIT)")]
-    avg_acc_by_ego_quality_utility_mutual.append(confidence_level_mean(df_mutual["avg_awareness_level "])[0])
-    delays_coop_quality_utility_mutual.append(confidence_level_mean(df_mutual["avg_delay "])[0])
-    cooperation_coop_quality_utility_mutual.append(confidence_level_mean(df_mutual["avg_cooperation "])[0])
-    execution_times_coop_quality_utility_mutual.append(confidence_level_mean(df_mutual["execution_times"])[0])
-    ineff_offloading_quality_utility_mutual.append(1-confidence_level_mean(df_mutual["ineff "])[0])
-    
-    df_coop_vdn = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1") & (df_filtered["model_name "]=="9-nov-penx400-1e4-30-50-dead0.3-8ksteps-500MODEL-100batch-500mem") ]
-    avg_acc_by_ego_vdn.append(confidence_level_mean(df_coop_vdn["avg_awareness_level "])[0])
-    delays_coop_vdn.append(confidence_level_mean(df_coop_vdn["avg_delay "])[0])
-    cooperation_coop_vdn.append(confidence_level_mean(df_coop_vdn["avg_cooperation "])[0])
-    execution_times_coop_vdn.append(confidence_level_mean(df_coop_vdn["execution_times"])[0])
-    ineff_offloading_vdn.append(1-confidence_level_mean(df_coop_vdn["ineff "])[0])
-    var_avg_acc_by_ego_vdn.append(confidence_level_mean(df_coop_vdn["avg_awareness_level "])[1])
-    var_delays_coop_vdn.append(confidence_level_mean(df_coop_vdn["avg_delay "])[1])
-    var_cooperation_coop_vdn.append(confidence_level_mean(df_coop_vdn["avg_cooperation "])[1])
-    var_execution_times_coop_vdn.append(confidence_level_mean(df_coop_vdn["execution_times"])[1])
-
-    df_coop_vdn_2 = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1") & (df_filtered["model_name "]=="9-nov-penx400-rewx2-1e4-30-50-dead0.3-8ksteps-500MODEL-100batch-500mem") ]
-    avg_acc_by_ego_vdn_2.append(confidence_level_mean(df_coop_vdn_2["avg_awareness_level "])[0])
-    delays_coop_vdn_2.append(confidence_level_mean(df_coop_vdn_2["avg_delay "])[0])
-    cooperation_coop_vdn_2.append(confidence_level_mean(df_coop_vdn_2["avg_cooperation "])[0])
-    execution_times_coop_vdn_2.append(confidence_level_mean(df_coop_vdn_2["ineff "])[0])
-    ineff_offloading_vdn_2.append(1-confidence_level_mean(df_coop_vdn_2["ineff "])[0])
-    var_avg_acc_by_ego_vdn_2.append(confidence_level_mean(df_coop_vdn_2["avg_awareness_level "])[1])
-    var_delays_coop_vdn_2.append(confidence_level_mean(df_coop_vdn_2["avg_delay "])[1])
-    var_cooperation_coop_vdn_2.append(confidence_level_mean(df_coop_vdn_2["avg_cooperation "])[1])
-    var_execution_times_coop_vdn_2.append(confidence_level_mean(df_coop_vdn_2["execution_times"])[1])
-
-    df_coop_vdn_3 = df_filtered.loc[(df_filtered["solve_method "]=="")]#superdatax200
-    avg_acc_by_ego_vdn_3.append(confidence_level_mean(df_coop_vdn_3["avg_awareness_level "])[0])
-    delays_coop_vdn_3.append(confidence_level_mean(df_coop_vdn_3["avg_delay "])[0])
-    cooperation_coop_vdn_3.append(confidence_level_mean(df_coop_vdn_3["avg_cooperation "])[0])
-    execution_times_coop_vdn_3.append(confidence_level_mean(df_coop_vdn_3["ineff "])[0])
-    ineff_offloading_vdn_3.append(1-confidence_level_mean(df_coop_vdn_3["ineff "])[0])
-    var_avg_acc_by_ego_vdn_3.append(confidence_level_mean(df_coop_vdn_3["avg_awareness_level "])[1])
-    var_delays_coop_vdn_3.append(confidence_level_mean(df_coop_vdn_3["avg_delay "])[1])
-    var_cooperation_coop_vdn_3.append(confidence_level_mean(df_coop_vdn_3["avg_cooperation "])[1])
-    var_execution_times_coop_vdn_3.append(confidence_level_mean(df_coop_vdn_3["execution_times"])[1])
-
-    df_coop_vdn_4 = df_filtered.loc[(df_filtered["solve_method "]=="")]
-    avg_acc_by_ego_vdn_4.append(confidence_level_mean(df_coop_vdn_4["avg_awareness_level "])[0])
-    delays_coop_vdn_4.append(confidence_level_mean(df_coop_vdn_4["avg_delay "])[0])
-    cooperation_coop_vdn_4.append(confidence_level_mean(df_coop_vdn_4["avg_cooperation "])[0])
-    execution_times_coop_vdn_4.append(confidence_level_mean(df_coop_vdn_4["ineff "])[0])
-    var_avg_acc_by_ego_vdn_4.append(confidence_level_mean(df_coop_vdn_4["avg_awareness_level "])[1])
-    var_delays_coop_vdn_4.append(confidence_level_mean(df_coop_vdn_4["avg_delay "])[1])
-    var_cooperation_coop_vdn_4.append(confidence_level_mean(df_coop_vdn_4["avg_cooperation "])[1])
-    var_execution_times_coop_vdn_4.append(confidence_level_mean(df_coop_vdn_4["execution_times"])[1])
-
-    for model in model_names:
-        if model not in avg_acc_by_ego_vdn_dict.keys():
-            avg_acc_by_ego_vdn_dict[model] = []
-            delays_coop_vdn_dict[model] = []
-            cooperation_coop_vdn_dict[model] = []
-            budget_vdn_dict[model] = []
-
-        df_coop_vdn_temp = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1")& (df_filtered["model_name "]==model)]
-
-        avg_acc_by_ego_vdn_dict[model].append(confidence_level_mean(df_coop_vdn_temp["avg_awareness_level "])[0])
-        delays_coop_vdn_dict[model].append(confidence_level_mean(df_coop_vdn_temp["avg_delay "])[0])
-        cooperation_coop_vdn_dict[model].append(confidence_level_mean(df_coop_vdn_temp["avg_cooperation "])[0])
-        budget_vdn_dict[model].append(confidence_level_mean(df_coop_vdn_temp["final_sum_budget "])[0])
-
-    print()
-
-save_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/Quality Journal/cpu-graphs/'
+    df_coop["consumed"] = df_coop['consumed_budget_avg ']
+    df_coop['gain_to_budget_ratio'] = (df_coop['avg_awareness_level '] / (df_coop["consumed"])) *100
+    # Apply the modification to ensure the values are bounded by 100%
+    df_coop['consumed'] = df_coop['consumed'].apply(lambda x: min(x, 100))
+    df_coop['gain_to_budget_ratio'] = df_coop['gain_to_budget_ratio'].apply(lambda x: min(x, 100))
+    gain_to_budget_ratio_large = confidence_level_mean(df_coop['efficiency '])#.apply(lambda x: min(x, 100)))
 
 
-fig,ax = plt.subplots(2,2,squeeze=False)
-font = {
-        'size': 14,
-        }
-#---------detected accuracy---------------
-#ax[0,0].set_title('Detected Awareness')
-ax[0,0].set_ylabel('Average Detected Awareness (%)')
-ax[0,0].set_xlabel('Base Budget')
-ax[0,0].set_xticks(budget_xplot,budget)
-ax[0,0].axis([None, None, 0, 60])
-#ax[0,0].bar(users_range,avg_acc_by_ego_list_no_offloading,width=1.5"tab:red",label="no-offloading")
-#--delay-perception---#
-ax[0,0].bar(budget_xplot,avg_acc_by_ego_cpto,width=1.5, color="tab:blue",label="CPTO")
-ax[0,0].bar(np.array(budget_xplot)+1.5,avg_acc_by_ego_perception_only,width=1.5, color="tab:orange",label="GO")
-#--delay-perception-quality---#
-ax[0,0].bar(np.array(budget_xplot)+1.5*2,avg_acc_by_ego_quality_utility,width=1.5, color="tab:green",label="Q-CPTO")
-ax[0,0].bar(np.array(budget_xplot)+1.5*3,avg_acc_by_ego_cluster,width=1.5, color="tab:purple",label="Q-CPTO-H")
-
-for i,model in enumerate(model_names_plot):
-    ax[0,0].bar(np.array(budget_xplot)+1.5*4+i,avg_acc_by_ego_vdn_dict[model],width=1.5, color="tab:cyan"  ,label=str(model))
+    return avg_acc_small,avg_acc_large, avg_delay_small,avg_delay_large, avg_cooperation_small, avg_cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large
 
 
-#ax[0,0].bar(np.array(budget_xplot)+1.5*4,avg_acc_by_ego_vdn,width=1.5, color="tab:cyan"  ,label="x100")
-##ax[0,0].bar(np.array(budget_xplot)+1.5*2,avg_acc_by_ego_quality_utility_mutual,width=1.5, color="tab:gray"  ,label="mutual")
-#ax[0,0].bar(np.array(budget_xplot)+1.5*5,avg_acc_by_ego_vdn_2,width=1.5, color="tab:cyan",label="x200")
-#ax[0,0].bar(np.array(budget_xplot)+1.5*6,avg_acc_by_ego_vdn_3,width=1.5, color="tab:cyan",label="x300")
-#ax[0,0].bar(np.array(budget_xplot)+1.5*7,avg_acc_by_ego_vdn_4,width=1.5, color="tab:cyan",label="x400-2k")
+def plot_bar(ax, x, data, width,  label,color):
+    ax.bar(x, [d[0] for d in data], width=width,  label=label,color=color[0])#, hatch=color[1])#, edgecolor='black')
+    #ax.plot(x, [d[0] for d in data], label=label, color=color[0], marker='o', linestyle='-')  # Change to plot method
+
+def extract_mean_mean(data):
+    avg = []
+    for d in data:
+        avg.append(d[0])
+    return np.array(avg).mean()
+
+scenario_opti = {
+    "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1":"opti",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1":"lyapnouv",
+}
+
+def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
+    i=0
+    colors = {
+        "greedy":["red","....."],
+        "(PERCEPTION_ONLY)-x1":["blue","....."],
+        "(DELAY_PERCEPTION)-x1":["navy","....."],
+        "(Random)-x1":["gray","....."],
+        "50%thres":["dodgerblue",".."],
+        "10%thres":["brown",".."],
+        "opti":["orange","//"],
+        "lyapnouv":["deepskyblue","//"],
+        "prob_dist":["blue",""],
+        "VDN":["green",""],
+    }
+    scheme_data = {}
+    for _, scenario in enumerate(scenarios):
+        if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
+            cases_names = ["greedy","50%thres"]
+            for c,case in enumerate([[False,False,False]]):
+                avg_acc_data_small = []
+                avg_acc_data_large = []
+                delays_data_small = []
+                cooperation_data_small = []
+                delays_data_large = []
+                cooperation_data_large = []
+                final_sum_budget_data_small = []
+                final_sum_budget_data_large = []
+                ROI_small = []
+                ROI_large = []
+                delay_list= []
+                coop_list = []
+
+                for b in tqdm(budget_base):
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14March-budget-fixed-cpu-3-40-rand/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
+                        folder, scenario, case, None
+                    )
+
+                    avg_acc_data_small.append(avg_acc_small)
+                    avg_acc_data_large.append(avg_acc_large)
+                    delays_data_small.append(delays_small)
+                    cooperation_data_small.append(cooperation_small)
+                    delays_data_large.append(delays_large)
+                    cooperation_data_large.append(cooperation_large)
+                    final_sum_budget_data_small.append(final_sum_budget_small)
+                    final_sum_budget_data_large.append(final_sum_budget_large)
+                    ROI_small.append(gain_to_budget_ratio_small)
+                    ROI_large.append(gain_to_budget_ratio_large)
+                
+                if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
+                    scenario_plot = "opti"
+                if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1":
+                    scenario_plot = "VDN"
+                scheme_data[f"{scenario_plot} - {cases_names[c]} "] = {
+                    "Average Awareness Level large": extract_mean_mean(avg_acc_data_large),
+                    "Delay large (ms)": extract_mean_mean(delays_data_large),
+                    "Number of Cooperating vehicles large": extract_mean_mean(cooperation_data_large),
+                    "Remaining Budget large (%)": extract_mean_mean(final_sum_budget_data_large),
+                    "Efficiency large (%)": extract_mean_mean(ROI_large),
+                }
+                model=None
+                plot_bar(
+                    ax[0][0],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_small,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[0][1],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_large,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[1][0],
+                    np.array(x) + i * width,
+                    avg_acc_data_small,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[1][1],
+                    np.array(x) + i * width,
+                    avg_acc_data_large,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[2][0],
+                    np.array(x) + i * width,
+                    ROI_small,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[2][1],
+                    np.array(x) + i * width,
+                    ROI_large,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[3][0],
+                    np.array(x) + i * width,
+                    delays_data_small,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[3][1],
+                    np.array(x) + i * width,
+                    delays_data_large,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[4][0],
+                    np.array(x) + i * width,
+                    cooperation_data_small,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                plot_bar(
+                    ax[4][1],
+                    np.array(x) + i * width,
+                    cooperation_data_large,
+                    width,
+                    f"{scenario_plot} - {cases_names[c]} ",
+                    colors[cases_names[c]]
+                )
+                i+=1
+        
+        if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1" or scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1":
+            cases_names = ["balanced"]
+            for c,case in enumerate([[False,False]]):
+                avg_acc_data_small = []
+                avg_acc_data_large = []
+                delays_data_small = []
+                cooperation_data_small = []
+                delays_data_large = []
+                cooperation_data_large = []
+                final_sum_budget_data_small = []
+                final_sum_budget_data_large = []
+                ROI_small = []
+                ROI_large = []
+
+                for b in tqdm(budget_base):
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14March-budget-fixed-cpu-3-40-rand/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
+                        folder, scenario, case, None
+                    )
+
+                    avg_acc_data_small.append(avg_acc_small)
+                    avg_acc_data_large.append(avg_acc_large)
+                    delays_data_small.append(delays_small)
+                    cooperation_data_small.append(cooperation_small)
+                    delays_data_large.append(delays_large)
+                    cooperation_data_large.append(cooperation_large)
+                    final_sum_budget_data_small.append(final_sum_budget_small)
+                    final_sum_budget_data_large.append(final_sum_budget_large)
+                    ROI_small.append(gain_to_budget_ratio_small)
+                    ROI_large.append(gain_to_budget_ratio_large)
+
+                scenario_plot = scenario_opti[scenario]
+                scheme_data[f"{scenario_plot} - balanced"] = {
+                    "Average Awareness Level large": extract_mean_mean(avg_acc_data_large),
+                    "Delay large (ms)": extract_mean_mean(delays_data_large),
+                    "Number of Cooperating vehicles large": extract_mean_mean(cooperation_data_large),
+                    "Remaining Budget large (%)": extract_mean_mean(final_sum_budget_data_large),
+                    "Efficiency large (%)": extract_mean_mean(ROI_large),
+                }
+                #scenario_plot = "opti"
+                model=None
+                plot_bar(
+                    ax[0][0],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_small,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[0][1],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_large,
+                    width,
+                    f"{scenario_plot} - balanced ",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[1][0],
+                    np.array(x) + i * width,
+                    avg_acc_data_small,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[1][1],
+                    np.array(x) + i * width,
+                    avg_acc_data_large,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[2][0],
+                    np.array(x) + i * width,
+                    ROI_small,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[2][1],
+                    np.array(x) + i * width,
+                    ROI_large,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[3][0],
+                    np.array(x) + i * width,
+                    delays_data_small,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[3][1],
+                    np.array(x) + i * width,
+                    delays_data_large,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[4][0],
+                    np.array(x) + i * width,
+                    cooperation_data_small,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[4][1],
+                    np.array(x) + i * width,
+                    cooperation_data_large,
+                    width,
+                    f"{scenario_plot} - balanced",
+                    colors[scenario_plot]
+                )
+                i+=1
+
+        
+        if scenario == "(PERCEPTION_ONLY)-x1" or scenario == "(DELAY_PERCEPTION)-x1" or scenario == "(Random)-x1":
+            cases_names = ["balanced"]
+            for c,case in enumerate([[False,False]]):
+                avg_acc_data_small = []
+                avg_acc_data_large = []
+                delays_data_small = []
+                cooperation_data_small = []
+                delays_data_large = []
+                cooperation_data_large = []
+                final_sum_budget_data_small = []
+                final_sum_budget_data_large = []
+                ROI_small = []
+                ROI_large = []
+
+                for b in tqdm(budget_base):
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14March-budget-fixed-cpu-3-40-rand/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
+                        folder, scenario, case, None
+                    )
+
+                    avg_acc_data_small.append(avg_acc_small)
+                    avg_acc_data_large.append(avg_acc_large)
+                    delays_data_small.append(delays_small)
+                    cooperation_data_small.append(cooperation_small)
+                    delays_data_large.append(delays_large)
+                    cooperation_data_large.append(cooperation_large)
+                    final_sum_budget_data_small.append(final_sum_budget_small)
+                    final_sum_budget_data_large.append(final_sum_budget_large)
+                    ROI_small.append(gain_to_budget_ratio_small)
+                    ROI_large.append(gain_to_budget_ratio_large)
 
 
-ax[0,0].grid(True)
-#ax[0,0].legend(loc="lower right", prop={'size': 8})
+
+                scenario_plot = scenario
+                scheme_data[f"{scenario_plot}"] = {
+                    "Average Awareness Level large": extract_mean_mean(avg_acc_data_large),
+                    "Delay large (ms)": extract_mean_mean(delays_data_large),
+                    "Number of Cooperating vehicles large": extract_mean_mean(cooperation_data_large),
+                    "Remaining Budget large (%)": extract_mean_mean(final_sum_budget_data_large),
+                    "Efficiency large (%)": extract_mean_mean(ROI_large),
+                }
+                model=None
+                plot_bar(
+                    ax[0][0],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_small,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[0][1],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_large,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[1][0],
+                    np.array(x) + i * width,
+                    avg_acc_data_small,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[1][1],
+                    np.array(x) + i * width,
+                    avg_acc_data_large,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[2][0],
+                    np.array(x) + i * width,
+                    ROI_small,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[2][1],
+                    np.array(x) + i * width,
+                    ROI_large,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[3][0],
+                    np.array(x) + i * width,
+                    delays_data_small,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[3][1],
+                    np.array(x) + i * width,
+                    delays_data_large,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[4][0],
+                    np.array(x) + i * width,
+                    cooperation_data_small,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                plot_bar(
+                    ax[4][1],
+                    np.array(x) + i * width,
+                    cooperation_data_large,
+                    width,
+                    f"{scenario_plot}",
+                    colors[scenario_plot]
+                )
+                i+=1
 
 
+        if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1":
+            for m,model in enumerate(model_names):
+                avg_acc_data_small = []
+                avg_acc_data_large = []
+                delays_data_small = []
+                cooperation_data_small = []
+                delays_data_large = []
+                cooperation_data_large = []
+                final_sum_budget_data_small = []
+                final_sum_budget_data_large = []
+                ROI_small = []
+                ROI_large = []
 
-#---------Avg Delay---------------
-#ax[0,0].set_title('Avg Delay')
-ax[0,1].set_ylabel('Average Delay (ms)')
-ax[0,1].set_xlabel('Base Budget')
-ax[0,1].set_xticks(budget_xplot,budget)
-#--delay-perception---#
-ax[0,1].bar(budget_xplot,delays_coop_cpto,width=1.5,color="tab:blue",label="CPTO")
-#--delay-perception-quality---#
-#ax[0,0].bar(users_range,delays_coop_random,width=1.5"tab:orange",label="Random")
-ax[0,1].bar(np.array(budget_xplot)+1.5,delays_coop_perception_only,width=1.5,color="tab:orange",label="GO")
-ax[0,1].bar(np.array(budget_xplot)+1.5*2,delays_coop_quality_utility,width=1.5,color="tab:green",label="Q-CPTO")
-ax[0,1].bar(np.array(budget_xplot)+1.5*3,delays_coop_cluster,width=1.5,color="tab:purple",label="Q-CPTO-H")
+                for b in tqdm(budget_base):
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14March-budget-fixed-cpu-3-40-rand/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
+                        folder, scenario, None, model
+                    )
 
-for i,model in enumerate(model_names_plot):
-    ax[0,1].bar(np.array(budget_xplot)+1.5*4+i,delays_coop_vdn_dict[model],width=1.5, color="tab:cyan"  ,label=str(model))
-
-
-#ax[0,1].bar(np.array(budget_xplot)+1.5*4,delays_coop_vdn,width=1.5,color="tab:cyan"  ,label="x100")
-##ax[0,1].bar(np.array(budget_xplot)+1.5*2,delays_coop_quality_utility_mutual,width=1.5,color="tab:gray"  ,label="mutual")
-#ax[0,1].bar(np.array(budget_xplot)+1.5*5,delays_coop_vdn_2,width=1.5,color="tab:cyan",label="x200")
-#ax[0,1].bar(np.array(budget_xplot)+1.5*6,delays_coop_vdn_3,width=1.5,color="tab:cyan",label="x300")
-#ax[0,1].bar(np.array(budget_xplot)+1.5*7,delays_coop_vdn_4,width=1.5,color="tab:cyan",label="x400-2k")
-ax[0,1].grid(True)
-#ax[0,1].legend(loc="lower right", prop={'size': 8})
-#plt.savefig(save_path + 'Avg Delay.pdf')
-
-
-
-
-
-
-#---------Avg cooperation---------------
-#ax[0,0].set_title('Average perception intensity')
-ax[1,0].set_ylabel('Average Number of Cooperating Vehicles')
-ax[1,0].set_xlabel('Base Budget')
-ax[1,0].set_xticks(budget_xplot,budget)
-#--delay-perception---#
-ax[1,0].bar(budget_xplot,cooperation_coop_cpto,width=1.5,color="tab:blue",label="CPTO")
-#--delay-perception-quality---#
-#ax[0,0].bar(users_range,cooperation_coop_random,width=1.5"tab:orange",label="Random")
-ax[1,0].bar(np.array(budget_xplot)+1.5,cooperation_coop_perception_only,width=1.5,color="tab:orange",label="GO")
-ax[1,0].bar(np.array(budget_xplot)+1.5*2,cooperation_coop_quality_utility,width=1.5,color="tab:green",label="Q-CPTO")
-ax[1,0].bar(np.array(budget_xplot)+1.5*3,cooperation_coop_cluster,width=1.5,color="tab:purple",label="Q-CPTO-H")
-
-for i,model in enumerate(model_names_plot):
-    ax[1,0].bar(np.array(budget_xplot)+1.5*4+i,cooperation_coop_vdn_dict[model],width=1.5, color="tab:cyan"  ,label=str(model))
-#ax[1,0].bar(np.array(budget_xplot)+1.5*4,cooperation_coop_vdn,width=1.5,color="tab:cyan"  ,label="x100")
-##ax[1,0].bar(np.array(budget_xplot)+1.5*2,cooperation_coop_quality_utility_mutual,width=1.5,color="tab:gray"  ,label="mutual")
-#ax[1,0].bar(np.array(budget_xplot)+1.5*5,cooperation_coop_vdn_2,width=1.5,color="tab:cyan",label="x200")
-#ax[1,0].bar(np.array(budget_xplot)+1.5*6,cooperation_coop_vdn_3,width=1.5,color="tab:cyan",label="x300")
-#ax[1,0].bar(np.array(budget_xplot)+1.5*7,cooperation_coop_vdn_4,width=1.5,color="tab:cyan",label="x400-2k")
-ax[1,0].grid(True)
-#ax[1,0].legend(loc="lower right", prop={'size': 8})
-#plt.savefig(save_path + 'Average perception intensity.pdf')
+                    avg_acc_data_small.append(avg_acc_small)
+                    avg_acc_data_large.append(avg_acc_large)
+                    delays_data_small.append(delays_small)
+                    cooperation_data_small.append(cooperation_small)
+                    delays_data_large.append(delays_large)
+                    cooperation_data_large.append(cooperation_large)
+                    final_sum_budget_data_small.append(final_sum_budget_small)
+                    final_sum_budget_data_large.append(final_sum_budget_large)
+                    ROI_small.append(gain_to_budget_ratio_small)
+                    ROI_large.append(gain_to_budget_ratio_large)
 
 
+                if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
+                    scenario_plot = "opti"
+                if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1":
+                    scenario_plot = "VDN"
+                case=None
+
+                scheme_data[f"{scenario_plot}- {model_names_plot[m]}"] = {
+                    "Average Awareness Level large": extract_mean_mean(avg_acc_data_large),
+                    "Delay large (ms)": extract_mean_mean(delays_data_large),
+                    "Number of Cooperating vehicles large": extract_mean_mean(cooperation_data_large),
+                    "Remaining Budget large (%)": extract_mean_mean(final_sum_budget_data_large),
+                    "Efficiency large (%)": extract_mean_mean(ROI_large),
+                }
+                plot_bar(
+                    ax[0][0],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_small,
+                    width,
+                    f"{scenario_plot}- {model_names_plot[m]}",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[0][1],
+                    np.array(x) + i * width,
+                    final_sum_budget_data_large,
+                    width,
+                    f"{scenario_plot}- {model_names_plot[m]}",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[1][0],
+                    np.array(x) + i * width,
+                    avg_acc_data_small,
+                    width,
+                    f"{scenario_plot}- {model_names_plot[m]}",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[1][1],
+                    np.array(x) + i * width,
+                    avg_acc_data_large,
+                    width,
+                    f"{scenario_plot}- {model_names_plot[m]}",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[2][0],
+                    np.array(x) + i * width,
+                    ROI_small,
+                    width,
+                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[2][1],
+                    np.array(x) + i * width,
+                    ROI_large,
+                    width,
+                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[3][0],
+                    np.array(x) + i * width,
+                    delays_data_small,
+                    width,
+                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[3][1],
+                    np.array(x) + i * width,
+                    delays_data_large,
+                    width,
+                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[4][0],
+                    np.array(x) + i * width,
+                    cooperation_data_small,
+                    width,
+                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    colors["VDN"]
+                )
+                plot_bar(
+                    ax[4][1],
+                    np.array(x) + i * width,
+                    cooperation_data_large,
+                    width,
+                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    colors["VDN"]
+                )
+                i+=1
+    return scheme_data
+
+def confidence_interval(data):
+    z = st.norm.ppf(0.975)
+    mean_value = statistics.mean(data)
+    margin_error = z * statistics.stdev(data) / len(data) ** 0.5
+    lower_bound = mean_value - margin_error
+    upper_bound = mean_value + margin_error
+    return lower_bound, upper_bound
 
 
+def confidence_level_mean(data):
+    mean_value = statistics.mean(data)
+    interval = confidence_interval(data)
+    return mean_value, interval
 
-#---------detected accuracy---------------
-#ax[0,0].set_title('Detected Awareness')
-ax[1,1].set_ylabel('Remaining Budget (max 80)')
-ax[1,1].set_xlabel('Base Budget')
-ax[1,1].set_xticks(budget_xplot,budget)
-#ax[0,0].bar(users_range,avg_acc_by_ego_list_no_offloading,width=1.5"tab:red",label="no-offloading")
-#--delay-perception---#
-ax[1,1].bar(budget_xplot,budget_cpto,width=1.5, color="tab:blue",label="CPTO")
-ax[1,1].bar(np.array(budget_xplot)+1.5,budget_perception_only,width=1.5, color="tab:orange",label="GO")
-#--delay-perception-quality---#
-ax[1,1].bar(np.array(budget_xplot)+1.5*2,budget_quality_utility,width=1.5, color="tab:green",label="Q-CPTO")
-ax[1,1].bar(np.array(budget_xplot)+1.5*3,budget_cluster,width=1.5, color="tab:purple",label="Q-CPTO-H")
-for i,model in enumerate(model_names_plot):
-    ax[1,1].bar(np.array(budget_xplot)+1.5*4+i,budget_vdn_dict[model],width=1.5, color="tab:cyan"  ,label=str(model))#ax[1,1].bar(np.array(budget_xplot)+1.5*2,ineff_offloading_quality_utility_mutual,width=1.5, color="tab:gray"  ,label="mutual")
-#ax[1,1].bar(np.array(budget_xplot)+1.5*5,ineff_offloading_vdn_2,width=1.5, color="tab:cyan",label="x200")
-#ax[1,1].bar(np.array(budget_xplot)+1.5*6,ineff_offloading_vdn_3,width=1.5, color="tab:cyan",label="x300")
-#ax[1,1].bar(np.array(budget_xplot)+1.5*7,ineff_offloading_vdn_4,width=1.5, color="tab:cyan",label="x400-2k")
+def compute_differences(data1, data2):
+    differences = {}
+    for metric, values1 in data1.items():
+        values2 = data2[metric]
+        differences[metric] = ((values1 - values2) / values2) * 100 if values2 != 0 else float('inf')
+    return differences
 
-ax[1,1].grid(True)
-ax[1,1].legend(loc="upper left", prop={'size': 8})
-#fig.suptitle(str(users)+" Users-"+str(cpuFreq), fontsize=14)
-#plt.savefig(save_path + 'Detected Awareness.pdf')
-plt.show()
+def main():
+    width = 0.15
+    x = np.arange(len(budget_base_xplot))
+    fig, ax = plt.subplots(5, 2, figsize=(30, 30))
+    ax[2, 0].set_ylabel("Efficiency (%)")
+    ax[2, 1].set_ylabel("Efficiency large (%)")
+    ax[3, 0].set_ylabel("delay (ms)")
+    ax[3, 1].set_ylabel("delay (ms)")
+    ax[3, 0].set_ylabel("Number of Cooperating vehicles")
+    ax[3, 1].set_ylabel("Number of Cooperating vehicles")
+    scheme_data = plot_simulation_scenarios(ax, x, scenarios, model_names, width)
 
-"""
-#------percentages---------#
-#awarness
-print("awarness CPTO , GO "          + str(get_diff(avg_acc_by_ego_cpto,avg_acc_by_ego_perception_only)))
-print("awarness GO , Q-CPTO: "       + str(get_diff(avg_acc_by_ego_perception_only,avg_acc_by_ego_quality_utility)))
-print("awarness GO , Q-CPTO-H: "     + str(get_diff(avg_acc_by_ego_perception_only,avg_acc_by_ego_cluster)))
-print("awarness CPTO , Q-CPTO: "       + str(get_diff(avg_acc_by_ego_cpto,avg_acc_by_ego_quality_utility)))
-print("awarness CPTO , Q-CPTO-H: "     + str(get_diff(avg_acc_by_ego_cpto,avg_acc_by_ego_cluster)))
-print("awarness Q-CPTO , Q-CPTO-H: " + str(get_diff(avg_acc_by_ego_quality_utility,avg_acc_by_ego_cluster)))
-print("----------------")
+    ax[0, 0].set_ylabel("Remaining Budget small (%)")
+    ax[0, 1].set_ylabel("Remaining Budget large (%)")
+    ax[1, 0].set_ylabel("Average Awareness Level small (%)")
+    ax[1, 1].set_ylabel("Average Awareness Level large (%)")
+    #ax[2, 0].set_ylabel("ROI small (%)")
+    #ax[2, 1].set_ylabel("ROI large (%)")
 
-#delay
-print("delay CPTO , GO "          + str(get_diff(delays_coop_cpto,delays_coop_perception_only)))
-print("delay GO , Q-CPTO: "       + str(get_diff(delays_coop_perception_only,delays_coop_quality_utility)))
-print("delay GO , Q-CPTO-H: "     + str(get_diff(delays_coop_perception_only,delays_coop_cluster)))
-print("delay CPTO , Q-CPTO: "       + str(get_diff(delays_coop_cpto,delays_coop_quality_utility)))
-print("delay CPTO , Q-CPTO-H: "     + str(get_diff(delays_coop_cpto,delays_coop_cluster)))
-print("delay Q-CPTO , Q-CPTO-H: " + str(get_diff(delays_coop_quality_utility,delays_coop_cluster)))
-print("----------------")
+    ax[0, 0].set_xticks(x + width * 2)
+    ax[0, 0].set_xticklabels(budget_base_xplot)
+    ax[0, 1].set_xticks(x + width * 2)
+    ax[0, 1].set_xticklabels(budget_base_xplot)
+    ax[1, 0].set_xticks(x + width * 2)
+    ax[1, 0].set_xticklabels(budget_base_xplot)
+    ax[1, 1].set_xticks(x + width * 2)
+    ax[1, 1].set_xticklabels(budget_base_xplot)
 
+    for a in ax.flat:
+        a.set_xlabel("CPU base (GHz)")
+        a.grid(True, linestyle='--', alpha=0.7)
 
-#cooperation
-print("cooperation CPTO , GO "          + str(get_diff(cooperation_coop_cpto,cooperation_coop_perception_only)))
-print("cooperation GO , Q-CPTO: "       + str(get_diff(cooperation_coop_perception_only,cooperation_coop_quality_utility)))
-print("cooperation GO , Q-CPTO-H: "     + str(get_diff(cooperation_coop_perception_only,cooperation_coop_cluster)))
-print("cooperation Q-CPTO , Q-CPTO-H: " + str(get_diff(cooperation_coop_quality_utility,cooperation_coop_cluster)))
-print("----------------")
-"""
+    # Compute the differences between schemes for each metric
+    scheme_differences = {}
+    for k1,scheme1 in scheme_data.items():
+        for k2,scheme2 in scheme_data.items():
+            scheme_differences[f"{k1} - {k2}"] = compute_differences(scheme1, scheme2)
 
-
-output_file_path = 'diffs_vdn.txt'  # Replace with the desired file path
-output_file = open(output_file_path, 'w')
-
-model_scores = []
-
-for model in model_names:
-    if model not in avg_acc_by_ego_vdn_dict.keys():
-        avg_acc_by_ego_vdn_dict[model] = []
-        delays_coop_vdn_dict[model] = []
-        cooperation_coop_vdn_dict[model] = []
-
-    df_coop_vdn_temp = df_filtered.loc[(df_filtered["solve_method "]=="(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1")& (df_filtered["model_name "]==model)]
-
-    avg_acc_by_ego_vdn_dict[model].append(confidence_level_mean(df_coop_vdn_temp["avg_awareness_level "])[0])
-    delays_coop_vdn_dict[model].append(confidence_level_mean(df_coop_vdn_temp["avg_delay "])[0])
-    cooperation_coop_vdn_dict[model].append(confidence_level_mean(df_coop_vdn_temp["avg_cooperation "])[0])
-
-    diff_aw = get_diff(avg_acc_by_ego_quality_utility,avg_acc_by_ego_vdn_dict[model])
-    diff_delay = get_diff(delays_coop_quality_utility,delays_coop_vdn_dict[model])
-    diff_coop = get_diff(cooperation_coop_quality_utility,cooperation_coop_vdn_dict[model])
-
-    # Save the differences to the file
-    output_file.write(f"{model}: AW Diff: {diff_aw}, Delay Diff: {diff_delay}, Coop Diff: {diff_coop}\n")
+    # Display the average differences
+    avg_differences_df = pd.DataFrame(scheme_differences)
+    avg_differences_df.to_csv("diffs.csv")
+    print(avg_differences_df)
 
 
-    # Calculate a combined metric (you can adjust this based on your requirements)
-    diff_sum = diff_aw + diff_delay + diff_coop
-
-    model_scores.append({'model': model, 'score': diff_sum})
+    plt.legend()
+    plt.show()
 
 
-diff_aw = get_diff(avg_acc_by_ego_quality_utility,avg_acc_by_ego_cluster)
-diff_delay = get_diff(delays_coop_quality_utility,delays_coop_cluster)
-diff_coop = get_diff(cooperation_coop_quality_utility,cooperation_coop_cluster)
-
-# Save the differences to the file
-output_file.write(f"----------------------------------------------------------------------\n")
-output_file.write(f"Heursitic: AW Diff: {diff_aw}, Delay Diff: {diff_delay}, Coop Diff: {diff_coop}\n")
-# Close the file after writing
-output_file.close()
-
-# Sort the list by the highest combined differences
-sorted_model_scores = sorted(model_scores, key=lambda x: x['score'], reverse=True)
-
-# Print or use the sorted list of models and scores
-for entry in sorted_model_scores:
-    print(f"Model: {entry['model']}, Combined Differences: {entry['score']}")
-print(f"Model Heursitic --> Combined Differences: {diff_aw + diff_delay+diff_coop}")
+if __name__ == "__main__":
+    main()

@@ -24,7 +24,7 @@ from entities.type import Worker_Type,SolveMethod,SystemModel
 
 
 from src.decisions import Delay_Perception,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_fcs,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility_mutual_benefit,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
-from src.decisions import Delay_Perception_Quality_utility_budget,Random_CPTO,Delay_Perception_Quality_utility_budget_lyapnouv
+from src.decisions import Delay_Perception_Quality_utility_budget,Random_CPTO,Delay_Perception_Quality_utility_budget_lyapnouv_fixed
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -57,7 +57,7 @@ class simulation:
         
         self.simulation_sec = 0 
 
-        self.V = 0.03
+        self.V = 1.75#0.0000055 #1e-05
         self.budget = budget
         self.required_budget = required_budget
         self.random_scheule_budget = random_scheule_budget
@@ -459,8 +459,8 @@ class simulation:
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
                     
-                    budget_fixed_list = [random.randint(3,7) for i in range(10)]#[3] * 10 + [7] * 10
-                    #budget_fixed_list = [self.required_budget for i in range(10)]
+                    ###budget_fixed_list = [random.randint(1,10) for i in range(10)]#[3] * 10 + [7] * 10
+                    budget_fixed_list = [self.required_budget for i in range(10)]
                     for u_index,u in enumerate(self.users):
                         u.budget = budget_fixed_list[u_index]
                         u.init_budget = copy.deepcopy(u.budget)
@@ -494,8 +494,8 @@ class simulation:
                             selected_workers = Delay_Perception_Quality_utility_fcs.solve(self.users,self.workers,first_offlading,self,selected_workers_inner)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN:
                             selected_workers,selected_workers_inner,_ = Delay_Perception_Quality_utility_VDN.solve(self.users,self.workers,first_offlading,self)
-                        elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv:
-                            selected_workers,selected_peers,users_with_no_worker_percentage,obj_value = Delay_Perception_Quality_utility_budget_lyapnouv.solve(self.users,self.workers,first_offlading,self)
+                        elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed:
+                            selected_workers,selected_peers,users_with_no_worker_percentage,obj_value = Delay_Perception_Quality_utility_budget_lyapnouv_fixed.solve(self.users,self.workers,first_offlading,self)
 
                     budgets = [u.budget for u in self.users]
                     #except Exception as e:

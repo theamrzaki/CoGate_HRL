@@ -13,21 +13,21 @@ deadline = 0.5
 users = 120
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget",
-"DELAY_PERCEPTION_QUALITY_UTILITY_limit_50percent","PERCEPTION_ONLY","DELAY_PERCEPTION","Random",
+Solve_Method_List = [
 "DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 MODEL_size = 1
-inner_size = 50
+inner_size = 70
 cpu_base = 3
-experiment_name = "23feb-10user-budget-3-rand-7-30-5-intersection"
+experiment_name = "10March-10user-budget-1-rand-10-40-10-intersection"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-   "22feb-NOLSTM64x2nn-GNN-simplecpu-default-10agents-QMIX-single1-256-50-40kx22-300batch-5000kreplay-100-150-lr1e-3-budget7"
+"15March112-VDN-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97",
+"15March112-VDN-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97"
 ]
 
 

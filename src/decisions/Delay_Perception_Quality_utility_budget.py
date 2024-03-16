@@ -1,5 +1,6 @@
 import numpy as np
 from docplex.mp.model import Model
+import copy
 
 from entities.type import Worker_Type,Constraints
 from entities.user import user
@@ -85,9 +86,25 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
         budget_conservation_list.append(100*(u.budget/u.init_budget))
         
 
-    obj_fn = sum((sum([x[ia,j]*x[ib,j]*(users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib])) for ib in range(users_shape)]) - x[ia,j]*budget_conservation_list[ia]) for ia in range(users_shape) for j in range(workers_shape))
+    # Objective 1: Maximize Utility (quadratic)
+    obj1_expr = assignmnet_model.sum(assignmnet_model.sum(x[ia, j] * x[ib, j] * users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib]) for ib in range(users_shape)) for ia in range(users_shape) for j in range(workers_shape))
 
-    assignmnet_model.set_objective('max',obj_fn)
+    # Objective 2: Minimize Budget Consumption (linear)
+    obj2_expr = assignmnet_model.sum(x[ia, j] * budget_conservation_list[ia] for ia in range(users_shape) for j in range(workers_shape))
+
+    # Define scalarization parameter
+    alpha = 0.5#sim.V
+
+    # Define aggregated objective function
+    aggregated_obj = alpha * obj1_expr - (1 - alpha) * obj2_expr
+
+    # Set the objective
+    assignmnet_model.maximize(aggregated_obj)
+
+    #assignmnet_model.set_objective('max',obj_fn)
+    #priorities=[1,2]
+    #weights=[sim.weights["alpha"],sim.weights["beta"]]
+    #assignmnet_model.set_multi_objective('max',[obj1,-obj2],priorities,weights, sense=MultiObjectiveSense.#Pareto)
 
     solution = assignmnet_model.solve()
     print(solution)
@@ -239,6 +256,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
             else:
                 selected_workers[i] = -1
             selected_workers_dict[u] = selected_workers[i]
+            u.prev_budget = copy.deepcopy(u.budget)
             if selected_workers[i] != -1:
                 selected_workers_dist_dict[u] = delays.dist_between_2_devices(u,workers[selected_workers[i]]) 
                 u.budget -=1

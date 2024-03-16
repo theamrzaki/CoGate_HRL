@@ -78,9 +78,10 @@ class user(vehicle):
 
         self.masked_perception_matrix  = np.zeros([20,20])
         
+        self.prev_budget = copy.deepcopy(budget)
         self.budget = budget
         self.init_budget = copy.deepcopy(budget)
-
+        self.queue = 0
 
     def set_service(self,service:service):
         self.service = service

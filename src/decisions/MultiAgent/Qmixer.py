@@ -95,7 +95,26 @@ class QMIXMixer_complicated(nn.Module):
           return joint_q
     
 
+class QMIXMixer_simple(nn.Module):
+    def __init__(self, num_agents, obs_dim, dropout_prob=0.5):
+        super(QMIXMixer_simple, self).__init__()
+        self.device = 'cuda' if torch.cuda.is_available() else 'cpu'
+        self.mixing_layer = nn.Linear(obs_dim * num_agents, 1)
+        self.dropout = nn.Dropout(p=dropout_prob)
 
+    def forward(self, obs, individual_qs):
+        self.to(individual_qs.device)
+        weights = torch.abs(self.mixing_layer(obs))
+        weights = F.softmax(weights, dim=1)
+        weights = self.dropout(weights)  # Apply dropout
+        # Expand dimensions to prepare for element-wise multiplication
+        individual_qs_expanded = individual_qs.unsqueeze(-1)  # shape: (batch_size, num_agents, 1)
+        mixing_weights_expanded = weights.unsqueeze(-2)  # shape: (batch_size, 1, num_agents)
+
+        # Element-wise multiplication
+        joint_q = torch.sum(individual_qs_expanded * mixing_weights_expanded, dim=-1)
+        
+        return joint_q
 class QMIXMixer(nn.Module):
     def __init__(self, num_agents, state_dim, hidden_dim=211):
         super(QMIXMixer, self).__init__()

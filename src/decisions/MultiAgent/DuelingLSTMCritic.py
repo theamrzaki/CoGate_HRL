@@ -74,7 +74,7 @@ class DuelingLSTMCritic(nn.Module):
 """
 
 class DuelingLSTMCritic(nn.Module):
-    def __init__(self, state_dim, action_dim, h=64):
+    def __init__(self, state_dim, action_dim, h=112):
         super().__init__()
         self.device = 'cpu'
         if torch.cuda.is_available(): 
@@ -135,3 +135,172 @@ class DuelingLSTMCritic(nn.Module):
     #    return torch.zeros([1, 1, self.h_dim]).to(self.device), torch.zeros([1, 1, self.h_dim]).to(self.device)
     def init_hidden_state(self, batch_size=1, training=False):
         return None  # No LSTM, so no hidden state needed
+    
+
+
+
+
+class DuelingLSTMCritic__(nn.Module):
+    def __init__(self, state_dim, action_dim, h=64):
+        super().__init__()
+        self.device = 'cpu'
+        if torch.cuda.is_available():
+            self.device = torch.cuda.current_device()
+
+        remaining_dim = state_dim - 10 - 1  # --> 28-10-4 = 14
+        self.budget_dim = 10 + 1
+        self.awareness_dim = 10 + remaining_dim
+        self.action_dim = action_dim
+        self.lstm_hidden_size = 32
+        self.act_dim = action_dim
+
+        # LSTM network for processing budget observations
+        self.gru = nn.GRU(self.budget_dim, self.lstm_hidden_size, batch_first=True)
+
+        # Additional head layer
+        self.head = nn.Sequential(
+            nn.Linear(self.lstm_hidden_size + self.awareness_dim, 112),
+            nn.ReLU()
+        )
+
+        # Linear layers for value and advantage streams
+        self.V = nn.Sequential(
+            nn.Linear(112, 64),
+            nn.ReLU(),
+            nn.Linear(64, 1)
+        )
+
+        self.A = nn.Sequential(
+            nn.Linear(112, 64),
+            nn.ReLU(),
+            nn.Linear(64, action_dim)
+        )
+
+        self.to(self.device)
+
+    def forward(self, obs, hc):
+        b = type(hc) == int
+        obs = obs.to(self.device)
+
+        budget_obs = torch.cat((obs[:, :, :10], obs[:, :, -1:]), dim=-1)
+        awareness_obs = torch.cat((obs[:, :, :10], obs[:, :, 10:-1]), dim=-1)
+
+        # Pass budget_obs through the LSTM
+        lstm_out, hc = self.gru(budget_obs)
+
+        # Concatenate LSTM output with awareness_obs
+        concatenated_obs = torch.cat((lstm_out, awareness_obs), dim=-1)
+
+        # Pass through the head layers
+        head_out = self.head(concatenated_obs)
+
+        # Pass through value and advantage streams
+        v = self.V(head_out)
+        a = self.A(head_out)
+
+        # Re-center (approximately) the advantage
+        a = a - a.mean(dim=-1, keepdim=True)
+
+        # Compute Q-value
+        q = v + a
+
+        return q if b else (q, hc)  # dim = action dim (i.e. it computes Q(S, A) for all A)
+
+    def sample_action(self, obs, hc, epsilon, exploration):
+        ''' epsilon greedy, for all agents, the agent dimension is 0 in obs '''
+        output, hc = self(obs, hc)
+        best = output.argmax(-1).detach().squeeze()
+        if not exploration:
+            return best.tolist(), hc
+        A = obs.size(0)
+        mask = (torch.rand(A) < epsilon).long()
+        a_s = [random.randint(0, self.act_dim - 1) if mask[i] else best[i].item() for i in range(A)]
+        return a_s, hc
+
+    def init_hidden_state(self, batch_size=1, training=False):
+        return None  # No LSTM, so no hidden state needed
+
+
+
+class DuelingLSTMCritic____(nn.Module):
+    def __init__(self, state_dim, action_dim, h=64):
+        super().__init__()
+        self.device = 'cpu'
+        if torch.cuda.is_available():
+            self.device = torch.cuda.current_device()
+
+        remaining_dim = state_dim - 10 - 1  # --> 28-10-4 = 14
+        self.budget_dim = 10 + 1
+        self.awareness_dim = 10 + remaining_dim
+        self.action_dim = action_dim
+        self.act_dim = action_dim
+
+        # Layer for processing awareness information
+        self.awareness_layer = nn.Sequential(
+            nn.Linear(self.awareness_dim, 64),
+            nn.ReLU()
+        )
+
+        # Additional head layer
+        self.head = nn.Sequential(
+            nn.Linear(64 + self.budget_dim, 112),
+            nn.ReLU()
+        )
+
+        # Linear layers for value and advantage streams
+        self.V = nn.Sequential(
+            nn.Linear(112, 64),
+            nn.ReLU(),
+            nn.Linear(64, 1)
+        )
+
+        self.A = nn.Sequential(
+            nn.Linear(112, 64),
+            nn.ReLU(),
+            nn.Linear(64, action_dim)
+        )
+
+        self.to(self.device)
+
+    def forward(self, obs, hc):
+        b = type(hc) == int
+        obs = obs.to(self.device)
+
+        budget_obs = torch.cat((obs[:, :, :10], obs[:, :, -1:]), dim=-1)
+        awareness_obs = torch.cat((obs[:, :, :10], obs[:, :, 10:-1]), dim=-1)
+
+        # Pass awareness observations through the awareness layer
+        awareness_out = self.awareness_layer(awareness_obs)
+
+        # Concatenate budget and processed awareness observations
+        concatenated_obs = torch.cat((awareness_out, budget_obs), dim=-1)
+
+        # Pass through the head layers
+        head_out = self.head(concatenated_obs)
+
+        # Pass through value and advantage streams
+        v = self.V(head_out)
+        a = self.A(head_out)
+
+        # Re-center (approximately) the advantage
+        a = a - a.mean(dim=-1, keepdim=True)
+
+        # Compute Q-value
+        q = v + a
+
+        return q if b else (q, hc)  # dim = action dim (i.e. it computes Q(S, A) for all A)
+
+    def sample_action(self, obs, hc, epsilon, exploration):
+        ''' epsilon greedy, for all agents, the agent dimension is 0 in obs '''
+        output, hc = self(obs, hc)
+        best = output.argmax(-1).detach().squeeze()
+        if not exploration:
+            return best.tolist(), hc
+        A = obs.size(0)
+        mask = (torch.rand(A) < epsilon).long()
+        a_s = [random.randint(0, self.act_dim - 1) if mask[i] else best[i].item() for i in range(A)]
+        return a_s, hc
+
+    def init_hidden_state(self, batch_size=1, training=False):
+        return None  # No LSTM, so no hidden state needed
+

@@ -201,14 +201,16 @@ def _qcpto_env_step(episode_count,location,state_dat_set, dist_state, actions,ti
 
 
 from sklearn import preprocessing
-def _append_action_to_state(agents_utilites,dist, actions,delays_users,capabilities,var,lanes,budgets,init_budget):
+def _append_action_to_state(agents_utilites,dist, actions,delays_users,capabilities,var,lanes,prev_budgets,budgets,init_budget,queue):
   states_appended = []
   for i,s in enumerate(agents_utilites):
     s = [round(ss) for ss in s]
     state = np.append(s,[c for c in capabilities ])
-    state = np.append(state,budgets[i])
-    state = np.append(state,init_budget[i])
-
+    #state = np.append(state,budgets[i])
+    #state = np.append(state,init_budget[i])
+    #state = np.append(state,queue[i])
+    drift = 0.5*(init_budget[i]*10-budgets[i]*10)**2 + queue[i]*(init_budget[i]*10-budgets[i]*10)
+    state = np.append(state,drift)
     states_appended.append(state)
   return np.array(states_appended)
 
@@ -223,7 +225,7 @@ def _rotate_capabilities(capabilities,i):
 
 
 
-def rollout_centralised(state_n,steps,dist,current_lane,capabilities, agents, train=True, exploration=True, max_episode=30000, log_episode_interval=5, verbose=False,budgets=[],init_budgets=[]):
+def rollout_centralised(state_n,steps,dist,current_lane,capabilities, agents, train=True, exploration=True, max_episode=30000, log_episode_interval=5, verbose=False,prev_budgets=[],budgets=[],init_budgets=[],queue=[]):
 
   state_n = np.array(state_n)
 
@@ -232,7 +234,7 @@ def rollout_centralised(state_n,steps,dist,current_lane,capabilities, agents, tr
   else:
     act = lambda o_s, _: [a.act(o) for a, o in zip(agents, o_s)]
 
-  state = _append_action_to_state(state_n,dist,np.array([0 for n in range(10)]),np.array([0 for n in range(10)]),capabilities,0,current_lane[0],budgets,init_budgets)
+  state = _append_action_to_state(state_n,dist,np.array([0 for n in range(10)]),np.array([0 for n in range(10)]),capabilities,0,current_lane[0],prev_budgets,budgets,init_budgets,queue)
   done_n = [0 for n in range(10)]
 
   start_time = time.time() 
@@ -297,7 +299,7 @@ def run_experiments(data_set,dist,current_lane,capabilities, EnvArgs, Agent, Hyp
   #return train_log, train_real_reward,train_reward_log, test_reward_log, agents, separated_agents , train_perception_episodes, train_pen_deadline_episodes , train_pen_single_user_episodes,avg_per
 
 
-def test_only(agents,time_step,data_set,dist,capabilities,budgets,init_budgets):
+def test_only(agents,time_step,data_set,dist,capabilities,prev_budgets,budgets,init_budgets,queue):
     ####################################### TESTING ##############################
     separated_agents = agents.get_agents()# split the agents up
     actions = rollout_centralised(state_n=data_set,steps=time_step,
@@ -309,7 +311,7 @@ def test_only(agents,time_step,data_set,dist,capabilities,budgets,init_budgets):
                                               exploration=False,
                                               max_episode=10,
                                               log_episode_interval=1,
-                                              verbose=False,budgets=budgets,init_budgets=init_budgets)
+                                              verbose=False,prev_budgets=prev_budgets,budgets=budgets,init_budgets=init_budgets,queue=queue)
 
     return actions
 
@@ -471,16 +473,21 @@ from src.decisions.MultiAgent.single_agent import SingleAgent
 from src.decisions.MultiAgent.Qmixer import QMIXMixer_complicated
 
 def VDN(agents,time_step,users, cpu_caps):
+        prev_budgets = np.full(shape=(10),fill_value=5)
         budgets = np.full(shape=(10),fill_value=5)
         init_budgets = np.full(shape=(10),fill_value=5)
+        queue = np.full(shape=(10),fill_value=0)
+        
         dist = np.full(shape=(10,10),fill_value=0)
         platoon_score = np.full(shape=(10,10),fill_value=0)
         users_need_to_offload = []
         
         i_a = -1
         for i,u_a in enumerate(users):
+            prev_budgets[i] = u_a.prev_budget
             budgets[i] = u_a.budget
             init_budgets[i] = u_a.init_budget
+            queue[i] = u_a.queue
             if u_a.current_mask != 0:
                 i_a += 1
                 users_need_to_offload.append(u_a)
@@ -494,7 +501,7 @@ def VDN(agents,time_step,users, cpu_caps):
                     dist[i_a][i_b]= delays.dist_between_2_devices(u_a,u_b)
 
 
-        actions = test_only(agents,time_step,platoon_score,dist, cpu_caps,budgets,init_budgets)
+        actions = test_only(agents,time_step,platoon_score,dist, cpu_caps,prev_budgets,budgets,init_budgets,queue)
         return actions
 
 def diff_delay(users:list[user],workers:list[worker]):
@@ -608,6 +615,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
             if selected_workers[i] != -1:
                 selected_workers_dist_dict[u] = delays.dist_between_2_devices(u,workers[selected_workers[i]]) 
                 u.budget -=1
+                u.queue = max(u.queue +u.init_budget*10 - (u.init_budget*10-u.budget*10),0)
             else:
                 selected_workers_dist_dict[u] = -1
         for u in users:
