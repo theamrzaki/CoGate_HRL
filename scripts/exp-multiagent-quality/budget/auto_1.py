@@ -14,6 +14,9 @@ deadline = 0.5
 users = 120
 Moving_Workers = [0]
 association_range = 50
+#Solve_Method_List = ["Random","PERCEPTION_ONLY","DELAY_PERCEPTION_QUALITY_UTILITY",
+#"DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget","DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed",
+#"DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
 Solve_Method_List = [
 "DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
 priorities_List  = ["perception_first"]
@@ -23,11 +26,11 @@ quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 70
 cpu_base = 3
-experiment_name = "14March-budget-fixed-cpu-3-40-rand"
+experiment_name = "17March-budget-fixed-cpu-3-40"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-"15March112-QMIX-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97"
+"AGAIN15March112--inti22-moredata-VDN-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-10-50-lr1e-33-budget1-10-eps97-logs10",
 ]
 def delete_folder_except_for_random(folder_path):
     folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"

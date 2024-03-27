@@ -31,8 +31,15 @@ model_names = [
 ####"14March112-agg2lyrs-10agents-single10-256-50-16k-300batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97",
 #"14March112-QMIX-agg2lyrs-10agents-single10-256-50-16k-300batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97",
 #"15March112-QMIX-simple-10agents-single10-256-50-16k-300batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97",
-"15March112-VDN-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97",
+#"15March112-VDN-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97",
 #"15March112-VDN-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97"
+#"AGAIN15March112-VDN-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97",
+#"AGAIN15March112--inti-VDN-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97",
+#"19March112--inti22-moredata-VDN-nolookup-simple-10agents-single10-256-50-10k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps95-logs30",
+#"19March112--inti22-moredata-VDN-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps95-logs30",
+#"AGAIN15March112--inti22-moredata-VDN-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97-logs30",
+"AGAIN15March112--inti22-moredata-VDN-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-10-50-lr1e-33-budget1-10-eps97-logs10",
+
 
  ]
 
@@ -141,7 +148,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 coop_list = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10March-10user-budget-1-rand-10-40-10-intersection/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-10user-budget-1-rand-10-40-10-intersection/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.5)([40])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -266,7 +273,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10March-10user-budget-1-rand-10-40-10-intersection/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-10user-budget-1-rand-10-40-10-intersection/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.5)([40])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -390,7 +397,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10March-10user-budget-1-rand-10-40-10-intersection/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-10user-budget-1-rand-10-40-10-intersection/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.5)([40])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -514,7 +521,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10March-10user-budget-1-rand-10-40-10-intersection/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-10user-budget-1-rand-10-40-10-intersection/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.5)([40])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, None, model
                     )
@@ -688,7 +695,7 @@ def main():
 
     # Display the average differences
     avg_differences_df = pd.DataFrame(scheme_differences)
-    avg_differences_df.to_csv("diffs.csv")
+    avg_differences_df.to_csv("cpu_diffs.csv")
     print(avg_differences_df)
 
 

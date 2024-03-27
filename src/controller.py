@@ -459,7 +459,7 @@ class simulation:
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
                     
-                    ###budget_fixed_list = [random.randint(1,10) for i in range(10)]#[3] * 10 + [7] * 10
+                    ############budget_fixed_list = [random.randint(1,10) for i in range(10)]#[3] * 10 + [7] * 10
                     budget_fixed_list = [self.required_budget for i in range(10)]
                     for u_index,u in enumerate(self.users):
                         u.budget = budget_fixed_list[u_index]

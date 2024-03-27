@@ -8,7 +8,7 @@ from tqdm import tqdm
 
 users = 120
 budget_base = [3,4,5,6,7]
-budget_base_xplot = [3,4,5,6,7]
+budget_base_xplot = [30,40,50,60,70]
 
 moving_workers = []
 
@@ -24,11 +24,11 @@ scenarios = [
 
 model_names = [
 
-"13March112-6simple-10agents-single10-256-50-16k-300batch-1000kreplay-64real-11state-50-70-lr1e-3-budget1-10-eps97"
+"AGAIN15March112--inti22-moredata-VDN-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-10-50-lr1e-33-budget1-10-eps97-logs10",
 ]
 
 model_names_plot = [
-   "VDN",
+   "V",
 ]
 
 
@@ -48,7 +48,7 @@ def load_and_process_data(folder, solve_method,case,model_name):
     elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1":
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
     elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1":
-        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method) & (df_filtered["V_lyapnouv "] == 5.5e-06)]
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method) & (df_filtered["V_lyapnouv "] == 1.75)]
     elif solve_method == "(PERCEPTION_ONLY)-x1" or solve_method =="(DELAY_PERCEPTION)-x1" or solve_method =="(Random)-x1" :
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
     
@@ -114,9 +114,9 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
         "VDN":["green",""],
     }
     mapper = {
-        "(PERCEPTION_ONLY)-x1":"Greedy",
-        "(Random)-x1":"Random",
-        "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1":"lyapnouv",
+        "(PERCEPTION_ONLY)-x1":"GO",
+        "(Random)-x1":"RO",
+        "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1":"QCB-L",
     }
     for _, scenario in enumerate(scenarios):
         if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
@@ -136,7 +136,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 coop_list = []
 
                 for b in tqdm(budget_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14March-budget-fixed-cpu-3-40-rand/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-budget-fixed-cpu-3-40/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -154,7 +154,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
 
 
                 if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
-                    scenario_plot = "Q-BCTO"
+                    scenario_plot = "Q-CPTO"
                 if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1":
                     scenario_plot = "VDN"
                 model=None
@@ -163,7 +163,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     final_sum_budget_data_small,
                     width,
-                    f"{scenario_plot} - {cases_names[c]} ",
+                    f"{scenario_plot}",
                     colors[cases_names[c]]
                 )
                 plot_bar(
@@ -171,7 +171,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     final_sum_budget_data_large,
                     width,
-                    f"{scenario_plot} - {cases_names[c]} ",
+                    f"{scenario_plot}",
                     colors[cases_names[c]]
                 )
                 plot_bar(
@@ -179,7 +179,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     avg_acc_data_small,
                     width,
-                    f"{scenario_plot} - {cases_names[c]} ",
+                    f"{scenario_plot}",
                     colors[cases_names[c]]
                 )
                 plot_bar(
@@ -187,7 +187,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     avg_acc_data_large,
                     width,
-                    f"{scenario_plot} - {cases_names[c]} ",
+                    f"{scenario_plot}",
                     colors[cases_names[c]]
                 )
                 plot_bar(
@@ -195,7 +195,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     ROI_small,
                     width,
-                    f"{scenario_plot} - {cases_names[c]} ",
+                    f"{scenario_plot}",
                     colors[cases_names[c]],
                     50
                 )
@@ -204,7 +204,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     ROI_large,
                     width,
-                    f"{scenario_plot} - {cases_names[c]} ",
+                    f"{scenario_plot}",
                     colors[cases_names[c]],
                     50
                 )
@@ -213,7 +213,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     delays_data_small,
                     width,
-                    f"{scenario_plot} - {cases_names[c]} ",
+                    f"{scenario_plot}",
                     colors[cases_names[c]]
                 )
                 plot_bar(
@@ -221,7 +221,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     delays_data_large,
                     width,
-                    f"{scenario_plot} - {cases_names[c]} ",
+                    f"{scenario_plot}",
                     colors[cases_names[c]]
                 )
                 plot_bar(
@@ -229,7 +229,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     cooperation_data_small,
                     width,
-                    f"{scenario_plot} - {cases_names[c]} ",
+                    f"{scenario_plot}",
                     colors[cases_names[c]]
                 )
                 plot_bar(
@@ -237,7 +237,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     cooperation_data_large,
                     width,
-                    f"{scenario_plot} - {cases_names[c]} ",
+                    f"{scenario_plot}",
                     colors[cases_names[c]]
                 )
                 i+=1
@@ -257,7 +257,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for b in tqdm(budget_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14March-budget-fixed-cpu-3-40-rand/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-budget-fixed-cpu-3-40/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -275,14 +275,14 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
 
 
 
-                scenario_plot = "Q-BCTO"
+                scenario_plot = "QCB-S"
                 model=None
                 plot_bar(
                     ax[0],
                     np.array(x) + i * width,
                     final_sum_budget_data_small,
                     width,
-                    f"{scenario_plot} - balanced",
+                    scenario_plot,
                     colors["balanced"]
                 )
                 plot_bar(
@@ -290,7 +290,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     final_sum_budget_data_large,
                     width,
-                    f"{scenario_plot} - balanced ",
+                    scenario_plot,
                     colors["balanced"]
                 )
                 plot_bar(
@@ -298,7 +298,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     avg_acc_data_small,
                     width,
-                    f"{scenario_plot} - balanced",
+                    scenario_plot,
                     colors["balanced"]
                 )
                 plot_bar(
@@ -306,7 +306,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     avg_acc_data_large,
                     width,
-                    f"{scenario_plot} - balanced",
+                    scenario_plot,
                     colors["balanced"]
                 )
                 plot_bar(
@@ -314,7 +314,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     ROI_small,
                     width,
-                    f"{scenario_plot} - balanced",
+                    scenario_plot,
                     colors["balanced"],
                     50
                 )
@@ -323,7 +323,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     ROI_large,
                     width,
-                    f"{scenario_plot} - balanced",
+                    scenario_plot,
                     colors["balanced"],
                     50
                 )
@@ -332,7 +332,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     delays_data_small,
                     width,
-                    f"{scenario_plot} - balanced",
+                    scenario_plot,
                     colors[cases_names[c]]
                 )
                 plot_bar(
@@ -340,7 +340,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     delays_data_large,
                     width,
-                    f"{scenario_plot} - balanced",
+                    scenario_plot,
                     colors[cases_names[c]]
                 )
                 plot_bar(
@@ -348,7 +348,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     cooperation_data_small,
                     width,
-                    f"{scenario_plot} - balanced",
+                    scenario_plot,
                     colors[cases_names[c]]
                 )
                 plot_bar(
@@ -356,7 +356,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     cooperation_data_large,
                     width,
-                    f"{scenario_plot} - balanced",
+                    scenario_plot,
                     colors[cases_names[c]]
                 )
                 i+=1
@@ -376,7 +376,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for b in tqdm(budget_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14March-budget-fixed-cpu-3-40-rand/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-budget-fixed-cpu-3-40/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -492,7 +492,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for b in tqdm(budget_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14March-budget-fixed-cpu-3-40-rand/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-budget-fixed-cpu-3-40/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, None, model
                     )
@@ -512,7 +512,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
                     scenario_plot = "opti"
                 if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1":
-                    scenario_plot = "Q-BCTO"
+                    scenario_plot = "QCB"
                 case=None
                 
                 plot_bar(
@@ -520,7 +520,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     final_sum_budget_data_small,
                     width,
-                    f"{scenario_plot} - {model_names_plot[m]}",
+                    f"{scenario_plot}-{model_names_plot[m]}",
                     colors["VDN"]
                 )
                 plot_bar(
@@ -528,7 +528,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     final_sum_budget_data_large,
                     width,
-                    f"{scenario_plot} - {model_names_plot[m]}",
+                    f"{scenario_plot}-{model_names_plot[m]}",
                     colors["VDN"]
                 )
                 plot_bar(
@@ -536,7 +536,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     avg_acc_data_small,
                     width,
-                    f"{scenario_plot} - {model_names_plot[m]}",
+                    f"{scenario_plot}-{model_names_plot[m]}",
                     colors["VDN"]
                 )
                 plot_bar(
@@ -544,7 +544,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     avg_acc_data_large,
                     width,
-                    f"{scenario_plot} - {model_names_plot[m]}",
+                    f"{scenario_plot}-{model_names_plot[m]}",
                     colors["VDN"]
                 )
                 plot_bar(
@@ -552,7 +552,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     ROI_small,
                     width,
-                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    f"{scenario_plot}-{model_names_plot[m]} ",
                     colors["VDN"],
                     50
                 )
@@ -561,7 +561,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     ROI_large,
                     width,
-                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    f"{scenario_plot}-{model_names_plot[m]} ",
                     colors["VDN"],
                     50
                 )
@@ -570,7 +570,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     delays_data_small,
                     width,
-                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    f"{scenario_plot}-{model_names_plot[m]} ",
                     colors["VDN"]
                 )
                 plot_bar(
@@ -578,7 +578,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     delays_data_large,
                     width,
-                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    f"{scenario_plot}-{model_names_plot[m]} ",
                     colors["VDN"]
                 )
                 plot_bar(
@@ -586,7 +586,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     cooperation_data_small,
                     width,
-                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    f"{scenario_plot}-{model_names_plot[m]} ",
                     colors["VDN"]
                 )
                 plot_bar(
@@ -594,7 +594,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     np.array(x) + i * width,
                     cooperation_data_large,
                     width,
-                    f"{scenario_plot} - {model_names_plot[m]} ",
+                    f"{scenario_plot}-{model_names_plot[m]} ",
                     colors["VDN"]
                 )
                 i+=1
@@ -660,13 +660,18 @@ def main():
     for i,p in enumerate(plots):
         p[1].set_xticks(x + width * 2)
         p[1].set_xticklabels(budget_base_xplot, fontsize=font_size_ticklabel)
-        p[1].set_xlabel("Initial Budget", fontsize=font_size)
+        p[1].set_xlabel("Initial Budget (%)", fontsize=font_size)
         p[1].tick_params(axis='y', labelsize=font_size_ticklabel)
         p[1].grid(True, linestyle='--', alpha=0.7)
         p[1].legend(loc='lower right', fontsize=font_size_legend)
         p[0].savefig('sims/Budget_x-axis_results/'+plots_names[i]+'.pdf', format='pdf')  # Save the plots to a PDF file
 
-    plots[1][1].legend(loc='upper right', fontsize=font_size_legend)
+    #eff
+    plots[5][1].legend(loc='upper left', fontsize=font_size_legend)
+    plots[5][0].savefig('sims/Budget_x-axis_results/'+plots_names[5]+'.pdf', format='pdf')  # Save 
+
+    #remaining budget
+    plots[1][1].legend(loc='upper left', fontsize=font_size_legend)
     plots[1][0].savefig('sims/Budget_x-axis_results/'+plots_names[1]+'.pdf', format='pdf')  # Save the plots to a PDF file
 
 

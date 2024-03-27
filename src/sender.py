@@ -47,7 +47,7 @@ def users_send_data(users,workers,selected_peers,log,sim,hybrid_action_multi=Fal
                     a=1
                 u.add_cluster_size(cluster_size)
                 
-            freq_message_sending = int(1000/total_data_delay)
+            freq_message_sending = 1###int(1000/total_data_delay)
             if freq_message_sending == 0:
                 freq_message_sending = 1
 

@@ -6,6 +6,7 @@ from collections import Counter
 import copy
 import math,time
 from itertools import product
+import torch.nn.init as init
 
 nn = torch.nn
 F = torch.nn.functional
@@ -72,7 +73,6 @@ class DuelingLSTMCritic(nn.Module):
     else:
       return torch.zeros([1, 1, self.h_dim]).to(self.device), torch.zeros([1, 1, self.h_dim]).to(self.device)
 """
-
 class DuelingLSTMCritic(nn.Module):
     def __init__(self, state_dim, action_dim, h=112):
         super().__init__()
@@ -92,8 +92,9 @@ class DuelingLSTMCritic(nn.Module):
 
         self.V = nn.Sequential(nn.Linear(h, h), nn.ReLU(), nn.Linear(h, 1))
         self.A = nn.Sequential(nn.Linear(h, h), nn.ReLU(), nn.Linear(h, action_dim))
+        # Initialize parameters
         self.to(self.device)
-
+                            
     def forward(self, obs, hc):
         b = type(hc) == int
         #if b: hc = self.init_hidden_state(hc, True)
@@ -136,6 +137,91 @@ class DuelingLSTMCritic(nn.Module):
     def init_hidden_state(self, batch_size=1, training=False):
         return None  # No LSTM, so no hidden state needed
     
+class DuelingLSTMCritic_single(nn.Module):
+  def __init__(self, state_dim, action_dim, h = 112):
+    super().__init__()
+    self.device = 'cpu'
+    if torch.cuda.is_available(): self.device = torch.cuda.current_device()
+    self.num_agents_global = 10
+    self.h_dim = h
+    self.act_dim = action_dim
+
+    self.Head = nn.Sequential(nn.Linear(state_dim, h), nn.ReLU())
+
+    # Add multi-head self-attention
+    #self.attention = nn.MultiheadAttention(embed_dim=h, num_heads=5)
+
+    ##self.LSTM = nn.LSTM(h, h, batch_first=True)
+    ##self.V = nn.Sequential(nn.Linear(h, h), nn.ReLU(),nn.Linear(h, h), nn.ReLU(), nn.Linear(h, 1))
+    ###self.A = nn.Sequential(nn.Linear(h, h), nn.ReLU(),nn.Linear(h, h), nn.ReLU(), nn.Linear(h, 10))
+
+    #self.Head = nn.Sequential(nn.Linear(state_dim, h), nn.ReLU())
+    self.V = nn.Sequential(nn.Linear(h, h), nn.ReLU(),nn.Linear(h, h), nn.ReLU(),nn.Linear(h, 1))
+    self.A = nn.Sequential(nn.Linear(h, h), nn.ReLU(),nn.Linear(h, h), nn.ReLU(),nn.Linear(h, self.num_agents_global))
+
+    #output_dim = 10#num_agents
+    #self.linear_output =nn.Sequential( nn.Linear(h, h),nn.Linear(h, output_dim))
+
+    self.to(self.device)
+
+    
+
+
+  def forward(self, obs, hc):
+    b = type(hc)==int
+    if b: hc = self.init_hidden_state(hc, True)
+
+    # Treat input as a single sequence
+    x = self.Head(obs.to(self.device))
+    #x= x.permute(1, 0, 2)  # to change from [agent,seq,features] to [seq,agnet,features]
+    #x, _ = self.attention(x, x, x)
+    #x= x.permute(1, 0, 2) # to change from [seq,agnet,features] to [agent,seq,features] 
+
+    #x = self.Head(x)
+    v = self.V(x)
+    a = self.A(x)
+    # re-center (apx) advantage
+    a = a - a.mean(dim=-1, keepdim=True)
+
+    q = v + a
+    #q_mapped = self.linear_output(q)  # Apply linear layer for output mapping
+    #q_mapped_clamped =  #torch.clamp(q_mapped, 0, 4)  # Clamp the values to [0, 4]
+    q_mapped_discrete = torch.round(torch.sigmoid(q) * 4)#torch.round(q_mapped_clamped)  # Round to the nearest integer
+    
+    return q_mapped_discrete if b else (q_mapped_discrete, hc)
+
+  def sample_action(self, obs, hc, epsilon, exploration):
+    ''' episilon greedy, for all agents, the agent dimension is 0 in obs '''
+    output, hc = self(obs, hc)
+    best = output.detach().squeeze()
+    #--> if fine grained exploration
+    #if not exploration: return best.long().tolist(), hc
+    #A = 10 #obs.size(0)
+    #mask = (torch.rand(A) < epsilon).long()
+    #a_s = [random.randint(0,self.act_dim-1) if mask[i] else best[i].long().item() for i in range(A)]
+    #return a_s, hc
+    #--> if all exploration
+    if exploration and random.random() < epsilon:
+        # Explore: With probability epsilon, take a random action
+        random_action = [random.randint(0, self.act_dim - 1) for i in range(self.num_agents_global)]
+        return random_action, hc
+    else:
+        # Exploit: Take the action with Q-values directly
+        return best.long().tolist(), hc
+    
+
+    # rndm = torch.randint(self.act_dim, (A, ))
+    # ac = mask * rndm + (1-mask) * best
+    # return ac.tolist(), hc
+
+  #def init_hidden_state(self, batch_size=1, training=False):
+  #  if training is True:
+  #    return torch.zeros([1, batch_size, self.h_dim]).to(self.device), torch.zeros([1, batch_size, self.h_dim]).to(self.device)
+  #  else:
+  #    return torch.zeros([1, 1, self.h_dim]).to(self.device), torch.zeros([1, 1, self.h_dim]).to(self.device)
+
+  def init_hidden_state(self, batch_size=1, training=False):
+    return None  # No LSTM, so no hidden state needed
 
 
 

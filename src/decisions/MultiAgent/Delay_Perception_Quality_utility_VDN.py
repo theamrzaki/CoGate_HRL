@@ -214,6 +214,18 @@ def _append_action_to_state(agents_utilites,dist, actions,delays_users,capabilit
     states_appended.append(state)
   return np.array(states_appended)
 
+def _append_action_to_state_single(agents_utilites,dist, actions,delays_users,capabilities,var,lanes,prev_budget,budget,init_budget,queue):
+  single_state = []
+  num_agents_global = 10
+  for i,s in enumerate(agents_utilites):
+    s = [round(ss) for ss in s[:num_agents_global]]
+    single_state.extend(s)
+    drift = 0.5*(init_budget[i]*10-budget[i]*10)**2 + queue[i]*(init_budget[i]*10-budget[i]*10)
+    single_state.extend([drift])
+    
+  single_state.extend([c for c in capabilities ])
+  return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+4+1*num_agents_global))
+
 def _rotate_capabilities(capabilities,i):
     d = collections.deque(capabilities)
     d.rotate(i)
@@ -597,7 +609,8 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
         cpu_caps = [w.cpuFreq for w in workers]
         selected_workers = VDN(sim.VDN_model,sim.simulation_sec,users_out_of_range, cpu_caps)
         selected_workers = [-1 if s == 4 else s for s in selected_workers]
-        selected_workers = fix_repeated_once(selected_workers)
+        #singleselected_workers = [-1 if s == 4 else s for s in selected_workers[0]]
+        ####selected_workers = fix_repeated_once(selected_workers)
         for i,u in enumerate(users_out_of_range):
 
             if selected_workers[i] == 4:
