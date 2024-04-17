@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2024-04-06 16:50:02.259283 by randomTrips.py UNKNOWN
+<configuration>
+    <net-file value="map.net.xml"/>
+    <output-trip-file value="worker_trips.xml"/>
+    <route-file value="worker_routes.rou.xml"/>
+    <trip-attributes value="color=&quot;179,223,183&quot;"/>
+    <vehicle-class value="bus"/>
+    <jtrrouter value="True"/>
+    <end value="60.0"/>
+    <period value="100.0"/>
+    <flows value="1"/>
+</configuration>
+-->
+
+<!-- generated on 2024-04-06 16:50:02 by Eclipse SUMO duarouter Version 1.19.0
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/duarouterConfiguration.xsd">
+
+    <input>
+        <net-file value="map.net.xml"/>
+        <route-files value="worker_trips.xml"/>
+    </input>
+
+    <output>
+        <output-file value="worker_routes.rou.xml"/>
+        <alternatives-output value="NUL"/>
+    </output>
+
+    <time>
+        <begin value="0"/>
+        <end value="60.0"/>
+    </time>
+
+    <report>
+        <no-warnings value="true"/>
+        <ignore-errors value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+</configuration>
+-->
+
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <vType id="bus" vClass="bus" color="179,223,183"/>
+    <vehicle id="bus0.0" type="bus" depart="0.00">
+        <route edges="right-2"/>
+    </vehicle>
+</routes>

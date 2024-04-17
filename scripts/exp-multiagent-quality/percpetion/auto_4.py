@@ -13,22 +13,21 @@ deadline = 0.5
 users = 120
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_random_scheule_budget",
-"DELAY_PERCEPTION_QUALITY_UTILITY_limit_50percent",
-"DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
+Solve_Method_List = ["Random","PERCEPTION_ONLY_FIX","DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed","DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
+#Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 MODEL_size = 1
-inner_size = 50
-cpu_base = 3
-sensor_range = 20
-experiment_name = "23jan-2-9budget-perception"
-trajectories = "RoundPostive-small-0.5"
+inner_size = 70
+cpu_base = 5
+sensor_range = 40
+experiment_name = "8April-10user-perception-RoI5-budget3"
+trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-   "22jan-QMIX-correctratio-100xbudget-x0.3-1xperception-256-50-40k-200batch-5kreplay-100-150-lr0.5e-4-budget1-10"
+"8April-pensingle20-10agents-single30-Agentcomplex-simpleCPU-qmix256-16kdataset-0.5-300batch-1000kreplay-10-50-lr1e-4-budget1-10"
 ]
 
 def delete_folder_except_for_random(folder_path):
@@ -69,13 +68,14 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
 for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "trajectories:"+str(trajectories) , "association_range:" + str(association_range)+"---------------")
     for i in range(25,25+inner_size+1):
-        print("---------------" + "[A_" + str(i)+"]"+"---------------")
-        commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],association_range = association_range, model_name="-")      
-        print("No Offloading")
-        process = subprocess.run(commadnd_str, shell=True)
-        delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
-                                        + "/" + "[[]A_"+str(i)+"[]]"\
-                                        + "/" + folder_name)
+        if len(Solve_Method_List) > 1:
+            print("---------------" + "[A_" + str(i)+"]"+"---------------")
+            commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],association_range = association_range, model_name="-")      
+            print("No Offloading")
+            process = subprocess.run(commadnd_str, shell=True)
+            delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
+                                            + "/" + "[[]A_"+str(i)+"[]]"\
+                                            + "/" + folder_name)
 
 
 

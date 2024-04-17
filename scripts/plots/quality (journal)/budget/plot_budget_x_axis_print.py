@@ -7,28 +7,29 @@ from tqdm import tqdm
 
 
 users = 120
-budget_base = [3,4,5,6,7]
-budget_base_xplot = [30,40,50,60,70]
+budget_base = [1,2,3,4,5]
+budget_base_xplot = [10,20,30,40,50]
 
 moving_workers = []
 
 # Define simulation scenarios
 scenarios = [
-    "(Random)-x1",
-    "(PERCEPTION_ONLY)-x1",
+    #"(Random)-x1",
+    #"(PERCEPTION_ONLY)-x1",
+    "(DELAY_PERCEPTION)-x1",
     "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1",
-    "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1",
+    #"(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1",
     "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1",
     "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1"
 ]
 
 model_names = [
 
-"AGAIN15March112--inti22-moredata-VDN-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-10-50-lr1e-33-budget1-10-eps97-logs10",
+"15April-Interdata-QMIX-V256OnlyHier-FIXAgainpendead100-pensingle100-10agents-lyapnouv40-Agentsimple-simpleCPU-QMIX256-24kkk-0.3-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997-cccorrected"
 ]
 
 model_names_plot = [
-   "V",
+   "Q",
 ]
 
 
@@ -48,7 +49,7 @@ def load_and_process_data(folder, solve_method,case,model_name):
     elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1":
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
     elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1":
-        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method) & (df_filtered["V_lyapnouv "] == 1.75)]
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method) & (df_filtered["V_lyapnouv "] == 30)]
     elif solve_method == "(PERCEPTION_ONLY)-x1" or solve_method =="(DELAY_PERCEPTION)-x1" or solve_method =="(Random)-x1" :
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
     
@@ -95,8 +96,8 @@ def plot_bar(ax, x, data, width,  label,color,min=0):
 
 
     #ax[1].bar(x, [d[0] for d in data], width=width,  label=label,color=color[0])#, hatch=color[1])#, edgecolor='black')
-    #if min!=0:
-    #    ax[1].set_ylim(bottom=35,top=100)
+    if min!=0:
+        ax[1].set_ylim(bottom=min)
 
 
 def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
@@ -116,7 +117,8 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
     mapper = {
         "(PERCEPTION_ONLY)-x1":"GO",
         "(Random)-x1":"RO",
-        "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1":"QCB-L",
+        "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1":"QCB",
+        "(DELAY_PERCEPTION)-x1":"CPTO",
     }
     for _, scenario in enumerate(scenarios):
         if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
@@ -136,7 +138,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 coop_list = []
 
                 for b in tqdm(budget_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-budget-fixed-cpu-3-40/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10April-10user-fixedcpu-budetplus3-20-5/(U_{users})(5.0m)({b}budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -205,8 +207,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     ROI_large,
                     width,
                     f"{scenario_plot}",
-                    colors[cases_names[c]],
-                    50
+                    colors[cases_names[c]]
                 )
                 plot_bar(
                     ax[6],
@@ -222,7 +223,8 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     delays_data_large,
                     width,
                     f"{scenario_plot}",
-                    colors[cases_names[c]]
+                    colors[cases_names[c]],
+                    min=125
                 )
                 plot_bar(
                     ax[8],
@@ -257,7 +259,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for b in tqdm(budget_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-budget-fixed-cpu-3-40/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10April-10user-fixedcpu-budetplus3-20-5/(U_{users})(5.0m)({b}budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -324,8 +326,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     ROI_large,
                     width,
                     scenario_plot,
-                    colors["balanced"],
-                    50
+                    colors["balanced"]
                 )
                 plot_bar(
                     ax[6],
@@ -341,7 +342,8 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     delays_data_large,
                     width,
                     scenario_plot,
-                    colors[cases_names[c]]
+                    colors[cases_names[c]],
+                    min=125
                 )
                 plot_bar(
                     ax[8],
@@ -357,7 +359,8 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     cooperation_data_large,
                     width,
                     scenario_plot,
-                    colors[cases_names[c]]
+                    colors[cases_names[c]],
+                    min=2
                 )
                 i+=1
  
@@ -376,7 +379,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for b in tqdm(budget_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-budget-fixed-cpu-3-40/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10April-10user-fixedcpu-budetplus3-20-5/(U_{users})(5.0m)({b}budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -458,7 +461,8 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     delays_data_large,
                     width,
                     f"{mapper[scenario_plot]}",
-                    colors[scenario_plot]
+                    colors[scenario_plot],
+                    min=125
                 )
                 plot_bar(
                     ax[8],
@@ -474,7 +478,8 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     cooperation_data_large,
                     width,
                     f"{mapper[scenario_plot]}",
-                    colors[scenario_plot]
+                    colors[scenario_plot],
+                    min=2
                 )
                 i+=1
 
@@ -492,7 +497,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for b in tqdm(budget_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-budget-fixed-cpu-3-40/(U_{users})(3.0m)({b}budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10April-10user-fixedcpu-budetplus3-20-5/(U_{users})(5.0m)({b}budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, None, model
                     )
@@ -562,8 +567,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     ROI_large,
                     width,
                     f"{scenario_plot}-{model_names_plot[m]} ",
-                    colors["VDN"],
-                    50
+                    colors["VDN"]
                 )
                 plot_bar(
                     ax[6],
@@ -579,7 +583,8 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     delays_data_large,
                     width,
                     f"{scenario_plot}-{model_names_plot[m]} ",
-                    colors["VDN"]
+                    colors["VDN"],
+                    min=125
                 )
                 plot_bar(
                     ax[8],
@@ -595,7 +600,8 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     cooperation_data_large,
                     width,
                     f"{scenario_plot}-{model_names_plot[m]} ",
-                    colors["VDN"]
+                    colors["VDN"],
+                    min=2
                 )
                 i+=1
 
@@ -627,8 +633,8 @@ def main():
     font_size_ticklabel = 15
     font_size_legend = 15
     
-    plots[0][1].set_ylabel("Remaining Budget (%)", fontsize=font_size)##small (%)")
-    plots[1][1].set_ylabel("Remaining Budget (%)", fontsize=font_size)##large (%)")
+    plots[0][1].set_ylabel("Conserved Budget (%)", fontsize=font_size)##small (%)")
+    plots[1][1].set_ylabel("Conserved Budget (%)", fontsize=font_size)##large (%)")
     
     plots[2][1].set_ylabel("Average Awareness Level (%)", fontsize=font_size)##small (%)")
     plots[3][1].set_ylabel("Average Awareness Level (%)", fontsize=font_size)##large (%)")

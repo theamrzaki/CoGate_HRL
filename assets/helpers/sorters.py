@@ -1,4 +1,57 @@
 import numpy as np
+from collections import Counter
+from builtins import min as builtin_min
+
+def fix_repeated_once(elements):
+    element_counts = Counter(elements)
+    
+    # Check if all elements are distinct
+    if all(count == 1 for count in element_counts.values()):
+        # Find the second minimum element
+        second_min_element = builtin_min(ele for ele in elements if ele != builtin_min(elements))
+        
+        # Replace each element that appears only once with the second minimum element
+        elements = [second_min_element if count == 1 else ele for ele, count in element_counts.items()]
+        
+        return elements
+    
+    while any(count == 1 for count in element_counts.values()):
+        # Find the element repeated once
+        element_repeated_once = next((key for key, value in element_counts.items() if value == 1 and key != -1), None)
+        
+        # Find the second minimum repetition element that is not -1
+        eligible_elements = [key for key, value in element_counts.items() if key != -1 and value > 1]
+        second_min_element = builtin_min(eligible_elements, default=None)
+        
+        # Check if both elements were found
+        if element_repeated_once is not None and second_min_element is not None:
+            # Fix the element repeated once to be with the second minimum repetition element
+            elements = [second_min_element if ele == element_repeated_once else ele for ele in elements]
+            
+            # Update the counts
+            element_counts = Counter(elements)
+        else:
+            # Break the loop if no more fixes can be made
+            break
+    
+    return elements
+
+def fix_single(arr):
+    count_dict = {}
+    
+    # Count the occurrences of each element
+    for num in arr:
+        if num in count_dict:
+            count_dict[num] += 1
+        else:
+            count_dict[num] = 1
+    
+    # Mark the elements repeated once as -1
+    for num, count in count_dict.items():
+        if count < 2:  # If repeated once
+            arr[arr.index(num)] = -1
+    
+    return arr
 
 def get_min(list):
   current_min = list[0] 

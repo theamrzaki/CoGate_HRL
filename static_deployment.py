@@ -38,19 +38,19 @@ comm_range_moving = 50 #meter  #association range
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [40] 
-perception_range = 10
+car_sensor_range = [20] 
+perception_range = 5
 A = 1
 c = 5
 cpuFreq_static_limit = [3,4,3,4]
 upBW_DSRC_limit = [15,16,17,18]
-deadline = 0.5
+deadline = 0.1
 peer_limit = 4
-model_name = "15March-112-3lyrs-SingleAgent-simplecpu-default-10agents-single10--complicated-50-40kx22-100batch-1000kreplay-100-150-lr1e-3-budget1-10"
+model_name = "8April-pensingle20-10agents-single30-Agentcomplex-simpleCPU-VDN256-128-50-16k-0.5-100batch-1000kreplay-10-50-lr1e-4-budget1-10"
 budget = True
 required_budget = 5#random from 5-8
 random_scheule_budget  = False
@@ -125,10 +125,10 @@ if arguments:
 
     if str(args["Solve_Method"]) == "DELAY_PERCEPTION":
         Solve_Method = SolveMethod.DELAY_PERCEPTION
-    elif  str(args["Solve_Method"]) == "Random":
-        Solve_Method = SolveMethod.Random
-    elif  str(args["Solve_Method"]) == "PERCEPTION_ONLY":
-        Solve_Method = SolveMethod.PERCEPTION_ONLY
+    elif  str(args["Solve_Method"]) == "Random_fixed2":
+        Solve_Method = SolveMethod.Random_fixed2
+    elif  str(args["Solve_Method"]) == "PERCEPTION_ONLY_FIX":
+        Solve_Method = SolveMethod.PERCEPTION_ONLY_FIX
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_MULTILIB_VDN":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_MULTILIB_VDN
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_MINDELAY":

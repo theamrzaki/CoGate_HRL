@@ -1,0 +1,22 @@
+<turns>
+   <edgeRelations>
+      <interval begin="0" end="200">
+         <edgeRelation from="top" to="right" probability="1"/>
+         <edgeRelation from="top" to="left" probability="0"/>
+         
+         <edgeRelation from="bottom" to="right" probability="1"/>
+         <edgeRelation from="bottom" to="top-2"  probability="0"/>
+
+         <edgeRelation from="right-2" to="top-2" probability="1"/>
+         <edgeRelation from="right-2" to="left"  probability="0"/>
+
+         <edgeRelation from="left-2" to="bottom-2" probability="1"/>
+         <edgeRelation from="left-2" to="right"  probability="0"/>
+      </interval>
+   </edgeRelations>
+
+   <sink edges="right"/>
+   <sink edges="left"/>
+   <sink edges="bottom-2"/>
+   <sink edges="top-2"/>
+</turns>

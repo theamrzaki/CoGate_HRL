@@ -198,9 +198,9 @@ if arguments:
 
 
 if arguments== False:
-    trajectories += "RoundPostive-small-0.5"
+    trajectories += "Intersection-simple-all-directions"
     trajectories += "/out"
-    trajectories_title = "RoundPostive-small-0.5"
+    trajectories_title = "Intersection-simple-all-directions"
 
 #params to be deleted
 moving_workers = True

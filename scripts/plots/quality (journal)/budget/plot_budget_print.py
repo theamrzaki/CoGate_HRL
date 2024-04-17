@@ -14,21 +14,22 @@ moving_workers = []
 
 # Define simulation scenarios
 scenarios = [
-    "(Random)-x1",
-    "(PERCEPTION_ONLY)-x1",
+    #"(Random)-x1",
+    #"(PERCEPTION_ONLY)-x1",
+    "(DELAY_PERCEPTION)-x1",
     "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1",
-    "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1",
+    #"(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1",
     "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1",
     "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1"
 ]
 
 model_names = [
 
-"AGAIN15March112--inti22-moredata-VDN-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-10-50-lr1e-33-budget1-10-eps97-logs10",
+"15April-Interdata-QMIX-V256OnlyHier-FIXAgainpendead100-pensingle100-10agents-lyapnouv40-Agentsimple-simpleCPU-QMIX256-24kkk-0.3-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997-cccorrected",
 ]
 
 model_names_plot = [
-   "V",
+   "Q",
 ]
 
 
@@ -48,7 +49,7 @@ def load_and_process_data(folder, solve_method,case,model_name):
     elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1":
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
     elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1":
-        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method) & (df_filtered["V_lyapnouv "] == 1.75)]
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method) & (df_filtered["V_lyapnouv "] == 30)]
     elif solve_method == "(PERCEPTION_ONLY)-x1" or solve_method =="(DELAY_PERCEPTION)-x1" or solve_method =="(Random)-x1" :
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
 
@@ -74,8 +75,8 @@ def load_and_process_data(folder, solve_method,case,model_name):
     df_coop["consumed"] = df_coop['consumed_budget_avg ']
     df_coop['gain_to_budget_ratio'] = (df_coop['avg_awareness_level '] / (df_coop["consumed"])) *100
     # Apply the modification to ensure the values are bounded by 100%
-    df_coop['consumed'] = df_coop['consumed'].apply(lambda x: min(x, 100))
-    df_coop['gain_to_budget_ratio'] = df_coop['gain_to_budget_ratio'].apply(lambda x: min(x, 100))
+    df_coop['consumed'] = df_coop['consumed']#.apply(lambda x: min(x, 100))
+    df_coop['gain_to_budget_ratio'] = df_coop['gain_to_budget_ratio']#.apply(lambda x: min(x, 100))
     gain_to_budget_ratio_large = confidence_level_mean(df_coop['gain_to_budget_ratio'])
 
 
@@ -95,12 +96,12 @@ def plot_bar(ax, x, data, width,  label,color,min=0):
 
 
     #ax[1].bar(x, [d[0] for d in data], width=width,  label=label,color=color[0])#, hatch=color[1])#, edgecolor='black')
-    if min!=0:
-        ax[1].set_ylim(bottom=35,top=100)
+    #if min!=0:
+    #    ax[1].set_ylim(bottom=35,top=100)
 
 scenario_opti = {
     "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1":"QCB-S",
-    "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1":"QCB-L",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1":"QCB",
 }
 
 
@@ -114,13 +115,14 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
         #"50%thres":["dodgerblue",".."],
         "10%thres":["brown",".."],
         "QCB-S":["orange","//"],
-        "QCB-L":["deepskyblue","//"],
+        "QCB":["deepskyblue","//"],
         "prob_dist":["blue",""],
         "VDN":["green",""],
     }
     mapper = {
         "(PERCEPTION_ONLY)-x1":"GO",
-        "(Random)-x1":"RO"
+        "(Random)-x1":"RO",
+        "(DELAY_PERCEPTION)-x1":"CPTO",
     }
     for _, scenario in enumerate(scenarios):
         if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
@@ -140,7 +142,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 coop_list = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-10user-budget-1-rand-10-40-10-intersection/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17April-10user-budget-3-6-20-5/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -261,7 +263,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-10user-budget-1-rand-10-40-10-intersection/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17April-10user-budget-3-6-20-5/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -381,7 +383,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-10user-budget-1-rand-10-40-10-intersection/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17April-10user-budget-3-6-20-5/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -497,7 +499,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17March-10user-budget-1-rand-10-40-10-intersection/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.5)([40])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17April-10user-budget-3-6-20-5/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, None, model
                     )
@@ -632,8 +634,8 @@ def main():
     font_size_ticklabel = 15
     font_size_legend = 15
     
-    plots[0][1].set_ylabel("Remaining Budget (%)", fontsize=font_size)##small (%)")
-    plots[1][1].set_ylabel("Remaining Budget (%)", fontsize=font_size)##large (%)")
+    plots[0][1].set_ylabel("Conserved Budget (%)", fontsize=font_size)##small (%)")
+    plots[1][1].set_ylabel("Conserved Budget (%)", fontsize=font_size)##large (%)")
     
     plots[2][1].set_ylabel("Average Awareness Level (%)", fontsize=font_size)##small (%)")
     plots[3][1].set_ylabel("Average Awareness Level (%)", fontsize=font_size)##large (%)")
@@ -676,7 +678,7 @@ def main():
 
     plots[7][1].legend(loc='lower left', fontsize=font_size_legend)
     plots[7][0].savefig('sims/Budget_results/'+plots_names[7]+'.pdf', format='pdf')  # Save the 
-    plots[1][1].legend(loc='upper right', fontsize=font_size_legend)
+    plots[1][1].legend(loc='lower left', fontsize=font_size_legend)
     plots[1][0].savefig('sims/Budget_results/'+plots_names[1]+'.pdf', format='pdf')  # Save the plots to a PDF file
 
 
