@@ -125,7 +125,7 @@ def extract_mean_mean(data):
     avg = []
     for d in data:
         avg.append(d[0])
-    return np.array(avg).mean()
+    return np.array(avg)#.mean()
 
 scenario_opti = {
     "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1":"opti",
@@ -665,11 +665,21 @@ def confidence_level_mean(data):
     interval = 0#confidence_interval(data)
     return mean_value, interval
 
+#def compute_differences(data1, data2):
+#    differences = {}
+#    for metric, values1 in data1.items():
+#        values2 = data2[metric]
+#        differences[metric] = ((values1 - values2) / values2) * 100 if values2 != 0 else float('inf')
+#    return differences
+
 def compute_differences(data1, data2):
     differences = {}
     for metric, values1 in data1.items():
         values2 = data2[metric]
-        differences[metric] = ((values1 - values2) / values2) * 100 if values2 != 0 else float('inf')
+        inner_diff = []
+        for i,v in enumerate(values1):
+            inner_diff.append((abs(v - values2[i]) / max(v,values2[i])) * 100 if values2[i] != 0 else float('inf'))
+        differences[metric] = max(inner_diff)
     return differences
 
 def main():
@@ -712,7 +722,7 @@ def main():
 
     # Display the average differences
     avg_differences_df = pd.DataFrame(scheme_differences)
-    #avg_differences_df.to_csv("diffs_budget_x_axis.csv")
+    avg_differences_df.to_csv("diffs_budget_x_axis.csv")
     print(avg_differences_df)
 
 
