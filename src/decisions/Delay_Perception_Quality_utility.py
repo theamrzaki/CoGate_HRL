@@ -29,13 +29,33 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     names = 'service_at_one_node')
 
     #--------perception_constraint-----------#
-    for i,u in enumerate(users_out_of_range):
-        for j,w in enumerate(workers):
-                sum_of_users_at_worker = sum(x[i,j] for i in range(users_shape)) 
-                vehicle_list_not_in_optimization = vehicle_in_worker.vehicle_list_not_in_optimization(users_out_of_range,w.vehicle_list)
-    ##
-                assignmnet_model.add_constraint((sum_of_users_at_worker) + (1-x[i,j])*2*2 >= 2)
-#
+    # Assuming users_out_of_range is a list of user indices and workers is a list of worker indices
+    for i, u in enumerate(users_out_of_range):
+        for j, w in enumerate(workers):
+            sum_of_users_at_worker = sum(x[i_prime, j] for i_prime in range(users_shape)) 
+            # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
+            assignmnet_model.add_constraint(sum_of_users_at_worker + (1 - x[i, j]) * 2 * 2 >= 2)
+    
+    #for i, u in enumerate(users_out_of_range):
+    #    for j, w in enumerate(workers):
+    #        # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
+    #        assignmnet_model.add_constraint(x[i,j] * (u.budget-1)>=0)
+   
+    
+    """"""
+    #y = {j: assignmnet_model.binary_var(name=f'y_{j}') for j,_ in enumerate(workers)}
+
+    #for j,_ in enumerate(workers):
+    #    sum_of_users_at_worker = assignmnet_model.sum(x[i, j] for i in range(users_shape))
+        # Constraint to ensure each worker has at least 2 users assigned if y[j] = 1
+    #    assignmnet_model.add_constraint(sum_of_users_at_worker >= 2 * y[j])
+        # Constraint to set x[i, j] to 0 for all i if y[j] = 0
+        #for i in range(users_shape):
+        #    assignmnet_model.add_constraint(x[i, j] <= y[j])
+
+    #for i in range(users_shape):
+    #    for j,_ in enumerate(workers):
+    #        assignmnet_model.add_constraint(x[i, j] <= y[j])
     ##-----deadline constraint-----------------#
     #for j,w in enumerate(workers):
     #            vehicle_list_not_in_optimization, delay_dict = vehicle_in_worker.vehicle_list_not_in_optimization_with_delay(workers,users_out_of_range,w.vehicle_list)
@@ -176,7 +196,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
             if u.current_mask != 0:
                 #out_of_range = filters.check_range(u,workers[u.worker_associated],sim)
                 #if out_of_range or sim.association_quality[u.id]<30:
-                    
+                    u.required_offloading +=1
                     if sim.limit_50percent:
                         if u.budget <= u.init_budget/2:
                             pass

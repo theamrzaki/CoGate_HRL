@@ -71,6 +71,7 @@ class logger():
         self.remaining_budget_val_large = []
         self.total_avg_awareness_level_small = []
         self.total_avg_awareness_level_large = []
+        self.total_system_delay = []
         path = self.sim.sim_folder+'/'+'result_each_step.csv'
         solve_method = "("+self.sim.Solve_Method.name+")"
         with open(path, 'w') as fd:
@@ -419,12 +420,17 @@ class logger():
             for u in self.sim.users:
                 if u.start:
                     #fd\.write\("user:" + str(u.id) + " avg_delay:" + str(u.get_avg_delay())+ "\n")
-                    self.total_avg_delays.append(u.get_avg_delay())
+                    self.total_avg_delays.append(u.get_sum_delay())
                     self.total_avg_agg_delays.append(u.get_avg_agg_delay())
                     if u.init_budget == self.budget_list[0]:
                         self.total_avg_delays_small.append(u.get_avg_delay())
                     elif u.init_budget == self.budget_list[1]:
                         self.total_avg_delays_large.append(u.get_avg_delay())
+            #self.real_avg_delay = sorters.get_sum(self.total_avg_delays) / sum([u.required_offloading for u in self.sim.users])
+            #self.real_avg_delay = self.real_avg_delay / 10 #10users
+            num_of_trans  = sum([len(u._delays) for u in self.sim.users])
+            
+            self.real_avg_delay = sum(self.total_avg_delays)/num_of_trans #num users * num of time slots
             #fd\.write\("\n")
             #fd\.write\("total avg delay:"+str(sorters.get_avg_with_no_zero(self.total_avg_delays)) + "\n")
             #fd\.write\("\n")
@@ -839,7 +845,7 @@ class logger():
                          +"\n"
                     )
 
-
+        self.total_system_delay.append(sorters.get_avg_with_no_zero(delay_list))
 
 
 
@@ -899,7 +905,7 @@ class logger():
                         str(sorters.get_avg_with_no_zero(self.total_avg_perception_failed)) +","+
 
                         str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
-                        str(sorters.get_avg_with_no_zero(self.total_avg_delays))  +","+  
+                        str(self.real_avg_delay)  +","+  
                         str(sorters.get_avg_with_no_zero(self.total_avg_agg_delays))  +","+ 
                         
                         str(sorters.get_avg_with_no_zero(self.total_avg_cluster_size))  +","+ 
@@ -943,7 +949,8 @@ class logger():
                 
                 +",avg_awareness_level_small"
                 +",avg_awareness_level_large"
-                " ,execution_times"+"\n")
+                +" ,execution_times"
+                +" ,exceed"+"\n")
 
         with open(path, 'a') as fd:
             fd.write(
@@ -959,7 +966,7 @@ class logger():
                         
                         str((sorters.get_avg_no_neg_one(self.total_avg_awareness_level)/sorters.get_avg_ifzero_become_1(self.consumed_budget_val))*100)         +","+
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
-                        str(sorters.get_avg_with_no_zero(self.total_avg_delays))  +","+  
+                        str(self.real_avg_delay)  +","+  
                         str(sorters.get_avg(self.remaining_budget_val))+","+
                         str(sorters.get_avg(self.consumed_budget_val))+","+
                         
@@ -976,7 +983,8 @@ class logger():
 
                         str(sorters.get_avg(self.total_avg_awareness_level_small))+","+
                         str(sorters.get_avg(self.total_avg_awareness_level_large))+","+
-                        str(sorters.get_avg(self.execution_times)) +"\n"
+                        str(sorters.get_avg(self.execution_times)) +","+
+                        str(sorters.get_avg_with_no_zero(self.total_exceed_deadlines))  + "\n"
                     )
 
 

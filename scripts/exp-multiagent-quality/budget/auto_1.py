@@ -14,20 +14,20 @@ deadline = 0.3
 users = 120
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["Random","PERCEPTION_ONLY_FIX","DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed","DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
-#Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
+#Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION","DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed","DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY_VDN"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 70
-cpu_base = 2
-experiment_name = "15April-10user-fixedcpu-budetplus3-20-15"
+cpu_base = 5
+experiment_name = "13May-10user-fixedcpuplus1-budetplus3-30-15-4e8"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-"15April-Interdata-QMIX-V256OnlyHier-FIXAgainpendead100-pensingle100-10agents-lyapnouv40-Agentsimple-simpleCPU-QMIX256-24kkk-0.3-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997-cccorrected"
+"13May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
 ]
 def delete_folder_except_for_random(folder_path):
     folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"
@@ -55,6 +55,7 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
     command += " --" + "association_range" + " " + str(association_range)
     command += " --" + "cpu_base" + " " + str(cpu_base)
     command += " --" + "required_budget" + " " + str(budget)
+    print("auto_required_budget",str(budget))
     command += " --" + "cluster_modifier" + " " + str(cluster_modifier)
     command += " --" + "deadline" + " " + str(deadline)
     command += " --" + "model_name" + " " + str(model_name)

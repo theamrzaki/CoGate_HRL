@@ -82,6 +82,8 @@ class simulation:
         self.predicted_true = 0 
         self.predicted_wrong = 0
 
+        self.timesteps = 10
+        self.num_users_in_episode = 10
         self.minutes = minutes
         self.quality_memory = quality_memory
         self.peer_limit = peer_limit
@@ -239,7 +241,7 @@ class simulation:
                          car_perception_range = req_perception,budget=budget)
                 u.set_service(services.Image)
                 #if req_perception == 10:
-                u.set_computation_req(4e8)
+                u.set_computation_req(3e8)
                 #elif req_perception == 30:
                 #    u.set_computation_req(5e8)
                 u.service.deadline = self.deadline * 1000
@@ -445,7 +447,7 @@ class simulation:
             first_offlading = False
             step_data = []
             obj_value_list = []
-            for sec in tqdm(range(11), position=0, leave=True): #each m.second
+            for sec in tqdm(range(self.timesteps+1), position=0, leave=True): #each m.second
                 if sec == 0:
                     for _ in range(15):
                         for u in self.users:
@@ -455,12 +457,12 @@ class simulation:
                     print(ids,"len of ids:",len(ids))
                     
                     ##self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
-                    self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
+                    self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],self.num_users_in_episode))
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
                     
-                    budget_fixed_list = [random.randint(3,3+3) for i in range(10)]#[3] * 10 + [7] * 10
-                    #budget_fixed_list = [random.randint(self.required_budget,self.required_budget+3) for i in range(10)]
+                    #######budget_fixed_list = [random.randint(3,3+3) for i in range(10)]#[3] * 10 + [7] * 10
+                    budget_fixed_list = [random.randint(self.required_budget,self.required_budget+3) for i in range(10)]
                     for u_index,u in enumerate(self.users):
                         u.budget = budget_fixed_list[u_index]
                         u.init_budget = copy.deepcopy(u.budget)
@@ -748,9 +750,9 @@ class simulation:
                 episodes_dist.append(dist_data)
                 episodes_location.append(x_y_location)
 
-        saver_loader.save(episodes,"Intersection_14April-10user-10timstep_utility_decimal_opti_xy-20-10_24.pkl")
-        saver_loader.save(episodes_dist,"Intersection_14April-10user-10timstep_dist_decimal_opti_xy-20-10_24.pkl")
-        saver_loader.save(episodes_location,"Intersection_14April-10user-10timstep_location_opti_xy-20-10_24.pkl")
+        saver_loader.save(episodes,"Intersection_28April-10user-10timstep_utility_decimal_opti_xy-50-15_16.pkl")
+        saver_loader.save(episodes_dist,"Intersection_28April-10user-10timstep_dist_decimal_opti_xy-50-15_16.pkl")
+        saver_loader.save(episodes_location,"Intersection_28April-10user-10timstep_location_opti_xy-50-15_16.pkl")
         return
 
     def print_trajectories(self):

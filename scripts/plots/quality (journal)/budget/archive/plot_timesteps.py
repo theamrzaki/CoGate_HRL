@@ -9,22 +9,19 @@ def read_and_process_data(folder_path, scheme):
     return df
 
 # Root path for all folders
-root_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14jan-bugdet-fixed7/(U_120)(5.0m)(7budget)(RoundPostive-small-0.5)(0.5)([20])/'
+root_path = '/home/zaki/Desktop/Projects/PlatoonMigrate/sims/test/nozero(U_120)(5m)(5budget)(Intersection-simple-all-directions)(0.4)([50])/'
 
 # List of subfolders (folders A_01, A_02, etc.)
-subfolders = ["[A_"+str(i)+"]" for i in range(25,43)]  # Add more subfolders as needed
+subfolders = ["[A_01]" ]  # Add more subfolders as needed
 
 # List of schemes and their display names
-schemes = ["(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)", 
+schemes = [
            "(DELAY_PERCEPTION_QUALITY_UTILITY)",
-           "(DELAY_PERCEPTION_QUALITY_UTILITY_limit_50percent)",
-           "(DELAY_PERCEPTION_QUALITY_UTILITY_random_scheule_budget)"]
+           "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)"]
 
 scheme_display_names = {
-    "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)": "VDN",
     "(DELAY_PERCEPTION_QUALITY_UTILITY)": "opti",
-    "(DELAY_PERCEPTION_QUALITY_UTILITY_limit_50percent)": "opti 50%",
-    "(DELAY_PERCEPTION_QUALITY_UTILITY_random_scheule_budget)": "opti-Random Budget"
+    "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)": "Lyapnouv"
 }
 
 # Initialize lists to store dataframes for each scheme
@@ -37,7 +34,7 @@ for subfolder in subfolders:
     
     for scheme in schemes:
         df = read_and_process_data(folder_path, scheme)
-        dfs_avg_awareness[scheme].append(df['avg_awareness_level'])
+        dfs_avg_awareness[scheme].append(df['avg_delay '])
         dfs_sum_budgets[scheme].append(df['Sum_Budgets'])
 
 # Calculate the average across all subfolders for each scheme
@@ -50,7 +47,8 @@ plt.figure(figsize=(12, 6))
 # Plotting avg_awareness_level
 plt.subplot(2, 1, 1)
 for scheme in schemes:
-    plt.plot(df['time_step '], avg_awareness[scheme], label=f'{scheme_display_names[scheme]}')
+    plt.plot(df['time_step '], avg_awareness[scheme], label=f'{scheme_display_names[scheme]}-mean:'+str(avg_awareness[scheme].mean()))
+
 plt.xlabel('Time Step')
 plt.ylabel('Average Awareness Level')
 plt.legend()
@@ -58,7 +56,7 @@ plt.legend()
 # Plotting Sum_Budgets
 plt.subplot(2, 1, 2)
 for scheme in schemes:
-    plt.plot(df['time_step '], sum_budgets[scheme], label=f'{scheme_display_names[scheme]}')
+    plt.plot(df['time_step '], sum_budgets[scheme], label=f'{scheme_display_names[scheme]}-mean:'+str(sum_budgets[scheme].mean()))
 plt.xlabel('Time Step')
 plt.ylabel('Sum of Budgets')
 plt.legend()

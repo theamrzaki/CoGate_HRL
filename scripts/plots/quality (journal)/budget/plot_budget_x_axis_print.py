@@ -25,7 +25,8 @@ scenarios = [
 
 model_names = [
 
-"15April-Interdata-QMIX-V256OnlyHier-FIXAgainpendead100-pensingle100-10agents-lyapnouv40-Agentsimple-simpleCPU-QMIX256-24kkk-0.3-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997-cccorrected"
+#"15April-Interdata-QMIX-V256OnlyHier-FIXAgainpendead100-pensingle100-10agents-lyapnouv40-Agentsimple-simpleCPU-QMIX256-24kkk-0.3-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997-cccorrected"
+"13May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
 ]
 
 model_names_plot = [
@@ -96,8 +97,8 @@ def plot_bar(ax, x, data, width,  label,color,min=0):
 
 
     #ax[1].bar(x, [d[0] for d in data], width=width,  label=label,color=color[0])#, hatch=color[1])#, edgecolor='black')
-    if min!=0:
-        ax[1].set_ylim(bottom=min)
+    #if min!=0:
+    #    ax[1].set_ylim(bottom=min)
 
 
 def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
@@ -138,7 +139,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 coop_list = []
 
                 for b in tqdm(budget_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10April-10user-fixedcpu-budetplus3-20-5/(U_{users})(5.0m)({b}budget)(Intersection-simple-all-directions)(0.3)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13May-10user-fixedcpuplus1-budetplus3-30-15-4e8/(U_{users})(5.0m)({b}budget)(Intersection-simple-all-directions)(0.3)([30])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -224,7 +225,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     width,
                     f"{scenario_plot}",
                     colors[cases_names[c]],
-                    min=125
+                    min=100
                 )
                 plot_bar(
                     ax[8],
@@ -259,7 +260,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for b in tqdm(budget_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10April-10user-fixedcpu-budetplus3-20-5/(U_{users})(5.0m)({b}budget)(Intersection-simple-all-directions)(0.3)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13May-10user-fixedcpuplus1-budetplus3-30-15-4e8/(U_{users})(5.0m)({b}budget)(Intersection-simple-all-directions)(0.3)([30])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -343,7 +344,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     width,
                     scenario_plot,
                     colors[cases_names[c]],
-                    min=125
+                    min=100
                 )
                 plot_bar(
                     ax[8],
@@ -379,7 +380,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for b in tqdm(budget_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10April-10user-fixedcpu-budetplus3-20-5/(U_{users})(5.0m)({b}budget)(Intersection-simple-all-directions)(0.3)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13May-10user-fixedcpuplus1-budetplus3-30-15-4e8/(U_{users})(5.0m)({b}budget)(Intersection-simple-all-directions)(0.3)([30])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -462,7 +463,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     width,
                     f"{mapper[scenario_plot]}",
                     colors[scenario_plot],
-                    min=125
+                    min=100
                 )
                 plot_bar(
                     ax[8],
@@ -497,7 +498,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for b in tqdm(budget_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/10April-10user-fixedcpu-budetplus3-20-5/(U_{users})(5.0m)({b}budget)(Intersection-simple-all-directions)(0.3)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13May-10user-fixedcpuplus1-budetplus3-30-15-4e8/(U_{users})(5.0m)({b}budget)(Intersection-simple-all-directions)(0.3)([30])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, None, model
                     )
@@ -584,7 +585,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                     width,
                     f"{scenario_plot}-{model_names_plot[m]} ",
                     colors["VDN"],
-                    min=125
+                    min=100
                 )
                 plot_bar(
                     ax[8],

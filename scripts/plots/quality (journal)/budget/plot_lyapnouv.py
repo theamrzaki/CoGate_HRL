@@ -3,7 +3,7 @@ import pandas as pd
 
 # Read the data from CSV
 #df = pd.read_csv('sims/test/(U_120)(5m)(-1budget)(Intersection-simple-all-directions)(0.5)([40])/results.csv')
-df = pd.read_csv('sims/test/(U_120)(5m)(5budget)(Intersection-simple-all-directions)(0.5)([40])/results.csv')
+df = pd.read_csv('sims/test/(U_120)(5m)(5budget)(Intersection-simple-all-directions)(0.3)([20])/results.csv')
 df = df.sort_values(by='V_lyapnouv ')
 # Extracting columns
 V_lyapnouv = df['V_lyapnouv ']
@@ -39,5 +39,5 @@ ax1.grid(which='both')
 
 # Show plot
 
-plt.savefig('sims/Budget_results/Lyapnouv_V.pdf', format='pdf')  # Save the plots to a PDF file
+##plt.savefig('sims/Budget_results/Lyapnouv_V.pdf', format='pdf')  # Save the plots to a PDF file
 plt.show()

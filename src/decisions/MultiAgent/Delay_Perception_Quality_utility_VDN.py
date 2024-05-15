@@ -205,12 +205,14 @@ def _append_action_to_state(agents_utilites,dist, actions,delays_users,capabilit
   states_appended = []
   for i,s in enumerate(agents_utilites):
     s = [round(ss) for ss in s]
-    state = np.append(s,[c for c in capabilities ])
+    state = np.append(s,[int(c) for c in capabilities ])
     #state = np.append(state,budgets[i])
     #state = np.append(state,init_budget[i])
     #state = np.append(state,queue[i])
     drift = 0.5*(init_budget[i]*10-budgets[i]*10)**2 + queue[i]*(init_budget[i]*10-budgets[i]*10)
     state = np.append(state,drift)
+    #state = np.append(state,budgets[i])
+    #state = np.append(state,init_budget[i])
     states_appended.append(state)
   return np.array(states_appended)
 

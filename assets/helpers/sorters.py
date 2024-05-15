@@ -191,6 +191,10 @@ def get_avg_with_no_zero(list):
   else:
     return 0.0
 
+def get_sum(list):
+  list = sum(list)
+  return list
+
 def get_avg_with_no_zero_no_neg_one(list):
   list = [i for i in list if i != 0]
   list = [i for i in list if i != -1]

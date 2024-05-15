@@ -37,23 +37,9 @@ model_names = [
 #"AGAIN15March112--inti-VDN-nolookup-simple-10agents-single10-256-50-16k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps97",
 #"19March112--inti22-moredata-VDN-nolookup-simple-10agents-single10-256-50-10k-100batch-1000kreplay-64real-11state-50-70-lr1e-33-budget1-10-eps95-logs30",
 
-"15April-Interdata-QMIX-V256OnlyHier-FIXAgainpendead100-pensingle100-10agents-lyapnouv40-Agentsimple-simpleCPU-QMIX256-24kkk-0.3-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997-cccorrected",
-#"17April-Interdata-nooutliers-QMIX-V256OnlyHier-FIXAgainpendead100-pensingle100-10agents-lyapnouv40-Agentsimple-SimpleCPU-QMIX256-20kkk-0.3-100batch-1000kreplay-10-50-lr1e-10-budget5-8-eps0.9997"
-#"17April-again-Interdata-nooutliers-QMIX-V256OnlyHier-FIXAgainpendead100-pensingle500-10agents-lyapnouv40-Agentsimple-SimpleCPU-QMIX256-20kkk-0.3-100batch-1000kreplay-10-50-lr1e-10-budget5-8-eps0.9997"
-#"18April-again-Interdata-nooutliers-QMIX-V256OnlyHier-FIXAgainpendead100-pensingle500-20agents-lyapnouv40-Agentsimple-SimpleCPU-QMIX256-20kkk-0.3-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997",
-#"18April-4e8-again-Interdata-nooutliers-QMIX-V256OnlyHier-FIXAgainpendead100-pensingle1000-20agents-lyapnouv40-Agentsimple-SimpleCPU-QMIX256-20kkk-0.3-100batch-1000kreplay-30-50-lr1e-3-budget5-8-eps0.9997",
-#"18April-4e82layers--again-Interdata-nooutliers-QMIX-V256OnlyHier-FIXAgainpendead100-pensingle500-20agents-lyapnouv40-Agentsimple-SimpleCPU-QMIX256-20kkk-0.3-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997",
-#"18April-4e82layers--again-Interdata-nooutliers-QMIX-V256OnlyHier-FIXAgainpendead100-pensingle500-20agents-lyapnouv40-Agentsimple-SimpleCPU-QMIX256-20kkk-0.3-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997-withaction"
-#"18April-4e82layers--again-Interdata-nooutliers-QMIX-V256OnlyHier-FIXAgainpendead100-pensingle500-20agents-lyapnouv45-Agentsimple-SimpleCPU-QMIX256-20kkk-0.3-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997",
-#"18April-20k4e82layers--again-Interdata-nooutliers-NormalQMIX-V256OnlyHier-FIXAgainpendead100-pensingle500-20agents-lyapnouv40-Agentsimple-SimpleCPU-QMIX256-20kkk-0.4-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997"
-#"19April-20k4e82layers--again-Interdata-nooutliers-NormalQMIX-V256OnlyHier-FIXAgainpendead100-pensingle100-10agents-lyapnouv40-Agentsimple-SimpleCPU-QMIX256-20kkk-0.3-100batch-500kreplay-10-50-lr1e-3-budget5-8-eps0.9997"
-#"20April-20k4e82reallayers--again-Interdata-nooutliers-NormalQMIX-V256OnlyHier-FIXAgainpendead100-pensingle1000-10agents-lyapnouv40-Agentsimple-simpleCPU-QMIX256-20kkk-0.3-500batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.999"
-#"20April-2layers-again-Interdata-QMIXERhigher-V256OnlyHier-FIXAgainpendead100-pensingle1000-10agents-lyapnouv40-Agentsimple-simpleCPU-QMIX256-20kkk-0.3-500batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997"
-#"20April-1layer-again-Interdata-QMIXERhigher-V256OnlyHier-FIXAgainpendead100-pensingle1000-10agents-lyapnouv40-Agentsimple-simpleCPU-QMIX256-20kkk-0.3-500batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997",
-#"20April-1layer-again-Interdata-QMIXERhigher-V256OnlyHier-FIXAgainpendead100-pensingle1000-10agents-lyapnouv40-Agentsimple-simpleCPU-QMIX256-20kkk-0.3-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997",
-"20April-0.5e-4-1layer-again-Interdata-QMIXERNormal-V256OnlyHier-FIXAgainpendead100-pensingle1000-10agents-lyapnouv40-Agentsimple-simpleCPU-QMIX256-20kkk-0.3-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997",
-"21April-attention-1layer-again-Interdata-QMIXERNormal-V256OnlyHier-FIXAgainpendead100-pensingle1000-10agents-lyapnouv40-Agentsimple-simpleCPU-QMIX256-20kkk-0.3-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997"
- ]
+
+"13May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+]
 
 model_names_plot = [
     "Q-100","Q-300","Q-50","VDN","","","",""
@@ -113,8 +99,8 @@ def load_and_process_data(folder, solve_method,case,model_name):
 
 
 def plot_bar(ax, x, data, width,  label,color):
-    ax.bar(x, [d[0] for d in data], width=width,  label=label,color=color[0])#, hatch=color[1])#, edgecolor='black')
-    #ax.plot(x, [d[0] for d in data], label=label, color=color[0], marker='o', linestyle='-')  # Change to plot method
+    #ax.bar(x, [d[0] for d in data], width=width,  label=label,color=color[0])#, hatch=color[1])#, edgecolor='black')
+    ax.plot(x, [d[0] for d in data], label=label, color=color[0], marker='o', linestyle='-')  # Change to plot method
 
 def extract_mean_mean(data):
     avg = []
@@ -165,8 +151,9 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 delay_list= []
                 coop_list = []
 
+
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/19April-10user-budget-3-6-20-5-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13May-10user-budget-10-20-10-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -291,7 +278,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/19April-10user-budget-3-6-20-5-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13May-10user-budget-10-20-10-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -415,7 +402,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/19April-10user-budget-3-6-20-5-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13May-10user-budget-10-20-10-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -539,7 +526,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/19April-10user-budget-3-6-20-5-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13May-10user-budget-10-20-10-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, None, model
                     )
@@ -677,7 +664,7 @@ def compute_differences(data1, data2):
     return differences
 
 def main():
-    width = 0.15
+    width = 0#.15
     x = np.arange(len(cpu_base_xplot))
     fig, ax = plt.subplots(5, 2, figsize=(30, 30))
     ax[2, 0].set_ylabel("Efficiency (%)")
@@ -716,7 +703,7 @@ def main():
 
     # Display the average differences
     avg_differences_df = pd.DataFrame(scheme_differences)
-    avg_differences_df.to_csv("cpu_diffs.csv")
+    avg_differences_df.to_csv("cpu_diffs_50_10.csv")
     print(avg_differences_df)
 
 

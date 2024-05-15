@@ -38,17 +38,17 @@ comm_range_moving = 50 #meter  #association range
 batch = "[A_01]"
 experiment_name = "test"
 
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [20] 
-perception_range = 5
+car_sensor_range = [30] 
+perception_range = 15
 A = 1
 c = 5
-cpuFreq_static_limit = [3,4,3,4]
+cpuFreq_static_limit = [2,3,2,3]
 upBW_DSRC_limit = [15,16,17,18]
-deadline = 0.1
+deadline = 0.3
 peer_limit = 4
 model_name = "8April-pensingle20-10agents-single30-Agentcomplex-simpleCPU-VDN256-128-50-16k-0.5-100batch-1000kreplay-10-50-lr1e-4-budget1-10"
 budget = True

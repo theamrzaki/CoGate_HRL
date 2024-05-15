@@ -43,6 +43,7 @@ class user(vehicle):
         self.right_list = []
         self.worker_associated_history = []
         self.user_user_utility = {}
+        self.required_offloading = 0
 
         self.predicted_true = 0
         self.predicted_wrong = 0
@@ -109,10 +110,13 @@ class user(vehicle):
 
     #region delay
     def add_delay(self,delay):
-        self._delays.append(delay)
+        self._delays.append(delay)        
 
     def get_avg_delay(self):
         return sorters.get_avg_with_no_zero(self._delays)
+    
+    def get_sum_delay(self):
+        return sorters.get_sum(self._delays)
     #endregion
 
     #region agg_delay
