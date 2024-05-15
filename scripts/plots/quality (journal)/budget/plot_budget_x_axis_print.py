@@ -26,7 +26,8 @@ scenarios = [
 model_names = [
 
 #"15April-Interdata-QMIX-V256OnlyHier-FIXAgainpendead100-pensingle100-10agents-lyapnouv40-Agentsimple-simpleCPU-QMIX256-24kkk-0.3-100batch-1000kreplay-10-50-lr1e-3-budget5-8-eps0.9997-cccorrected"
-"13May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
+#"13May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
+"13May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead100-pensingle100-10agents-lyapnouv100-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-333-budget5-8fix-eps0.99987"
 ]
 
 model_names_plot = [
