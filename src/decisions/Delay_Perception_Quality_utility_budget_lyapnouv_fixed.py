@@ -35,10 +35,10 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
             # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
             assignmnet_model.add_constraint(sum_of_users_at_worker + (1 - x[i, j]) * 2 * 2 >= 2)
     
-    #for i, u in enumerate(users_out_of_range):
-    #    for j, w in enumerate(workers):
-    #        # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
-    #        assignmnet_model.add_constraint(x[i,j] * (u.budget-1)>=0)
+    for i, u in enumerate(users_out_of_range):
+        for j, w in enumerate(workers):
+            # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
+            assignmnet_model.add_constraint(x[i,j] * (u.budget-1)>=0)
     ##-----deadline constraint-----------------#
     #for j,w in enumerate(workers):
     #            vehicle_list_not_in_optimization, delay_dict = vehicle_in_worker.vehicle_list_not_in_optimization_with_delay(workers,users_out_of_range,w.vehicle_list)
@@ -245,10 +245,10 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
 
 
 
-            if u.budget >0:
-                pass
-            else:
-                selected_workers[i] = -1
+            #if u.budget >0:
+            #    pass
+            #else:
+            #    selected_workers[i] = -1
             selected_workers_dict[u] = selected_workers[i]
             if selected_workers[i] != -1:
                 selected_workers_dist_dict[u] = delays.dist_between_2_devices(u,workers[selected_workers[i]]) 

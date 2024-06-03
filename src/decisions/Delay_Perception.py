@@ -35,10 +35,10 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
             # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
             assignmnet_model.add_constraint(sum_of_users_at_worker + (1 - x[i, j]) * 2 * 2 >= 2)
     
-    #for i, u in enumerate(users_out_of_range):
-    #    for j, w in enumerate(workers):
-    #        # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
-    #        assignmnet_model.add_constraint(x[i,j] * (u.budget-1)>=0)
+    for i, u in enumerate(users_out_of_range):
+        for j, w in enumerate(workers):
+            # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
+            assignmnet_model.add_constraint(x[i,j] * (u.budget-1)>=0)
     
 
     #--------delay more than x%-----------#
@@ -265,10 +265,10 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
             #    drop_probability = budget.calculate_drop_probability(users_out_of_range[i].budget)
             #    if budget.drop_decision(drop_probability):
             #        worker_selected = -1
-            if u.budget >0:
-                pass
-            else:
-                selected_workers[i] = -1
+            #if u.budget >0:
+            #    pass
+            #else:
+            #    selected_workers[i] = -1
             selected_workers_dict[u] = selected_workers[i]
             if selected_workers[i] != -1:
                 u.budget -=1

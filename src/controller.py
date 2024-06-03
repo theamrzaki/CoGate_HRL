@@ -461,7 +461,7 @@ class simulation:
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
                     
-                    #######budget_fixed_list = [random.randint(3,3+3) for i in range(10)]#[3] * 10 + [7] * 10
+                    ####budget_fixed_list = [random.randint(3,3+3) for i in range(10)]#[3] * 10 + [7] * 10
                     budget_fixed_list = [random.randint(self.required_budget,self.required_budget+3) for i in range(10)]
                     for u_index,u in enumerate(self.users):
                         u.budget = budget_fixed_list[u_index]
@@ -812,3 +812,21 @@ class simulation:
         #self.log.migration_per_user()
         self.log.out()
 
+        for u in self.users:
+            path = self.sim_folder+'/'+'result_each_step_report'+str(u.id)+'.csv'
+            if not os.path.exists(path):
+                with open(path, 'w') as fd:
+                    fd.write("time_step"+
+                        " ,total_delay"+" ,exec_delay"+" ,trans_delay"+ " ,num_coop"+ "\n")
+                    
+            with open(path, 'a') as fd:
+                for t in range(10):
+                    if str(t) in u._delays_dict.keys():
+                        fd.write(
+                            str(t)  +","+ 
+                            str(u._delays_dict[str(t)])   +","+
+                            str(u._delays_exec_dict[str(t)])   +","+
+                            str(u._delays_trans_dict[str(t)])   +","+
+                            str(u._users_at_worker_dict[str(t)])   +","
+                            +"\n"
+                        )

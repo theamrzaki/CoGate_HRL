@@ -39,10 +39,81 @@ model_names = [
 
 
 "13May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"14May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-64batch-200kreplay-10-50-lr1e-333-budget3-6fix-eps0.99987",
+#"14May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-64batch-200kreplay-10-50-lr1e-333-budget5-8fix-eps0.99987",
+#"14May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-128batch-200kreplay-10-50-lr1e-333-budget5-8fix-eps0.99987",
+#"14May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-128batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"15May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead10-pensingle10-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-333-budget3-6fix-eps0.99987",
+#"15May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead30-pensingle10-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-333-budget3-6fix-eps0.99987",
+#"15May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle10-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-333-budget3-6fix-eps0.99987",
+#"15May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead30-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"15May-Interdata-VDN-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"15May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle10-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-3080-lr1e-333-budget3-6fix-eps0.99987",
+#"15May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle10-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-50100-lr1e-333-budget3-6fix-eps0.99987",
+#"15May-Interdata-QMIX-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-300kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"15May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle10-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-1060-lr1e-333-budget3-6fix-eps0.99987",
+#"15May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle10-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-1030-lr1e-333-budget3-6fix-eps0.99987",
+#"15May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle10-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-1020-lr1e-333-budget3-6fix-eps0.99987",
+#"15May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle10-10agents-lyapnouv30-SimpleCPU-54k-4e8-0.3-64batch-200kreplay-1030-lr1e-333-budget3-6fix-eps0.99987",
+#"15May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle10-10agents-lyapnouv30-SimpleCPU-54k-4e8-0.3-128batch-200kreplay-1030-lr1e-333-budget3-6fix-eps0.99987",
+#"15May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead100-pensingle10-10agents-lyapnouv30-SimpleCPU-54k-4e8-0.3-64batch-200kreplay-1030-lr1e-333-budget3-6fix-eps0.99987",
+#"15May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead100-pensingle10-10agents-lyapnouv30-SimpleCPU-54k-4e8-0.3-128batch-200kreplay-1030-lr1e-333-budget3-6fix-eps0.99987",
+#"17May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle10-10agents-lyapnouv40-SimpleCPU-54k-4e8-0.3-64batch-200kreplay-1030-lr1e-333-budget3-6fix-eps0.99987",
+#"17May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle10-10agents-lyapnouv40-SimpleCPU-54k-4e8-0.3-128batch-200kreplay-1030-lr1e-333-budget3-6fix-eps0.99987",
+#"17May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead100-pensingle10-10agents-lyapnouv40-SimpleCPU-54k-4e8-0.3-64batch-200kreplay-1030-lr1e-333-budget3-6fix-eps0.99987",
+#"17May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead100-pensingle10-10agents-lyapnouv40-SimpleCPU-54k-4e8-0.3-128batch-200kreplay-1030-lr1e-333-budget3-6fix-eps0.99987"
+
+####"15May-Interdata-AgainQMIXNormalBetterMixer-simpleLSTM-pendead50-pensingle10-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-333-budget3-6fix-eps0.99987",
+####"15May-Interdata-AgainQMIXNormalBetterMixer-simpleLSTM-pendead30-pensingle10-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-333-budget3-6fix-eps0.99987",
+####"17May-Interdata-QMIX-agnetnormthenLSTM-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+####"18May-Interdata-AgainQMIXNormalBetterMixer-agent64-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-10batch-200kreplay-10-50-lr1e-333-budget3-6fix-eps0.99987",
+####"18May-Interdata-AgainQMIXNormalBetterMixer-agent64-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-20batch-200kreplay-10-50-lr1e-333-budget3-6fix-eps0.99987",
+#"18May-Interdata-AgainQMIXNormalBetterMixer-agent64-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-30batch-200kreplay-10-50-lr1e-333-budget3-6fix-eps0.99987",
+####"18May-Interdata-AgainQMIXNormalBetterMixer-agent64-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-40batch-200kreplay-10-50-lr1e-333-budget3-6fix-eps0.99987",
+####"18May-Interdata-AgainQMIXNormalBetterMixer-agent64-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-50batch-200kreplay-10-50-lr1e-333-budget3-6fix-eps0.99987",
+####"18May-Interdata-AgainQMIXNormalBetterMixer-agent64-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-60batch-200kreplay-10-50-lr1e-333-budget3-6fix-eps0.99987",
+####"18May-Interdata-AgainQMIXNormalBetterMixer-agent64-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-333-budget3-6fix-eps0.99987",
+####"14May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-statebigger-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
+#"14May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead1000-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987--fix"
+#"14May-Interdata-QMIXNormalBetterMixer-agnetNormal-avgdelay2-pendead1000-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+
+#"18May-Interdata-AgainQMIXNormalBetterMixer-agentNormal-pendead10-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-50batch-200kreplay-10-50-lr1e-333-budget5fix-eps0.99987",
+#"18May-Interdata-AgainQMIXNormalBetterMixer-agentNormal-pendead10-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-333-budget5fix-eps0.99987",
+#"18May-Interdata-AgainQMIXNormalBetterMixer-agentNormal-pendead30-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-50batch-200kreplay-10-50-lr1e-333-budget5fix-eps0.99987",
+#"18May-Interdata-AgainQMIXNormalBetterMixer-agentNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-333-budget5fix-eps0.99987"
+#"19May-Interdata-QMIXNormalBetterMixer-statebigger-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
+
+#"19May-Interdata-QmixSimple-agentNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-333-budget3-6-eps0.99987-2",
+#"19May-Interdata-QMIXdeeper-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987-2",
+#"19May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-REAL54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987-2",
+#"20May-Interdata-Again22QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-20k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"20May-Interdata-Again22QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-20k-4e8-0.3-100batch-300kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"20May-Interdata-AgainQMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-20k-4e8-0.3-100batch-1000kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
+#"20May-Interdata-Again22QMIXNormalBetterMixer-agnetNormal-pendead40-pensingle100-10agents-lyapnouv50-SimpleCPU-20k-4e8-0.3-100batch-300kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
+#"20May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead40-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-64batch-300kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"20May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead40-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-150batch-300kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"20May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-64batch-300kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"20May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-150batch-300kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"21May-Interdata-Again22QMIXNormalBetterMixer-newreward-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-20k-4e8-0.3-100batch-300kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"14May-Interdata-QMIXNormalBetterMixer-NEWREW-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"14May-Interdata-QMIXNormalBetterMixer-NEWREW-agnet128-pendead500-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-32batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"21May-againInterdata-QMIXNormalBetterMixer-NEWREW-agnet128-Solidpendead500-pensingle100-10agents-lyapnouv50-ALLCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"22May-againInterdata-QMIXNormalBetterMixer-NEWREW-agnet128-Solidpendead500-pensingle100-10agents-lyapnouv50-simpleCPU-54k-4e8-0.3-100batch-200kreplay-50-100-lr1e-4-budget3-6-eps0.99987"
+#"22May-againInterdata-QMIXNormalBetterMixer-FixeasyREW2-agnet128-Solidpendead500-pensingle100-10agents-lyapnouv50-simpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
+#"23May-againInterdata-QMIXNormalBetterMixer-FixeasyREW2-agnet128-Solidpendead500-pensingle100-10agents-lyapnouv50-simpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
+
+#"25May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle50-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-1000batch-2000kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"25May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead20-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-1000batch-2000kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"26May-Interdata-QMIXNormalBetterMixer-newrew-agnetNormal-pendead5000-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-1000batch-2000kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+#"26May-Interdata-QMIXNormalBetterMixer-newrew-agnetNormal-pendead3000-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-1000batch-2000kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+##"26May-Interdata-QMIXNormalBetterMixer-newrew-agnetNormal-pendead7000-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-1000batch-2000kreplay-10-50-lr1e-4-budget3-6-eps0.99987",
+##"26May-Interdata-QMIXNormalBetterMixer-newrew-agnetNormal-pendead7000-pensingle100-10agents-lyapnouv30-SimpleCPU-54k-4e8-0.3-1000batch-2000kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
+
+
 ]
 
 model_names_plot = [
-    "Q-100","Q-300","Q-50","VDN","","","",""
+    "v1","v2","v3","v4","v5","v6","v7","v8","v9","v10","v11","v12","v13","v14","v15","v16"
     #"1GNN",
     #"2GNN",
 ]
@@ -99,9 +170,11 @@ def load_and_process_data(folder, solve_method,case,model_name):
 
 
 def plot_bar(ax, x, data, width,  label,color):
-    #ax.bar(x, [d[0] for d in data], width=width,  label=label,color=color[0])#, hatch=color[1])#, edgecolor='black')
-    ax.plot(x, [d[0] for d in data], label=label, color=color[0], marker='o', linestyle='-')  # Change to plot method
-
+    ax.bar(x, [d[0] for d in data], width=width,  label=label,color=color[0])#, hatch=color[1])#, edgecolor='black')
+    #if color[0] != "green":
+    #    ax.plot(x, [d[0] for d in data], label=label, color=color[0], marker='o', linestyle='-')  # Change to plot method
+    #else:
+    #    ax.plot(x, [d[0] for d in data], label=label, marker='o', linestyle='-')
 def extract_mean_mean(data):
     avg = []
     for d in data:
@@ -153,7 +226,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
 
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13May-10user-budget-10-20-10-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/29May-10user-budget-10-20-10-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -278,7 +351,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13May-10user-budget-10-20-10-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/29May-10user-budget-10-20-10-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -402,7 +475,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13May-10user-budget-10-20-10-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/29May-10user-budget-10-20-10-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, case, None
                     )
@@ -526,7 +599,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 ROI_large = []
 
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13May-10user-budget-10-20-10-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/29May-10user-budget-10-20-10-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
                     avg_acc_small,avg_acc_large, delays_small,delays_large, cooperation_small,cooperation_large, final_sum_budget_small,final_sum_budget_large, gain_to_budget_ratio_small, gain_to_budget_ratio_large = load_and_process_data(
                         folder, scenario, None, model
                     )
@@ -664,7 +737,7 @@ def compute_differences(data1, data2):
     return differences
 
 def main():
-    width = 0#.15
+    width = 0.15
     x = np.arange(len(cpu_base_xplot))
     fig, ax = plt.subplots(5, 2, figsize=(30, 30))
     ax[2, 0].set_ylabel("Efficiency (%)")
@@ -695,19 +768,30 @@ def main():
         a.set_xlabel("CPU base (GHz)")
         a.grid(True, linestyle='--', alpha=0.7)
 
+    heuristic_gap = {}
     # Compute the differences between schemes for each metric
     scheme_differences = {}
     for k1,scheme1 in scheme_data.items():
         for k2,scheme2 in scheme_data.items():
             scheme_differences[f"{k1} - {k2}"] = compute_differences(scheme1, scheme2)
+            if k1[0]=="V" and k2=="lyapnouv - balanced":
+                heuristic_gap[f"{k1} - {k2}"]=scheme_differences[f"{k1} - {k2}"]
 
+    heuristic_gap_ordered = {}
+    for key,val in heuristic_gap.items():
+        sum=0
+        for k,v in val.items():
+            sum+=v
+        heuristic_gap_ordered[key] = sum
+    sorted_dict_desc = dict(sorted(heuristic_gap_ordered.items(), key=lambda item: item[1], reverse=False))
+    print(sorted_dict_desc)
     # Display the average differences
     avg_differences_df = pd.DataFrame(scheme_differences)
     avg_differences_df.to_csv("cpu_diffs_50_10.csv")
     print(avg_differences_df)
 
 
-    plt.legend()
+    #plt.legend()
     plt.show()
 
 
