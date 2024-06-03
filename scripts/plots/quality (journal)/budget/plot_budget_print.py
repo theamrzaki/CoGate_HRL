@@ -31,7 +31,7 @@ model_names = [
 ]
 
 model_names_plot = [
-   "Q",
+   "H",
 ]
 
 
@@ -103,7 +103,7 @@ def plot_bar(ax, x, data, width,  label,color,min=0):
 
 scenario_opti = {
     "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget)-x1":"QCB-S",
-    "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1":"QCB",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed)-x1":"QBATO",
 }
 
 
@@ -117,7 +117,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
         #"50%thres":["dodgerblue",".."],
         "10%thres":["brown",".."],
         "QCB-S":["orange","//"],
-        "QCB":["deepskyblue","//"],
+        "QBATO":["deepskyblue","//"],
         "prob_dist":["blue",""],
         "VDN":["green",""],
     }
@@ -164,7 +164,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
                     scenario_plot = "Q-CPTO"
                 if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1":
-                    scenario_plot = "VDN"
+                    scenario_plot = "QBATO"
                 model=None
                 plot_bar(
                     ax[0],
@@ -521,7 +521,7 @@ def plot_simulation_scenarios(ax, x, scenarios, model_names, width):
                 if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY)-x1":
                     scenario_plot = "opti"
                 if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_VDN)-x1":
-                    scenario_plot = "QCB"
+                    scenario_plot = "QBATO"
                 case=None
                 
                 plot_bar(
