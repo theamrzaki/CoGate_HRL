@@ -3,6 +3,15 @@ from docplex.cp.model import CpoModel
 from docplex.mp.model import Model
 import time
 
+def calculate_aggregation_delay(total_aggregated_users, cpu_requirements, cpu_capacity, scale_factor):
+    # Convert CPU capacity from GHz to cycles per second
+    cpu_capacity_cycles = 2.0 * 1e9  # GHz to cycles per second
+
+    # Calculate aggregation delay based on total aggregated users, CPU requirements, CPU capacity, and scale factor
+    aggregation_delay = (cpu_requirements / cpu_capacity_cycles) * total_aggregated_users * scale_factor
+
+    return aggregation_delay
+
 def optimization_problem(users_out_of_range,workers,utility,next_delay_matrix,aggregation_delay):
     assignmnet_model = Model('Assignment')
 
@@ -65,12 +74,29 @@ def optimization_problem(users_out_of_range,workers,utility,next_delay_matrix,ag
     #                    ctname = 'deadline'
     #        )
        
-    for j,w in enumerate(workers):
-        assignmnet_model.add_constraint(
-            sum(next_delay_matrix[a,i]*z[a,i,i] + aggregation_delay[i][j]*z[a,i,j] for i,u in enumerate(workers) for a in range(users_shape))  <= 0.5
-            ,
-            ctname = 'deadline'
-        )
+    #for j,w in enumerate(workers):
+    #    assignmnet_model.add_constraint(
+    #        sum(next_delay_matrix[a,i]*z[a,i,i] + aggregation_delay[i][j]*z[a,i,j] for i,u in enumerate(workers) for a in range(users_shape))  <= 0.5
+    #        ,
+    #        ctname = 'deadline'
+    #    )
+    # Calculate the total number of aggregated users for each worker pair
+    total_aggregated_users = [[sum(z[a, i, j] for a in range(users_shape)) for j in range(workers_shape)] for i in range(workers_shape)]
+
+    # Example usage:
+    cpu_requirements = 4e8  # CPU requirements of each user in cycles
+    cpu_capacities = [2.0, 3.0, 1.5]  # Example CPU capacities for each worker in GHz
+    scale_factor = 0.5  # Example scale factor
+
+    # Calculate aggregation delays for each worker pair
+    aggregation_delays = [[calculate_aggregation_delay(total_aggregated_users[i][j], cpu_requirements, cpu_capacities, scale_factor) for j in range(workers_shape)] for i in range(workers_shape)]
+
+    # Add constraints using pre-calculated aggregation delays
+    for a in range(users_shape):
+        for j in range(workers_shape):
+            total_next_delay = sum(next_delay_matrix[a, i] * z[a, i, i] for i in range(workers_shape))
+            # Adjust the constraint based on the pre-calculated aggregation delay
+            assignmnet_model.add_constraint(total_next_delay + aggregation_delays[j][j] <= 0.5, ctname='deadline')
 
     #-----------z-constraint-----------------------#
     for a,_ in enumerate(users_out_of_range):
@@ -127,7 +153,7 @@ def optimization_problem(users_out_of_range,workers,utility,next_delay_matrix,ag
 
 # Parameters
 u = 10 # Number of users
-w = 3   # Number of workers
+w = 5   # Number of workers
 
 # Sample utility function q
 utility = np.random.rand(u,u)
