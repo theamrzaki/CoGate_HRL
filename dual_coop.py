@@ -5,14 +5,14 @@ import time
 
 def calculate_aggregation_delay(total_aggregated_users, cpu_requirements, cpu_capacity, scale_factor):
     # Convert CPU capacity from GHz to cycles per second
-    cpu_capacity_cycles = 2.0 * 1e9  # GHz to cycles per second
+    cpu_capacity_cycles = cpu_capacity * 1e9  # GHz to cycles per second
 
     # Calculate aggregation delay based on total aggregated users, CPU requirements, CPU capacity, and scale factor
-    aggregation_delay = (cpu_requirements / cpu_capacity_cycles) * total_aggregated_users * scale_factor
+    aggregation_delay = ((cpu_requirements * scale_factor)/ cpu_capacity_cycles) * total_aggregated_users 
 
     return aggregation_delay
 
-def optimization_problem(users_out_of_range,workers,utility,next_delay_matrix,aggregation_delay):
+def optimization_problem(users_out_of_range,workers,utility,next_delay_matrix):
     assignmnet_model = Model('Assignment')
 
     users_shape   = len(users_out_of_range)
@@ -85,18 +85,32 @@ def optimization_problem(users_out_of_range,workers,utility,next_delay_matrix,ag
 
     # Example usage:
     cpu_requirements = 4e8  # CPU requirements of each user in cycles
-    cpu_capacities = [2.0, 3.0, 1.5]  # Example CPU capacities for each worker in GHz
-    scale_factor = 0.5  # Example scale factor
+    cpu_capacities = [2.0, 5.0, 5.5,2.0]  # Example CPU capacities for each worker in GHz
+    scale_factor = 1  # Example scale factor
 
     # Calculate aggregation delays for each worker pair
-    aggregation_delays = [[calculate_aggregation_delay(total_aggregated_users[i][j], cpu_requirements, cpu_capacities, scale_factor) for j in range(workers_shape)] for i in range(workers_shape)]
+    aggregation_delays = [[calculate_aggregation_delay(total_aggregated_users[i][j], cpu_requirements, cpu_capacities[i], scale_factor) for j in range(workers_shape)] for i in range(workers_shape)]
 
     # Add constraints using pre-calculated aggregation delays
+    #for a in range(users_shape):
+    #    for j in range(workers_shape):
+    #        total_next_delay = sum(next_delay_matrix[a, i] * z[a, i, i] for i in range(workers_shape))
+    #        # Adjust the constraint based on the pre-calculated aggregation delay
+    #        assignmnet_model.add_constraint(total_next_delay + aggregation_delays[j][j] <= 0.3, ctname='deadline')
+    #    # Add constraints using pre-calculated aggregation delays
+    deadline = 0.5  # Example deadline
+
     for a in range(users_shape):
-        for j in range(workers_shape):
-            total_next_delay = sum(next_delay_matrix[a, i] * z[a, i, i] for i in range(workers_shape))
-            # Adjust the constraint based on the pre-calculated aggregation delay
-            assignmnet_model.add_constraint(total_next_delay + aggregation_delays[j][j] <= 0.5, ctname='deadline')
+        max_worker_delay = assignmnet_model.continuous_var(name="max_worker_delay_{}".format(a))
+
+        # Ensure max_worker_delay is at least the max of next_delay_matrix for assigned workers
+        for i in range(workers_shape):
+            assignmnet_model.add_constraint(max_worker_delay >=  sum(next_delay_matrix[a, i] *z[a, i, j] for j in range(workers_shape)))
+
+        # Ensure max_worker_delay does not exceed the deadline, adjusted for aggregation delays
+        for i in range(workers_shape):
+            for j in range(workers_shape):
+                assignmnet_model.add_constraint(max_worker_delay + aggregation_delays[i][j] <= deadline, ctname='deadline_{}_{}'.format(a, i, j))
 
     #-----------z-constraint-----------------------#
     for a,_ in enumerate(users_out_of_range):
@@ -153,20 +167,16 @@ def optimization_problem(users_out_of_range,workers,utility,next_delay_matrix,ag
 
 # Parameters
 u = 10 # Number of users
-w = 5   # Number of workers
+w = 4   # Number of workers
 
 # Sample utility function q
 utility = np.random.rand(u,u)
 next_delay_matrix = np.random.rand(u,w)* (0.3 - 0.1) + 0.1
-aggregation_delay = [
-    [0, 10, 0.01],  # w1 to w1, w1 to w2, w1 to w3
-    [10, 0, 0.01],  # w2 to w1, w2 to w2, w2 to w3
-    [0.01, 0.01, 0]   # w3 to w1, w3 to w2, w3 to w3
-]
+
 
 # Initialize variables
 users_out_of_range = [-1]*u
 workers = [-1]*w
 start_time = time.time()
-selected_workers,selected_peers = optimization_problem(users_out_of_range,workers,utility,next_delay_matrix,aggregation_delay)
+selected_workers,selected_peers = optimization_problem(users_out_of_range,workers,utility,next_delay_matrix)
 end_time = time.time()
