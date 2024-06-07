@@ -8,7 +8,7 @@ def calculate_aggregation_delay(total_aggregated_users, cpu_requirements, cpu_ca
     cpu_capacity_cycles = cpu_capacity * 1e9  # GHz to cycles per second
 
     # Calculate aggregation delay based on total aggregated users, CPU requirements, CPU capacity, and scale factor
-    aggregation_delay = ((cpu_requirements * scale_factor)/ cpu_capacity_cycles) * total_aggregated_users 
+    aggregation_delay = ((scale_factor* 1e8)/ cpu_capacity_cycles) * total_aggregated_users 
 
     return aggregation_delay
 
@@ -100,17 +100,18 @@ def optimization_problem(users_out_of_range,workers,utility,next_delay_matrix):
     #    # Add constraints using pre-calculated aggregation delays
     deadline = 0.5  # Example deadline
 
-    for a in range(users_shape):
-        max_worker_delay = assignmnet_model.continuous_var(name="max_worker_delay_{}".format(a))
+    # Assuming `assignment_model` is your optimization model
+    for j, w in enumerate(workers):
+        assignmnet_model.add_constraint(
+            sum(next_delay_matrix[i, j] * x[i, j] for i in range(len(users_out_of_range))) +
+            sum(y[j, k] * 0.1 for k in range(len(workers)) if k != j) <= deadline,
+            ctname=f'deadline_{j}'
+        )
 
-        # Ensure max_worker_delay is at least the max of next_delay_matrix for assigned workers
-        for i in range(workers_shape):
-            assignmnet_model.add_constraint(max_worker_delay >=  sum(next_delay_matrix[a, i] *z[a, i, j] for j in range(workers_shape)))
-
-        # Ensure max_worker_delay does not exceed the deadline, adjusted for aggregation delays
-        for i in range(workers_shape):
-            for j in range(workers_shape):
-                assignmnet_model.add_constraint(max_worker_delay + aggregation_delays[i][j] <= deadline, ctname='deadline_{}_{}'.format(a, i, j))
+    # Symmetry in cooperation
+    for i in range(len(workers)):
+        for j in range(i + 1, len(workers)):
+            assignmnet_model.add_constraint(y[i, j] == y[j, i])
 
     #-----------z-constraint-----------------------#
     for a,_ in enumerate(users_out_of_range):
@@ -170,6 +171,7 @@ u = 10 # Number of users
 w = 4   # Number of workers
 
 # Sample utility function q
+np.random.seed(42)
 utility = np.random.rand(u,u)
 next_delay_matrix = np.random.rand(u,w)* (0.3 - 0.1) + 0.1
 
