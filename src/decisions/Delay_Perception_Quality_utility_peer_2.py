@@ -206,14 +206,6 @@ def optimization_problem__(users_out_of_range:list[user],workers:list[worker],to
 
     return selected_workers,selected_peers
 
-def calculate_aggregation_delay(total_aggregated_users, cpu_requirements, cpu_capacity, scale_factor):
-    # Convert CPU capacity from GHz to cycles per second
-    cpu_capacity_cycles = cpu_capacity * 1e9  # GHz to cycles per second
-
-    # Calculate aggregation delay based on total aggregated users, CPU requirements, CPU capacity, and scale factor
-    aggregation_delay = (cpu_requirements / cpu_capacity_cycles) * total_aggregated_users * scale_factor
-
-    return aggregation_delay
 
 def optimization_problem(users_out_of_range,workers,next_delay_matrix,cpu_capacities):
     assignmnet_model = Model('Assignment')
@@ -254,11 +246,15 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,cpu_capaci
     for all workers
     """
     for i,_ in enumerate(workers):
-        sum_of_users_at_worker_i = sum(x[a,i] for a in range(users_shape)) 
-        assignmnet_model.add_constraint(
-                (y[i,i] * sum_of_users_at_worker_i)  >=sum_of_users_at_worker_i
-            )
-
+           sum_of_users_at_worker_i = sum(x[a,i] for a in range(users_shape)) 
+           assignmnet_model.add_constraint(
+                   (y[i,i] * sum_of_users_at_worker_i)  >=sum_of_users_at_worker_i
+                )
+    for i, u in enumerate(users_out_of_range):
+        for j, w in enumerate(workers):
+            sum_of_users_at_worker = sum(x[i_prime, j] for i_prime in range(users_shape)) 
+            # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
+            assignmnet_model.add_constraint(sum_of_users_at_worker + (1 - x[i, j]) * 2 * 2 >= 2)
 
 
     #--------y_constraint-----------#
@@ -271,21 +267,29 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,cpu_capaci
 
     ##-----deadline constraint-----------------#
     # Calculate the total number of aggregated users for each worker pair
-    total_aggregated_users = [[sum(z[a, i, j] for a in range(users_shape)) for j in range(workers_shape)] for i in range(workers_shape)]
+    deadline = 0.5
+    for j, w in enumerate(workers):
+        assignmnet_model.add_constraint(
+            sum(next_delay_matrix[i, j] * x[i, j] for i in range(len(users_out_of_range))) +
+            sum(0 * 1 for k in range(len(workers)) if j!=k ) <= deadline,
+            ctname=f'deadline_{j}'
+        )
+    
+    # Symmetry in cooperation
+    for i in range(len(workers)):
+        for j in range(len(workers)):
+            if i != j:
+                assignmnet_model.add_constraint(y[i, j] == y[j, i])
+            
 
-    # Example usage:
-    cpu_requirements = 4e8  # CPU requirements of each user in cycles
-    scale_factor = 0.5  # Example scale factor
+    # Propagated cooperation
+    for i in range(len(workers)):
+        for j in range(len(workers)):
+            if i != j:
+                for k in range(len(workers)):
+                    if j != k and i != k:
+                        assignmnet_model.add_constraint(y[i, j] + y[j, k] <= 1 + y[i, k])
 
-    # Calculate aggregation delays for each worker pair
-    aggregation_delays = [[calculate_aggregation_delay(total_aggregated_users[i][j], cpu_requirements, cpu_capacities[i], scale_factor) for j in range(workers_shape)] for i in range(workers_shape)]
-
-    # Add constraints using pre-calculated aggregation delays
-    for a in range(users_shape):
-        for j in range(workers_shape):
-            total_next_delay = sum(next_delay_matrix[a, i] * z[a, i, i] for i in range(workers_shape))
-            # Adjust the constraint based on the pre-calculated aggregation delay
-            assignmnet_model.add_constraint(total_next_delay + aggregation_delays[j][j] <= 0.3, ctname='deadline')
 
     #-----------z-constraint-----------------------#
     for a,_ in enumerate(users_out_of_range):
@@ -304,12 +308,12 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,cpu_capaci
         sum(z[a, i, i] * x[b, i] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b != a)
         + sum(z[a, i, j] * x[b, j] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b != a for j in range(workers_shape) if i != j)
         for a in range(users_shape) for i in range(workers_shape)
-    )
+     ) + sum(y[i, j] for i in range(workers_shape) for j in range(workers_shape))
 
     # Create an instance of the ProgressListener
     assignmnet_model.set_objective('max',obj_fn)
 
-    solution = assignmnet_model.solve(log_output=True, lex_mipgaps=[0.8])
+    solution = assignmnet_model.solve(log_output=True)#, lex_mipgaps=[0.1])
 
 
     for a in range(users_shape):
@@ -334,9 +338,10 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,cpu_capaci
             selected_peers.append(-1)
         else:
             selected_peers.append(list(np.where(result_peer[j]==1)[0]))
-    print(selected_peers)
-
-
+    
+    print("result",result)
+    print("result_peer",result_peer)
+    print("selected_peers",selected_peers)
     return selected_workers,selected_peers
 
 
