@@ -245,11 +245,11 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,cpu_capaci
     yii sum_at_i(x) = sum_at_i(x)
     for all workers
     """
-    for i,_ in enumerate(workers):
-           sum_of_users_at_worker_i = sum(x[a,i] for a in range(users_shape)) 
-           assignmnet_model.add_constraint(
-                   (y[i,i] * sum_of_users_at_worker_i)+ (1 - y[i, i]) * 2 * 2 >= 2
-                )
+    for i, u in enumerate(users_out_of_range):
+        for j, w in enumerate(workers):
+            sum_of_users_at_worker = sum(x[i_prime, j] for i_prime in range(users_shape)) 
+            # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
+            assignmnet_model.add_constraint(sum_of_users_at_worker + (1 - x[i, j]) * 2 * 2 >= 2)
     #for i, u in enumerate(users_out_of_range):
     #    for j, w in enumerate(workers):
     #        sum_of_users_at_worker = sum(x[i_prime, j] for i_prime in range(users_shape)) 
@@ -262,8 +262,8 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,cpu_capaci
     y_01 --> at least one user at worker 0 
              at least one user at worker 1
     """
-    assignmnet_model.add_constraints(sum(x[a, i] for a in range(users_shape)) >= z[a, i, j] for a in range(users_shape) for i in range(workers_shape) for j in range(workers_shape))
-    assignmnet_model.add_constraints(sum(x[a, j] for a in range(users_shape)) >= z[a, i, j] for a in range(users_shape) for i in range(workers_shape) for j in range(workers_shape))
+    assignmnet_model.add_constraints(sum(x[a, i] for a in range(users_shape)) >= y[i, i] for i in range(workers_shape))
+    assignmnet_model.add_constraints(sum(x[a, j] for a in range(users_shape)) >= y[i, j] for i in range(workers_shape) for j in range(workers_shape))
 
     ##-----deadline constraint-----------------#
     # Calculate the total number of aggregated users for each worker pair
@@ -271,7 +271,7 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,cpu_capaci
     for j, w in enumerate(workers):
         assignmnet_model.add_constraint(
             sum(round(next_delay_matrix[i, j],2) * x[i, j] for i in range(len(users_out_of_range))) +
-            sum(y[j,k] * 200 for k in range(len(workers)) if j!=k ) <= deadline,
+            sum(y[j,k] * 1000 for k in range(len(workers)) if j!=k ) <= users_out_of_range[0].service.deadline,
             ctname=f'deadline_{j}'
         )
     
