@@ -20,6 +20,7 @@ class logger():
         self.total_avg_delays_small = []
         self.total_avg_delays_large = []
         self.total_avg_agg_delays = []
+        self.total_with_agg_delay = []
         self.total_avg_cluster_size = []
         self.total_avg_users_at_worker = []
         self.total_avg_users_at_worker_small = []
@@ -72,6 +73,7 @@ class logger():
         self.total_avg_awareness_level_small = []
         self.total_avg_awareness_level_large = []
         self.total_system_delay = []
+        self.load_index_list = []
         path = self.sim.sim_folder+'/'+'result_each_step.csv'
         solve_method = "("+self.sim.Solve_Method.name+")"
         with open(path, 'w') as fd:
@@ -217,6 +219,55 @@ class logger():
     def get_percentage_of_failed_optimizations(self):
         return self.failed_optimizations/(self.sim.minutes*60)
     #endregion
+
+    #region load_balancing_index
+    def load_balancing_index_old(self,offloading_decisions):
+        #smaller the better --> 
+        """
+            Latency-Aware Task Peer Ofﬂoading on Overloaded
+            Server in Multi-Access Edge Computing System
+            Interconnected by Metro Optical Networks
+                Eq-34
+        
+        offloading_decisions = [v for _,v in offloading_decisions.items()]
+        # Calculate the workload of each worker
+        worker_workloads = [0] * 4 # Initialize list to store workloads of each worker
+        for decision in offloading_decisions:
+            if decision != -1:
+                worker_workloads[decision] += 1  # Increment workload for the corresponding worker
+
+        # Calculate mean workload (w)
+        total_users = len(offloading_decisions)  # Total number of users
+        mean_workload = sum(worker_workloads) / (len(worker_workloads) * (total_users + 1))
+
+        # Compute load balance index (Φ)
+        phi = sum((workload - mean_workload) ** 2 for workload in worker_workloads) / (len(worker_workloads) + 1)
+        self.load_index_list.append(phi)
+        print("Load Balance Index (Φ):", phi)
+        """
+
+    def load_balancing_index(self,offloading_decisions):
+        # Extract offloading decisions
+        offloading_decisions = [v for _, v in offloading_decisions.items()]
+
+        # Calculate the workload of each worker
+        worker_workloads = [0] * 4
+        for decision in offloading_decisions:
+            if decision != -1:
+                worker_workloads[decision] += 1
+
+        # Calculate mean workload (w)
+        total_assigned_workers = sum(1 for decision in offloading_decisions if decision != -1)
+        if total_assigned_workers == 0:
+            return 0  # Return 0 if no tasks are assigned to workers
+        mean_workload = sum(worker_workloads) / total_assigned_workers
+
+        # Compute load balance index (Φ)
+        phi = sum((workload - mean_workload) ** 2 for workload in worker_workloads) / (total_assigned_workers + 1)
+        self.load_index_list.append(phi)
+        print("Load Balance Index (Φ):", phi)
+    #endregion
+
 
 
     #region reward
@@ -422,6 +473,7 @@ class logger():
                     #fd\.write\("user:" + str(u.id) + " avg_delay:" + str(u.get_avg_delay())+ "\n")
                     self.total_avg_delays.append(u.get_sum_delay())
                     self.total_avg_agg_delays.append(u.get_avg_agg_delay())
+                    self.total_with_agg_delay.append(u.get_avg_agg_with_agg_delay())
                     if u.init_budget == self.budget_list[0]:
                         self.total_avg_delays_small.append(u.get_avg_delay())
                     elif u.init_budget == self.budget_list[1]:
@@ -932,57 +984,38 @@ class logger():
 
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("bbbbatch"+" ,solve_method"+" ,model_name"+" ,random_scheule_budget"+" ,limit_50percent"+" ,limit_10percent"+
+                fd.write("bbbbatch"+" ,solve_method"+
                 " ,worker_capacity"+
-                " ,V_lyapnouv"+
-                " ,efficiency"+
+                " ,required_agg_cpu"+
+
                 " ,avg_awareness_level"+
                 " ,avg_delay"+ 
-                " ,remaining_budget_avg"+ 
-                ",consumed_budget_avg"+
-                " ,avg_delay_small"+ 
-                " ,avg_delay_large"+ " ,avg_cooperation"+
-                " ,avg_cooperation_small"+
-                " ,avg_cooperation_large"+ " ,ineff"
-                +",remaining_budget_small"
-                +",remaining_budget_large"
-                
-                +",avg_awareness_level_small"
-                +",avg_awareness_level_large"
-                +" ,execution_times"
-                +" ,exceed"+"\n")
+                " ,avg_agg_delay"+ 
+                " ,avg_delay_and_agg"+ 
+                " ,avg_load"+
+
+                " ,avg_cooperation"+
+                " ,avg_cluster_size"+
+
+                " ,execution_times"+
+                " ,exceed"+"\n")
 
         with open(path, 'a') as fd:
             fd.write(
                         self.sim.batch  +","+ 
-                        solve_method+"-x1,"+ 
-                        self.sim.model_name+","+  
-                        str(self.sim.random_scheule_budget)+","+  
-                        str(self.sim.limit_50percent)+","+  
-                        str(self.sim.limit_10percent)+","+ 
+                        solve_method+","+ 
                         str(self.sim.cpuFreq_static_limit).replace(",","/").replace(" ","")  +","+
+                        str(self.sim.agg_latency) +","+
 
-                        str(self.sim.V)+","+ 
-                        
-                        str((sorters.get_avg_no_neg_one(self.total_avg_awareness_level)/sorters.get_avg_ifzero_become_1(self.consumed_budget_val))*100)         +","+
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
                         str(self.real_avg_delay)  +","+  
-                        str(sorters.get_avg(self.remaining_budget_val))+","+
-                        str(sorters.get_avg(self.consumed_budget_val))+","+
-                        
-                        str(sorters.get_avg_with_no_zero(self.total_avg_delays_small))  +","+  
-                        str(sorters.get_avg_with_no_zero(self.total_avg_delays_large))  +","+  
-                        
+                        str(sorters.get_avg_with_no_zero(self.total_avg_agg_delays))  +","+ 
+                        str(sorters.get_avg_with_no_zero(self.total_with_agg_delay))  +","+ 
+                        str(sorters.get_avg(self.load_index_list))  +","+ 
+                       
                         str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker))+","+
-                        str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker_small))+","+
-                        str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker_large))+","+
-                        str(sorters.get_avg_with_no_zero(self.total_avg_perception_failed))+","+
+                        str(sorters.get_avg_with_no_zero(self.total_avg_cluster_size))  +","+ 
 
-                        str(sorters.get_avg(self.remaining_budget_val_small))+","+
-                        str(sorters.get_avg(self.remaining_budget_val_large))+","+
-
-                        str(sorters.get_avg(self.total_avg_awareness_level_small))+","+
-                        str(sorters.get_avg(self.total_avg_awareness_level_large))+","+
                         str(sorters.get_avg(self.execution_times)) +","+
                         str(sorters.get_avg_with_no_zero(self.total_exceed_deadlines))  + "\n"
                     )

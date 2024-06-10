@@ -23,6 +23,7 @@ class user(vehicle):
         self._num_migrations = 0
         self._delays = []
         self._agg_delays = []
+        self._agg_delays_with_agg = []
         self._cluster_size_list = []
         self._users_at_worker = []
         self._exceed_deadline = 0
@@ -125,6 +126,14 @@ class user(vehicle):
 
     def get_avg_agg_delay(self):
         return sorters.get_avg_with_no_zero(self._agg_delays)
+    #endregion
+
+    #region agg_delay
+    def add_delay_with_agg(self,total_delay,agg_delay):
+        self._agg_delays_with_agg.append(total_delay+agg_delay)
+
+    def get_avg_agg_with_agg_delay(self):
+        return sorters.get_avg_with_no_zero(self._agg_delays_with_agg)
     #endregion
 
     #region delay

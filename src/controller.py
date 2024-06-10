@@ -24,7 +24,7 @@ from entities.type import Worker_Type,SolveMethod,SystemModel
 
 
 from src.decisions import Delay_Perception,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_fcs,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility_mutual_benefit,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
-from src.decisions import Delay_Perception_Quality_utility_budget,Random_CPTO,Delay_Perception_Quality_utility_budget_lyapnouv_fixed
+from src.decisions import Delay_Perception_Quality_utility_budget,Delay_Perception_Quality_utility_peer_2,Random_CPTO,Delay_Perception_Quality_utility_budget_lyapnouv_fixed
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -49,7 +49,7 @@ class simulation:
                 System_Model,Solve_Method,DQN_Train,priorities,weights,constraints,
                 batch,
                  migrate,model_name,budget,required_budget=-1,
-                 random_scheule_budget=False,limit_50percent=False,limit_10percent=False):
+                 random_scheule_budget=False,limit_50percent=False,limit_10percent=False,agg_latency=0):
 
         self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate"
         self.experiment_name = experiment_name
@@ -63,7 +63,8 @@ class simulation:
         self.random_scheule_budget = random_scheule_budget
         self.limit_50percent = limit_50percent
         self.limit_10percent = limit_10percent
-
+        self.agg_latency = agg_latency
+        
         self.num_users = num_users
         self.num_moving_workers = num_moving_workers
         self.moving_workers = moving_workers
@@ -82,7 +83,7 @@ class simulation:
         self.predicted_true = 0 
         self.predicted_wrong = 0
 
-        self.timesteps = 10
+        self.timesteps = 1
         self.num_users_in_episode = 10
         self.minutes = minutes
         self.quality_memory = quality_memory
@@ -241,7 +242,7 @@ class simulation:
                          car_perception_range = req_perception,budget=budget)
                 u.set_service(services.Image)
                 #if req_perception == 10:
-                u.set_computation_req(3e8)
+                u.set_computation_req(2e8)
                 #elif req_perception == 30:
                 #    u.set_computation_req(5e8)
                 u.service.deadline = self.deadline * 1000
@@ -461,8 +462,8 @@ class simulation:
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
                     
-                    ####budget_fixed_list = [random.randint(3,3+3) for i in range(10)]#[3] * 10 + [7] * 10
-                    budget_fixed_list = [random.randint(self.required_budget,self.required_budget+3) for i in range(10)]
+                    budget_fixed_list = [10 for i in range(10)]#[3] * 10 + [7] * 10
+                    #budget_fixed_list = [random.randint(self.required_budget,self.required_budget+3) for i in range(10)]
                     for u_index,u in enumerate(self.users):
                         u.budget = budget_fixed_list[u_index]
                         u.init_budget = copy.deepcopy(u.budget)
@@ -498,6 +499,8 @@ class simulation:
                             selected_workers,selected_workers_inner,_ = Delay_Perception_Quality_utility_VDN.solve(self.users,self.workers,first_offlading,self)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed:
                             selected_workers,selected_peers,users_with_no_worker_percentage,obj_value = Delay_Perception_Quality_utility_budget_lyapnouv_fixed.solve(self.users,self.workers,first_offlading,self)
+                        elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST:
+                            selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer_2.solve(self.users,self.workers,first_offlading,self,peer_limit=self.peer_limit)
 
                     budgets = [u.budget for u in self.users]
                     #except Exception as e:
@@ -507,15 +510,16 @@ class simulation:
                     #    #    os._exit(1)
                     end = timer()
                     self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
-
+                    self.log.load_balancing_index(selected_workers)
+                    print([w for _,w in selected_workers.items()])                              
                     run_offloading_if_needed(self.users,self.workers,selected_workers,self.log,-1)
                     first_offlading = True #to just run first offloading (for case of no migration)
 
                     #vehicle sends new batch of data (emiiter and reciever)
-                    users_send_data(self.users,self.workers,None,self.log,self)
+                    users_send_data(self.users,self.workers,selected_peers,self.log,self)
                     self.simulation_sec = sec
                     
-                    log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=None,sim=self)
+                    log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=selected_peers,sim=self)
                             
                     #platoon_score = np.full(shape=(10,10),fill_value=0)
                     #users_need_to_offload = []
@@ -812,21 +816,22 @@ class simulation:
         #self.log.migration_per_user()
         self.log.out()
 
-        for u in self.users:
-            path = self.sim_folder+'/'+'result_each_step_report'+str(u.id)+'.csv'
-            if not os.path.exists(path):
-                with open(path, 'w') as fd:
-                    fd.write("time_step"+
-                        " ,total_delay"+" ,exec_delay"+" ,trans_delay"+ " ,num_coop"+ "\n")
-                    
-            with open(path, 'a') as fd:
-                for t in range(10):
-                    if str(t) in u._delays_dict.keys():
-                        fd.write(
-                            str(t)  +","+ 
-                            str(u._delays_dict[str(t)])   +","+
-                            str(u._delays_exec_dict[str(t)])   +","+
-                            str(u._delays_trans_dict[str(t)])   +","+
-                            str(u._users_at_worker_dict[str(t)])   +","
-                            +"\n"
-                        )
+        #for u in self.users:
+        #    path = self.sim_folder+'/'+'result_each_step_report'+str(u.id)+'.csv'
+        #    if not os.path.exists(path):
+        #        with open(path, 'w') as fd:
+        #            fd.write("time_step"+
+        #                " ,total_delay"+" ,exec_delay"+" ,trans_delay"+ " ,num_coop"+ "\n")
+        #            
+        #    with open(path, 'a') as fd:
+        #        for t in range(10):
+        #            if str(t) in u._delays_dict.keys():
+        #                fd.write(
+        #                    str(t)  +","+ 
+        #                    str(u._delays_dict[str(t)])   +","+
+        #                    str(u._delays_exec_dict[str(t)])   +","+
+        #                    str(u._delays_trans_dict[str(t)])   +","+
+        #                    str(u._users_at_worker_dict[str(t)])   +","
+        #                    +"\n"
+        #                )
+#

@@ -207,7 +207,7 @@ def optimization_problem__(users_out_of_range:list[user],workers:list[worker],to
     return selected_workers,selected_peers
 
 
-def optimization_problem(users_out_of_range,workers,next_delay_matrix,cpu_capacities):
+def optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delay,cpu_capacities):
     assignmnet_model = Model('Assignment')
 
     users_shape   = len(users_out_of_range)
@@ -271,10 +271,10 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,cpu_capaci
     for j, w in enumerate(workers):
         assignmnet_model.add_constraint(
             sum(round(next_delay_matrix[i, j],2) * x[i, j] for i in range(len(users_out_of_range))) +
-            sum(y[j,k] * 1000 for k in range(len(workers)) if j!=k ) <= users_out_of_range[0].service.deadline,
+            sum(y[j,k] * agg_delay[j] for k in range(len(workers)) if j!=k ) <= users_out_of_range[0].service.deadline,
             ctname=f'deadline_{j}'
         )
-    
+
     # Symmetry in cooperation
     for i in range(len(workers)):
         for j in range(len(workers)):
@@ -384,6 +384,14 @@ def diff_delay(users:list[user],workers:list[worker]):
                 #print(dec_percentage)
     return np.array(total_delay), np.array(next_delay_matrix),np.array(dec_percentage)
 
+
+def agg_delay_compute(agg_latency, workers:list[worker]):
+    agg_delay =  [0.0]*len(workers)
+    for i,w1 in enumerate(workers):
+        agg_delay[i] = delays.computation_delay_aggregation(agg_latency,w1)
+    return agg_delay
+
+
 def solve(users:list[user],workers:list[worker],first_offlading_done,sim,peer_limit):
     need_to_optimize = False
     selected_workers = []
@@ -422,8 +430,9 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim,peer_li
     print("------>"+str(len(users_out_of_range)))
     if need_to_optimize :
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
+        agg_delays = agg_delay_compute(sim.agg_latency,workers)
         cpu_capacities = [w.cpuFreq for w in workers]
-        selected_workers,selected_peers = optimization_problem(users_out_of_range,workers,next_delay_matrix,cpu_capacities)
+        selected_workers,selected_peers = optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delays,cpu_capacities)
         
         for i,u in enumerate(users_out_of_range):
             selected_workers_dict[u] = selected_workers[i]
