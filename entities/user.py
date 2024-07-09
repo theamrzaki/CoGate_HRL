@@ -66,6 +66,7 @@ class user(vehicle):
         self.car_perception_range = car_perception_range
         self.helper_vehicles = [] #used in Ad-Hoc
         self.path_loss = []
+        self.worker_cost = []
 
         self.left_mask = np.array([[10,17],[2,10],[10,2]])/2
         self.right_mask = np.array([[10,17],[17,10],[10,2]])/2
@@ -542,4 +543,13 @@ class user(vehicle):
 
     def get_avg_path_loss_dist(self):
         return sorters.get_avg(self.path_loss)
+    #endregion
+
+
+    #region worker_cost
+    def add_worker_cost(self,cost):
+        self.worker_cost.append(cost)
+
+    def get_avg_worker_cost(self):
+        return sorters.get_avg(self.worker_cost)
     #endregion

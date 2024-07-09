@@ -13,7 +13,7 @@ from assets.helpers    import map,saver_loader
 
 
 
-def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limit,power_static,rands):
+def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limit,power_static,rands,bids):
     new_workers = []
 
     coords =   [(482.39,517.26), 
@@ -22,7 +22,7 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limi
                 (483.21,489.33)]
     id = len(workers)
     for i,h in enumerate(coords):
-        w = worker(id=id,cpuFreq=cpuFreq_limit[id%len(cpuFreq_limit)]  ,ram=64,upBw=150,downBw=150,power=power_static,comm_range = CLOUDLET_COVERAGE,Worker_Type_=Worker_Type.static)
+        w = worker(id=id,cpuFreq=cpuFreq_limit[id%len(cpuFreq_limit)]  ,ram=64,upBw=150,downBw=150,power=power_static,comm_range = CLOUDLET_COVERAGE,Worker_Type_=Worker_Type.static,bid=bids[id%len(cpuFreq_limit)])
         w.update_x_y(h[0],h[1])
         new_workers.append(w)
         id+=1

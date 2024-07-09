@@ -36,6 +36,7 @@ from src.decisions.MultiAgent.EpisodeBuffer import EpisodeBuffer
 from src.decisions.MultiAgent.EpisodeMemory import EpisodeMemory
 from src.decisions.MultiAgent.single_agent import SingleAgent
 from src.decisions.MultiAgent.CentralisedAgents import CentralisedAgents
+
 #from src.decisions.DROO import memory
 import concurrent.futures
 from multiprocessing import Manager
@@ -49,7 +50,7 @@ class simulation:
                 System_Model,Solve_Method,DQN_Train,priorities,weights,constraints,
                 batch,
                  migrate,model_name,budget,required_budget=-1,
-                 random_scheule_budget=False,limit_50percent=False,limit_10percent=False,agg_latency=0):
+                 random_scheule_budget=False,limit_50percent=False,limit_10percent=False,agg_latency=0,bids=0):
 
         self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate"
         self.experiment_name = experiment_name
@@ -64,7 +65,8 @@ class simulation:
         self.limit_50percent = limit_50percent
         self.limit_10percent = limit_10percent
         self.agg_latency = agg_latency
-        
+        self.bids = bids
+
         self.num_users = num_users
         self.num_moving_workers = num_moving_workers
         self.moving_workers = moving_workers
@@ -83,8 +85,8 @@ class simulation:
         self.predicted_true = 0 
         self.predicted_wrong = 0
 
-        self.timesteps = 1
-        self.num_users_in_episode = 10
+        self.timesteps = 10
+        self.num_users_in_episode = 15
         self.minutes = minutes
         self.quality_memory = quality_memory
         self.peer_limit = peer_limit
@@ -136,7 +138,7 @@ class simulation:
                                                     comm_range_static,comm_range_moving,perception_mask,car_perception_range,
                                                     self.cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                                                     minutes,
-                                                    rands,required_budget)
+                                                    rands,required_budget,bids)
 
         self.users:list[user] = users
         self.workers:list[worker] = workers
@@ -201,7 +203,7 @@ class simulation:
                                     comm_range_static,comm_range_moving,perception_mask,car_perception_range,
                                     cpuFreq_static_limit,cpuFreq_moving_limit,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
                                     minutes,
-                                    rands,required_budget):
+                                    rands,required_budget,bids):
         trajectories = [join(trajectories_path,"user", f) for f in listdir(trajectories_path+"/user") if isfile(join(trajectories_path,"user", f))]
         trajectories = sorted(trajectories, key=lambda x: int(os.path.splitext(x.split('__')[1])[0]))
         #trajectories = trajectories[0::4] #--> 80    #[0::3] #--> 80   [0::4] #--> 60
@@ -268,7 +270,7 @@ class simulation:
                     break
             
 
-        workers.extend(static_evenly_distributed.add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE = comm_range_static,cpuFreq_limit=cpuFreq_static_limit,power_static=power_static,rands=rands))
+        workers.extend(static_evenly_distributed.add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE = comm_range_static,cpuFreq_limit=cpuFreq_static_limit,power_static=power_static,rands=rands,bids=bids))
 
         return users,workers
 
@@ -433,7 +435,14 @@ class simulation:
             
             from src.decisions.MultiAgent import Delay_Perception_Quality_utility_VDN 
             self.VDN_model = Delay_Perception_Quality_utility_VDN.load_model(self.model_name)
+
+        
+        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_HRL:
+            
+            from src.decisions.HRL import Delay_Perception_Quality_utility_HRL 
+            self.VDN_model = Delay_Perception_Quality_utility_HRL.load_model(self.model_name)
                     
+
         for ep in range(1):
             self.log = logger(self)
             random.seed(self.rands[0])
@@ -441,7 +450,7 @@ class simulation:
                                             self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
                                             self.cpuFreq_static_limit,self.cpuFreq_moving_limit,self.upBW_DSRC_limit,self.upBW_LTE_limit,self.power_static,self.power_moving,self.perception_limit,self.quality_limit,
                                             self.minutes,
-                                            self.rands,self.required_budget)
+                                            self.rands,self.required_budget,self.bids)
 
             self.users:list[user] = users
             self.workers:list[worker] = workers
@@ -462,7 +471,7 @@ class simulation:
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
                     
-                    budget_fixed_list = [10 for i in range(10)]#[3] * 10 + [7] * 10
+                    budget_fixed_list = [10 for i in range(15)]#[3] * 10 + [7] * 10
                     #budget_fixed_list = [random.randint(self.required_budget,self.required_budget+3) for i in range(10)]
                     for u_index,u in enumerate(self.users):
                         u.budget = budget_fixed_list[u_index]
@@ -501,6 +510,8 @@ class simulation:
                             selected_workers,selected_peers,users_with_no_worker_percentage,obj_value = Delay_Perception_Quality_utility_budget_lyapnouv_fixed.solve(self.users,self.workers,first_offlading,self)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST:
                             selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer_2.solve(self.users,self.workers,first_offlading,self,peer_limit=self.peer_limit)
+                        elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_HRL:
+                            selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_HRL.solve(self.users,self.workers,self)
 
                     budgets = [u.budget for u in self.users]
                     #except Exception as e:
@@ -511,7 +522,8 @@ class simulation:
                     end = timer()
                     self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
                     self.log.load_balancing_index(selected_workers)
-                    print([w for _,w in selected_workers.items()])                              
+                    print([w for _,w in selected_workers.items()])        
+                    print(selected_peers)                          
                     run_offloading_if_needed(self.users,self.workers,selected_workers,self.log,-1)
                     first_offlading = True #to just run first offloading (for case of no migration)
 
@@ -538,7 +550,7 @@ class simulation:
 #
                     #step_data.append(platoon_score)
                     #obj_value_list.append(obj_value)    
-                    self.log._print_step(None)
+                    ##self.log._print_step(None)
             self.print_stats()
             ##saver_loader.save(step_data,"platoon_data.pkl")
             ##saver_loader.save(obj_value_list,"obj_value_list.pkl")

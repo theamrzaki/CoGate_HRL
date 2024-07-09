@@ -74,6 +74,8 @@ class logger():
         self.total_avg_awareness_level_large = []
         self.total_system_delay = []
         self.load_index_list = []
+        self.worker_cost_list = []
+        self.worker_cost_total_list = []
         path = self.sim.sim_folder+'/'+'result_each_step.csv'
         solve_method = "("+self.sim.Solve_Method.name+")"
         with open(path, 'w') as fd:
@@ -399,12 +401,13 @@ class logger():
             self._print_out_largest_detected_dist_list()
             self._print_out_detection_accuracy_list()
             self._print_out_awareness_level_list()
-            self._print_avg_duration_of_coverage()
+            #self._print_avg_duration_of_coverage()
             self._print_out_path_loss_list()
             self._print_out_packet_success_dropped()
             self._print_out_perception_success_dropped()
             self._print_out_worker_usage()
             self._print_out_remainging_budget()
+            self._print_out_worker_cost()
             self._print_user_report()
             self._print_results_DRL()
         elif self.sim.System_Model== SystemModel.NO_OFFLOADING or self.sim.System_Model== SystemModel.AD_HOC:
@@ -774,6 +777,13 @@ class logger():
             #fd\.write\("\n")
         return
 
+
+    def _print_out_worker_cost(self):
+        for u in self.sim.users:
+            if u.start:
+                self.worker_cost_list.append(u.get_avg_worker_cost())
+                self.worker_cost_total_list.extend(u.worker_cost)
+
     def _print_user_report(self):
         with open(self.sim.sim_folder+'/'+'user_report.csv', 'w') as fd:
             fd.write("user_id"+",avg_awareness_level"+",avg_delay"+",avg_cooperation"+",reserved_budget"+",init_budget"+"\n")
@@ -986,6 +996,7 @@ class logger():
             with open(path, 'w') as fd:
                 fd.write("bbbbatch"+" ,solve_method"+
                 " ,worker_capacity"+
+                " ,worker_bids"+
                 " ,required_agg_cpu"+
 
                 " ,avg_awareness_level"+
@@ -997,6 +1008,9 @@ class logger():
                 " ,avg_cooperation"+
                 " ,avg_cluster_size"+
 
+                " ,avg_worker_cost"+
+                " ,total_system_cost"+
+
                 " ,execution_times"+
                 " ,exceed"+"\n")
 
@@ -1005,6 +1019,7 @@ class logger():
                         self.sim.batch  +","+ 
                         solve_method+","+ 
                         str(self.sim.cpuFreq_static_limit).replace(",","/").replace(" ","")  +","+
+                        str(self.sim.bids).replace(",","/").replace(" ","")  +","+
                         str(self.sim.agg_latency) +","+
 
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
@@ -1015,6 +1030,9 @@ class logger():
                        
                         str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker))+","+
                         str(sorters.get_avg_with_no_zero(self.total_avg_cluster_size))  +","+ 
+
+                        str(sorters.get_avg_with_no_zero(self.worker_cost_list))  +","+ 
+                        str(sorters.sum(self.worker_cost_total_list))  +","+ 
 
                         str(sorters.get_avg(self.execution_times)) +","+
                         str(sorters.get_avg_with_no_zero(self.total_exceed_deadlines))  + "\n"

@@ -5,7 +5,7 @@ from assets.helpers import converters
 class worker(vehicle):
 
     
-    def __init__(self,id,cpuFreq,ram,upBw,downBw,power,comm_range,Worker_Type_):
+    def __init__(self,id,cpuFreq,ram,upBw,downBw,power,comm_range,Worker_Type_,bid):
         super().__init__(id, type.worker,upBw,upBw,downBw)
         self.cpuFreq = cpuFreq
         self.ram = ram
@@ -24,6 +24,7 @@ class worker(vehicle):
             self.score = 5
         elif Worker_Type_ == Worker_Type.static:
             self.score = -5
+        self.bid = bid
         
     def add_vehicle(self,vehicle):
         self.vehicle_list.append(vehicle)

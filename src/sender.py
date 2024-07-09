@@ -70,7 +70,7 @@ def users_send_data(users,workers,selected_peers,log,sim,hybrid_action_multi=Fal
                 ##if total_users_at_worker<2:
                 ##    print()
                 u.add_users_at_worker(total_users_at_worker)
-
+                u.add_worker_cost(workers[u.worker_associated].bid)
 
                 #log.sending_data_per_user_per_second(#per message
                 #    user=u,
