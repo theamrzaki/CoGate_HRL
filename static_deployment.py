@@ -13,6 +13,11 @@ from src.decisions.MultiAgent.EpisodeBuffer import EpisodeBuffer
 from src.decisions.MultiAgent.EpisodeMemory import EpisodeMemory
 from src.decisions.MultiAgent.single_agent import SingleAgent
 
+from src.decisions.HRL.HierarchicalRLModel import HierarchicalRLModel
+from src.decisions.HRL.DuelingLSTMCritic import DuelingLSTMCritic , DuelingLSTMCritic_top
+from src.decisions.HRL.EpisodeBuffer import EpisodeBuffer
+from src.decisions.HRL.EpisodeMemory import EpisodeMemory
+from src.decisions.HRL.single_agent import SingleAgent
 class DQRN_Hyp():
     batch_size = 100
     gamma = 0.90
@@ -37,27 +42,32 @@ comm_range_moving = 50 #meter  #association range
 
 batch = "[A_01]"
 experiment_name = "test"
-
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed
+#SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST
+#DELAY_PERCEPTION_QUALITY_UTILITY_HRL
+#DELAY_PERCEPTION_QUALITY_UTILITY
+Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [30] 
-perception_range = 15
+car_sensor_range = [20] 
+perception_range = 10
 A = 1
 c = 5
-cpuFreq_static_limit = [2,3,2,3]
+agg_latency = 0.1e8
+cpuFreq_static_limit = [3,3,3,4,4,4]
+bids = [1,1,1,4,4,4]
 upBW_DSRC_limit = [15,16,17,18]
-deadline = 0.3
+deadline = 0.4
 peer_limit = 4
-model_name = "8April-pensingle20-10agents-single30-Agentcomplex-simpleCPU-VDN256-128-50-16k-0.5-100batch-1000kreplay-10-50-lr1e-4-budget1-10"
+model_name = "03July-10-reward-withagg_reweards14-topworker100-agents-ALLCPU-100_1krewards-8k-50batch-1000kreplay-0.4-debug6-100-1e-3-10e8"
 budget = True
 required_budget = 5#random from 5-8
 random_scheule_budget  = False
 limit_50percent = False
 limit_10percent = False
 
-arguments= True
+
+arguments= False
 #region arguments
 if arguments:
     random_scheule_budget  = False
@@ -224,7 +234,16 @@ power_static = 83 #Thermal Design Power (TDP) Joules/sec
 power_moving = 25 #Thermal Design Power (TDP) Joules/sec
 cpuFreq_moving_limit = [5,6,7]#not used #https://ark.intel.com/content/www/us/en/ark/products/193744/intel-xeon-e2254ml-processor-8m-cache-1-70-ghz.html
 cluster_modifier = 2.3
+"""
+[2, 3, 0, 3, 3, 2, 0, 2, 3, -1] LB-1.5  Q-CPTO
+[1, 1, 0, 3, 0, 3, 2, 2, 3, -1] Agg50 LB-0.7    [[0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3]]
+[0, 3, -1, 1, 1, 3, 2, 2, 0, -1] Agg100 LB-0.44 [[0, 1, 3], [0, 1, 3], [2], [0, 1, 3]]
+[2, 0, -1, 1, 0, 3, 3, 2, 1, -1] Agg200 LB-0.44 [[0, 1], [0, 1], [2, 3], [2, 3]]
+[3, 2, 1, 2, 2, 3, 1, 3, 2, -1]  Agg300 LB-1.5 [-1, [1], [2], [3]]
+[1, 2, 3, 2, 2, 1, 3, 1, 2, -1] Agg500 LB-1.5   [-1, [1], [2], [3]]
+[0, 3, 2, 3, 3, 0, 2, 0, 3, -1] Agg1000 LB-1.5  [[0], -1, [2], [3]]
 
+"""
 sim = simulation(
     experiment_name = experiment_name,
     trajectories = trajectories,
@@ -235,6 +254,7 @@ sim = simulation(
     cpuFreq_static_limit = cpuFreq_static_limit,
     cpuFreq_moving_limit = cpuFreq_moving_limit,
     cpu_base = c,
+    bids = bids,
     deadline = deadline,
     cluster_modifier = cluster_modifier,
     upBW_DSRC_limit = upBW_DSRC_limit,
@@ -250,6 +270,7 @@ sim = simulation(
     random_scheule_budget = random_scheule_budget,
     limit_50percent = limit_50percent,
     limit_10percent = limit_10percent,
+    agg_latency = agg_latency,
 
     minutes = 1,
     quality_memory = quality_memory,
