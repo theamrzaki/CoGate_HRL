@@ -50,6 +50,7 @@ class SolveMethod(Enum):
     DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget = 23
     DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv = 24
     DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed = 25
+    DELAY_PERCEPTION_QUALITY_UTILITY_HRL = 26
 class SystemModel(Enum):
     ONE_LEVEL_OFFLOADING = 0
     PEER_OFFLOADING = 1
