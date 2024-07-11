@@ -1018,8 +1018,8 @@ class logger():
             fd.write(
                         self.sim.batch  +","+ 
                         solve_method+","+ 
-                        str(self.sim.cpuFreq_static_limit).replace(",","/").replace(" ","")  +","+
-                        str(self.sim.bids).replace(",","/").replace(" ","")  +","+
+                        str([w.cpuFreq for w in self.sim.workers]).replace(",","/").replace(" ","")  +","+
+                        str([w.bid for w in self.sim.workers]).replace(",","/").replace(" ","")  +","+
                         str(self.sim.agg_latency) +","+
 
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+

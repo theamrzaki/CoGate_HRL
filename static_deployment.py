@@ -45,6 +45,7 @@ experiment_name = "test"
 #SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST
 #DELAY_PERCEPTION_QUALITY_UTILITY_HRL
 #DELAY_PERCEPTION_QUALITY_UTILITY
+#DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION
 Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
@@ -54,8 +55,8 @@ perception_range = 10
 A = 1
 c = 5
 agg_latency = 0.1e8
-cpuFreq_static_limit = [3,3,3,4,4,4]
-bids = [1,1,1,4,4,4]
+cpuFreq_static_limit = [3,3,4,4]
+bids = [1,1,4,4]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.4
 peer_limit = 4
@@ -67,7 +68,7 @@ limit_50percent = False
 limit_10percent = False
 
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     random_scheule_budget  = False
@@ -87,6 +88,7 @@ if arguments:
     parser.add_argument('--quality_memory',default="quality_memory", help='5 or 20', required=False)
     parser.add_argument('--association_range',default="association_range", help='10,30,50,70', required=False)
     parser.add_argument('--cpu_base',default="cpu_base", help='10,30,50,70', required=False)
+    #parser.add_argument('--bid_base',default="bid_base", help='1', required=False)
     parser.add_argument('--cluster_modifier',default="cluster_modifier", help='10,30,50,70', required=False)
     parser.add_argument('--deadline',default="deadline", help='0.4,0.5,0.6,0.7', required=False)
     parser.add_argument('--peer_limit',default="peer_limit", help='2,3,4', required=False)
@@ -111,6 +113,9 @@ if arguments:
     if args["cpu_base"] is not None:
         c = float(args["cpu_base"])
         cpuFreq_static_limit = [c+1*A,c+2*A]
+    #if args["bid_base"] is not None:
+    #    bid_base = float(args["bid_base"])
+    #    bid_limits = [bid_base+1*A,bid_base+2*A]
     if args["required_budget"] is not None:
         required_budget = int(args["required_budget"])
     if args["cluster_modifier"] is not None:
@@ -168,6 +173,8 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_PEER_NO_LOAD_DIST": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION": 
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_PEER_GA": 
         Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER_GA
     elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_VDN": 

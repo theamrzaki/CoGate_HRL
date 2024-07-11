@@ -9,11 +9,11 @@ command = "python3.9 /home/zaki/Desktop/Projects/PlatoonMigrate/static_deploymen
 #command = "/home/zaki/miniconda3/envs/marllib/bin/python /home/zaki/Desktop/Projects/PlatoonMigrate/static_deployment.py"
 args_names = ["users","moving_workers","MODEL","Solve_Method","priorities"]
 
-deadline = 0.3
+deadline = 0.4
 users = 120
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_PEER_NO_LOAD_DIST"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_PEER_NO_LOAD_DIST","DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
@@ -21,11 +21,11 @@ quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 300
 cpu_base = 1
-experiment_name = "14June-10user-budget-10-30-15-4e8-0.3"
+experiment_name = "11July-10user-budget-10-20-10-4e8-0.4"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-"13May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
+"13May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.4-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
 ]
 
 def delete_folder_except_for_random(folder_path):

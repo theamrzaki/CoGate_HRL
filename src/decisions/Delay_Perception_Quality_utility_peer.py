@@ -11,7 +11,7 @@ from src.decisions import filters
 from assets.helpers import converters,vehicle_in_worker,sorters
 
 
-def optimization_problem(users_out_of_range:list[user],workers:list[worker],total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim,peer_limit=1):
+def optimization_problem__(users_out_of_range:list[user],workers:list[worker],total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim,peer_limit=1):
     assignmnet_model = Model('Assignment')
 
     users_shape   = total_delay.shape[0]
@@ -43,9 +43,9 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                                     names = 'service_at_one_node')
     
     ####--------one_peer_no_loops--------------#
-    assignmnet_model.add_constraints((sum(y[i,j] for j in range(workers_shape)) <= peer_limit
-                                    for i in range(workers_shape)),
-                                    names = 'one_peer_no_loops')
+    #assignmnet_model.add_constraints((sum(y[i,j] for j in range(workers_shape)) <= peer_limit
+    #                                for i in range(workers_shape)),
+    #                                names = 'one_peer_no_loops')
     
     #--------current-worker-utilized-->y=1------#
     """
@@ -91,21 +91,15 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
                 )
 
 
-    ##-----deadline constraint-----------------#
-    #for j,wj in enumerate(workers):
-    #    #if i!=j:
-    #        #sum_of_users_at_worker_i = sum(x[a,i]*int(next_delay_matrix[a,i]) for a in range(users_shape)) 
-    #        sum_of_users_at_worker_j = sum(x[a,j]*round(next_delay_matrix[a,j],) for a in range(users_shape)) 
-#
+    ##-----deadline constraint-----------------#                
+    #for j,w in enumerate(workers):
     #        assignmnet_model.add_constraint(
-    #                                    sum_of_users_at_worker_j 
-    #                        <= users_out_of_range[0].service.deadline
+    #                    sum((next_delay_matrix[i,j])*x[i,j] for i,u in enumerate(users_out_of_range))  <= users_out_of_range[0].service.deadline
     #                    ,
     #                    ctname = 'deadline'
     #        )
-                
     for j,w in enumerate(workers):
-            assignmnet_model.add_constraint(
+        assignmnet_model.add_constraint(
                         sum(round(next_delay_matrix[i,j])*x[i,j] for i,u in enumerate(users_out_of_range))  <= users_out_of_range[0].service.deadline
                         ,
                         ctname = 'deadline'
@@ -131,6 +125,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
             sum_for_j = sum(z[a,i,j]*x[b,j]*round(users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b!=a   for j,_ in enumerate(workers) if i!=j) 
             obj_fn +=  sum_for_i + sum_for_j
     #obj_fn += 500 * sum(y[i,j] for i in range(workers_shape) for j in range(workers_shape))
+    
     #smaller the better --> 
     """
         Latency-Aware Task Peer Ofﬂoading on Overloaded
@@ -147,34 +142,41 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
         load_balancing_index +=  (sum_of_users_at_worker_i - total_workload/(workers_shape+1))**2
     load_balancing_index = load_balancing_index/(workers_shape+1)
 
-    obj_fn -=  10* load_balancing_index
-    #assignmnet_model.parameters.mip.tolerances.mipgap.set(float(0.5))     
-    assignmnet_model.parameters.emphasis.mip = 2              
+
+    obj_fn -=  10 * load_balancing_index
+    
     assignmnet_model.set_objective('max',obj_fn)
 
-
+    ####assignmnet_model.set_time_limit(10)
     output = assignmnet_model.export_as_lp_string()
     f = open("demofile2.txt", "w")
     f.write(output)
     f.close()
 
-
-    solution = assignmnet_model.solve()
-    print(solution)
-
-    #import pickle 
-    #utility_matrix = [[0]*len(users_out_of_range)]*len(users_out_of_range)
-    #for a,_ in enumerate(users_out_of_range):
-    #    for b,_ in enumerate(users_out_of_range):
-    #        utility_matrix[a][b] = users_out_of_range[a].get_utility_user_user(users_out_of_range[b])
-
+    import pickle 
+    utility_matrix = []
+    for a,_ in enumerate(users_out_of_range):
+        inner_list = []
+        for b,_ in enumerate(users_out_of_range):
+            inner_list.append( users_out_of_range[a].get_utility_user_user(users_out_of_range[b]) )
+        utility_matrix.append(inner_list )    
+    
+    #print("input_"+str(sim.simulation_sec)+".pkl")
     #with open("input_"+str(sim.simulation_sec)+".pkl","wb") as fp:
     #    pickle.dump({
-    #                    "users":users_out_of_range,
-    #                    "workers":workers,
+    #                    "users_len":len(users_out_of_range),
+    #                    "workers_len":len(workers),
     #                    "utility_matrix":utility_matrix,
-    #                    "solution":solution
+    #                    "next_delay_matrix":next_delay_matrix,
+    #                    "deadline":users_out_of_range[0].service.deadline,
+    #                    "selected_workers":None,
+    #                    "selected_peers":None,
+    #                    "solution_cplex":None
     #                }, fp, protocol=pickle.HIGHEST_PROTOCOL)
+    solution = assignmnet_model.solve()
+    ##print(solution)
+
+
 
     #print(str(obj_fn))
     for a in range(users_shape):
@@ -202,26 +204,256 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     print(selected_peers)
 
 
-    import pickle 
-    utility_matrix = []
-    for a,_ in enumerate(users_out_of_range):
-        inner_list = []
-        for b,_ in enumerate(users_out_of_range):
-            inner_list.append( users_out_of_range[a].get_utility_user_user(users_out_of_range[b]) )
-        utility_matrix.append(inner_list )    
-    
-    with open("input_"+str(sim.simulation_sec)+".pkl","wb") as fp:
-        pickle.dump({
-                        "users_len":len(users_out_of_range),
-                        "workers_len":len(workers),
-                        "utility_matrix":utility_matrix,
-                        "next_delay_matrix":next_delay_matrix,
-                        "deadline":users_out_of_range[0].service.deadline,
-                        "selected_workers":selected_workers,
-                        "selected_peers":selected_peers,
-                        "solution_cplex":solution
-                    }, fp, protocol=pickle.HIGHEST_PROTOCOL)
     return selected_workers,selected_peers
+
+
+def optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delay,cpu_capacities,bids):
+    assignmnet_model = Model('Assignment')
+
+    users_shape   = len(users_out_of_range)
+    workers_shape = len(workers)
+
+    x = assignmnet_model.binary_var_matrix(users_shape,
+                                           workers_shape,
+                                           name="x")
+    y = assignmnet_model.binary_var_matrix(workers_shape,
+                                           workers_shape,
+                                           name="y")
+    
+    z = assignmnet_model.binary_var_cube(users_shape,
+                                           workers_shape,
+                                           workers_shape,
+                                           name="z")
+    
+    result      = np.full(shape=(users_shape  ,workers_shape),fill_value=-1)
+    result_peer = np.full(shape=(workers_shape,workers_shape),fill_value=-1)
+    result_z    = np.full(shape=(users_shape,workers_shape,workers_shape),fill_value=-1)
+
+    selected_workers = np.full(shape=(users_shape),fill_value=-1)
+    selected_workers = selected_workers.astype(int)
+    selected_peers = []
+
+    #--------service_at_one_node--------------#
+    #assignmnet_model.add_constraints((sum(x[a,i] for i in range(workers_shape)) <= 1
+    #                                for a in range(users_shape)),
+    #                                names = 'service_at_one_node')
+    for a in range(users_shape):
+        assignmnet_model.add_constraint(sum(x[a,i] for i in range(workers_shape)) <= 1)
+
+    #--------current-worker-utilized-->y=1------#
+    """
+    when current worker utilized --> yii = 0
+
+    yii sum_at_i(x) = sum_at_i(x)
+    for all workers
+    """
+    for i, u in enumerate(users_out_of_range):
+        for j, w in enumerate(workers):
+            sum_of_users_at_worker = sum(x[i_prime, j] for i_prime in range(users_shape)) 
+            # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
+            assignmnet_model.add_constraint(sum_of_users_at_worker + (1 - x[i, j]) * 2 * 2 >= 2)
+    #for i, u in enumerate(users_out_of_range):
+    #    for j, w in enumerate(workers):
+    #        sum_of_users_at_worker = sum(x[i_prime, j] for i_prime in range(users_shape)) 
+    #        # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
+    #        assignmnet_model.add_constraint(sum_of_users_at_worker + (1 - x[i, j]) * 2 * 2 >= 2)
+
+
+    #--------y_constraint-----------#
+    """
+    y_01 --> at least one user at worker 0 
+             at least one user at worker 1
+    """
+    #assignmnet_model.add_constraints(sum(x[a, i] for a in range(users_shape)) >= y[i, i] for i in range(workers_shape))
+    for i in range(workers_shape):
+        assignmnet_model.add_constraint(y[i, i] == (sum(x[a, i] for a in range(users_shape)) >= 1))
+    #assignmnet_model.add_constraints(sum(x[a, j] for a in range(users_shape)) >= y[i, j] for i in range(workers_shape) for j in range(workers_shape))
+
+    ##-----deadline constraint-----------------#
+    # Calculate the total number of aggregated users for each worker pair
+    deadline = 500
+    for j, w in enumerate(workers):
+        assignmnet_model.add_constraint(
+            sum(round(next_delay_matrix[i, j],2) * x[i, j] for i in range(len(users_out_of_range))) +
+            sum(y[j,k] * agg_delay[j] for k in range(len(workers)) if j!=k ) <= users_out_of_range[0].service.deadline,
+            ctname=f'deadline_{j}'
+        )
+          
+
+
+    # Symmetry constraint: y[i, j] == y[j, i] for all i, j
+    for i in range(len(workers)):
+        for j in range(len(workers)):
+            if i != j:
+                assignmnet_model.add_constraint(y[i, j] == y[j, i])
+
+    # Transitivity constraint
+    for i in range(len(workers)):
+        for j in range(len(workers)):
+            for k in range(len(workers)):
+                        assignmnet_model.add_constraint(y[i, j] + y[j, k] <= 1 + y[i, k])
+
+    #-----------z-constraint-----------------------#
+    for a,_ in enumerate(users_out_of_range):
+        for i,_ in enumerate(workers):
+            for j,_ in enumerate(workers):
+                assignmnet_model.add_constraint(z[a,i,j] <= y[i,j] * x[a,i])
+                assignmnet_model.add_constraint(z[a,i,j] >= y[i,j]+x[a,i]-1)
+
+    obj_fn = 0
+    #for a in range(users_shape):
+    #    for i in range(workers):
+    #        sum_for_i = sum(z[a,i,i]*x[b,i]*round(users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b!=a ) 
+    #        sum_for_j = sum(z[a,i,j]*x[b,j]*round(users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b!=a   for j in range(workers) if i!=j) 
+    #        obj_fn +=  sum_for_i + sum_for_j
+  #obj_fn = sum(
+  #      sum(z[a, i, i] * x[b, i] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b != a)
+  #    + sum(z[a, i, j] * x[b, j] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b != a for j in range(workers_shape) if i != j)
+  #    for a in range(users_shape) for i in range(workers_shape)
+  # ) -  (
+  #              sum(z[a, i, i] * bids[i] for a in range(users_shape) for i in range(workers_shape))
+  #            + sum(z[a, i, j] * bids[j] for a in range(users_shape) for i in range(workers_shape) for j in range(workers_shape) if i != j)
+  # )
+    
+    """obj_fn = sum(
+          sum(z[a, i, i] * x[b, i] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b != a)
+        + sum(z[a, i, j] * x[b, j] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b != a for j in range(workers_shape) if i != j)
+        for a in range(users_shape) for i in range(workers_shape)
+     ) +  (
+                  sum(y[i, j]  for i in range(workers_shape) for j in range(workers_shape) )
+     )"""
+    
+    obj_fn = sum(
+          sum(z[a, i, i] * x[b, i] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b != a)
+        + sum(z[a, i, j] * x[b, j] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b != a for j in range(workers_shape) if i != j)
+        for a in range(users_shape) for i in range(workers_shape)
+     ) #- (
+        #    sum(z[a, i, j] * bids[j] for a in range(users_shape) for i in range(workers_shape) for j in range(workers_shape) )
+     #)
+    
+          # Create an instance of the ProgressListener
+    assignmnet_model.set_objective('max',obj_fn)
+
+    solution = assignmnet_model.solve(log_output=True)#, lex_mipgaps=[0.1])
+
+
+    for a in range(users_shape):
+        for i in range(workers_shape):
+            result[a][i] = x[(a,i)].solution_value
+    for i in range(workers_shape):
+        for j in range(workers_shape):
+            result_peer[i][j] = y[(i,j)].solution_value 
+    for a in range(users_shape):
+        for i in range(workers_shape):
+            for j in range(workers_shape):
+                result_z[a][i][j] = z[(a,i,j)].solution_value 
+
+    for a in range(users_shape):
+        try:
+            selected_workers[a] = np.where(result[a]==1)[0][0]
+        except: #if not found #TODO we can find a better condition
+            selected_workers[a] = -1
+
+    for j in range(workers_shape):
+        if np.where(result_peer[j]==1)[0].size == 0:
+            selected_peers.append(-1)
+        else:
+            selected_peers.append(list(np.where(result_peer[j]==1)[0]))
+    
+    print("result",result)
+    print("result_peer",result_peer)
+    print("selected_peers",selected_peers)
+    return selected_workers,selected_peers
+
+from docplex.mp.model import Model
+import numpy as np
+
+def optimization_problem97898(users_out_of_range, workers, next_delay_matrix, agg_delay, cpu_capacities, bids):
+    # Create a model
+    assignment_model = Model('Assignment')
+
+    users_shape = len(users_out_of_range)
+    workers_shape = len(workers)
+
+    # Decision variables
+    x = assignment_model.binary_var_matrix(users_shape, workers_shape, name="x")
+    y = assignment_model.binary_var_matrix(workers_shape, workers_shape, name="y")
+    z = assignment_model.binary_var_cube(users_shape, workers_shape, workers_shape, name="z")
+
+    # Constraints
+
+    # Ensure each user is assigned to exactly one worker
+    assignment_model.add_constraints(sum(x[a, i] for i in range(workers_shape)) <= 1 for a in range(users_shape))
+
+    # Symmetry constraint for y: y[i, j] == y[j, i]
+    for i in range(workers_shape):
+        for j in range(workers_shape):
+            if i != j:
+                assignment_model.add_constraint(y[i, j] == y[j, i])
+
+    # Transitivity constraint for y
+    for i in range(workers_shape):
+        for j in range(workers_shape):
+            for k in range(workers_shape):
+                if i != j and i != k and j != k:
+                    assignment_model.add_constraint(y[i, j] + y[i, k] <= y[j, k] + 1)
+                    assignment_model.add_constraint(y[i, j] + y[j, k] <= y[i, k] + 1)
+                    assignment_model.add_constraint(y[i, k] + y[j, k] <= y[i, j] + 1)
+
+    # Deadline constraint
+    deadline = 500
+    for j in range(workers_shape):
+        assignment_model.add_constraint(
+            sum(round(next_delay_matrix[i, j], 2) * x[i, j] for i in range(users_shape)) +
+            sum(y[j, k] * agg_delay[k] for k in range(workers_shape) if j != k) <= deadline,
+            ctname=f'deadline_{j}'
+        )
+
+    # z constraints
+    for a in range(users_shape):
+        for i in range(workers_shape):
+            for j in range(workers_shape):
+                assignment_model.add_constraint(z[a, i, j] <= y[i, j] * x[a, i])
+                assignment_model.add_constraint(z[a, i, j] >= y[i, j] + x[a, i] - 1)
+
+    # Objective function
+    print("normmall")
+    obj_fn = sum(
+        z[a, i, i] * x[b, i] * users_out_of_range[a].get_utility_user_user(users_out_of_range[b]) for a in range(users_shape) for i in range(workers_shape) for b in range(users_shape) if b != a
+    ) + sum(
+        z[a, i, j] * x[b, j] * users_out_of_range[a].get_utility_user_user(users_out_of_range[b]) for a in range(users_shape) for i in range(workers_shape) for j in range(workers_shape) if i != j for b in range(users_shape) if b != a
+    )# - sum(
+     #   y[i, j] * x[a, j] * bids[j] for a in range(users_shape) for i in range(workers_shape) for j in range(workers_shape)
+    #)
+
+    assignment_model.maximize(obj_fn)
+
+    # Solve the model
+    solution = assignment_model.solve(log_output=True)
+
+    # Extract and print solution
+    selected_workers = [-1] * users_shape
+    selected_peers = []
+
+    if solution:
+        for a in range(users_shape):
+            for i in range(workers_shape):
+                if assignment_model.solution.get_value(x[a, i]) > 0.5:
+                    selected_workers[a] = i
+                    break
+
+        for j in range(workers_shape):
+            peers = []
+            for k in range(workers_shape):
+                if assignment_model.solution.get_value(y[j, k]) > 0.5:
+                    peers.append(k)
+            selected_peers.append(peers)
+
+    print("Selected workers:", selected_workers)
+    print("Selected peers:", selected_peers)
+
+    return selected_workers, selected_peers
+
 
 def diff_delay(users:list[user],workers:list[worker]):
     total_delay = [ [0.0]*len(workers) for i in users]
@@ -261,6 +493,14 @@ def diff_delay(users:list[user],workers:list[worker]):
                 #print(dec_percentage)
     return np.array(total_delay), np.array(next_delay_matrix),np.array(dec_percentage)
 
+
+def agg_delay_compute(agg_latency, workers:list[worker]):
+    agg_delay =  [0.0]*len(workers)
+    for i,w1 in enumerate(workers):
+        agg_delay[i] = delays.computation_delay_aggregation(agg_latency,w1)
+    return agg_delay
+
+
 def solve(users:list[user],workers:list[worker],first_offlading_done,sim,peer_limit):
     need_to_optimize = False
     selected_workers = []
@@ -299,7 +539,9 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim,peer_li
     print("------>"+str(len(users_out_of_range)))
     if need_to_optimize :
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
-        selected_workers,selected_peers = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim,peer_limit)
+        agg_delays = agg_delay_compute(sim.agg_latency,workers)
+        cpu_capacities = [w.cpuFreq for w in workers]
+        selected_workers,selected_peers = optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delays,cpu_capacities,sim.bids)
         
         for i,u in enumerate(users_out_of_range):
             selected_workers_dict[u] = selected_workers[i]

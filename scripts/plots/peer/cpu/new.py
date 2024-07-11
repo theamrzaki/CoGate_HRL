@@ -15,7 +15,8 @@ moving_workers = []
 # Define simulation scenarios
 scenarios = [
     "(DELAY_PERCEPTION_QUALITY_UTILITY)",
-    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)"
+    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)",
+    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)"
 ]
 
 model_names_plot = [
@@ -33,6 +34,8 @@ def load_and_process_data(folder, solve_method):
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
     elif solve_method == "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)":
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
+    elif solve_method == "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)":
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
     avg_acc             = confidence_level_mean(df_coop["avg_awareness_level "])
     avg_delay           = confidence_level_mean(df_coop["avg_delay "])
     avg_agg_delay       = confidence_level_mean(df_coop["avg_agg_delay "])
@@ -40,8 +43,10 @@ def load_and_process_data(folder, solve_method):
     avg_load            = confidence_level_mean(df_coop["avg_load "])
     avg_cooperation     = confidence_level_mean(df_coop["avg_cooperation "])
     avg_cluster_size    = confidence_level_mean(df_coop["avg_cluster_size "])
+    avg_cost    = confidence_level_mean(df_coop["avg_worker_cost "])
+    total_cost    = confidence_level_mean(df_coop["total_system_cost "])
 
-    return avg_acc,    avg_delay,  avg_agg_delay ,avg_delay_and_agg ,avg_load ,avg_cooperation ,avg_cluster_size  
+    return avg_acc,    avg_delay,  avg_agg_delay ,avg_delay_and_agg ,avg_load ,avg_cooperation ,avg_cluster_size, avg_cost, total_cost
 
 
 
@@ -64,8 +69,9 @@ def extract_mean_mean_no_list(data):
     return np.array(avg)#.mean()
 
 scenario_opti = {
-    "(DELAY_PERCEPTION_QUALITY_UTILITY)":"Q-CPTO",
-    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)":"Dual",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY)":"Single Coop",
+    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)":"Dual Coop",
+    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)":"Dual Coop Auction"
 }
 
 def plot_simulation_scenarios(ax, x, scenarios, width):
@@ -73,6 +79,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
     colors = {
         "(DELAY_PERCEPTION_QUALITY_UTILITY)":["red","....."],
         "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)":["blue","....."],
+        "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)":["navy","....."],
     }
     scheme_data = {}
     for _, scenario in enumerate(scenarios):
@@ -83,10 +90,11 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 avg_load_list            = []
                 avg_cooperation_list     = []
                 avg_cluster_size_list    = []
-                
+                avg_cost_list            = []
+                total_cost_list          = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14June-10user-budget-10-30-15-4e8-0.3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.3)([20])/"
-                    avg_acc,    avg_delay,  avg_agg_delay ,avg_delay_and_agg ,avg_load ,avg_cooperation ,avg_cluster_size  = load_and_process_data(
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/9July-10user-budget-10-20-10-2e8-0.4-/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])/"
+                    avg_acc,    avg_delay,  avg_agg_delay ,avg_delay_and_agg ,avg_load ,avg_cooperation ,avg_cluster_size, avg_cost, total_cost  = load_and_process_data(
                         folder, scenario
                     )
 
@@ -97,7 +105,8 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     avg_load_list.append(avg_load)
                     avg_cooperation_list.append(avg_cooperation)
                     avg_cluster_size_list.append(avg_cluster_size)
-                
+                    avg_cost_list.append(avg_cost)
+                    total_cost_list.append(total_cost)
                 scheme_data[f"{scenario} "] = {
                     "avg_acc_list": extract_mean_mean(avg_acc_list),
                     "avg_delay_list": extract_mean_mean(avg_delay_list),
@@ -106,6 +115,8 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     "avg_load_list": extract_mean_mean(avg_load_list),
                     "avg_cooperation_list": extract_mean_mean(avg_cooperation_list),
                     "avg_cluster_size_list": extract_mean_mean(avg_cluster_size_list),
+                    "avg_cost_list": extract_mean_mean(avg_cost_list),
+                    "total_cost_list": extract_mean_mean(total_cost_list),
                 }
                 model=None
                 plot_bar(
@@ -113,7 +124,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     np.array(x) + i * width,
                     avg_acc_list,
                     width,
-                    f"{scenario} ",
+                    scenario_opti[scenario],
                     colors[scenario]
                 )
                 plot_bar(
@@ -121,7 +132,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     np.array(x) + i * width,
                     avg_delay_and_agg_list,
                     width,
-                    f"{scenario} ",
+                    scenario_opti[scenario],
                     colors[scenario]
                 )
                 plot_bar(
@@ -129,32 +140,48 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     np.array(x) + i * width,
                     avg_load_list,
                     width,
-                    f"{scenario} ",
+                    scenario_opti[scenario],
                     colors[scenario]
                 )
 
                 plot_bar(
-                    ax[1][0],
+                    ax[0][3],
                     np.array(x) + i * width,
                     avg_cooperation_list,
                     width,
-                    f"{scenario} ",
+                    scenario_opti[scenario],
+                    colors[scenario]
+                )
+                plot_bar(
+                    ax[1][0],
+                    np.array(x) + i * width,
+                    avg_cluster_size_list,
+                    width,
+                    scenario_opti[scenario],
                     colors[scenario]
                 )
                 plot_bar(
                     ax[1][1],
                     np.array(x) + i * width,
-                    avg_cluster_size_list,
+                    avg_agg_delay_list,
                     width,
-                    f"{scenario} ",
+                    scenario_opti[scenario],
                     colors[scenario]
                 )
+                #plot_bar(
+                #    ax[1][2],
+                #    np.array(x) + i * width,
+                #    avg_cost_list,
+                #    width,
+                #    scenario_opti[scenario],
+                #    colors[scenario]
+                #)
                 plot_bar(
                     ax[1][2],
                     np.array(x) + i * width,
-                    avg_agg_delay_list,
+                    total_cost_list,
                     width,
-                    f"{scenario} ",
+                    scenario_opti[scenario],
                     colors[scenario]
                 )
                 i+=1
@@ -188,15 +215,16 @@ def compute_differences(data1, data2):
 def main():
     width = 0.15
     x = np.arange(len(cpu_base_xplot))
-    fig, ax = plt.subplots(2, 3, figsize=(30, 30))
+    fig, ax = plt.subplots(2, 4, figsize=(30, 30))
     scheme_data = plot_simulation_scenarios(ax, x, scenarios, width)
 
     ax[0, 0].set_ylabel("Average Awareness Level (%)")
     ax[0, 1].set_ylabel("Total Delay (ms)")
     ax[0, 2].set_ylabel("Load")
-    ax[1, 0].set_ylabel("Cooperation")
-    ax[1, 1].set_ylabel("Cluster Size")
-    ax[1, 2].set_ylabel("Agg Delay (ms)")
+    ax[0, 3].set_ylabel("Cooperation")
+    ax[1, 0].set_ylabel("Cluster Size")
+    ax[1, 1].set_ylabel("Agg Delay (ms)")
+    ax[1, 2].set_ylabel("Total Cost")
 
     ax[0, 0].set_xticks(x + width * 2)
     ax[0, 0].set_xticklabels(cpu_base_xplot)
@@ -206,13 +234,15 @@ def main():
     ax[1, 0].set_xticklabels(cpu_base_xplot)
     ax[1, 1].set_xticks(x + width * 2)
     ax[1, 1].set_xticklabels(cpu_base_xplot)
-
+    ax[-1, -1].axis('off')
     for a in ax.flat:
         a.set_xlabel("CPU base (GHz)")
         a.grid(True, linestyle='--', alpha=0.7)
+    axes_flattened = ax.flatten()
+    handles, labels = axes_flattened[0].get_legend_handles_labels()  # Get handles and labels from the first subplot
 
-    
-    plt.legend()
+    fig.legend(handles, labels, loc='lower right')  # Adjust location as needed
+    plt.subplots_adjust(hspace=0.5, wspace=0.5)  # Increase hspace and wspace as needed
     plt.show()
 
 

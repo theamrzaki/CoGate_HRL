@@ -24,7 +24,7 @@ from entities.type import Worker_Type,SolveMethod,SystemModel
 
 
 from src.decisions import Delay_Perception,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_fcs,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility_mutual_benefit,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
-from src.decisions import Delay_Perception_Quality_utility_budget,Delay_Perception_Quality_utility_peer_2,Random_CPTO,Delay_Perception_Quality_utility_budget_lyapnouv_fixed
+from src.decisions import Delay_Perception_Quality_utility_budget,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_peer_2,Random_CPTO,Delay_Perception_Quality_utility_budget_lyapnouv_fixed
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -86,7 +86,7 @@ class simulation:
         self.predicted_wrong = 0
 
         self.timesteps = 10
-        self.num_users_in_episode = 15
+        self.num_users_in_episode = 10
         self.minutes = minutes
         self.quality_memory = quality_memory
         self.peer_limit = peer_limit
@@ -244,7 +244,7 @@ class simulation:
                          car_perception_range = req_perception,budget=budget)
                 u.set_service(services.Image)
                 #if req_perception == 10:
-                u.set_computation_req(2e8)
+                u.set_computation_req(4e8)
                 #elif req_perception == 30:
                 #    u.set_computation_req(5e8)
                 u.service.deadline = self.deadline * 1000
@@ -471,7 +471,7 @@ class simulation:
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
                     
-                    budget_fixed_list = [10 for i in range(15)]#[3] * 10 + [7] * 10
+                    budget_fixed_list = [10 for i in range(10)]#[3] * 10 + [7] * 10
                     #budget_fixed_list = [random.randint(self.required_budget,self.required_budget+3) for i in range(10)]
                     for u_index,u in enumerate(self.users):
                         u.budget = budget_fixed_list[u_index]
@@ -509,6 +509,8 @@ class simulation:
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed:
                             selected_workers,selected_peers,users_with_no_worker_percentage,obj_value = Delay_Perception_Quality_utility_budget_lyapnouv_fixed.solve(self.users,self.workers,first_offlading,self)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST:
+                            selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer.solve(self.users,self.workers,first_offlading,self,peer_limit=self.peer_limit)
+                        elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION:
                             selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer_2.solve(self.users,self.workers,first_offlading,self,peer_limit=self.peer_limit)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_HRL:
                             selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_HRL.solve(self.users,self.workers,self)
