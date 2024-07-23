@@ -48,16 +48,19 @@ def _append_action_tlow_state(agents_utilites,capabilities):
 
   return np.array(states_appended)
 
-def _append_horizontal_state(agents_utilites,capabilities,actions):
-  num_agents_global = 10
+def _append_horizontal_state(agents_utilites,capabilities,actions,delays):
   single_state = []
+  num_agents_global = 10
   for i,s in enumerate(agents_utilites):
     s = [round(ss) for ss in s[:num_agents_global]]
     single_state.extend(s)
     
   single_state.extend([c for c in capabilities ])
   single_state.extend([a for a in actions ])
-  return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+4+1*num_agents_global))
+  single_state.extend([d for d in delays ])
+  #return np.array(single_state).reshape(1,((4+1*num_agents_global)))
+  return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+4+1*num_agents_global+1*4))
+
 
 def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=True, exploration=True, max_episode=30000, log_episode_interval=5, verbose=False):
 
@@ -73,26 +76,135 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
 
   num_agents_global = 10
   state = _append_action_tlow_state(state_n,capabilities)
-  state_horizontal = _append_horizontal_state(state_n,capabilities,np.array([0 for n in range(num_agents_global)]))
-  
   done_n = [0 for n in range(10)]
 
   start_time = time.time() 
   
   actions = act(state, exploration)
-  actions_y = act_high(state_horizontal,exploration)
+  actions = action_amender_lower(actions)
+  delays= _get_delays(actions,capabilities)
+  state_horizontal = _append_horizontal_state(state_n,capabilities,actions,delays)# need to add the latencies here  
 
-  print("exploration",exploration)
+  actions_y = act_high(state_horizontal,exploration)
+  actions_y = action_amender(actions,actions_y)
+  actions_y = actions_y.reshape(4,4)
+  selected_peers = []
+  for j in range(4):
+    if np.where(actions_y[j]==1)[0].size == 0:
+        selected_peers.append(-1)
+    else:
+        selected_peers.append(list(np.where(actions_y[j]==1)[0]))
+    
   end_time = time.time()
   elapsed_time = end_time- start_time
-  print(elapsed_time)
   #next_state_n,done_n,reward_n,perception_real_agg,pen_deadline,pen_ineff,delay_users_mean,perception_sum_eq,var_np  = _qcpto_env_step(0,[[0]],state_n,dist[0],actions,steps,capabilities,current_lane[0])
 
   #if steps == 9:
   #  if not train:
   #    for a in agents: a.reset()
       
-  return  actions, actions_y
+  return  actions, selected_peers
+
+def action_amender(action_lower, y):
+    """
+    Amend the action matrix y according to the rules:
+    1. If x uses any worker (x[i][j] == 1 for any i), then y[j][j] = 1.
+    2. If y[w][k] == 1 and no users utilize both worker w and worker k, set y[w][k] = 0.
+    
+    Args:
+    x (torch.Tensor): A binary tensor of shape (10, 4) representing user-worker assignments.
+    y (torch.Tensor): A binary tensor of shape (4, 4) representing worker-worker cooperation.
+
+    Returns:
+    torch.Tensor: Amended action matrix y of the same shape.
+    """
+    worker_shape = 4#x.shape[1]
+    x = np.zeros((10, 4), dtype=int)
+    for a in range(10):
+        worker_idx = action_lower[a]
+        if worker_idx != 4:
+            x[a, int(worker_idx)] = 1
+    y = np.array(y).reshape(worker_shape, worker_shape)
+    # Rule 1: Amend y[j][j] if any user uses worker j
+    for worker in range(worker_shape):
+        if x[:, worker].any():
+            y[worker, worker] = 1
+        else:
+            y[worker, worker] = 0
+    
+    # Rule 2: Remove empty cooperation
+    for w in range(worker_shape):
+        for k in range(worker_shape):
+            if w != k and y[w, k] == 1 and not (x[:, w].any() and x[:, k].any()):
+                y[w, k] = 0
+    
+    # Rule 3: Ensure symmetry
+    for w in range(worker_shape):
+        for k in range(worker_shape):
+            if y[w, k] == 1:
+                y[k, w] = 1
+    return y.flatten()
+
+def action_amender_lower(offload_list, num_workers=4, no_offload=4):
+    # Initialize a list to count the number of users offloading to each worker
+    worker_loads = [0] * num_workers
+    
+    # Count the number of users offloading to each worker
+    for action in offload_list:
+        if action != no_offload:
+            worker_loads[action] += 1
+    
+    # Create a list of users to reassign
+    users_to_reassign = []
+    for i, action in enumerate(offload_list):
+        if action != no_offload and worker_loads[action] <= 1:
+            users_to_reassign.append(i)
+    
+    # Update worker loads after removing single-user assignments
+    for i in users_to_reassign:
+        worker_loads[offload_list[i]] -= 1
+    
+    # Find the least used worker with load >= 2
+    def find_least_used_worker():
+        min_load = float('inf')
+        least_used_worker = -1
+        for worker, load in enumerate(worker_loads):
+            if load >= 2 and load < min_load:
+                min_load = load
+                least_used_worker = worker
+        return least_used_worker
+    
+    # Reassign users
+    for i in users_to_reassign:
+        least_used_worker = find_least_used_worker()
+        if least_used_worker != -1:
+            offload_list[i] = least_used_worker
+            worker_loads[least_used_worker] += 1
+        else:
+            offload_list[i] = no_offload
+    
+    return offload_list
+
+
+def _computation_delay(num_users_coop, capacity):
+    #4e8*5 / 2e9
+    comp_req = 4e8 #constant for now
+    delay = (num_users_coop * comp_req)/(capacity*1e9)
+    return delay
+
+def _get_delays(actions,capabilities):
+   """
+      #actions = [0,1,0,0]
+      #capabilities = [2,4]
+      #_get_delays(actions,capabilities)
+   """
+   usage_list = Counter(actions)
+   delay_list = []
+   for i,c in enumerate(capabilities):
+      num_users_at_worker = usage_list[i]
+      delay = _computation_delay(num_users_at_worker,c)
+      delay_list.append(delay)
+   return delay_list
 
 def run_experiments(data_set,dist,current_lane,capabilities, EnvArgs, Agent, Hyp_,
                     n_episodes=1000, runs=10, log_interval=1, verbose=False):
@@ -162,7 +274,7 @@ class Agents:
     self.act = lambda o: [np.random.randint(0,n_actions) for _ in range(n_agents)]
     
 
-from src.decisions.HRL.HierarchicalRLModel import HierarchicalRLModel
+from src.decisions.HRL.model import HierarchicalRLModel
 from src.decisions.HRL.DuelingLSTMCritic import DuelingLSTMCritic
 from src.decisions.HRL.EpisodeBuffer import EpisodeBuffer
 from src.decisions.HRL.EpisodeMemory import EpisodeMemory
@@ -281,7 +393,6 @@ def solve(users:list[user],workers:list[worker],sim):
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
         cpu_caps = [w.cpuFreq for w in workers]
         selected_workers, selected_peers = VDN(sim.VDN_model,sim.simulation_sec,users_out_of_range, cpu_caps)
-        selected_peers = np.array(selected_peers).reshape(len(workers),len(workers)).tolist()
         selected_workers = [-1 if s == 4 else s for s in selected_workers]
         #singleselected_workers = [-1 if s == 4 else s for s in selected_workers[0]]
         #selected_workers = sorters.fix_repeated_once(selected_workers)
@@ -371,10 +482,14 @@ def load_model(model_name):
     set_all_seeds(SEED)
     os.chdir("/home/zaki/Desktop/Projects/PlatoonMigrate/src/decisions/HRL")
 
+
+
+
     class DQRN_Hyp():
         batch_size = 500
         gamma = 0.99
-        learning_rate = 1e-3
+        learning_rate_multi_agent = 1e-3
+        learning_rate_high_dqn = 1e-4
         target_update_period = 80
         train_freq = 30
         eps_start = 1.0
@@ -395,7 +510,6 @@ def load_model(model_name):
     high_state = 0
     action_high_dim = 4*4
     state_high_dim = ((n_agents)*n_agents) +  (action_dim-1)+ (n_agents)
-    VDN_model = HierarchicalRLModel(hyp, state_dim,state_high_dim, action_dim,action_high_dim, n_agents)
     
 
     VDN_model = torch.load('/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models_hrl/'+model_name+'.torch', map_location=torch.device('cpu'))

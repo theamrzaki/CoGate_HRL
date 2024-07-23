@@ -328,7 +328,7 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delay,
         + sum(z[a, i, j] * x[b, j] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b != a for j in range(workers_shape) if i != j)
         for a in range(users_shape) for i in range(workers_shape)
      ) - (
-            sum(z[a, i, j] * bids[j] for a in range(users_shape) for i in range(workers_shape) for j in range(workers_shape) )
+            sum(z[a, i, j] * bids[i] for a in range(users_shape) for i in range(workers_shape) for j in range(workers_shape) )
      )
     
           # Create an instance of the ProgressListener

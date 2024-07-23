@@ -13,7 +13,7 @@ from src.decisions.MultiAgent.EpisodeBuffer import EpisodeBuffer
 from src.decisions.MultiAgent.EpisodeMemory import EpisodeMemory
 from src.decisions.MultiAgent.single_agent import SingleAgent
 
-from src.decisions.HRL.HierarchicalRLModel import HierarchicalRLModel
+from src.decisions.HRL.model import HierarchicalRLModel
 from src.decisions.HRL.DuelingLSTMCritic import DuelingLSTMCritic , DuelingLSTMCritic_top
 from src.decisions.HRL.EpisodeBuffer import EpisodeBuffer
 from src.decisions.HRL.EpisodeMemory import EpisodeMemory
@@ -46,7 +46,7 @@ experiment_name = "test"
 #DELAY_PERCEPTION_QUALITY_UTILITY_HRL
 #DELAY_PERCEPTION_QUALITY_UTILITY
 #DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION
-Solve_Method = SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_HRL
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
@@ -60,7 +60,7 @@ bids = [1,1,4,4]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.4
 peer_limit = 4
-model_name = "03July-10-reward-withagg_reweards14-topworker100-agents-ALLCPU-100_1krewards-8k-50batch-1000kreplay-0.4-debug6-100-1e-3-10e8"
+model_name = "22July2303-10-QMIX-agents-SimpleCPUsmallerrange-fixpenDelays-8k-50batch-1000kreplay-0.4-debug6-100-1e-4-1e8"
 budget = True
 required_budget = 5#random from 5-8
 random_scheule_budget  = False
@@ -68,7 +68,7 @@ limit_50percent = False
 limit_10percent = False
 
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     random_scheule_budget  = False

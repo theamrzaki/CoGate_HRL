@@ -244,7 +244,7 @@ class simulation:
                          car_perception_range = req_perception,budget=budget)
                 u.set_service(services.Image)
                 #if req_perception == 10:
-                u.set_computation_req(4e8)
+                u.set_computation_req(2e8)
                 #elif req_perception == 30:
                 #    u.set_computation_req(5e8)
                 u.service.deadline = self.deadline * 1000
@@ -524,8 +524,8 @@ class simulation:
                     end = timer()
                     self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
                     self.log.load_balancing_index(selected_workers)
-                    print([w for _,w in selected_workers.items()])        
-                    print(selected_peers)                          
+                    print("selected_workers:", [w for _,w in selected_workers.items()])        
+                    print("selected_peers:" ,selected_peers)                          
                     run_offloading_if_needed(self.users,self.workers,selected_workers,self.log,-1)
                     first_offlading = True #to just run first offloading (for case of no migration)
 
