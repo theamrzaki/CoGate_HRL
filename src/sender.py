@@ -41,7 +41,10 @@ def users_send_data(users,workers,selected_peers,log,sim,hybrid_action_multi=Fal
                 if cluster_size>1:
                     #choose the least delay (most computational capable worker or the least congested as the cluster head)
                     #agg_delay = cluster_size * delays.computation_delay_aggregation( u.service.computation_intensity*0.007  , min(delay_list, key=delay_list.get)) #https://stackoverflow.com/a/280156
-                    agg_delay = delays.computation_delay_aggregation(cluster_size * sim.agg_latency  , min(delay_list, key=delay_list.get)) #https://stackoverflow.com/a/280156
+                    cluster_head = min(delay_list, key=delay_list.get)
+                    agg_delay = delays.computation_delay_aggregation(cluster_size * sim.agg_latency  , cluster_head) #https://stackoverflow.com/a/280156
+                    if(workers[u.worker_associated]!= cluster_head):
+                        u.add_worker_cost(cluster_head.bid)
                 else:
                     agg_delay = 0
                 if cluster_size <= 0:

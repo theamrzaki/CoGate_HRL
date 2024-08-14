@@ -994,7 +994,7 @@ class logger():
 
         if not os.path.exists(path):
             with open(path, 'w') as fd:
-                fd.write("bbbbatch"+" ,solve_method"+
+                fd.write("bbbbatch"+" ,solve_method"+ " ,model_name"
                 " ,worker_capacity"+
                 " ,worker_bids"+
                 " ,required_agg_cpu"+
@@ -1018,6 +1018,7 @@ class logger():
             fd.write(
                         self.sim.batch  +","+ 
                         solve_method+","+ 
+                        self.sim.model_name+","+
                         str([w.cpuFreq for w in self.sim.workers]).replace(",","/").replace(" ","")  +","+
                         str([w.bid for w in self.sim.workers]).replace(",","/").replace(" ","")  +","+
                         str(self.sim.agg_latency) +","+

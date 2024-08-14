@@ -85,6 +85,63 @@ class DuelingLSTMCritic(nn.Module):
   def init_hidden_state(self, batch_size=1, training=False):
     return None  # No LSTM, so no hidden state needed
 
+import torch
+import torch.nn as nn
+import torch.nn.init as init
+import random
+
+class DuelingLSTMCritic(nn.Module):
+    def __init__(self, state_dim, action_dim, h=128):
+        super().__init__()
+        self.device = 'cpu'
+        if torch.cuda.is_available(): 
+            self.device = torch.cuda.current_device()
+
+        self.h_dim = h
+        self.act_dim = action_dim
+
+        self.Head = nn.Sequential(nn.Linear(20 + 40, h), nn.ReLU())
+        self.cpu_embedding = nn.Sequential(nn.Linear(4, 40), nn.ReLU())
+
+        self.V = nn.Sequential(nn.Linear(h, 64), nn.ReLU(), nn.Linear(64, 1))
+        self.A = nn.Sequential(nn.Linear(h, 64), nn.ReLU(), nn.Linear(64, action_dim))
+
+        self.initialize_parameters()
+        self.to(self.device)
+
+    def initialize_parameters(self):
+        for module in [self.Head, self.V, self.A]:
+            for layer in module:
+                if isinstance(layer, nn.Linear):
+                    init.xavier_normal_(layer.weight)
+                    init.zeros_(layer.bias)
+
+    def forward(self, obs, hc=None):
+        obs = obs.squeeze(1)
+        try:
+            cpu_util = self.cpu_embedding(obs[:, -4:])
+            x = torch.cat((cpu_util, obs[:, :-4]), dim=-1)
+        except Exception as e:
+            a = 1
+        x = self.Head(x)
+        v = self.V(x)
+        a = self.A(x)
+        a = a - a.mean(dim=-1, keepdim=True)
+        q = v + a
+        return q if isinstance(hc, int) else (q, hc)
+
+    def sample_action(self, obs, hc, epsilon, exploration):
+        output, hc = self(obs, hc)
+        best = output.argmax(-1).detach().squeeze()
+        if not exploration: 
+            return best.tolist(), hc
+        A = obs.size(0)
+        mask = (torch.rand(A) < epsilon).long()
+        a_s = [random.randint(0, self.act_dim - 1) if mask[i] else best[i].item() for i in range(A)]
+        return a_s, hc
+
+    def init_hidden_state(self, batch_size=1, training=False):
+        return None  # No LSTM, so no hidden state needed
 
 class DuelingLSTMCritic_top(nn.Module):
   def __init__(self, state_dim, action_dim, h = 64):

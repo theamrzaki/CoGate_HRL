@@ -15,14 +15,20 @@ moving_workers = []
 # Define simulation scenarios
 scenarios = [
     "(DELAY_PERCEPTION_QUALITY_UTILITY)",
-    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)",
-    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)"
+    #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)",
+    #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)",
 ]
 
 model_names_plot = [
     "v1"
 ]
 
+
+model_names = {
+    "26July1538-10-QMIX-agents-dead500-fixpenDelays-8k-50batch-1000kreplay-0.4-debug6-100-1e-4-4e8":"dead500",
+    "26July1843-10-QMIX-agents-dead300-fixpenDelays-8k-50batch-1000kreplay-0.4-debug6-100-1e-4-4e8":"dead300"
+}
 
 def load_and_process_data(folder, solve_method):
 
@@ -32,7 +38,7 @@ def load_and_process_data(folder, solve_method):
     df_filtered = df.loc[df["bbbbatch "].isin(keys)]
     if solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY)":
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
-    elif solve_method == "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)":
+    elif solve_method == "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)" or solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)":
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
     elif solve_method == "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)":
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
@@ -71,7 +77,8 @@ def extract_mean_mean_no_list(data):
 scenario_opti = {
     "(DELAY_PERCEPTION_QUALITY_UTILITY)":"Single Coop",
     "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)":"Dual Coop",
-    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)":"Dual Coop Auction"
+    "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)":"HRL",
+    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)":"Dual Coop Auction",
 }
 
 def plot_simulation_scenarios(ax, x, scenarios, width):
@@ -79,6 +86,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
     colors = {
         "(DELAY_PERCEPTION_QUALITY_UTILITY)":["red","....."],
         "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)":["blue","....."],
+        "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)":["lightblue","....."],
         "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)":["navy","....."],
     }
     scheme_data = {}
@@ -93,7 +101,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 avg_cost_list            = []
                 total_cost_list          = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/9July-10user-budget-10-20-10-2e8-0.4-/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/26July-10user-30-15-4e8-0.4-models/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([30])(1.0)/"
                     avg_acc,    avg_delay,  avg_agg_delay ,avg_delay_and_agg ,avg_load ,avg_cooperation ,avg_cluster_size, avg_cost, total_cost  = load_and_process_data(
                         folder, scenario
                     )

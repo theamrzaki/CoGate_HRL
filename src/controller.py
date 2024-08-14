@@ -50,7 +50,7 @@ class simulation:
                 System_Model,Solve_Method,DQN_Train,priorities,weights,constraints,
                 batch,
                  migrate,model_name,budget,required_budget=-1,
-                 random_scheule_budget=False,limit_50percent=False,limit_10percent=False,agg_latency=0,bids=0):
+                 random_scheule_budget=False,limit_50percent=False,limit_10percent=False,agg_latency=0,bids=0,bid_factor=0):
 
         self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate"
         self.experiment_name = experiment_name
@@ -66,6 +66,7 @@ class simulation:
         self.limit_10percent = limit_10percent
         self.agg_latency = agg_latency
         self.bids = bids
+        self.bid_factor = bid_factor
 
         self.num_users = num_users
         self.num_moving_workers = num_moving_workers
@@ -86,7 +87,7 @@ class simulation:
         self.predicted_wrong = 0
 
         self.timesteps = 10
-        self.num_users_in_episode = 10
+        self.num_users_in_episode = 20
         self.minutes = minutes
         self.quality_memory = quality_memory
         self.peer_limit = peer_limit
@@ -178,7 +179,7 @@ class simulation:
         #users_movingworkers  folder
         if not os.path.exists(os.path.join(self.home_folder ,"sims", self.experiment_name)):
             os.mkdir(os.path.join(self.home_folder ,"sims", self.experiment_name))
-        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"("+str(self.cpu_base)+"m)"+"("+str(self.required_budget)+"budget)"+"("+self.trajectories_title+")"+"("+str(self.deadline)+")"+"("+str(self.car_perception_range)+")")
+        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"("+str(self.cpu_base)+"m)"+"("+str(self.required_budget)+"budget)"+"("+self.trajectories_title+")"+"("+str(self.deadline)+")"+"("+str(self.car_perception_range)+")"+"("+str(self.bid_factor)+")")
         if not os.path.exists(folder_with_users_movingworkers):
             os.mkdir(folder_with_users_movingworkers)
         
@@ -244,7 +245,7 @@ class simulation:
                          car_perception_range = req_perception,budget=budget)
                 u.set_service(services.Image)
                 #if req_perception == 10:
-                u.set_computation_req(2e8)
+                u.set_computation_req(3e8)
                 #elif req_perception == 30:
                 #    u.set_computation_req(5e8)
                 u.service.deadline = self.deadline * 1000
@@ -459,7 +460,7 @@ class simulation:
             obj_value_list = []
             for sec in tqdm(range(self.timesteps+1), position=0, leave=True): #each m.second
                 if sec == 0:
-                    for _ in range(15):
+                    for _ in range(30):
                         for u in self.users:
                             u.update_x_y_dir_speed()
                     delays.cars_within_sensor(self.users,self)
@@ -471,7 +472,7 @@ class simulation:
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
                     
-                    budget_fixed_list = [10 for i in range(10)]#[3] * 10 + [7] * 10
+                    budget_fixed_list = [10 for i in range(self.num_users_in_episode)]#[3] * 10 + [7] * 10
                     #budget_fixed_list = [random.randint(self.required_budget,self.required_budget+3) for i in range(10)]
                     for u_index,u in enumerate(self.users):
                         u.budget = budget_fixed_list[u_index]

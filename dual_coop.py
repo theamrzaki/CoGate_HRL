@@ -1,184 +1,165 @@
 import numpy as np
-from docplex.cp.model import CpoModel
-from docplex.mp.model import Model
-import time
+from scipy.optimize import minimize
 
-def calculate_aggregation_delay(total_aggregated_users, cpu_requirements, cpu_capacity, scale_factor):
-    # Convert CPU capacity from GHz to cycles per second
-    cpu_capacity_cycles = cpu_capacity * 1e9  # GHz to cycles per second
-
-    # Calculate aggregation delay based on total aggregated users, CPU requirements, CPU capacity, and scale factor
-    aggregation_delay = ((scale_factor* 1e8)/ cpu_capacity_cycles) * total_aggregated_users 
-
-    return aggregation_delay
-
-def optimization_problem(users_out_of_range,workers,utility,next_delay_matrix):
-    assignmnet_model = Model('Assignment')
-
-    users_shape   = len(users_out_of_range)
-    workers_shape = len(workers)
-
-    x = assignmnet_model.binary_var_matrix(users_shape,
-                                           workers_shape,
-                                           name="x")
-    y = assignmnet_model.binary_var_matrix(workers_shape,
-                                           workers_shape,
-                                           name="y")
-    
-    z = assignmnet_model.binary_var_cube(users_shape,
-                                           workers_shape,
-                                           workers_shape,
-                                           name="z")
-    
-    result      = np.full(shape=(users_shape  ,workers_shape),fill_value=-1)
-    result_peer = np.full(shape=(workers_shape,workers_shape),fill_value=-1)
-    result_z    = np.full(shape=(users_shape,workers_shape,workers_shape),fill_value=-1)
-
-    selected_workers = np.full(shape=(users_shape),fill_value=-1)
-    selected_workers = selected_workers.astype(int)
-    selected_peers = []
-
-    #--------service_at_one_node--------------#
-    assignmnet_model.add_constraints((sum(x[a,i] for i in range(workers_shape)) <= 1
-                                    for a in range(users_shape)),
-                                    names = 'service_at_one_node')
-    
-    #--------current-worker-utilized-->y=1------#
-    """
-    when current worker utilized --> yii = 0
-
-    yii sum_at_i(x) = sum_at_i(x)
-    for all workers
-    """
-    for i,_ in enumerate(workers):
-        sum_of_users_at_worker_i = sum(x[a,i] for a in range(users_shape)) 
-        assignmnet_model.add_constraint(
-                (y[i,i] * sum_of_users_at_worker_i)  >=sum_of_users_at_worker_i
-            )
-
-
-
-    #--------y_constraint-----------#
-    """
-    y_01 --> at least one user at worker 0 
-             at least one user at worker 1
-    """
-    assignmnet_model.add_constraints(sum(x[a, i] for a in range(users_shape)) >= z[a, i, j] for a in range(users_shape) for i in range(workers_shape) for j in range(workers_shape))
-    assignmnet_model.add_constraints(sum(x[a, j] for a in range(users_shape)) >= z[a, i, j] for a in range(users_shape) for i in range(workers_shape) for j in range(workers_shape))
-
-    ##-----deadline constraint-----------------#
-    #for j,w in enumerate(workers):
-    #        assignmnet_model.add_constraint(
-    #                    sum((next_delay_matrix[i,j])*x[i,j] for i,u in enumerate(users_out_of_range))  <= 0.5
-    #                    ,
-    #                    ctname = 'deadline'
-    #        )
-       
-    #for j,w in enumerate(workers):
-    #    assignmnet_model.add_constraint(
-    #        sum(next_delay_matrix[a,i]*z[a,i,i] + aggregation_delay[i][j]*z[a,i,j] for i,u in enumerate(workers) for a in range(users_shape))  <= 0.5
-    #        ,
-    #        ctname = 'deadline'
-    #    )
-    # Calculate the total number of aggregated users for each worker pair
-    total_aggregated_users = [[sum(z[a, i, j] for a in range(users_shape)) for j in range(workers_shape)] for i in range(workers_shape)]
-
-    # Example usage:
-    cpu_requirements = 4e8  # CPU requirements of each user in cycles
-    cpu_capacities = [2.0, 5.0, 5.5,2.0]  # Example CPU capacities for each worker in GHz
-    scale_factor = 1  # Example scale factor
-
-    # Calculate aggregation delays for each worker pair
-    aggregation_delays = [[calculate_aggregation_delay(total_aggregated_users[i][j], cpu_requirements, cpu_capacities[i], scale_factor) for j in range(workers_shape)] for i in range(workers_shape)]
-
-    # Add constraints using pre-calculated aggregation delays
-    #for a in range(users_shape):
-    #    for j in range(workers_shape):
-    #        total_next_delay = sum(next_delay_matrix[a, i] * z[a, i, i] for i in range(workers_shape))
-    #        # Adjust the constraint based on the pre-calculated aggregation delay
-    #        assignmnet_model.add_constraint(total_next_delay + aggregation_delays[j][j] <= 0.3, ctname='deadline')
-    #    # Add constraints using pre-calculated aggregation delays
-    deadline = 0.5  # Example deadline
-
-    # Assuming `assignment_model` is your optimization model
-    for j, w in enumerate(workers):
-        assignmnet_model.add_constraint(
-            sum(next_delay_matrix[i, j] * x[i, j] for i in range(len(users_out_of_range))) +
-            sum(y[j, k] * 0.1 for k in range(len(workers)) if k != j) <= deadline,
-            ctname=f'deadline_{j}'
-        )
-
-    # Symmetry in cooperation
-    for i in range(len(workers)):
-        for j in range(i + 1, len(workers)):
-            assignmnet_model.add_constraint(y[i, j] == y[j, i])
-
-    #-----------z-constraint-----------------------#
-    for a,_ in enumerate(users_out_of_range):
-        for i,_ in enumerate(workers):
-            for j,_ in enumerate(workers):
-                assignmnet_model.add_constraint(z[a,i,j] <= y[i,j] * x[a,i])
-                assignmnet_model.add_constraint(z[a,i,j] >= y[i,j]+x[a,i]-1)
-
-    obj_fn = 0
-    #for a in range(users_shape):
-    #    for i in range(workers):
-    #        sum_for_i = sum(z[a,i,i]*x[b,i]*round(utility[a][b]) for b in range(users_shape) if b!=a ) 
-    #        sum_for_j = sum(z[a,i,j]*x[b,j]*round(utility[a][b]) for b in range(users_shape) if b!=a   for j in range(workers) if i!=j) 
-    #        obj_fn +=  sum_for_i + sum_for_j
-    obj_fn = sum(
-        sum(z[a, i, i] * x[b, i] * (utility[a][b]) for b in range(users_shape) if b != a)
-        + sum(z[a, i, j] * x[b, j] * (utility[a][b]) for b in range(users_shape) if b != a for j in range(workers_shape) if i != j)
-        for a in range(users_shape) for i in range(workers_shape)
-    )
-
-    assignmnet_model.set_objective('max',obj_fn)
-
-    solution = assignmnet_model.solve(log_output=True)
-
-
-    for a in range(users_shape):
-        for i in range(workers_shape):
-            result[a][i] = x[(a,i)].solution_value
-    for i in range(workers_shape):
-        for j in range(workers_shape):
-            result_peer[i][j] = y[(i,j)].solution_value 
-    for a in range(users_shape):
-        for i in range(workers_shape):
-            for j in range(workers_shape):
-                result_z[a][i][j] = z[(a,i,j)].solution_value 
-
-    for a in range(users_shape):
-        try:
-            selected_workers[a] = np.where(result[a]==1)[0][0]
-        except: #if not found #TODO we can find a better condition
-            selected_workers[a] = -1
-
-    for j in range(workers_shape):
-        if np.where(result_peer[j]==1)[0].size == 0:
-            selected_peers.append(-1)
-        else:
-            selected_peers.append(list(np.where(result_peer[j]==1)[0]))
-    print(selected_peers)
-
-
-    return selected_workers,selected_peers
-
-
-
-# Parameters
-u = 10 # Number of users
-w = 4   # Number of workers
-
-# Sample utility function q
-np.random.seed(42)
-utility = np.random.rand(u,u)
-next_delay_matrix = np.random.rand(u,w)* (0.3 - 0.1) + 0.1
-
+# Define problem parameters
+W = 5  # Number of workers
+U = 3  # Number of users
+deadline = 10  # Example value
+q = np.random.rand(U, U)  # Example random q matrix
+d = np.random.rand(U, W)  # Example random d matrix
+agg_delay = np.random.rand(W)  # Example random aggregation delay vector
 
 # Initialize variables
-users_out_of_range = [-1]*u
-workers = [-1]*w
-start_time = time.time()
-selected_workers,selected_peers = optimization_problem(users_out_of_range,workers,utility,next_delay_matrix)
-end_time = time.time()
+x = np.random.randint(0, 2, size=(U, W))  # Binary variables x
+y = np.random.randint(0, 2, size=(W, W))  # Binary variables y
+s = np.zeros((U, W))  # Slack variables for node assignment constraint
+t = np.zeros((U, W))  # Slack variables for worker utilization constraint
+u = np.zeros(W)  # Slack variables for cooperation constraint 1
+v = np.zeros((W, W))  # Slack variables for cooperation constraint 2
+w = np.zeros(W)  # Slack variables for deadline constraint
+
+# Augmented Lagrangian Function
+def augmented_lagrangian(x, y, lambda_, rho):
+    obj_value = 0.0
+    
+    # Original objective function
+    for i in range(W):
+        for a in range(U):
+            for b in range(U):
+                if b != a:
+                    obj_value += y[i, i] * x[a, i] * x[b, i] * q[a, b]
+        for j in range(W):
+            if j != i:
+                for a in range(U):
+                    for b in range(U):
+                        obj_value += y[i, j] * x[a, i] * x[b, j] * q[a, b]
+    
+    # Penalty terms based on Lagrange multipliers and constraints
+    node_assignment_constraint = np.sum(x, axis=1) - 1 + np.sum(s, axis=1)
+    worker_utilization_constraint = np.sum(x, axis=0) + 4 * (1 - x) + np.sum(t, axis=0) - 2
+    
+    lagrangian = obj_value
+    
+    # Adding penalty terms to the Lagrangian
+    lagrangian += np.dot(lambda_['node_assignment'], node_assignment_constraint)
+    lagrangian += (rho / 2) * np.sum(node_assignment_constraint**2)
+    
+    lagrangian += np.sum(lambda_['worker_utilization'] * worker_utilization_constraint)
+    lagrangian += (rho / 2) * np.sum(worker_utilization_constraint**2)
+    
+    return -lagrangian  # Minimize negative to maximize
+
+# Primal Variable Updates
+def update_x_y(x, y, s, t, lambda_, rho):
+    def objective(x_flat_y_flat):
+        x_new = x_flat_y_flat[:U*W].reshape((U, W))
+        y_new = x_flat_y_flat[U*W:].reshape((W, W))
+        
+        # Calculate augmented Lagrangian value
+        lagrangian_value = augmented_lagrangian(x_new, y_new, lambda_, rho)
+        
+        return lagrangian_value
+    
+    def constraint(x_flat_y_flat):
+        x_new = x_flat_y_flat[:U*W].reshape((U, W))
+        y_new = x_flat_y_flat[U*W:].reshape((W, W))
+        
+        constraints = []
+        
+        # Define constraints as residuals
+        node_assignment_constraint = np.sum(x_new, axis=1) - 1
+        worker_utilization_constraint = np.sum(x_new, axis=0) + 4 * (1 - x_new) - 2
+        
+        constraints += list(node_assignment_constraint)
+        constraints += list(worker_utilization_constraint.flatten())
+        
+        return constraints
+    
+    x_flat_y_flat = np.concatenate([x.flatten(), y.flatten()])
+    
+    # Solve the constrained optimization problem
+    res = minimize(objective, x_flat_y_flat, constraints={'type': 'eq', 'fun': constraint}, method='SLSQP')
+    x_flat_y_flat_new = res.x
+    
+    # Extract updated x and y
+    x_new = x_flat_y_flat_new[:U*W].reshape((U, W))
+    y_new = x_flat_y_flat_new[U*W:].reshape((W, W))
+
+    return x_new, y_new
+
+# Dual Variable Updates
+def update_lagrange_multipliers(lambda_, x, s, t, rho):
+    node_assignment_residual = np.sum(x, axis=1) - 1 + np.sum(s, axis=1)
+    worker_utilization_residual = np.sum(x, axis=0) + 4 * (1 - x) + np.sum(t, axis=0) - 2
+    
+    lambda_['node_assignment'] += rho * node_assignment_residual
+    lambda_['worker_utilization'] += rho * worker_utilization_residual
+
+    return lambda_
+
+# Residual Calculations
+def calculate_primal_residual(x, s, t):
+    node_assignment_residual = np.sum(x, axis=1) - 1 + np.sum(s, axis=1)
+    worker_utilization_residual = np.sum(x, axis=0) + 4 * (1 - x) + np.sum(t, axis=0) - 2
+    
+    residual = np.linalg.norm(node_assignment_residual)
+    residual += np.linalg.norm(worker_utilization_residual)
+    
+    return residual
+
+def calculate_dual_residual(lambda_, lambda_prev):
+    residual = np.linalg.norm(lambda_['node_assignment'] - lambda_prev['node_assignment'])
+    residual += np.linalg.norm(lambda_['worker_utilization'] - lambda_prev['worker_utilization'])
+    return residual
+
+# Update Slack Variables
+def update_slack_variables(x, y, s, t, u, v, w, rho):
+    s_new = s + (np.sum(x, axis=1, keepdims=True) - 1)
+    t_new = t + (np.sum(x, axis=0) + 4 * (1 - x) - 2)
+    u_new = u  # Assuming u is updated elsewhere in your logic
+    v_new = v  # Assuming v is updated elsewhere in your logic
+    w_new = w  # Assuming w is updated elsewhere in your logic
+    
+    return s_new, t_new, u_new, v_new, w_new
+# ADMM iterations
+max_iter = 100
+tolerance = 1e-4
+rho = 1e-2  # Example step size, adjust as needed
+
+# Initialize lambda as a dictionary of zero vectors of appropriate size
+lambda_ = {
+    'node_assignment': np.zeros(U),
+    'worker_utilization': np.zeros((U, W)),
+}
+
+for iter in range(max_iter):
+    # Update primal variables x, y
+    x, y = update_x_y(x, y, s, t, lambda_, rho)
+    
+    # Save previous lambda values for dual residual calculation
+    if iter > 0:
+        lambda_prev = lambda_
+    else:
+        lambda_prev = {'node_assignment': np.zeros(U), 'worker_utilization': np.zeros((U, W))}
+        
+    # Update slack variables s, t, u, v, w
+    s, t, u, v, w = update_slack_variables(x, y, s, t, u, v, w, rho)
+    
+    # Update Lagrange multipliers lambda_
+    lambda_ = update_lagrange_multipliers(lambda_, x, s, t, rho)
+    
+    # Calculate residuals
+    primal_residual = calculate_primal_residual(x, s, t)
+    dual_residual = calculate_dual_residual(lambda_, lambda_prev)
+    
+    print(f"Iteration {iter}, Primal Residual: {primal_residual}, Dual Residual: {dual_residual}")
+    
+    # Check convergence criteria
+    if primal_residual < tolerance and dual_residual < tolerance:
+        break
+
+# Output the final solutions
+print("Optimal x:")
+print(x)
+print("Optimal y:")
+print(y)

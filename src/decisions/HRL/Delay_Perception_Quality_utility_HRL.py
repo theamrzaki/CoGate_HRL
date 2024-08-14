@@ -39,7 +39,7 @@ def if_0(utility,episode_count):
 
 
 def _append_action_tlow_state(agents_utilites,capabilities):
-  num_agents_global = 10
+  num_agents_global = 20
   states_appended = []
   for i,s in enumerate(agents_utilites):
     s = [round(ss) for ss in s[:num_agents_global]]
@@ -48,9 +48,9 @@ def _append_action_tlow_state(agents_utilites,capabilities):
 
   return np.array(states_appended)
 
-def _append_horizontal_state(agents_utilites,capabilities,actions,delays):
+def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[1,1,4,4]):
   single_state = []
-  num_agents_global = 10
+  num_agents_global = 20
   for i,s in enumerate(agents_utilites):
     s = [round(ss) for ss in s[:num_agents_global]]
     single_state.extend(s)
@@ -58,9 +58,85 @@ def _append_horizontal_state(agents_utilites,capabilities,actions,delays):
   single_state.extend([c for c in capabilities ])
   single_state.extend([a for a in actions ])
   single_state.extend([d for d in delays ])
-  #return np.array(single_state).reshape(1,((4+1*num_agents_global)))
-  return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+4+1*num_agents_global+1*4))
 
+
+  #return np.array(single_state).reshape(1,((4+1*num_agents_global)))
+  with_bids = True
+  if with_bids:
+    bids = [x for _, x in sorted(zip(capabilities, bids),reverse = True)]
+    single_state.extend([b for b in bids ])
+    return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+4+1*num_agents_global+1*4 + 4))
+  else:
+    return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+4+1*num_agents_global+1*4))
+
+
+from itertools import combinations
+
+workers = ['w1', 'w2', 'w3', 'w4']
+combinations_list = [0]#0 case with no cooperation
+for r in range(2, 5):
+    combinations_list.extend(combinations(workers, r))
+
+
+def generate_cooperation_matrix(combo):
+    # List of workers
+    workers = ['w1', 'w2', 'w3', 'w4']
+
+    # Dictionary to map worker to index
+    worker_index = {worker: i for i, worker in enumerate(workers)}
+        # Generate the 4x4 matrix for each combination
+    # Initialize a 4x4 matrix with zeros
+    matrix = np.zeros((4, 4), dtype=int)
+    if combo == 0:
+      return matrix
+    # Fill in the diagonal for the workers in the combo
+    for worker in combo:
+        index = worker_index[worker]
+        matrix[index, index] = 1
+        # Mark cooperation with other workers in the combo
+        for other_worker in combo:
+            if other_worker != worker:
+                other_index = worker_index[other_worker]
+                matrix[index, other_index] = 1
+
+    return matrix
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def add_single_utilization(x, y):
+    """
+    Amend the action matrix y according to the rules:
+    1. If x uses any worker (x[i][j] == 1 for any i), then y[j][j] = 1.
+    
+    Args:
+    x (torch.Tensor): A binary tensor of shape (10, 4) representing user-worker assignments.
+    y (torch.Tensor): A binary tensor of shape (4, 4) representing worker-worker cooperation.
+
+    Returns:
+    torch.Tensor: Amended action matrix y of the same shape.
+    """
+    worker_shape = 4#x.shape[1]
+    y = y.reshape(worker_shape, worker_shape)
+    # Rule 1: Amend y[j][j] if any user uses worker j
+    for worker in range(worker_shape):
+        if x[:, worker].any():
+            y[worker, worker] = 1
+        else:
+            y[worker, worker] = 0
+    
+    return y
 
 def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=True, exploration=True, max_episode=30000, log_episode_interval=5, verbose=False):
 
@@ -81,12 +157,19 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
   start_time = time.time() 
   
   actions = act(state, exploration)
-  actions = action_amender_lower(actions)
+  ####actions = action_amender_lower(actions)
+  x = np.zeros((20, 4), dtype=int)
+  for a in range(20):
+    worker_idx = actions[a]
+    if worker_idx != 4:
+        x[a, int(worker_idx)] = 1
   delays= _get_delays(actions,capabilities)
   state_horizontal = _append_horizontal_state(state_n,capabilities,actions,delays)# need to add the latencies here  
 
   actions_y = act_high(state_horizontal,exploration)
-  actions_y = action_amender(actions,actions_y)
+  actions_y = generate_cooperation_matrix(combinations_list[actions_y[0]])#combinations_list[actions_y[0]]#combinations_list[0]
+  actions_y = add_single_utilization(x,actions_y)
+  actions_y = action_amender(x,actions_y)
   actions_y = actions_y.reshape(4,4)
   selected_peers = []
   for j in range(4):
@@ -105,7 +188,7 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
       
   return  actions, selected_peers
 
-def action_amender(action_lower, y):
+def action_amender(x, y):
     """
     Amend the action matrix y according to the rules:
     1. If x uses any worker (x[i][j] == 1 for any i), then y[j][j] = 1.
@@ -119,11 +202,6 @@ def action_amender(action_lower, y):
     torch.Tensor: Amended action matrix y of the same shape.
     """
     worker_shape = 4#x.shape[1]
-    x = np.zeros((10, 4), dtype=int)
-    for a in range(10):
-        worker_idx = action_lower[a]
-        if worker_idx != 4:
-            x[a, int(worker_idx)] = 1
     y = np.array(y).reshape(worker_shape, worker_shape)
     # Rule 1: Amend y[j][j] if any user uses worker j
     for worker in range(worker_shape):
@@ -274,14 +352,8 @@ class Agents:
     self.act = lambda o: [np.random.randint(0,n_actions) for _ in range(n_agents)]
     
 
-from src.decisions.HRL.model import HierarchicalRLModel
-from src.decisions.HRL.DuelingLSTMCritic import DuelingLSTMCritic
-from src.decisions.HRL.EpisodeBuffer import EpisodeBuffer
-from src.decisions.HRL.EpisodeMemory import EpisodeMemory
-from src.decisions.HRL.single_agent import SingleAgent
-
 def VDN(agents,time_step,users, cpu_caps):
-        platoon_score = np.full(shape=(10,10),fill_value=0)
+        platoon_score = np.full(shape=(20,20),fill_value=0)
         users_need_to_offload = []
         
         i_a = -1
@@ -480,7 +552,6 @@ import os
 def load_model(model_name):
     SEED = 1
     set_all_seeds(SEED)
-    os.chdir("/home/zaki/Desktop/Projects/PlatoonMigrate/src/decisions/HRL")
 
 
 
@@ -510,7 +581,6 @@ def load_model(model_name):
     high_state = 0
     action_high_dim = 4*4
     state_high_dim = ((n_agents)*n_agents) +  (action_dim-1)+ (n_agents)
-    
 
-    VDN_model = torch.load('/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models_hrl/'+model_name+'.torch', map_location=torch.device('cpu'))
+    VDN_model = torch.load('/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models_hrl/'+model_name+'.torch')
     return VDN_model

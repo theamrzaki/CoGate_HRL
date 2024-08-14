@@ -13,11 +13,16 @@ from src.decisions.MultiAgent.EpisodeBuffer import EpisodeBuffer
 from src.decisions.MultiAgent.EpisodeMemory import EpisodeMemory
 from src.decisions.MultiAgent.single_agent import SingleAgent
 
-from src.decisions.HRL.model import HierarchicalRLModel
-from src.decisions.HRL.DuelingLSTMCritic import DuelingLSTMCritic , DuelingLSTMCritic_top
-from src.decisions.HRL.EpisodeBuffer import EpisodeBuffer
-from src.decisions.HRL.EpisodeMemory import EpisodeMemory
-from src.decisions.HRL.single_agent import SingleAgent
+import os
+import sys
+from src.decisions.HRL import model
+#root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '/home/zaki/Desktop/Projects/PlatoonMigrate/src/decisions/HRL/model.py'))
+#sys.path.append(root_dir)
+
+import sys
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), 'src/decisions/HRL')))
+from model import HierarchicalRLModel
+
 class DQRN_Hyp():
     batch_size = 100
     gamma = 0.90
@@ -51,16 +56,19 @@ System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
 car_sensor_range = [20] 
-perception_range = 10
+perception_range = 15
 A = 1
 c = 5
-agg_latency = 0.1e8
-cpuFreq_static_limit = [3,3,4,4]
+agg_latency = 0#.1e8
+cpuFreq_static_limit = [3,4,3,4]
 bids = [1,1,4,4]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.4
 peer_limit = 4
-model_name = "22July2303-10-QMIX-agents-SimpleCPUsmallerrange-fixpenDelays-8k-50batch-1000kreplay-0.4-debug6-100-1e-4-1e8"
+bid_factor = 1
+model_name = "12August2000-20agents-WITHLoad-NOBid-utility100-2lyrsAgent-3lyrstop-limitedCPUNoLOG-QMIX-load40-dead300-single10-8000-256batch-1000kreplay-0.4-1e-4-4e8"
+
+#model_name = "13May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
 budget = True
 required_budget = 5#random from 5-8
 random_scheule_budget  = False
@@ -68,7 +76,7 @@ limit_50percent = False
 limit_10percent = False
 
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     random_scheule_budget  = False
@@ -94,6 +102,7 @@ if arguments:
     parser.add_argument('--peer_limit',default="peer_limit", help='2,3,4', required=False)
     parser.add_argument('--sensor_range',default="20", help='2,3,4', required=False)
     parser.add_argument('--model_name',default=".", help='2,3,4', required=False)
+    parser.add_argument('--bid_factor',default=".", help='2,3,4', required=False)
     parser.add_argument('--required_budget')
     
     #parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
@@ -110,9 +119,13 @@ if arguments:
     ##    print(car_sensor_range)
     if "model_name" in args.keys():
         model_name = args["model_name"]
+        print("model_name",model_name)
     if args["cpu_base"] is not None:
         c = float(args["cpu_base"])
         cpuFreq_static_limit = [c+1*A,c+2*A]
+    if args["bid_factor"] is not None:
+        bid_factor = float(args["bid_factor"])
+        bids = [a*bid_factor for a in [1,1,4,4]]
     #if args["bid_base"] is not None:
     #    bid_base = float(args["bid_base"])
     #    bid_limits = [bid_base+1*A,bid_base+2*A]
@@ -144,6 +157,8 @@ if arguments:
         Solve_Method = SolveMethod.Random_fixed2
     elif  str(args["Solve_Method"]) == "PERCEPTION_ONLY_FIX":
         Solve_Method = SolveMethod.PERCEPTION_ONLY_FIX
+    elif str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_HRL":
+        Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_HRL
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_MULTILIB_VDN":
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_MULTILIB_VDN
     elif  str(args["Solve_Method"]) == "DELAY_PERCEPTION_QUALITY_UTILITY_MINDELAY":
@@ -278,7 +293,8 @@ sim = simulation(
     limit_50percent = limit_50percent,
     limit_10percent = limit_10percent,
     agg_latency = agg_latency,
-
+    bid_factor = bid_factor,
+    
     minutes = 1,
     quality_memory = quality_memory,
     peer_limit = peer_limit,

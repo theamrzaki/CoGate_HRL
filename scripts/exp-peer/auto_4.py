@@ -13,7 +13,7 @@ deadline = 0.4
 users = 120
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_PEER_NO_LOAD_DIST","DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY_HRL"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
@@ -21,11 +21,11 @@ quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 300
 cpu_base = 5
-experiment_name = "11July-10user-budget-10-20-10-4e8-0.4"
+experiment_name = "12Aug-20user-20-15-3e8-0.4-models-bids1-2"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-"13May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.4-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
+"14August0300-20agents-WITHLoad-WITHBid-TopDead1000-Load1000-EXP500-single10-23000-256batch-1000kreplay-0.4-1e-4-4e8"
 ]
 
 def delete_folder_except_for_random(folder_path):
@@ -57,7 +57,7 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
     command += " --" + "deadline" + " " + str(deadline)
     command += " --" + "required_budget" + " " + str(-1)
     command += " --" + "model_name" + " " + str(model_name)
-
+    command += " --" + "bid_factor" + " " + str(1)
     folder_name = "("+str(solve_method)+")"+"("+str(priority)+")"
     return command, folder_name
 
@@ -78,7 +78,7 @@ for w in tqdm(Moving_Workers):
 
 
         for solve_method in Solve_Method_List:
-                if solve_method == "DELAY_PERCEPTION_QUALITY_UTILITY_VDN":
+                if solve_method == "DELAY_PERCEPTION_QUALITY_UTILITY_HRL":
                     for model in model_name_list:
                         commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"ONE_LEVEL_OFFLOADING","None",i,association_range = association_range, model_name=model)            
                         print(folder_name,model)
