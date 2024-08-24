@@ -43,7 +43,7 @@ def _append_action_tlow_state(agents_utilites,capabilities):
   states_appended = []
   for i,s in enumerate(agents_utilites):
     s = [round(ss) for ss in s[:num_agents_global]]
-    state = np.append(s,[c for c in capabilities ])
+    state = np.append(s,[c*100 for c in capabilities ])
     states_appended.append(state)
 
   return np.array(states_appended)
@@ -61,7 +61,7 @@ def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[1
 
 
   #return np.array(single_state).reshape(1,((4+1*num_agents_global)))
-  with_bids = True
+  with_bids = False
   if with_bids:
     bids = [x for _, x in sorted(zip(capabilities, bids),reverse = True)]
     single_state.extend([b for b in bids ])
@@ -138,6 +138,65 @@ def add_single_utilization(x, y):
     
     return y
 
+
+def amend_actions(actions, capabilities, deadline=0.4):
+    iteration = 0
+    
+    while iteration<10:
+        iteration += 1
+        
+        delays = _get_delays(actions, capabilities)
+                
+        # Identify positions where the worker's delay exceeds the deadline
+        workers_to_amend = [i for i, d in enumerate(delays) if d > deadline]
+
+        worker_user = [[],[],[],[],[]]
+        for user_id,worker_id in enumerate(actions):
+            worker_user[worker_id].append(user_id)
+
+        users_to_reassign = []
+        for worker_id,num_users in enumerate(worker_user):
+            load = len(num_users)
+            if worker_id!=4:
+                max_users = max_num_of_users(capabilities[worker_id])
+                if (load>max_users):
+                    num_users_to_reassign = load - int(max_users)
+                    users_to_reassign.extend(num_users[-num_users_to_reassign:])
+
+        if len(users_to_reassign) == 0:
+            # If no positions need amending, break the loop
+            break
+        
+        def find_least_used_worker():
+            min_load = float('inf')
+            least_used_workers = []
+            for worker_id, num_users in enumerate(worker_user):
+                if worker_id != 4:
+                    load = len(num_users)
+                    if (load >= 2 and load < min_load) or load == 0:
+                        min_load = load
+                        least_used_workers.append(worker_id)
+            least_used_workers = [x for _, x in sorted(zip(capabilities, least_used_workers),reverse=True)]
+            return least_used_workers
+
+        
+        # Reassign users
+        for user_id in users_to_reassign:
+            least_used_worker = find_least_used_worker()[0]
+            old_worker = actions[user_id]
+            actions[user_id] = least_used_worker
+            worker_user[old_worker].remove(user_id)
+            worker_user[least_used_worker].append(user_id)
+        
+        # Recalculate delays after amendments
+        delays = _get_delays(actions, capabilities)
+        if all(d <= deadline for d in delays):
+            # If all delays are within the deadline, exit the loop
+            break
+        
+    print("delays after amending:",delays)
+    return actions
+
 def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=True, exploration=True, max_episode=30000, log_episode_interval=5, verbose=False):
 
   state_n = np.array(state_n)
@@ -164,6 +223,15 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
     if worker_idx != 4:
         x[a, int(worker_idx)] = 1
   delays= _get_delays(actions,capabilities)
+  print("delays before:",delays)
+  actions = amend_actions(actions,capabilities)
+  x = np.zeros((20, 4), dtype=int)
+  for a in range(20):
+    worker_idx = actions[a]
+    if worker_idx != 4:
+        x[a, int(worker_idx)] = 1
+  delays= _get_delays(actions,capabilities)
+  print("delays after:",delays)
   state_horizontal = _append_horizontal_state(state_n,capabilities,actions,delays)# need to add the latencies here  
 
   actions_y = act_high(state_horizontal,exploration)
@@ -266,10 +334,16 @@ def action_amender_lower(offload_list, num_workers=4, no_offload=4):
 
 def _computation_delay(num_users_coop, capacity):
     #4e8*5 / 2e9
-    comp_req = 4e8 #constant for now
+    comp_req = 3e8 #constant for now
     delay = (num_users_coop * comp_req)/(capacity*1e9)
     return delay
 
+def max_num_of_users(capacity,deadline=0.4):
+    comp_req = 3e8 #constant for now
+    num_users_coop= (deadline * capacity *1e9 )/ comp_req
+    return num_users_coop
+
+    
 def _get_delays(actions,capabilities):
    """
       #actions = [0,1,0,0]
@@ -565,15 +639,9 @@ def load_model(model_name):
         train_freq = 30
         eps_start = 1.0
         eps_end = 0.001
-        eps_decay = 0.9995
-        tau = 1e-2
-        batch_sample = True
-        lookup_step = 1
-        min_epi_num = 100
-        max_epi_len = 50
-        max_epi_num = 1000
+        eps_decay = 0.9998
         #env = Switch(num_agents=n_agents)
-    hyp = DQRN_Hyp()
+    #####hyp = DQRN_Hyp()
 
     n_agents = 10
     action_dim = 4+1
@@ -581,6 +649,21 @@ def load_model(model_name):
     high_state = 0
     action_high_dim = 4*4
     state_high_dim = ((n_agents)*n_agents) +  (action_dim-1)+ (n_agents)
-
-    VDN_model = torch.load('/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models_hrl/'+model_name+'.torch')
+    class DQRN_Hyp():
+        batch_size = 500
+        gamma = 0.99
+        learning_rate_multi_agent = 1e-3
+        learning_rate_high_dqn = 1e-4
+        target_update_period = 80
+        train_freq = 30
+        eps_start = 1.0
+        eps_end = 0.001
+        eps_decay = 0.9995
+        tau = 1e-2
+        batch_sample = True
+        lookup_step = 1
+        min_epi_num = 100
+        max_epi_len = 50
+        max_epi_num = 1000
+    VDN_model = torch.load('/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models_hrl/'+model_name+'.torch',map_location=torch.device('cpu'))
     return VDN_model
