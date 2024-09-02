@@ -41,6 +41,7 @@ from src.decisions.MultiAgent.CentralisedAgents import CentralisedAgents
 import concurrent.futures
 from multiprocessing import Manager
 
+global global_model_name
 class simulation:
     def __init__(self,experiment_name,trajectories,trajectories_title,moving_workers,num_users,num_moving_workers,
                 cpuFreq_static_limit,cpuFreq_moving_limit,cpu_base,deadline,cluster_modifier,upBW_DSRC_limit,upBW_LTE_limit,power_static,power_moving,perception_limit,quality_limit,
@@ -50,7 +51,7 @@ class simulation:
                 System_Model,Solve_Method,DQN_Train,priorities,weights,constraints,
                 batch,
                  migrate,model_name,budget,required_budget=-1,
-                 random_scheule_budget=False,limit_50percent=False,limit_10percent=False,agg_latency=0,bids=0,bid_factor=0):
+                 random_scheule_budget=False,limit_50percent=False,limit_10percent=False,agg_latency=0,bids=0,bid_factor=0,subsetusers=0):
 
         self.home_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate"
         self.experiment_name = experiment_name
@@ -87,7 +88,7 @@ class simulation:
         self.predicted_wrong = 0
 
         self.timesteps = 10
-        self.num_users_in_episode = 20
+        self.num_users_in_episode = subsetusers
         self.minutes = minutes
         self.quality_memory = quality_memory
         self.peer_limit = peer_limit
@@ -118,7 +119,8 @@ class simulation:
         self.trajectories_title = trajectories_title
         self.trajectories = trajectories
         self.model_name = model_name
-
+        global_model_name = model_name
+        
         self.migrate = migrate
 
         self._paths_create()
@@ -179,7 +181,7 @@ class simulation:
         #users_movingworkers  folder
         if not os.path.exists(os.path.join(self.home_folder ,"sims", self.experiment_name)):
             os.mkdir(os.path.join(self.home_folder ,"sims", self.experiment_name))
-        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users)+")"+"("+str(self.cpu_base)+"m)"+"("+str(self.required_budget)+"budget)"+"("+self.trajectories_title+")"+"("+str(self.deadline)+")"+"("+str(self.car_perception_range)+")"+"("+str(self.bid_factor)+")")
+        folder_with_users_movingworkers = os.path.join(self.home_folder ,"sims", self.experiment_name, "(U_"+str(self.num_users_in_episode)+")"+"("+str(self.cpu_base)+"m)"+"("+str(self.required_budget)+"budget)"+"("+self.trajectories_title+")"+"("+str(self.deadline)+")"+"("+str(self.car_perception_range)+")"+"("+str(self.bid_factor)+")")
         if not os.path.exists(folder_with_users_movingworkers):
             os.mkdir(folder_with_users_movingworkers)
         
@@ -225,7 +227,7 @@ class simulation:
         #elif num_moving_workers == 30:
         #    rssi_limit = [70]
         rssi_limit = [12]#--> -0.5 score
-        random.seed(self.rands[0])#returned back after creating dataset
+        ##########################################random.seed(self.rands[0])#returned back after creating dataset
         u_id = 0
         w_id = 0
         ###budget_list = [3,9]
@@ -669,7 +671,7 @@ class simulation:
         episodes_current_lane = []
         episodes_dist = []
         episodes_location = []
-        for run in tqdm(range(2000)):
+        for run in tqdm(range(3000)):
             print("--------run-----------"+str(run))
             for ep in range(1):
                 step_data = []
@@ -680,7 +682,7 @@ class simulation:
                                                 self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
                                                 self.cpuFreq_static_limit,self.cpuFreq_moving_limit,self.upBW_DSRC_limit,self.upBW_LTE_limit,self.power_static,self.power_moving,self.perception_limit,self.quality_limit,
                                                 self.minutes,
-                                                self.rands,-1)
+                                                self.rands,-1,[1,1,4,4])
 
                 self.users:list[user] = users
                 self.workers:list[worker] = workers
@@ -719,7 +721,7 @@ class simulation:
                         ids = [u.id for u in users if u.current_mask != 0]
                         print(ids,"len of ids:",len(ids))
                         #####self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
-                        self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],10))
+                        self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],20))
                         print([u.id for u in self.users])
                         #for _,u_a in enumerate(self.users[:10]):
                         #    step_data_current_lane.append(u_a.state)
@@ -733,8 +735,8 @@ class simulation:
                             u.update_x_y_dir_speed()
                         delays.cars_within_sensor(self.users,self)
 #
-                    dist = np.full(shape=(10,10),fill_value=0)
-                    platoon_score = np.full(shape=(10,10),fill_value=0)
+                    dist = np.full(shape=(20,20),fill_value=0)
+                    platoon_score = np.full(shape=(20,20),fill_value=0)
                     users_need_to_offload = []
                     
                     i_a = -1
@@ -766,12 +768,12 @@ class simulation:
                     #            user=u
                     #        )
                 episodes.append(step_data)
-                episodes_dist.append(dist_data)
-                episodes_location.append(x_y_location)
+                #episodes_dist.append(dist_data)
+                #episodes_location.append(x_y_location)
 
-        saver_loader.save(episodes,"Intersection_28April-10user-10timstep_utility_decimal_opti_xy-50-15_16.pkl")
-        saver_loader.save(episodes_dist,"Intersection_28April-10user-10timstep_dist_decimal_opti_xy-50-15_16.pkl")
-        saver_loader.save(episodes_location,"Intersection_28April-10user-10timstep_location_opti_xy-50-15_16.pkl")
+        saver_loader.save(episodes,"Intersection_14Aug-20user-10timstep_utility_decimal_opti_xy-20-10_12.pkl")
+        #######saver_loader.save(episodes_dist,"Intersection_14Aug-20user-10timstep_dist_decimal_opti_xy-20-10_6.pkl")
+        #######saver_loader.save(episodes_location,"Intersection_14Aug-20user-10timstep_location_opti_xy-20-10_6.pkl")
         return
 
     def print_trajectories(self):

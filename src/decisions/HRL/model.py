@@ -159,9 +159,9 @@ class DuelingLSTMCritic(nn.Module):
     def forward(self, obs, hc=None):
         obs = obs.squeeze(1)
         try:
-            util = self.utility_embedding(obs[:, 20:40])
-            cpu_util = self.cpu_embedding(obs[:, -4:])
-            x = torch.cat(( obs[:, :20],util,cpu_util), dim=-1)
+            util = obs[:, 20:40]#self.utility_embedding(obs[:, 20:40])
+            #cpu_util = self.cpu_embedding(obs[:, -4:])
+            x = torch.cat(( obs[:, :20],util,obs[:, -4:]), dim=-1)
         except Exception as e:
             a = 1
         x = self.Head(x)
@@ -641,13 +641,13 @@ class HierarchicalRLModel:
         return agents
 
     def act(self, obs, exploration=True):
-        obs = torch.FloatTensor(obs).unsqueeze(1).to(self.critic.device)
+        obs = torch.FloatTensor(obs).unsqueeze(1)#.to(self.critic.device)
         o = torch.cat((self.roles[:, 0], obs), dim=-1)
         a, self.hcs = self.critic.sample_action(o, self.hcs, self.epsilon, exploration)
         return a
 
     def act_high(self, obs, exploration=True):
-        obs = torch.FloatTensor(obs).unsqueeze(1).to(self.high_dqn.device)
+        obs = torch.FloatTensor(obs).unsqueeze(1)#.to(self.high_dqn.device)
         #o = torch.cat((self.roles[:, 0], obs), dim=-1)
         #obs = obs.unsqueeze(1)
         a, self.hcs = self.high_dqn.sample_high_action(obs, self.hcs, self.epsilon, exploration)

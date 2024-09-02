@@ -42,7 +42,7 @@ class DQRN_Hyp():
     #env = Switch(num_agents=n_agents)
     
 num_users = 120
-
+subsetusers = 10
 comm_range_moving = 50 #meter  #association range
 
 batch = "[A_01]"
@@ -55,19 +55,21 @@ Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_HRL
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [20] 
-perception_range = 15
+car_sensor_range = [30] 
+perception_range = 10
 A = 1
 c = 5
-agg_latency = 0#.1e8
-cpuFreq_static_limit = [3,4,3,4]
-bids = [1,1,4,4]
+agg_latency = 0.1e8
+cpuFreq_static_limit = [4,5,4,5]
+bids = [1.5,1,1.5,1]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.4
 peer_limit = 4
 bid_factor = 1
-model_name = "12August2000-20agents-WITHLoad-NOBid-utility100-2lyrsAgent-3lyrstop-limitedCPUNoLOG-QMIX-load40-dead300-single10-8000-256batch-1000kreplay-0.4-1e-4-4e8"
+model_name ="26August1507-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBIDpricex0.5-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8"
 
+#model_name ="26August1507-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBIDpricex0.5-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8"
+##model_name = "14August0300-20agents-WITHLoad-WITHBid-TopDead1000-Load1000-EXP500-single10-23000-256batch-1000kreplay-0.4-1e-4-4e8"
 #model_name = "13May-Interdata-QMIXNormalBetterMixer-agnetNormal-pendead50-pensingle100-10agents-lyapnouv50-SimpleCPU-54k-4e8-0.3-100batch-200kreplay-10-50-lr1e-4-budget3-6-eps0.99987"
 budget = True
 required_budget = 5#random from 5-8
@@ -103,6 +105,7 @@ if arguments:
     parser.add_argument('--sensor_range',default="20", help='2,3,4', required=False)
     parser.add_argument('--model_name',default=".", help='2,3,4', required=False)
     parser.add_argument('--bid_factor',default=".", help='2,3,4', required=False)
+    parser.add_argument('--subsetusers',default=".", help='2,3,4', required=False)
     parser.add_argument('--required_budget')
     
     #parser.add_argument('--DQN_Train',default="True", help='for case of Hybrid, would training occur or not', required=True)
@@ -125,7 +128,10 @@ if arguments:
         cpuFreq_static_limit = [c+1*A,c+2*A]
     if args["bid_factor"] is not None:
         bid_factor = float(args["bid_factor"])
-        bids = [a*bid_factor for a in [1,1,4,4]]
+        bids = [a*bid_factor for a in [2,1,2,1]]
+    if args["subsetusers"] is not None:
+        subsetusers = int(args["subsetusers"])
+        
     #if args["bid_base"] is not None:
     #    bid_base = float(args["bid_base"])
     #    bid_limits = [bid_base+1*A,bid_base+2*A]
@@ -316,6 +322,8 @@ sim = simulation(
     constraints = constraints,
 
     batch = batch,
-    migrate = True
+    migrate = True,
+
+    subsetusers = subsetusers,
 )
 sim.run_simulation()

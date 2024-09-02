@@ -48,23 +48,27 @@ def _append_action_tlow_state(agents_utilites,capabilities):
 
   return np.array(states_appended)
 
-def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[1,1,4,4]):
+def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[1,1,4,4],sim=None):
   single_state = []
   num_agents_global = 20
   for i,s in enumerate(agents_utilites):
     s = [round(ss) for ss in s[:num_agents_global]]
     single_state.extend(s)
     
-  single_state.extend([c for c in capabilities ])
-  single_state.extend([a for a in actions ])
-  single_state.extend([d for d in delays ])
+  single_state.extend([c*100 for c in capabilities ])
+  single_state.extend([a*100 for a in actions ])
+  single_state.extend([d*100 for d in delays ])
 
 
   #return np.array(single_state).reshape(1,((4+1*num_agents_global)))
-  with_bids = False
+  #if global_model_name == ""
+  if sim.model_name == "26August1507-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBIDpricex0.5-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8":
+    with_bids = True
+  else:
+    with_bids = False
   if with_bids:
-    bids = [x for _, x in sorted(zip(capabilities, bids),reverse = True)]
-    single_state.extend([b for b in bids ])
+    bids = [x for _, x in sorted(zip(capabilities, bids),reverse = False)]
+    single_state.extend([b*100 for b in bids ])
     return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+4+1*num_agents_global+1*4 + 4))
   else:
     return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+4+1*num_agents_global+1*4))
@@ -197,7 +201,7 @@ def amend_actions(actions, capabilities, deadline=0.4):
     print("delays after amending:",delays)
     return actions
 
-def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=True, exploration=True, max_episode=30000, log_episode_interval=5, verbose=False):
+def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=True, exploration=True, max_episode=30000, log_episode_interval=5, verbose=False,sim=None):
 
   state_n = np.array(state_n)
 
@@ -232,10 +236,14 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
         x[a, int(worker_idx)] = 1
   delays= _get_delays(actions,capabilities)
   print("delays after:",delays)
-  state_horizontal = _append_horizontal_state(state_n,capabilities,actions,delays)# need to add the latencies here  
+  state_horizontal = _append_horizontal_state(state_n,capabilities,actions,delays,bids=sim.bids,sim=sim)# need to add the latencies here  
 
   actions_y = act_high(state_horizontal,exploration)
-  actions_y = generate_cooperation_matrix(combinations_list[actions_y[0]])#combinations_list[actions_y[0]]#combinations_list[0]
+  if sim.model_name ==     "28August2305-20agents-ifANYRover5-1e3-NOLoad2k-NOBid-23000-100batch-500kreplay-specificbid-0.4-1e-4-4e8":
+    actions_y = generate_cooperation_matrix(combinations_list[0])#combinations_list[actions_y[0]]
+  else:
+    actions_y = generate_cooperation_matrix(combinations_list[actions_y[0]])#combinations_list[actions_y[0]]
+#combinations_list[0]
   actions_y = add_single_utilization(x,actions_y)
   actions_y = action_amender(x,actions_y)
   actions_y = actions_y.reshape(4,4)
@@ -406,7 +414,7 @@ def run_experiments(data_set,dist,current_lane,capabilities, EnvArgs, Agent, Hyp
   #return train_log, train_real_reward,train_reward_log, test_reward_log, agents, separated_agents , train_perception_episodes, train_pen_deadline_episodes , train_pen_single_user_episodes,avg_per
 
 
-def test_only(agents,time_step,data_set,capabilities):
+def test_only(agents,time_step,data_set,capabilities,sim=None):
     ####################################### TESTING ##############################
     #separated_agents = agents.get_agents()# split the agents up
     actions,actions_y = rollout_centralised(state_n=data_set,steps=time_step,
@@ -417,7 +425,8 @@ def test_only(agents,time_step,data_set,capabilities):
                                               exploration=False,
                                               max_episode=10,
                                               log_episode_interval=1,
-                                              verbose=False)
+                                              verbose=False,
+                                              sim=sim)
 
     return actions, actions_y
 
@@ -426,7 +435,7 @@ class Agents:
     self.act = lambda o: [np.random.randint(0,n_actions) for _ in range(n_agents)]
     
 
-def VDN(agents,time_step,users, cpu_caps):
+def VDN(agents,time_step,users, cpu_caps,sim=None):
         platoon_score = np.full(shape=(20,20),fill_value=0)
         users_need_to_offload = []
         
@@ -444,7 +453,7 @@ def VDN(agents,time_step,users, cpu_caps):
                     platoon_score[i_a][i_b]= score
 
 
-        actions,actions_y = test_only(agents,time_step,platoon_score, cpu_caps)
+        actions,actions_y = test_only(agents,time_step,platoon_score, cpu_caps,sim)
         return actions,actions_y
 
 def diff_delay(users:list[user],workers:list[worker]):
@@ -538,7 +547,7 @@ def solve(users:list[user],workers:list[worker],sim):
         print("len_users: " + str(len(users_out_of_range)))
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
         cpu_caps = [w.cpuFreq for w in workers]
-        selected_workers, selected_peers = VDN(sim.VDN_model,sim.simulation_sec,users_out_of_range, cpu_caps)
+        selected_workers, selected_peers = VDN(sim.VDN_model,sim.simulation_sec,users_out_of_range, cpu_caps,sim)
         selected_workers = [-1 if s == 4 else s for s in selected_workers]
         #singleselected_workers = [-1 if s == 4 else s for s in selected_workers[0]]
         #selected_workers = sorters.fix_repeated_once(selected_workers)

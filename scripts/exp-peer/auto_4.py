@@ -21,12 +21,11 @@ quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 300
 cpu_base = 5
-experiment_name = "12Aug-20user-20-15-3e8-0.4-models-bids1-2"
+experiment_name = "27Aug-20user-20-15-3e8-0.4-models-bids1-2"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-"14August0300-20agents-WITHLoad-WITHBid-TopDead1000-Load1000-EXP500-single10-23000-256batch-1000kreplay-0.4-1e-4-4e8"
-]
+"26August1507-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBIDpricex0.5-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8"]
 
 def delete_folder_except_for_random(folder_path):
     folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"
@@ -58,6 +57,7 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
     command += " --" + "required_budget" + " " + str(-1)
     command += " --" + "model_name" + " " + str(model_name)
     command += " --" + "bid_factor" + " " + str(1)
+    command += " --" + "subsetusers" + " " + str(20)
     folder_name = "("+str(solve_method)+")"+"("+str(priority)+")"
     return command, folder_name
 

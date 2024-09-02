@@ -6,27 +6,48 @@ import numpy as np, scipy.stats as st
 from tqdm import tqdm
 
 
-users = 120
+users = 20
 cpu_base = [1.0, 2.0, 3.0, 4.0, 5.0]
 cpu_base_xplot = [1, 2, 3, 4, 5]
 
 # Define simulation scenarios
 scenarios = [
-    #"(DELAY_PERCEPTION_QUALITY_UTILITY)",
+   # "(DELAY_PERCEPTION_QUALITY_UTILITY)",
     #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)",
     "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)",
     #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)",
 ]
 
+old_model_names = {
 
-model_names = {
-"14August0516-20agents-NOLoad-NoBid-TopDead1000-Load1000-EXP500-single10-23000-256batch-1000kreplay-0.4-1e-4-4e8":["red","No dist"],
-"13August1451-20agents-WITHLoad-NOBid-TopDead1000-load60-EXP500-toputility-single10-23000-256batch-1000kreplay-0.4-1e-4-4e8":["blue","Dist"],
-"13August2054-20agents-WITHLoad-WITHBid-TopDead1000-Load1000-EXP500-single10-23000-256batch-1000kreplay-0.4-1e-4-4e8":["green","Dist Auction-LowestPrice"],
-"14August1133-20agents-WITHLoad-WITHBid-mul1-TopDead1000-Load1000-EXP500-single10-23000-256batch-1000kreplay-0.4-1e-4-4e8":["darkgreen","Dist Auction-Balance"],
+#"21August2208-20agents-WITHLoad-NoBID-REALLoad1000-REALSolid1000+-noCPUembedding-single1000-16000-100batch-500kreplay-0.4-1e-4-4e8":["darkgreen","100batch"],
+
+#"22August1130-20agents-WITHLoad-NoBID-Rounded-FixedPen-16000-100batch-500kreplay-0.4-1e-4-4e8":["orange","100batch-rounded"],
+
+#"22August2048-20agents-cMUL100-WITHLoad-NoBID-Rounded-FixedPen-16000-100batch-500kreplay-0.4-1e-4-4e8-2":["red","100batch-rounded"],
+#"22August2048-20agents-cMUL100-WITHLoad-NoBID-Rounded-FixedPen-16000-100batch-500kreplay-0.4-1e-4-4e8-2-nodist":["red","100batch-rounded"],
+#"22August2152-20agents-cMUL100-WITHLoad-NoBID-Rounded-FixedPen1k-16000-32batch-500kreplay-0.4-1e-4-4e8":["blue","100batch-rounded"],
+#"23August1454-20agents-ifANYRover10new-WITHLoad-NoBID-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8":["green","100batch-group"],
+#"23August1454-20agents-ifANYRover10new-WITHLoad-NoBID-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8-dist":["navy","100batch-group-DIST"],
+#"23August2307-20agents-ifANYRover1.5-1e3-WITHLoad-NoBID-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8":["blue","100batch-group-DIST1.5"],
+#"23August2307-20agents-ifANYRover1.5-1e3-WITHLoad-NoBID-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8-ammend":["navy","100batch-group-DIST1.5-amend"],
+#"24August0223-20agents-ifANYRover5-1e3-NOLoad-NoBID-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8":["green","100batch-group-DIST1.5-amend"],
+
+
+
+"24August1840-20agents-ifANYRover5-1e3-NOLoad-NOBID-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8":["orange","100batch-group-DIST1.5-amend2"],
+
+"24August1440-20agents-ifANYRover5-1e3-NOLoad-WITHBID-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8":["navy","100batch-group-DIST1.5-pricex0.25"],
+"24August2126-20agents-ifANYRover5-1e3-NOLoad-WITHBID-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8":["blue","100batch-group-DIST1.5-pricex1"],
 }
 
 
+model_names = {
+    "25August1819-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBID-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8-nodist":["red","nodist"],
+    "25August1819-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBID-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8":["orange","loadBalance"],
+    "26August1507-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBIDpricex0.5-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8":["navy","price0.25"],
+
+}
 def load_and_process_data(folder, solve_method, model_name=""):
 
     df = pd.read_csv(folder + 'results.csv')
@@ -52,8 +73,9 @@ def load_and_process_data(folder, solve_method, model_name=""):
     avg_cluster_size = confidence_level_mean(df_coop["avg_cluster_size "])
     avg_cost = confidence_level_mean(df_coop["avg_worker_cost "])
     total_cost = confidence_level_mean(df_coop["total_system_cost "])
+    exceed = confidence_level_mean(df_coop["exceed"])
 
-    return avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost
+    return avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost, exceed
 
 
 def plot_bar(ax, x, data, width, label, color):
@@ -82,7 +104,7 @@ scenario_opti = {
 }
 
 colors = {
-    "(DELAY_PERCEPTION_QUALITY_UTILITY)": "red",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY)": "gray",
     "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)": "blue",
     "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)": "lightblue",
     "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)": "navy",
@@ -107,9 +129,10 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 avg_cluster_size_list = []
                 avg_cost_list = []
                 total_cost_list = []
+                exceed_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/12Aug-20user-20-15-3e8-0.4-models-bids1-2/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
-                    avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost = load_and_process_data(
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/27Aug-20user-20-15-3e8-0.4-models-bids1-2/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
+                    avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed = load_and_process_data(
                         folder, scenario, model
                     )
 
@@ -122,6 +145,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     avg_cluster_size_list.append(avg_cluster_size)
                     avg_cost_list.append(avg_cost)
                     total_cost_list.append(total_cost)
+                    exceed_list.append(exceed)
                 scheme_data[f"{scenario} {model_label}"] = {
                     "avg_acc_list": extract_mean_mean(avg_acc_list),
                     "avg_delay_list": extract_mean_mean(avg_delay_list),
@@ -190,6 +214,14 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     model_label,
                     colors_HRL
                 )
+                plot_bar(
+                    ax[1][3],
+                    np.array(x) + i * width,
+                    exceed_list,
+                    width,
+                    model_label,
+                    colors_HRL
+                )
                 i += 1
         else:
                 avg_acc_list = []
@@ -201,9 +233,10 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 avg_cluster_size_list = []
                 avg_cost_list = []
                 total_cost_list = []
+                exceed_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/12Aug-20user-20-15-3e8-0.4-models-bids1-2/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
-                    avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost = load_and_process_data(
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/27Aug-20user-20-15-3e8-0.4-models-bids1-2/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
+                    avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed = load_and_process_data(
                         folder, scenario
                     )
 
@@ -216,6 +249,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     avg_cluster_size_list.append(avg_cluster_size)
                     avg_cost_list.append(avg_cost)
                     total_cost_list.append(total_cost)
+                    exceed_list.append(exceed)
                 scheme_data[f"{scenario}"] = {
                     "avg_acc_list": extract_mean_mean(avg_acc_list),
                     "avg_delay_list": extract_mean_mean(avg_delay_list),
@@ -284,6 +318,16 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     scenario_opti[scenario] ,
                     colors[scenario]
                 )
+
+                plot_bar(
+                    ax[1][3],
+                    np.array(x) + i * width,
+                    exceed_list,
+                    width,
+                    scenario_opti[scenario] ,
+                    colors[scenario]
+                )
+                
                 i += 1
         
 
@@ -341,7 +385,7 @@ def main():
     ax[1][0].set_title("Average Cluster Size")
     ax[1][1].set_title("Average Aggregated Delay")
     ax[1][2].set_title("Total Cost")
-
+    ax[1][3].set_title("Failure")
     # Labels for x and y axes
     for a in ax.flat:
         a.set_xticks(np.array(cpu_base_xplot) + width / 2)
