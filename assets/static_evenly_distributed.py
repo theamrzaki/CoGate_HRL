@@ -16,13 +16,18 @@ from assets.helpers    import map,saver_loader
 def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limit,power_static,rands,bids):
     new_workers = []
 
-    coords =   [(482.39,517.26), 
-                (514.97,515.89),  
+    coords =   [(482.39,517.26),  
+                (483.21,489.33), 
+                (483.21,489.33),  
+                (483.21,489.33), 
                 (483.21,489.33),  
                 (483.21,489.33)]
     id = len(workers)
+    cpu_patterns = generate_patterns(low = cpuFreq_limit[0], high= cpuFreq_limit[1], num_workers=len(coords) )
+    random.shuffle(cpu_patterns)
+    cpu_patterns_selected = cpu_patterns[0]
     for i,h in enumerate(coords):
-        cpu_selected = cpuFreq_limit[id%len(cpuFreq_limit)]
+        cpu_selected = cpu_patterns_selected[id]
         """
             if the selected cpu -> max
                 then bid -> max 
@@ -50,3 +55,39 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limi
     return new_workers
     
 
+import itertools
+
+def generate_patterns(low, high, num_workers):
+    """
+    Generate patterns of worker capacities.
+    
+    Args:
+    low (int): The lower limit for worker capacity.
+    high (int): The upper limit for worker capacity.
+    num_workers (int): The total number of workers.
+    
+    Returns:
+    List[List[int]]: A list of patterns with capacities constrained between low and high.
+    """
+    patterns = []
+
+    # Create a range of values from low to high
+    values = [low, high]
+    
+    # Generate combinations for different patterns
+    for r in range(1, num_workers + 1):
+        for combination in itertools.combinations_with_replacement(values, r):
+            # Ensure the pattern length matches the number of workers
+            if len(combination) <= num_workers:
+                # Create a pattern with the right number of workers
+                pattern = list(combination) + [low] * (num_workers - len(combination))
+                patterns.append(pattern)
+                
+                # Sort the pattern to allow for fair distribution
+                patterns.append(sorted(pattern))
+                
+    # Filter unique patterns
+    unique_patterns = list(set(tuple(p) for p in patterns))
+    
+    # Return unique patterns as a list of lists
+    return [list(p) for p in unique_patterns]

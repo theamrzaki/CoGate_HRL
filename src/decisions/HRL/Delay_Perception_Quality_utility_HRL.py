@@ -12,7 +12,8 @@ nn = torch.nn
 F = torch.nn.functional
 optim = torch.optim
 
-
+global num_workers_global 
+num_workers_global = 6
 
 def set_all_seeds(seed):
   random.seed(seed)
@@ -41,9 +42,17 @@ def if_0(utility,episode_count):
 def _append_action_tlow_state(agents_utilites,capabilities):
   num_agents_global = 20
   states_appended = []
+  all_combinations_dict = {
+     (1,2,1,2):100,
+     (2,3,2,3):200,
+     (3,4,3,4):300,
+     (4,5,4,5):400,
+     (5,6,5,6):500
+  }
   for i,s in enumerate(agents_utilites):
     s = [round(ss) for ss in s[:num_agents_global]]
     state = np.append(s,[c*100 for c in capabilities ])
+    #state = np.append(s,all_combinations_dict[tuple(capabilities)])
     states_appended.append(state)
 
   return np.array(states_appended)
@@ -51,10 +60,17 @@ def _append_action_tlow_state(agents_utilites,capabilities):
 def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[1,1,4,4],sim=None):
   single_state = []
   num_agents_global = 20
+  #all_combinations_dict = {
+  #   (1,2,1,2):100,
+  #   (2,3,2,3):200,
+  #   (3,4,3,4):300,
+  #   (4,5,4,5):400,
+  #   (5,6,5,6):500
+  #}
   for i,s in enumerate(agents_utilites):
     s = [round(ss) for ss in s[:num_agents_global]]
     single_state.extend(s)
-    
+
   single_state.extend([c*100 for c in capabilities ])
   single_state.extend([a*100 for a in actions ])
   single_state.extend([d*100 for d in delays ])
@@ -62,35 +78,35 @@ def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[1
 
   #return np.array(single_state).reshape(1,((4+1*num_agents_global)))
   #if global_model_name == ""
-  if sim.model_name == "26August1507-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBIDpricex0.5-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8":
+  if sim.model_name == "25September1048-20agents-6workers-1e4-WithLoad100-WithBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8":
     with_bids = True
   else:
     with_bids = False
   if with_bids:
     bids = [x for _, x in sorted(zip(capabilities, bids),reverse = False)]
     single_state.extend([b*100 for b in bids ])
-    return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+4+1*num_agents_global+1*4 + 4))
+    return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+num_workers_global+1*num_agents_global+1*num_workers_global + num_workers_global))
   else:
-    return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+4+1*num_agents_global+1*4))
+    return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+num_workers_global+1*num_agents_global+1*num_workers_global))
 
 
 from itertools import combinations
 
-workers = ['w1', 'w2', 'w3', 'w4']
+workers = ["w"+str(i+1) for i in range(num_workers_global)]
 combinations_list = [0]#0 case with no cooperation
-for r in range(2, 5):
+for r in range(2, num_workers_global+1):
     combinations_list.extend(combinations(workers, r))
 
 
 def generate_cooperation_matrix(combo):
     # List of workers
-    workers = ['w1', 'w2', 'w3', 'w4']
+    workers = ["w"+str(i+1) for i in range(num_workers_global)]
 
     # Dictionary to map worker to index
     worker_index = {worker: i for i, worker in enumerate(workers)}
         # Generate the 4x4 matrix for each combination
     # Initialize a 4x4 matrix with zeros
-    matrix = np.zeros((4, 4), dtype=int)
+    matrix = np.zeros((num_workers_global, num_workers_global), dtype=int)
     if combo == 0:
       return matrix
     # Fill in the diagonal for the workers in the combo
@@ -131,7 +147,7 @@ def add_single_utilization(x, y):
     Returns:
     torch.Tensor: Amended action matrix y of the same shape.
     """
-    worker_shape = 4#x.shape[1]
+    worker_shape = num_workers_global#x.shape[1]
     y = y.reshape(worker_shape, worker_shape)
     # Rule 1: Amend y[j][j] if any user uses worker j
     for worker in range(worker_shape):
@@ -142,6 +158,96 @@ def add_single_utilization(x, y):
     
     return y
 
+def amend_actions_qual(actions, capabilities, quality, deadline=0.4):
+    iteration = 0
+    num_users = len(actions)
+    
+    while iteration < 10:
+        iteration += 1
+        
+        # Get delays for all workers based on current actions
+        delays = _get_delays(actions, capabilities)
+        
+        # Identify workers whose delay exceeds the deadline
+        workers_to_amend = [i for i, d in enumerate(delays) if d > deadline]
+
+        worker_user = [[] for _ in range(num_workers_global + 1)]
+        for user_id, worker_id in enumerate(actions):
+            worker_user[worker_id].append(user_id)
+        
+        users_to_reassign = []
+        for worker_id, users in enumerate(worker_user):
+            load = len(users)
+            if worker_id != num_workers_global:
+                max_users = max_num_of_users(capabilities[worker_id])
+                if load > max_users:
+                    num_users_to_reassign = load - int(max_users)
+                    users_to_reassign.extend(users[-num_users_to_reassign:])
+        
+        if len(users_to_reassign) == 0:
+            # No users to reassign, so break the loop if no workers exceed delay limit
+            break
+
+        # Helper function to find least used worker by balancing load and quality
+        def find_least_used_worker():
+            min_load = float('inf')
+            least_used_workers = []
+            for worker_id, users in enumerate(worker_user):
+                if worker_id != num_workers_global:
+                    load = len(users)
+                    if (load >= 2 and load < min_load) or load == 0:
+                        min_load = load
+                        least_used_workers.append(worker_id)
+            # Sort workers by load and capability, but also consider quality
+            least_used_workers = sorted(
+                least_used_workers, key=lambda w: (capabilities[w], len(worker_user[w])), reverse=True)
+            return least_used_workers
+
+        # Reassign users based on quality and delay criteria
+        for user_id in users_to_reassign:
+            least_used_worker = find_least_used_worker()[0]
+            old_worker = actions[user_id]
+            actions[user_id] = least_used_worker
+            worker_user[old_worker].remove(user_id)
+            worker_user[least_used_worker].append(user_id)
+        
+        # Recalculate delays after amendments
+        delays = _get_delays(actions, capabilities)
+        if all(d <= deadline for d in delays):
+            # If all delays are within the deadline, exit the loop
+            print("Correct")
+            break
+
+    # If no further improvements, remove users with least quality contribution
+    if not all(d <= deadline for d in delays):
+        print("Removing least quality users...")
+        users_to_remove = []
+
+        # For each worker, compute the total quality of user pairs and remove least contributing users
+        for worker_id, users in enumerate(worker_user):
+            if len(users) > 1:  # Only consider workers with more than 1 user
+                total_quality = np.sum(quality[np.ix_(users, users)])
+                user_quality = []
+                for user in users:
+                    # Calculate the contribution of each user to the total quality
+                    individual_quality = np.sum(quality[user, users])
+                    user_quality.append((user, individual_quality))
+                
+                # Sort users by their quality contribution and remove the lowest contributor
+                user_quality.sort(key=lambda x: x[1])
+                users_to_remove.append(user_quality[0][0])  # Remove the least contributor
+        
+        # Remove least quality users from the actions
+        for user_id in users_to_remove:
+            old_worker = actions[user_id]
+            actions[user_id] = num_workers_global  # Assign to the 'unassigned' worker
+            worker_user[old_worker].remove(user_id)
+        
+        # Recalculate delays after removing users
+        delays = _get_delays(actions, capabilities)
+    
+    print("Final delays after amending:", delays)
+    return actions
 
 def amend_actions(actions, capabilities, deadline=0.4):
     iteration = 0
@@ -154,14 +260,14 @@ def amend_actions(actions, capabilities, deadline=0.4):
         # Identify positions where the worker's delay exceeds the deadline
         workers_to_amend = [i for i, d in enumerate(delays) if d > deadline]
 
-        worker_user = [[],[],[],[],[]]
+        worker_user = [[] for _ in range(num_workers_global+1)]
         for user_id,worker_id in enumerate(actions):
             worker_user[worker_id].append(user_id)
 
         users_to_reassign = []
         for worker_id,num_users in enumerate(worker_user):
             load = len(num_users)
-            if worker_id!=4:
+            if worker_id!=num_workers_global:
                 max_users = max_num_of_users(capabilities[worker_id])
                 if (load>max_users):
                     num_users_to_reassign = load - int(max_users)
@@ -175,7 +281,7 @@ def amend_actions(actions, capabilities, deadline=0.4):
             min_load = float('inf')
             least_used_workers = []
             for worker_id, num_users in enumerate(worker_user):
-                if worker_id != 4:
+                if worker_id != num_workers_global:
                     load = len(num_users)
                     if (load >= 2 and load < min_load) or load == 0:
                         min_load = load
@@ -196,12 +302,13 @@ def amend_actions(actions, capabilities, deadline=0.4):
         delays = _get_delays(actions, capabilities)
         if all(d <= deadline for d in delays):
             # If all delays are within the deadline, exit the loop
+            print("Correct")
             break
         
     print("delays after amending:",delays)
     return actions
 
-def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=True, exploration=True, max_episode=30000, log_episode_interval=5, verbose=False,sim=None):
+def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=True, exploration=True, max_episode=30000, log_episode_interval=5, verbose=False,workers=[],sim=None):
 
   state_n = np.array(state_n)
 
@@ -221,34 +328,42 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
   
   actions = act(state, exploration)
   ####actions = action_amender_lower(actions)
-  x = np.zeros((20, 4), dtype=int)
+  x = np.zeros((20, num_workers_global), dtype=int)
   for a in range(20):
     worker_idx = actions[a]
-    if worker_idx != 4:
+    if worker_idx != num_workers_global:
         x[a, int(worker_idx)] = 1
   delays= _get_delays(actions,capabilities)
   print("delays before:",delays)
-  actions = amend_actions(actions,capabilities)
-  x = np.zeros((20, 4), dtype=int)
+  actions = amend_actions_qual(actions,capabilities,state_n)
+  #actions = amend_actions(actions,capabilities)
+  x = np.zeros((20, num_workers_global), dtype=int)
   for a in range(20):
     worker_idx = actions[a]
-    if worker_idx != 4:
+    if worker_idx != num_workers_global:
         x[a, int(worker_idx)] = 1
   delays= _get_delays(actions,capabilities)
   print("delays after:",delays)
-  state_horizontal = _append_horizontal_state(state_n,capabilities,actions,delays,bids=sim.bids,sim=sim)# need to add the latencies here  
+  bids_workers = [w.bid for w in workers]
+  state_horizontal = _append_horizontal_state(state_n,capabilities,actions,delays,bids=bids_workers,sim=sim)# need to add the latencies here  
 
-  actions_y = act_high(state_horizontal,exploration)
-  if sim.model_name ==     "28August2305-20agents-ifANYRover5-1e3-NOLoad2k-NOBid-23000-100batch-500kreplay-specificbid-0.4-1e-4-4e8":
+  
+  if sim.model_name ==    "25September0646-20agents-6workers-1e4-NoLoad100-NOBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8":
     actions_y = generate_cooperation_matrix(combinations_list[0])#combinations_list[actions_y[0]]
   else:
+    actions_y = act_high(state_horizontal,exploration)
     actions_y = generate_cooperation_matrix(combinations_list[actions_y[0]])#combinations_list[actions_y[0]]
 #combinations_list[0]
   actions_y = add_single_utilization(x,actions_y)
   actions_y = action_amender(x,actions_y)
-  actions_y = actions_y.reshape(4,4)
+  actions_y_matrix = actions_y.reshape(num_workers_global,num_workers_global)
+  #agg_delays = agg_delay_compute(sim.agg_latency,workers)
+  #selected_workers, selected_peers = optimization_problem(sim.users, workers, delays, agg_delays, capabilities, bids_workers, x, actions_y_matrix)
+  #selected_workers, selected_peers = genetic_algorithm(sim.users, workers, delays, [], capabilities, bids_workers, x, actions_y_matrix)
+  #actions_y = action_amender(x,selected_peers)
+  actions_y = actions_y.reshape(num_workers_global,num_workers_global)
   selected_peers = []
-  for j in range(4):
+  for j in range(num_workers_global):
     if np.where(actions_y[j]==1)[0].size == 0:
         selected_peers.append(-1)
     else:
@@ -264,6 +379,12 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
       
   return  actions, selected_peers
 
+def agg_delay_compute(agg_latency, workers:list[worker]):
+    agg_delay =  [0.0]*len(workers)
+    for i,w1 in enumerate(workers):
+        agg_delay[i] = delays.computation_delay_aggregation(agg_latency,w1)
+    return agg_delay
+
 def action_amender(x, y):
     """
     Amend the action matrix y according to the rules:
@@ -277,7 +398,7 @@ def action_amender(x, y):
     Returns:
     torch.Tensor: Amended action matrix y of the same shape.
     """
-    worker_shape = 4#x.shape[1]
+    worker_shape = num_workers_global#x.shape[1]
     y = np.array(y).reshape(worker_shape, worker_shape)
     # Rule 1: Amend y[j][j] if any user uses worker j
     for worker in range(worker_shape):
@@ -414,7 +535,7 @@ def run_experiments(data_set,dist,current_lane,capabilities, EnvArgs, Agent, Hyp
   #return train_log, train_real_reward,train_reward_log, test_reward_log, agents, separated_agents , train_perception_episodes, train_pen_deadline_episodes , train_pen_single_user_episodes,avg_per
 
 
-def test_only(agents,time_step,data_set,capabilities,sim=None):
+def test_only(agents,time_step,data_set,capabilities,workers,sim=None):
     ####################################### TESTING ##############################
     #separated_agents = agents.get_agents()# split the agents up
     actions,actions_y = rollout_centralised(state_n=data_set,steps=time_step,
@@ -426,6 +547,7 @@ def test_only(agents,time_step,data_set,capabilities,sim=None):
                                               max_episode=10,
                                               log_episode_interval=1,
                                               verbose=False,
+                                              workers = workers,
                                               sim=sim)
 
     return actions, actions_y
@@ -435,7 +557,7 @@ class Agents:
     self.act = lambda o: [np.random.randint(0,n_actions) for _ in range(n_agents)]
     
 
-def VDN(agents,time_step,users, cpu_caps,sim=None):
+def VDN(agents,time_step,users, cpu_caps,workers,sim=None):
         platoon_score = np.full(shape=(20,20),fill_value=0)
         users_need_to_offload = []
         
@@ -453,7 +575,7 @@ def VDN(agents,time_step,users, cpu_caps,sim=None):
                     platoon_score[i_a][i_b]= score
 
 
-        actions,actions_y = test_only(agents,time_step,platoon_score, cpu_caps,sim)
+        actions,actions_y = test_only(agents,time_step,platoon_score, cpu_caps,workers,sim)
         return actions,actions_y
 
 def diff_delay(users:list[user],workers:list[worker]):
@@ -547,13 +669,13 @@ def solve(users:list[user],workers:list[worker],sim):
         print("len_users: " + str(len(users_out_of_range)))
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
         cpu_caps = [w.cpuFreq for w in workers]
-        selected_workers, selected_peers = VDN(sim.VDN_model,sim.simulation_sec,users_out_of_range, cpu_caps,sim)
-        selected_workers = [-1 if s == 4 else s for s in selected_workers]
+        selected_workers, selected_peers = VDN(sim.VDN_model,sim.simulation_sec,users_out_of_range, cpu_caps,workers,sim)
+        selected_workers = [-1 if s == num_workers_global else s for s in selected_workers]
         #singleselected_workers = [-1 if s == 4 else s for s in selected_workers[0]]
         #selected_workers = sorters.fix_repeated_once(selected_workers)
         for i,u in enumerate(users_out_of_range):
 
-            if selected_workers[i] == 4:
+            if selected_workers[i] == num_workers_global:
               selected_workers[i] = -1
         
 
@@ -676,3 +798,238 @@ def load_model(model_name):
         max_epi_num = 1000
     VDN_model = torch.load('/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models_hrl/'+model_name+'.torch',map_location=torch.device('cpu'))
     return VDN_model
+
+
+
+
+
+
+import numpy as np
+import random
+
+def fitness_function(x, y, users_out_of_range, workers, next_delay_matrix, agg_delay, cpu_capacities, bids):
+    """Compute the fitness (objective value) for given x and y."""
+    obj_fn = sum(
+        sum(x[a, i] * x[b, i] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(len(users_out_of_range)) if b != a)
+        + sum(x[a, i] * y[i, j] * x[b, j] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(len(users_out_of_range)) if b != a for j in range(len(workers)) if i != j)
+        for a in range(len(users_out_of_range)) for i in range(len(workers))
+    )
+    # Subtract the bids from the fitness (cost)
+    #fitness = obj_fn - (
+    #    sum(y[i, j] * bids[j] for i in range(len(workers)) for j in range(len(workers)) if i != j)
+    #)
+    # Latency penalty: penalize delays
+    total_latency = 0
+    for i in range(len(users_out_of_range)):
+        for j in range(len(workers)):
+            total_latency += x[i, j] * next_delay_matrix[j]  # Add next delay for each user-worker pair
+        #for k in range(len(workers)):
+        #    if j != k:
+        #        total_latency += y[j, k] * agg_delay[j]  # Add aggregated delay between workers
+    latency_weight = 100
+    fitness_value = obj_fn - latency_weight * total_latency
+    return fitness_value
+
+def initialize_population(pop_size, users_shape, workers_shape, x_start, y_start):
+    """Generate initial population based on the starting points x_start and y_start."""
+    population = []
+    for _ in range(pop_size):
+        # Start with the solution from the optimization problem as part of the population
+        x = np.copy(x_start)
+        y = np.copy(y_start)
+        
+        # Randomly mutate some individuals in the population
+        if random.random() < 0.1:  # Mutation chance for diversity
+            x[random.randint(0, users_shape-1), random.randint(0, workers_shape-1)] = 1 - x[random.randint(0, users_shape-1), random.randint(0, workers_shape-1)]
+            y[random.randint(0, workers_shape-1), random.randint(0, workers_shape-1)] = 1 - y[random.randint(0, workers_shape-1), random.randint(0, workers_shape-1)]
+        
+        population.append((x, y))
+    return population
+
+def crossover(parent1, parent2):
+    """Perform crossover between two parents to produce a child."""
+    x1, y1 = parent1
+    x2, y2 = parent2
+    
+    # Crossover on x (user-to-worker assignments)
+    cross_point = random.randint(0, len(x1)-1)
+    x_child = np.vstack((x1[:cross_point], x2[cross_point:]))
+    
+    # Crossover on y (worker-to-worker cooperation)
+    y_child = np.copy(y1)
+    if random.random() > 0.5:
+        y_child = np.copy(y2)
+    
+    return x_child, y_child
+
+def mutate(individual, mutation_rate=0.01):
+    """Mutate an individual by flipping random bits in x or y."""
+    x, y = individual
+    for i in range(len(x)):
+        for j in range(len(x[0])):
+            if random.random() < mutation_rate:
+                x[i, j] = 1 - x[i, j]
+    
+    for i in range(len(y)):
+        for j in range(len(y[0])):
+            if random.random() < mutation_rate:
+                y[i, j] = 1 - y[i, j]
+                
+    return x, y
+
+def genetic_algorithm(users_out_of_range, workers, next_delay_matrix, agg_delay, cpu_capacities, bids, 
+                      x_start, y_start, population_size=50, generations=10, mutation_rate=0.9):
+    """Run GA to optimize x and y matrices starting from initial solution."""
+    users_shape = len(users_out_of_range)
+    workers_shape = len(workers)
+    
+    # Initialize population
+    population = initialize_population(population_size, users_shape, workers_shape, x_start, y_start)
+    
+    # Iterate through generations
+    for gen in range(generations):
+        # Evaluate fitness for each individual
+        fitness_scores = [(fitness_function(x, y, users_out_of_range, workers, next_delay_matrix, agg_delay, cpu_capacities, bids), (x, y)) 
+                          for (x, y) in population]
+        fitness_scores.sort(reverse=True, key=lambda x: x[0])  # Sort by fitness
+        
+        # Selection: pick the top N individuals (elitism)
+        elite_size = int(0.2 * population_size)
+        new_population = [ind for _, ind in fitness_scores[:elite_size]]
+        
+        # Crossover to create new individuals
+        while len(new_population) < population_size:
+            parent1 = random.choice(new_population)
+            parent2 = random.choice(new_population)
+            child = crossover(parent1, parent2)
+            new_population.append(child)
+        
+        # Mutation
+        new_population = [mutate(ind, mutation_rate) for ind in new_population]
+        
+        population = new_population
+        
+        # Print best fitness in each generation
+        print(f"Generation {gen}, Best Fitness: {fitness_scores[0][0]}")
+    
+    # Return the best solution found
+    best_solution = fitness_scores[0][1]
+    return best_solution
+
+# Example usage
+#selected_workers, selected_peers = genetic_algorithm(users_out_of_range, workers, next_delay_matrix, agg_delay, cpu_capacities, bids, x_start, y_start)
+
+
+from docplex.mp.model import Model
+def optimization_problem(users_out_of_range, workers, next_delay_matrix, agg_delay, cpu_capacities, bids, warm_start_x=None, warm_start_y=None):
+    assignmnet_model = Model('Assignment')
+
+    users_shape = len(users_out_of_range)
+    workers_shape = len(workers)
+
+    # Define decision variables
+    x = assignmnet_model.binary_var_matrix(users_shape, workers_shape, name="x")
+    y = assignmnet_model.binary_var_matrix(workers_shape, workers_shape, name="y")
+    z = assignmnet_model.binary_var_cube(users_shape, workers_shape, workers_shape, name="z")
+
+    result = np.full(shape=(users_shape, workers_shape), fill_value=-1)
+    result_peer = np.full(shape=(workers_shape, workers_shape), fill_value=-1)
+    result_z = np.full(shape=(users_shape, workers_shape, workers_shape), fill_value=-1)
+
+    selected_workers = np.full(shape=(users_shape), fill_value=-1).astype(int)
+    selected_peers = []
+
+    # -------- service_at_one_node -------------- #
+    for a in range(users_shape):
+        assignmnet_model.add_constraint(sum(x[a, i] for i in range(workers_shape)) <= 1)
+
+    # -------- y_constraint ----------- #
+    for i in range(workers_shape):
+        assignmnet_model.add_constraint(y[i, i] == (sum(x[a, i] for a in range(users_shape)) >= 1))
+
+    # -------- deadline constraint ----------------- #
+    deadline = 500
+    for j, w in enumerate(workers):
+        assignmnet_model.add_constraint(
+            sum(round(next_delay_matrix[j], 2) * x[i, j] for i in range(len(users_out_of_range))) 
+              <= users_out_of_range[0].service.deadline,
+            ctname=f'deadline_{j}'
+        )
+
+    # -------- symmetry and transitivity constraints -------- #
+    for i in range(len(workers)):
+        for j in range(len(workers)):
+            if i != j:
+                assignmnet_model.add_constraint(y[i, j] == y[j, i])
+
+    for i in range(len(workers)):
+        for j in range(len(workers)):
+            for k in range(len(workers)):
+                assignmnet_model.add_constraint(y[i, j] + y[j, k] <= 1 + y[i, k])
+
+    # -------- z-constraint ----------------------- #
+    for a, _ in enumerate(users_out_of_range):
+        for i, _ in enumerate(workers):
+            for j, _ in enumerate(workers):
+                assignmnet_model.add_constraint(z[a, i, j] <= y[i, j] * x[a, i])
+                assignmnet_model.add_constraint(z[a, i, j] >= y[i, j] + x[a, i] - 1)
+
+    # Objective function
+    obj_fn = sum(
+        sum(z[a, i, i] * x[b, i] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b != a) +
+        sum(z[a, i, j] * x[b, j] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b != a for j in range(workers_shape) if i != j)
+        for a in range(users_shape) for i in range(workers_shape)
+    )
+
+    assignmnet_model.set_objective('max', obj_fn)
+
+    # -------- Warm Start -------- #
+    if warm_start_x is not None:
+        for a in range(users_shape):
+            for i in range(workers_shape):
+                x[(a, i)].start = warm_start_x[a, i]  # Set warm start for x
+
+    if warm_start_y is not None:
+        for i in range(workers_shape):
+            for j in range(workers_shape):
+                y[(i, j)].start = warm_start_y[i, j]  # Set warm start for y
+
+    # Optional settings for solving
+    assignmnet_model.parameters.preprocessing.presolve.set(1)
+    assignmnet_model.parameters.preprocessing.reduce.set(3)
+    assignmnet_model.parameters.threads.set(4)
+    assignmnet_model.parameters.mip.limits.cutsfactor.set(1)
+    assignmnet_model.parameters.mip.tolerances.mipgap.set(0.0)  # Optional: To get the best possible solution
+
+
+    # Solve the model
+    solution = assignmnet_model.solve(log_output=True)
+
+    for a in range(users_shape):
+        for i in range(workers_shape):
+            result[a][i] = x[(a, i)].solution_value
+    for i in range(workers_shape):
+        for j in range(workers_shape):
+            result_peer[i][j] = y[(i, j)].solution_value
+    for a in range(users_shape):
+        for i in range(workers_shape):
+            for j in range(workers_shape):
+                result_z[a][i][j] = z[(a, i, j)].solution_value
+
+    for a in range(users_shape):
+        try:
+            selected_workers[a] = np.where(result[a] == 1)[0][0]
+        except:
+            selected_workers[a] = -1
+
+    for j in range(workers_shape):
+        if np.where(result_peer[j] == 1)[0].size == 0:
+            selected_peers.append(-1)
+        else:
+            selected_peers.append(list(np.where(result_peer[j] == 1)[0]))
+
+    print("result", result)
+    print("result_peer", result_peer)
+    print("selected_peers", selected_peers)
+    
+    return selected_workers, selected_peers

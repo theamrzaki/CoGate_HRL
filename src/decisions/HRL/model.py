@@ -160,8 +160,8 @@ class DuelingLSTMCritic(nn.Module):
         obs = obs.squeeze(1)
         try:
             util = obs[:, 20:40]#self.utility_embedding(obs[:, 20:40])
-            #cpu_util = self.cpu_embedding(obs[:, -4:])
-            x = torch.cat(( obs[:, :20],util,obs[:, -4:]), dim=-1)
+            cpu_util = self.cpu_embedding(obs[:, -6:])
+            x = torch.cat(( obs[:, :20],util,cpu_util), dim=-1)
         except Exception as e:
             a = 1
         x = self.Head(x)
@@ -359,6 +359,62 @@ class DuelingLSTMCritic_top__OLD(nn.Module):
     def init_hidden_state(self, batch_size=1, training=False):
         return None  # No LSTM, so no hidden state needed
     
+class GCNLayer(nn.Module):
+
+    """
+
+    A simple GCN layer that takes an adjacency matrix and input features.
+
+    """
+
+    def __init__(self, input_dim, output_dim):
+
+        super(GCNLayer, self).__init__()
+
+        self.weights = nn.Parameter(torch.rand(input_dim, output_dim))
+
+        self.bias = nn.Parameter(torch.zeros(output_dim))
+
+
+
+    def forward(self, adjacency_matrix, features):
+
+        # Ensure adjacency_matrix and features are tensors
+
+        if isinstance(adjacency_matrix, np.ndarray):
+
+            adjacency_matrix = torch.tensor(adjacency_matrix, dtype=torch.float32)
+
+        if isinstance(features, np.ndarray):
+
+            features = torch.tensor(features, dtype=torch.float32)
+
+        # Move adjacency_matrix and features to the same device as the model's weights
+
+        adjacency_matrix = adjacency_matrix.to(self.weights.device)
+
+        features = features.to(self.weights.device)
+
+
+
+        adjacency_matrix = adjacency_matrix.view(-1, 20, 20)
+
+        batch_size = adjacency_matrix.shape[0]
+
+        if len(features.shape) == 2:  # If features are flat
+
+          features = features.view(batch_size, 20, -1)  # Reshape to [batch_size, 20, input_dim]
+
+        # Implementing GCN layer operation: A * X * W
+
+        # where A is the adjacency matrix, X is the feature matrix, and W is the weight matrix.
+
+        support = torch.matmul(features, self.weights)
+
+        output = torch.matmul(adjacency_matrix, support)
+
+        return output + self.bias  # Adding bias for each node
+
 class DuelingLSTMCritic_top(nn.Module):
     def __init__(self, state_dim, action_dim, h=122):
         super().__init__()
@@ -370,6 +426,7 @@ class DuelingLSTMCritic_top(nn.Module):
         
         self.Head = nn.Sequential(nn.Linear(50+256, h), nn.ReLU())
         self.utility_embedding = nn.Sequential(nn.Linear(100, 50), nn.ReLU())
+        self.cpu_embedding = nn.Sequential(nn.Linear(18, 256), nn.ReLU())
         self.cpu_actions_delay_bids_embedding = nn.Sequential(nn.Linear(18, 256), nn.ReLU())
         #self.self_attention = nn.MultiheadAttention(embed_dim=h, num_heads=4, batch_first=True)
 
@@ -417,8 +474,9 @@ class DuelingLSTMCritic_top(nn.Module):
           # Pass the concatenated vector through the Head layer
           utility = obs[...,:400]
           utility_output =self.utility_embedding(utility)
-          cpu_actions_delay_output = self.cpu_actions_delay_bids_embedding(obs[...,400:])
-          x = torch.cat((utility_output, cpu_actions_delay_output), dim=-1)
+          cpu_output = self.cpu_embedding(obs[...,400:400+6])
+          cpu_actions_delay_output = self.cpu_actions_delay_bids_embedding(obs[...,400+6:])
+          x = torch.cat((utility_output,cpu_output, cpu_actions_delay_output), dim=-1)
           x = self.Head(x)
 
           # Add a batch dimension for the self-attention layer

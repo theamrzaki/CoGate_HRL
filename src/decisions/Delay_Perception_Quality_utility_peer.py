@@ -324,15 +324,31 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delay,
      )"""
     
     obj_fn = sum(
-          sum(z[a, i, i] * x[b, i] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b != a)
-        + sum(z[a, i, j] * x[b, j] * (users_out_of_range[a].get_utility_user_user(users_out_of_range[b])) for b in range(users_shape) if b != a for j in range(workers_shape) if i != j)
+          sum(z[a, i, i] * x[b, i] * round(users_out_of_range[a].get_utility_user_user(users_out_of_range[b]),-2) for b in range(users_shape) if b != a)
+        + sum(z[a, i, j] * x[b, j] * round(users_out_of_range[a].get_utility_user_user(users_out_of_range[b]),-2) for b in range(users_shape) if b != a for j in range(workers_shape) if i != j)
         for a in range(users_shape) for i in range(workers_shape)
      ) #- (
         #    sum(z[a, i, j] * bids[j] for a in range(users_shape) for i in range(workers_shape) for j in range(workers_shape) )
      #)
-    
+    # Add the latency minimization part
+    obj_fn += (1 - 0.1) * sum(
+            sum(x[a, i] * next_delay_matrix[a, i] for i in range(workers_shape))
+            for a in range(users_shape)
+          )
           # Create an instance of the ProgressListener
     assignmnet_model.set_objective('max',obj_fn)
+    assignmnet_model.parameters.mip.tolerances.mipgap.set(1)  # 10% optimality gap
+    # Set pre-solving and reduction parameters
+    assignmnet_model.parameters.preprocessing.presolve.set(1)
+    assignmnet_model.parameters.preprocessing.reduce.set(3)
+
+    # Set the number of threads for parallel processing
+    assignmnet_model.parameters.threads.set(4)
+
+    # Set cutting planes or lazy constraints
+    assignmnet_model.parameters.mip.limits.cutsfactor.set(1)
+
+    assignmnet_model.parameters.mip.strategy.fpheur.set(1)  # Enable feasibility pump heuristic
 
     solution = assignmnet_model.solve(log_output=True)#, lex_mipgaps=[0.1])
 

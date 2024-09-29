@@ -7,7 +7,10 @@ QUIET = False
 MAX_ITER = 1000
 ABSTOL = 1e-4
 RELTOL = 1e-2
-
+#lis 7 
+#read 8
+#10
+#10
 def admm_knapsack(weights, values, capacities, rho=1.0, alpha=1.0):
     n = len(weights)
     m = len(capacities)

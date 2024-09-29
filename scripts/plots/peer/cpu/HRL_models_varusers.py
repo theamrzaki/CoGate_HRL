@@ -12,21 +12,45 @@ subset_users_xplot = [1,2,3,4,5]#,5]#,11,13,15]
 
 # Define simulation scenarios
 scenarios = [
-  # "(DELAY_PERCEPTION_QUALITY_UTILITY)",
+   "(DELAY_PERCEPTION_QUALITY_UTILITY)",
     #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)",
    # "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST-noagg)",
     "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)",
    # "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTIONx1.5)",
-"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)",
+    #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)",
 ]
 
 
-model_names = {
-#"25August1819-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBID-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8-nodist":["red","nodist"],
-#"29August2305-20agents-ifANYRover5-1e3-NOLoad2k-NOBid-23000-100batch-500kreplay-specificbid-0.4-1e-4-4e8":["red","loadBalance"],
-"28August2305-20agents-ifANYRover5-1e3-NOLoad2k-NOBid-23000-100batch-500kreplay-specificbid-0.4-1e-4-4e8":["red","loadBalance"],
-"25August1819-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBID-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8":["orange","loadBalance"],
-"26August1507-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBIDpricex0.5-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8":["navy","price0.25"],
+
+model_names={
+   # "18September1211-20agents-6workers-1e4-NOLoad-NOBid-NOpendelay100-NOspacedivision-23000-100batch-1000kreplay-specificbid-0.4-1e-4-4e8":["red","no loadBalance"],
+#"18September1400-20agents-6workers-1e4-NOLoad-NOBid-NOpendelay100-NOspacedivision-23000-100batch-1000kreplay-specificbid-0.4-1e-4-4e8":["red","no loadBalance"],
+
+
+#"05September0007-20agents-6workers-1e3-WITHLoad2k-NOBid-withEmptyCoop-23000-100batch-1000kreplay-specificbid-0.4-1e-4-4e8-dist":["red","no loadBalance"],
+"06September1602-20agents-6workers-1e3-WITHLoad2k-NOBid-withEmptyCoop-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["orange","loadBalance"],
+#"18September1539-20agents-6workers-1e4-NOLoad-NOBid-WITHpendelay100-WITHspacedivision-23000-100batch-1000kreplay-specificbid-0.4-1e-4-4e8":["navy","no loadBalance"],
+#"18September1719-20agents-6workers-1e4-NOLoad-NOBid-WITHpendelay100-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["navy","no loadBalance"],
+#"06September1602-20agents-6workers-1e3-WITHLoad2k-NOBid-withEmptyCoop-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8-again":["navy","no loadBalance"],
+#"22September1343-20agents-4workers-1e4-AVGcu-WithLOad2k-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["green","no AVG"],
+#"22September1456-20agents-4workers-1e4-AVGcu-NoLoad-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["navy","no AVG"],
+##"22September1456-20agents-4workers-1e4-AVGcu-NoLoad-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8-withy":["blue","withY"],
+
+#"22September1837-20agents-4workers-1e4-AVGcu-NoLoad-NOBid-NOspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["blue","withY"],
+
+#"21September2332-20agents-6workers-1e4-AVGcu-WithLOad2k-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["green","no VG with util"],
+#"19September1433-20agents-6workers-1e4-NOLoad-NOBid-WITHpendelay100-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["green","no loadBalance"],
+
+#"19September1945-20agents-6workers-1e4-NOLoad-NOBid-WITHpendelay100-WITHspacedivision-23000-50batch-1300kreplay-specificbid-0.4-1e-4-4e8":["green","no loadBalance"],
+
+
+#"20September0746-20agents-6workers-1e4-WithLoad500-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["yellow","WithLoad500k"],
+#"20September0454-20agents-6workers-1e4-WithLoad1k-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["orange","WithLoad1k"],
+#"20September0024-20agents-6workers-1e4-WithLoad1.5k-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["red","WithLoad1.5k"],
+#"19September2151-20agents-6workers-1e4-NOLoad-NOBid-WITHpendelay100-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["violet","WithLoad2k"],
+#"06September1602-20agents-6workers-1e3-WITHLoad2k-NOBid-withEmptyCoop-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8-again":["violet","WithLoad2k"],
+#"20September2018-20agents-6workers-1e4-NoLOad-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["navy","loadBalance"],
+
 
 }
 
@@ -84,7 +108,7 @@ scenario_opti = {
     "(DELAY_PERCEPTION_QUALITY_UTILITY)": "Single Coop",
     "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)": "Dual Coop",
     "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)": "HRL",
-    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)": "Dual Coop Auction",
+    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)": "Auction Optimal",
     "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST-noagg)":"Dual Coop-noagg"
     
 }
@@ -118,7 +142,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 total_cost_list = []
                 total_exceed_list = []
                 for suser in tqdm(subset_users):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/2Sept-VarUsers-20-15-3e8-0.4-models-bids1-1.5-30-10/(U_{suser})(3.0m)(-1budget)(Intersection-simple-all-directions)(0.4)([30])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/5Sept-6workers-VarUsers-20-15-3e8-0.4-models-bids1-1.5-20-10/(U_{suser})(3.0m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
                     avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed = load_and_process_data(
                         folder, scenario, model
                     )
@@ -224,7 +248,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 total_cost_list = []
                 total_exceed_list = []
                 for suser in tqdm(subset_users):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/2Sept-VarUsers-20-15-3e8-0.4-models-bids1-1.5-30-10/(U_{suser})(3.0m)(-1budget)(Intersection-simple-all-directions)(0.4)([30])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/5Sept-6workers-VarUsers-20-15-3e8-0.4-models-bids1-1.5-20-10/(U_{suser})(3.0m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
                     avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed = load_and_process_data(
                         folder, scenario
                     )
@@ -354,7 +378,7 @@ def main():
     width = 0.15
     x = np.arange(len(subset_users_xplot))
     fig, ax = plt.subplots(2, 4, figsize=(30, 20))
-    plt.suptitle("Simulations of scenarios (Var users) over Fixed CPU (30-10 bids1-1.5)")
+    plt.suptitle("Simulations of scenarios (Var users) over Fixed CPU [5Sept-6workers-VarUsers-20-15-3e8-0.4-models-bids1-1.5-20-10]")
 
     scheme_data = plot_simulation_scenarios(ax, x, scenarios, width)
 
@@ -378,11 +402,10 @@ def main():
 
     # Labels for x and y axes
     for a in ax.flat:
-        a.set_xticks(np.array(subset_users_xplot) + width / 2)
+        a.set_xticks(np.arange(len(subset_users)))
         a.set_xticklabels(subset_users)
         a.set_xlabel("Users")
         a.set_ylabel("Value")
-
 
     # Gather all the labels and handles from all axes
     handles, labels = [], []
@@ -393,6 +416,7 @@ def main():
         break
     # Create a single legend for the entire figure
     fig.legend(handles, labels, loc='lower center', ncol=4)
+    plt.subplots_adjust(wspace=0.5, hspace=0.5)
     #plt.tight_layout(rect=[0, 0.03, 1, 0.95])
     plt.show()
 

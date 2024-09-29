@@ -42,7 +42,7 @@ class DQRN_Hyp():
     #env = Switch(num_agents=n_agents)
     
 num_users = 120
-subsetusers = 10
+subsetusers = 20
 comm_range_moving = 50 #meter  #association range
 
 batch = "[A_01]"
@@ -51,22 +51,22 @@ experiment_name = "test"
 #DELAY_PERCEPTION_QUALITY_UTILITY_HRL
 #DELAY_PERCEPTION_QUALITY_UTILITY
 #DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_HRL
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [30] 
+car_sensor_range = [20] 
 perception_range = 10
 A = 1
 c = 5
 agg_latency = 0.1e8
-cpuFreq_static_limit = [4,5,4,5]
-bids = [1.5,1,1.5,1]
+cpuFreq_static_limit = [2,3,2,3]
+bids = [1.5,1,1.5,1,1.5,1]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.4
 peer_limit = 4
 bid_factor = 1
-model_name ="26August1507-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBIDpricex0.5-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8"
+model_name ="24September1633-20agents-6workers-1e4-WithLoad100-NOBid-Withspacedivisionx10-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8"
 
 #model_name ="26August1507-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBIDpricex0.5-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8"
 ##model_name = "14August0300-20agents-WITHLoad-WITHBid-TopDead1000-Load1000-EXP500-single10-23000-256batch-1000kreplay-0.4-1e-4-4e8"
@@ -128,7 +128,7 @@ if arguments:
         cpuFreq_static_limit = [c+1*A,c+2*A]
     if args["bid_factor"] is not None:
         bid_factor = float(args["bid_factor"])
-        bids = [a*bid_factor for a in [2,1,2,1]]
+        bids = [a*bid_factor for a in [2,1,2,1,2,1]]
     if args["subsetusers"] is not None:
         subsetusers = int(args["subsetusers"])
         

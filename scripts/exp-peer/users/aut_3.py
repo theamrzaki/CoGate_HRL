@@ -14,7 +14,7 @@ users = 120
 subsetusers = 13#,15
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_HRL"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY_HRL"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
@@ -22,13 +22,13 @@ quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 300
 cpu_base = 3
-experiment_name = "2Sept-VarUsers-20-15-3e8-0.4-models-bids1-1.5-30-10"
+experiment_name = "21Sept-4workers-VarUsers-3e8-0.4-models-bids1-1.5-20-15"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
+clust_modifier_list = [2.5]
 model_name_list = [
-"28August2305-20agents-ifANYRover5-1e3-NOLoad2k-NOBid-23000-100batch-500kreplay-specificbid-0.4-1e-4-4e8",
-"25August1819-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBID-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8",
-"26August1507-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBIDpricex0.5-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8"]
+"22September1837-20agents-4workers-1e4-AVGcu-NoLoad-NOBid-NOspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8"]
+
 
 def delete_folder_except_for_random(folder_path):
     folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"

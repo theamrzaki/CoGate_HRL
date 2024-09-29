@@ -25,6 +25,7 @@ from entities.type import Worker_Type,SolveMethod,SystemModel
 
 from src.decisions import Delay_Perception,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_fcs,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility_mutual_benefit,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
 from src.decisions import Delay_Perception_Quality_utility_budget,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_peer_2,Random_CPTO,Delay_Perception_Quality_utility_budget_lyapnouv_fixed
+from src.decisions.CriticalValue import critical_val
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
 from src.sender import users_send_data
@@ -353,87 +354,7 @@ class simulation:
         self.print_stats()
 
     def _one_level_offloading_episodes(self):
-        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_MULTILIB_VDN:        
-            from marllib import marl
-            from marllib.envs.base_env import ENV_REGISTRY
-            from src.envs.QCpto_env import qcptoEnv
-
-            ENV_REGISTRY["qcpto"] = qcptoEnv
-            for _ in range(18+5*0):
-                for u in self.users:
-                    u.update_x_y_dir_speed()
-            delays.cars_within_sensor(self.users,self)
-
-            random.seed(self.rands[0])
-            self.users = copy.deepcopy(random.sample([u for u in self.users if u.current_mask != 0],10))
-            
-
-            env = marl.make_env(environment_name="qcpto", map_name="road", 
-                                abs_path="/home/zaki/Desktop/Projects/PlatoonMigrate/marllib/examples/config/env_config/qcpto.yaml",
-                                simulation = self)
-            mappo = marl.algos.vdn(hyperparam_source="mpe")
-            model = marl.build_model(env, mappo, {"core_arch": "mlp"})
-            
-            mappo.render(
-                env, model, 
-                local_mode=True, 
-                num_gpus=0,
-                share_policy='all',
-                restore_path={'params_path': "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models/"+self.model_name+"/params.json",
-                                'model_path': "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/pickles/models/"+self.model_name+"/checkpoint_000350/checkpoint-350",
-                                'render': True},
-                checkpoint_end=False
-            )
-            
-            return
-        
-        if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_STABLEBASELINE:  
-    
-            import gym
-            from gym import spaces
-            from stable_baselines3 import A2C
-            from stable_baselines3.common.evaluation import evaluate_policy
-            from torch.utils.tensorboard import SummaryWriter
-            from stable_baselines3 import DQN
-
-            import numpy as np
-            import pickle
-            from collections import Counter
-            from src.envs.QCpto_env_single import qcptoEnv_single
-            import torch 
-            
-            seed = 42
-            np.random.seed(seed)
-            torch.manual_seed(seed)  
-            for _ in range(18+5*0):
-                for u in self.users:
-                    u.update_x_y_dir_speed()
-            delays.cars_within_sensor(self.users,self)
-
-            random.seed(self.rands[0])
-            self.users = copy.deepcopy(random.sample([u for u in self.users if u.current_mask != 0],10))
-            
-            # Train and evaluate DQN agent
-            env = qcptoEnv_single(self)
-
-            # Instantiate the A2C agent
-            model = A2C("MlpPolicy", env, verbose=1, tensorboard_log="./a2c_qmkp_tensorboard/")
-            model.load("assets/pickles/models/a2c_qmkp_model")
-            # Train the agent
-            ##model.learn(total_timesteps=80000)
-
-            # Evaluate the trained agent
-            mean_reward, _ = evaluate_policy(model, env, n_eval_episodes=1, deterministic=True)
-            print(f"Mean reward: {mean_reward}")
-
-            # Save the trained model
-            ###model.save("a2c_qmkp_model")
-
-            env.close()
-            
-            return
-        
-
+ 
         if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN:
             
             from src.decisions.MultiAgent import Delay_Perception_Quality_utility_VDN 
@@ -538,6 +459,10 @@ class simulation:
                     
                     log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=selected_peers,sim=self)
                             
+                    #critical_values = critical_val.calculate_critical_values(self.workers,self, Delay_Perception_Quality_utility_HRL.solve)
+                    
+                    #self.log.log_bids_payments(selected_workers,self.workers,critical_values)
+                    #critical_val.check_truthfulness(self, Delay_Perception_Quality_utility_HRL.solve)
                     #platoon_score = np.full(shape=(10,10),fill_value=0)
                     #users_need_to_offload = []
                     #i_a = -1
@@ -832,7 +757,7 @@ class simulation:
         #print(sorters.get_avg(accuracy))
         #self.log.migration_per_user()
         self.log.out()
-
+        #self.log._print_log_bids_payments()
         #for u in self.users:
         #    path = self.sim_folder+'/'+'result_each_step_report'+str(u.id)+'.csv'
         #    if not os.path.exists(path):

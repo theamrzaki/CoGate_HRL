@@ -76,6 +76,8 @@ class logger():
         self.load_index_list = []
         self.worker_cost_list = []
         self.worker_cost_total_list = []
+        self.workers_bids_required = [0 for _ in range(6)]
+        self.workers_payment_given = [0 for _ in range(6)]
         path = self.sim.sim_folder+'/'+'result_each_step.csv'
         solve_method = "("+self.sim.Solve_Method.name+")"
         with open(path, 'w') as fd:
@@ -253,7 +255,7 @@ class logger():
         offloading_decisions = [v for _, v in offloading_decisions.items()]
 
         # Calculate the workload of each worker
-        worker_workloads = [0] * 4
+        worker_workloads = [0] * 6
         for decision in offloading_decisions:
             if decision != -1:
                 worker_workloads[decision] += 1
@@ -270,7 +272,34 @@ class logger():
         print("Load Balance Index (Φ):", phi)
     #endregion
 
+    #region bids & payments
+    def _get_winning_workers(self,allocation,num_workers):
+        allocated_workers = list(set([val for key,val in allocation.items() if val!=-1]))
+        winning_workers = [1 if worker in allocated_workers else 0 for worker in range(num_workers)]
+        return winning_workers
+    
+    def log_bids_payments(self,selected_workers,workers,critical_values):
+        winning_workers = self._get_winning_workers(selected_workers,len(workers))
+        bids = [w.bid for w in workers]
+        
+        for i,w in enumerate(winning_workers):
+            if w == 1:
+                self.workers_bids_required[i] += bids[i]
+                self.workers_payment_given[i] += critical_values[i]
 
+    def _print_log_bids_payments(self):
+        path = self.sim.sim_folder_results+'/'+'bids_payments.csv'
+
+        if not os.path.exists(path):
+            with open(path, 'w') as fd:
+                fd.write("worker_id"+" ,total_bid"+
+                 " ,total_payment"+"\n")
+
+        with open(path, 'a') as fd:
+            for w_id in range(6):
+                fd.write(str(w_id)+" ,"+ str(self.workers_bids_required[w_id])
+                            +" ,"+ str(self.workers_payment_given[w_id])+"\n")
+    #endregion
 
     #region reward
     def add_reward(self,reward):
@@ -485,6 +514,12 @@ class logger():
             #self.real_avg_delay = self.real_avg_delay / 10 #10users
             num_of_trans  = sum([len(u._delays) for u in self.sim.users])
             
+            #Early Completion Rate (ECR)
+            import itertools
+            delays_all = [u._delays for u in self.sim.users]
+            delays_all = list(itertools.chain(*delays_all))
+            self.delays_all_thr = [u for u in delays_all if int(u)<=350]
+            self.ECR = len(self.delays_all_thr )/num_of_trans
             self.real_avg_delay = sum(self.total_avg_delays)/num_of_trans #num users * num of time slots
             #fd\.write\("\n")
             #fd\.write\("total avg delay:"+str(sorters.get_avg_with_no_zero(self.total_avg_delays)) + "\n")
