@@ -73,7 +73,7 @@ def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[1
 
   single_state.extend([c*100 for c in capabilities ])
   single_state.extend([a*100 for a in actions ])
-  single_state.extend([d*100 for d in delays ])
+  single_state.extend([round(d,1)*100 for d in delays ])
 
 
   #return np.array(single_state).reshape(1,((4+1*num_agents_global)))
@@ -249,7 +249,7 @@ def amend_actions_qual(actions, capabilities, quality, deadline=0.4):
     print("Final delays after amending:", delays)
     return actions
 
-def amend_actions(actions, capabilities, deadline=0.4):
+def amend_actions_old(actions, capabilities, deadline=0.4):
     iteration = 0
     
     while iteration<10:
@@ -308,6 +308,79 @@ def amend_actions(actions, capabilities, deadline=0.4):
     print("delays after amending:",delays)
     return actions
 
+
+def reassign_users(actions, worker_from, worker_to, move_users):
+    """
+    Reassign a number of users from one worker to another in the actions list.
+    
+    Args:
+    - actions: The user-to-worker assignment list.
+    - worker_from: The worker to move users from.
+    - worker_to: The worker to move users to.
+    - move_users: The number of users to reassign.
+    
+    Returns:
+    - Amended actions with reassigned users.
+    """
+    actions = [int(a) for a in actions]
+    amended_actions = actions.copy()
+    move_users = int(move_users)
+    # Find indices of users assigned to worker_from
+    user_indices = [int(i) for i, a in enumerate(amended_actions) if a == worker_from]
+    
+    # Reassign the specified number of users to worker_to
+    for i in range(min(move_users, len(user_indices))):
+        amended_actions[user_indices[i]] = worker_to
+    
+    return amended_actions
+
+def greedy_amend(actions, current_loads, worker_capabilities):
+    """
+    Greedily amend the actions by redistributing users from overloaded workers
+    to underloaded ones, excluding non-offloading users.
+    
+    Args:
+    - actions: The user-to-worker assignment list.
+    - current_loads: Current number of users assigned to each worker.
+    - worker_capabilities: Maximum capacity of each worker.
+    
+    Returns:
+    - Amended actions with better load distribution.
+    """
+    amended_actions = actions.copy()
+
+    # Calculate overloads and underloads
+    overloaded = [(i, current_loads[i] - worker_capabilities[i]) for i in range(len(worker_capabilities)) if current_loads[i] > worker_capabilities[i]]
+    underloaded = [(i, worker_capabilities[i] - current_loads[i]) for i in range(len(worker_capabilities)) if current_loads[i] < worker_capabilities[i]]
+
+    # Sort workers by overload and underload
+    overloaded = sorted(overloaded, key=lambda x: -x[1])  # Descending by overload
+    underloaded = sorted(underloaded, key=lambda x: -x[1])  # Descending by available capacity
+
+    # Greedily reassign users
+    while overloaded and underloaded:
+        # Select the most overloaded and underloaded workers
+        worker_from, excess = overloaded[0]
+        worker_to, available_space = underloaded[0]
+
+        # Move as many users as possible from overloaded to underloaded worker
+        move_users = min(excess, available_space)
+        amended_actions = reassign_users(amended_actions, worker_from, worker_to, move_users)
+
+        # Update loads
+        current_loads[worker_from] -= move_users
+        current_loads[worker_to] += move_users
+
+        # Update and re-sort the overloaded and underloaded workers
+        overloaded = [(i, current_loads[i] - worker_capabilities[i]) for i in range(len(worker_capabilities)) if current_loads[i] > worker_capabilities[i]]
+        underloaded = [(i, worker_capabilities[i] - current_loads[i]) for i in range(len(worker_capabilities)) if current_loads[i] < worker_capabilities[i]]
+        overloaded = sorted(overloaded, key=lambda x: -x[1])
+        underloaded = sorted(underloaded, key=lambda x: -x[1])
+
+    return amended_actions
+
+
+
 def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=True, exploration=True, max_episode=30000, log_episode_interval=5, verbose=False,workers=[],sim=None):
 
   state_n = np.array(state_n)
@@ -327,7 +400,7 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
   start_time = time.time() 
   
   actions = act(state, exploration)
-  ####actions = action_amender_lower(actions)
+  #actions = action_amender_lower(actions)
   x = np.zeros((20, num_workers_global), dtype=int)
   for a in range(20):
     worker_idx = actions[a]
@@ -335,8 +408,13 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
         x[a, int(worker_idx)] = 1
   delays= _get_delays(actions,capabilities)
   print("delays before:",delays)
-  actions = amend_actions_qual(actions,capabilities,state_n)
+  #actions = amend_actions_qual(actions,capabilities,state_n)
   #actions = amend_actions(actions,capabilities)
+  # We exclude users who don't offload (marked by '6')
+  valid_actions = [action for action in actions if action != 6]
+  # Calculate the current load for each worker based on valid actions
+  current_loads = np.bincount(valid_actions, minlength=6)
+  actions = greedy_amend(actions, current_loads, capabilities)
   x = np.zeros((20, num_workers_global), dtype=int)
   for a in range(20):
     worker_idx = actions[a]
@@ -348,7 +426,7 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
   state_horizontal = _append_horizontal_state(state_n,capabilities,actions,delays,bids=bids_workers,sim=sim)# need to add the latencies here  
 
   
-  if sim.model_name ==    "25September0646-20agents-6workers-1e4-NoLoad100-NOBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8":
+  if sim.model_name ==    "08October0036-20agents-6workers-WITHLoad50-Withspacediv10-WithMAXDelatCost70-toppendealy100-23000-100batch-2000kreplay-0.4-1e-4Top__1e-3bottom-nodict":
     actions_y = generate_cooperation_matrix(combinations_list[0])#combinations_list[actions_y[0]]
   else:
     actions_y = act_high(state_horizontal,exploration)
