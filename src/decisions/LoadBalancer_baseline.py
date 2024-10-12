@@ -193,7 +193,7 @@ class converters:
     def Ghz_cyclepersec(cpuFreq):
         return cpuFreq * 1e9  # Convert GHz to cycles per second
 
-# Function to offload users to workers (Phase 1) with capacity updates
+# Function to offload users to workers (Phase 1) with capacity updates and cooperation constraints
 def offload_users_to_workers(users, workers, deadlines):
     nums_workers = len(workers)
     offloading_decisions = []
@@ -218,10 +218,29 @@ def offload_users_to_workers(users, workers, deadlines):
         # Update remaining capacity of the chosen worker
         remaining_capacities[best_worker] -= 1  # Adjust this based on your actual capacity consumption logic
 
+    # Ensure at least 2 users offload to the same worker
+    worker_user_counts = [len(assignment) for assignment in user_assignments]
+    single_user_workers = [idx for idx, count in enumerate(worker_user_counts) if count == 1]
+
+    # If all workers only have one user, force reassignment of one user to ensure cooperation
+    if len(single_user_workers) == nums_workers:
+        # Pick one user randomly to be reassigned
+        reassign_user_idx = single_user_workers.pop()  # Get any worker with only one user
+        for worker_idx in range(nums_workers):
+            # Find a worker that can accept a reassigned user (i.e., already has a user)
+            if len(user_assignments[worker_idx]) > 0:
+                # Reassign this user to the found worker
+                original_worker = offloading_decisions[reassign_user_idx]
+                offloading_decisions[reassign_user_idx] = worker_idx
+                user_assignments[original_worker].remove(reassign_user_idx)
+                user_assignments[worker_idx].append(reassign_user_idx)
+                break
+
     # Calculate load balancing index to ensure fairness
     load_balance_index = pen_load_balancing_index(offloading_decisions, nums_workers)
     
     return offloading_decisions, load_balance_index, user_assignments
+
 
 # Function to calculate worker latency (example function)
 def get_worker_latency(worker):
@@ -230,11 +249,11 @@ def get_worker_latency(worker):
     # For now, assume worker latency is inversely proportional to CPU frequency
     return 1 / worker.cpuFreq  # Example: higher frequency = lower latency
 
-
 # Function to maximize worker cooperation while minimizing cluster latency
-def worker_cooperation(workers, user_assignments, max_allowed_latency):
+def worker_cooperation(workers, user_assignments, deadline):
     clusters = []
     used_workers = set()  # Track workers that are already part of a cluster
+    cooperation_delay = 0.1e8  # The base delay for cooperation
 
     for i in range(len(workers)):
         if i not in used_workers:
@@ -254,9 +273,18 @@ def worker_cooperation(workers, user_assignments, max_allowed_latency):
                     if j not in used_workers and user_assignments[j]:  # Skip empty workers
                         worker_latency = get_worker_latency(workers[j])
                         
-                        # If adding this worker doesn't exceed max latency, add to cluster
+                        # Calculate the new cluster delay based on the size of the cluster
+                        cluster_size = len(current_cluster) + 1
+                        # Select the cluster head (worker with the largest CPU)
+                        cluster_head_idx = max(current_cluster, key=lambda w: workers[w].cpuFreq)
+                        cluster_head_cpu = workers[cluster_head_idx].cpuFreq
+
+                        # Divide the cooperation delay by the cluster head's CPU capacity
+                        cluster_delay = cooperation_delay * (cluster_size) / converters.Ghz_cyclepersec(cluster_head_cpu)
+
+                        # Check if adding this worker respects the deadline
                         new_cluster_latency = max(current_cluster_latency, worker_latency)
-                        if new_cluster_latency <= max_allowed_latency:
+                        if new_cluster_latency + cluster_delay <= deadline:
                             current_cluster.append(j)
                             used_workers.add(j)
                             current_cluster_latency = new_cluster_latency
@@ -270,6 +298,8 @@ def worker_cooperation(workers, user_assignments, max_allowed_latency):
                 clusters.append(current_cluster)
 
     return clusters
+
+
 
 # Main function to combine both modules
 def offloading_and_cooperation_pipeline(users, workers, deadlines, max_allowed_latency):
@@ -288,7 +318,7 @@ def offloading_and_cooperation_pipeline(users, workers, deadlines, max_allowed_l
     final_clusters = worker_cooperation(
         workers=workers,
         user_assignments=user_assignments,
-        max_allowed_latency=max_allowed_latency  # Latency constraint for clusters
+        deadline=deadlines[0]  # Latency constraint for clusters
     )
 
     print("Final Worker Clusters:", final_clusters)
