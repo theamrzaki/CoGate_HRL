@@ -380,6 +380,33 @@ def greedy_amend(actions, current_loads, worker_capabilities):
     return amended_actions
 
 
+def remove_exceeding_users(actions, capabilities, deadline):
+    """
+    Remove users from workers whose delays exceed a specified deadline.
+    
+    Args:
+    - actions: The user-to-worker assignment list.
+    - capabilities: The capacities of each worker.
+    - deadline: The maximum acceptable delay.
+    
+    Returns:
+    - Amended actions with users removed from overloaded workers.
+    """
+    usage_list = Counter(actions)
+    for worker in range(len(capabilities)):
+        delay = _computation_delay(usage_list[worker], capabilities[worker])
+        
+        # While the delay exceeds the deadline, remove users
+        while delay > deadline and usage_list[worker] > 0:
+            # Remove one user from this worker
+            actions[actions.index(worker)] = 6  # Set to 6 to indicate no offloading
+            usage_list[worker] -= 1  # Decrease the count of users for this worker
+            delay = _computation_delay(usage_list[worker], capabilities[worker])  # Recalculate delay
+
+    return actions
+
+
+
 
 def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=True, exploration=True, max_episode=30000, log_episode_interval=5, verbose=False,workers=[],sim=None):
 
@@ -415,6 +442,7 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
   # Calculate the current load for each worker based on valid actions
   current_loads = np.bincount(valid_actions, minlength=6)
   actions = greedy_amend(actions, current_loads, capabilities)
+  actions = remove_exceeding_users(actions, capabilities,0.4-0.1)
   x = np.zeros((20, num_workers_global), dtype=int)
   for a in range(20):
     worker_idx = actions[a]
