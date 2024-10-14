@@ -1,139 +1,64 @@
-from collections import Counter
 import numpy as np
+import matplotlib.pyplot as plt
 
-# Given data
-actions = [3, 0, 5, 0, 5, 2, 5, 3, 5, 1, 3, 3, 6, 2, 1, 5, 0, 6, 6, 6]  # 20 users, 6 workers, '6' means no offloading
-worker_capabilities = [2, 2, 2, 3, 3, 2]  # Worker capacities
-delays = [0.45, 0.3, 0.3, 0.4, 0.0, 0.75]  # Delays for each worker
+# Convert dBm to Watts
+def dBm_to_W(dBm):
+    return 10 ** ((dBm - 30) / 10)  # Convert dBm to Watts
 
-# We exclude users who don't offload (marked by '6')
-valid_actions = [action for action in actions if action != 6]
+# Convert dB to linear scale
+def dB_to_linear(dB):
+    return 10 ** (dB / 10)  # Convert dB to a linear ratio
 
-# Calculate the current load for each worker based on valid actions
-current_loads = np.bincount(valid_actions, minlength=6)
+# Transmission function with adjustable bandwidth and channel gain
+def transmission_delay(trans_power_mW, bandwidth, data_size, noise_power, channel_gain_dB):
+    trans_power_linear = trans_power_mW / 1000  # Convert mW to Watts
+    channel_gain_linear = dB_to_linear(channel_gain_dB)  # Convert channel gain to linear
 
-def reassign_users(actions, worker_from, worker_to, move_users):
-    """
-    Reassign a number of users from one worker to another in the actions list.
-    
-    Args:
-    - actions: The user-to-worker assignment list.
-    - worker_from: The worker to move users from.
-    - worker_to: The worker to move users to.
-    - move_users: The number of users to reassign.
-    
-    Returns:
-    - Amended actions with reassigned users.
-    """
-    amended_actions = actions.copy()
-    
-    # Find indices of users assigned to worker_from
-    user_indices = [i for i, a in enumerate(amended_actions) if a == worker_from]
-    
-    # Reassign the specified number of users to worker_to
-    for i in range(min(move_users, len(user_indices))):
-        amended_actions[user_indices[i]] = worker_to
-    
-    return amended_actions
+    effective_trans_power = trans_power_linear * channel_gain_linear  # Apply channel gain
+    snr = effective_trans_power / noise_power  # Signal-to-noise ratio
+    capacity = bandwidth * np.log2(1 + snr)  # Shannon's capacity formula (bps)
+    trans_delay = (data_size * 8) / capacity  # Transmission delay in seconds
+    return trans_delay * 1e3, capacity  # Return delay in ms and capacity in bps
 
-def greedy_amend(actions, current_loads, worker_capabilities):
-    """
-    Greedily amend the actions by redistributing users from overloaded workers
-    to underloaded ones, excluding non-offloading users.
-    
-    Args:
-    - actions: The user-to-worker assignment list.
-    - current_loads: Current number of users assigned to each worker.
-    - worker_capabilities: Maximum capacity of each worker.
-    
-    Returns:
-    - Amended actions with better load distribution.
-    """
-    amended_actions = actions.copy()
+# Constants
+bandwidth = 5e6  # 5 MHz bandwidth
+data_size = 200 * 8 * 1024  # 200 kB in bits
+trans_power_mW = np.linspace(10, 100, 5)  # Transmission powers from 10 mW to 100 mW
 
-    # Calculate overloads and underloads
-    overloaded = [(i, current_loads[i] - worker_capabilities[i]) for i in range(len(worker_capabilities)) if current_loads[i] > worker_capabilities[i]]
-    underloaded = [(i, worker_capabilities[i] - current_loads[i]) for i in range(len(worker_capabilities)) if current_loads[i] < worker_capabilities[i]]
+# Noise power in dBm
+noise_dBm = -114  # Noise power in dBm
+noise_power = dBm_to_W(noise_dBm)  # Convert to watts
 
-    # Sort workers by overload and underload
-    overloaded = sorted(overloaded, key=lambda x: -x[1])  # Descending by overload
-    underloaded = sorted(underloaded, key=lambda x: -x[1])  # Descending by available capacity
+# Channel gain in dB
+channel_gain_dB = -5  # This value can be adjusted based on expected conditions
 
-    # Greedily reassign users
-    while overloaded and underloaded:
-        # Select the most overloaded and underloaded workers
-        worker_from, excess = overloaded[0]
-        worker_to, available_space = underloaded[0]
+# Calculate transmission delays and data rates
+trans_delays = []
+data_rates = []
+for p in trans_power_mW:
+    delay, rate = transmission_delay(p, bandwidth, data_size, noise_power, channel_gain_dB)
+    trans_delays.append(delay)
+    data_rates.append(rate / 1e6)  # Convert data rate to Mbps for easier interpretation
 
-        # Move as many users as possible from overloaded to underloaded worker
-        move_users = min(excess, available_space)
-        amended_actions = reassign_users(amended_actions, worker_from, worker_to, move_users)
+# Plotting
+fig, ax1 = plt.subplots(figsize=(10, 6))
 
-        # Update loads
-        current_loads[worker_from] -= move_users
-        current_loads[worker_to] += move_users
+# Plotting transmission delay
+ax1.plot(trans_power_mW, trans_delays, marker='o', color='b', label='Transmission Delay (ms)')
+ax1.set_xlabel("Transmission Power (mW)")
+ax1.set_ylabel("Transmission Delay (ms)", color='b')
+ax1.tick_params(axis='y', labelcolor='b')
+ax1.grid()
 
-        # Update and re-sort the overloaded and underloaded workers
-        overloaded = [(i, current_loads[i] - worker_capabilities[i]) for i in range(len(worker_capabilities)) if current_loads[i] > worker_capabilities[i]]
-        underloaded = [(i, worker_capabilities[i] - current_loads[i]) for i in range(len(worker_capabilities)) if current_loads[i] < worker_capabilities[i]]
-        overloaded = sorted(overloaded, key=lambda x: -x[1])
-        underloaded = sorted(underloaded, key=lambda x: -x[1])
+# Creating a secondary y-axis for data rate
+ax2 = ax1.twinx()  
+ax2.plot(trans_power_mW, data_rates, marker='x', color='r', linestyle='--', label='Data Rate (Mbps)')
+ax2.set_ylabel("Data Rate (Mbps)", color='r')
+ax2.tick_params(axis='y', labelcolor='r')
 
-    return amended_actions
+# Adding titles and legends
+plt.title("Transmission Delay and Data Rate vs Transmission Power (5 MHz Bandwidth with Channel Gain)")
+ax1.legend(loc='upper left')
+ax2.legend(loc='upper right')
 
-def _computation_delay(num_users_coop, capacity):
-    """
-    Calculate the computation delay based on the number of cooperative users and worker capacity.
-    """
-    comp_req = 3e8  # constant for now
-    delay = (num_users_coop * comp_req) / (capacity * 1e9)
-    return delay
-
-def _get_delays(actions, capabilities):
-    """
-    Get the computation delays for each worker based on the current actions and their capabilities.
-    """
-    usage_list = Counter(actions)
-    delay_list = []
-    for i, c in enumerate(capabilities):
-        num_users_at_worker = usage_list[i]
-        delay = _computation_delay(num_users_at_worker, c)
-        delay_list.append(delay)
-    return delay_list
-
-def remove_exceeding_users(actions, capabilities, deadline):
-    """
-    Remove users from workers whose delays exceed a specified deadline.
-    
-    Args:
-    - actions: The user-to-worker assignment list.
-    - capabilities: The capacities of each worker.
-    - deadline: The maximum acceptable delay.
-    
-    Returns:
-    - Amended actions with users removed from overloaded workers.
-    """
-    usage_list = Counter(actions)
-    for worker in range(len(capabilities)):
-        delay = _computation_delay(usage_list[worker], capabilities[worker])
-        
-        # While the delay exceeds the deadline, remove users
-        while delay > deadline and usage_list[worker] > 0:
-            # Remove one user from this worker
-            actions[actions.index(worker)] = 6  # Set to 6 to indicate no offloading
-            usage_list[worker] -= 1  # Decrease the count of users for this worker
-            delay = _computation_delay(usage_list[worker], capabilities[worker])  # Recalculate delay
-
-    return actions
-
-deadline = 0.3
-# Test the greedy amend function
-amended_actions = greedy_amend(actions, current_loads, worker_capabilities)
-
-# Remove users exceeding the deadline
-final_actions = remove_exceeding_users(amended_actions, worker_capabilities, deadline)
-
-# Display results
-print("Original Actions (User-to-Worker):", actions, "Delay:", _get_delays(actions, worker_capabilities))
-print("Amended Actions (User-to-Worker):", amended_actions, "Delay:", _get_delays(amended_actions, worker_capabilities))
-print("Final Actions after User Removal (User-to-Worker):", final_actions, "Delay:", _get_delays(final_actions, worker_capabilities))
+plt.show()

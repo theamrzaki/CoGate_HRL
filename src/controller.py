@@ -228,6 +228,7 @@ class simulation:
         #elif num_moving_workers == 30:
         #    rssi_limit = [70]
         rssi_limit = [12]#--> -0.5 score
+        trans_power_mW_list = [10,30,50,70,100]#mwatt
         ##########################################random.seed(self.rands[0])#returned back after creating dataset
         u_id = 0
         w_id = 0
@@ -245,7 +246,8 @@ class simulation:
                          rssi_required = rssi_limit[rands[u_id]%len(rssi_limit)],
                          quality_limit = quality_limit[rands[u_id]%len(quality_limit)],
                          perception_mask = perception_mask[u_id%len(perception_mask)],
-                         car_perception_range = req_perception,budget=budget)
+                         car_perception_range = req_perception,budget=budget,
+                         trans_power_mW = trans_power_mW_list[rands[u_id]%len(trans_power_mW_list)])
                 u.set_service(services.Image)
                 #if req_perception == 10:
                 u.set_computation_req(3e8)

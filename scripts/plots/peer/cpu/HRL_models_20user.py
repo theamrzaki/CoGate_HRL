@@ -29,10 +29,12 @@ model_names = {
 
 #"11October2147-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["gray","load dist"],#top was 20
 #"11October2147-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-amend":["green","load dist"],#
-"11October2147-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-amend-safe0.275":["navy","load dist"],
-"12October2232-20agents-6workers-WithLoad100-NoMAXDelatCost20-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["violet","load dist"],
-"13October1153-20agents-6workers-WithLoad100-NoMAXDelatCost20-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["green","load dist"],
-"13October1410-20agents-6workers-WithLoad100-WithBid0.7-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["pink","load dist"],
+"11October2147-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-amend-safe0.275":["blue","load dist"],
+#"12October2232-20agents-6workers-WithLoad100-NoMAXDelatCost20-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["violet","load dist"],
+#"13October1153-20agents-6workers-WithLoad100-NoMAXDelatCost20-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["green","load dist"],
+#"14October1556-20agents-6workers-WithLoad100-WithBid2-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-again":["green","load dist"],
+
+"14October1556-20agents-6workers-WithLoad100-WithBid2-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-again2":["green","load dist"],
  }
 def load_and_process_data(folder, solve_method, model_name=""):
 
@@ -64,13 +66,37 @@ def load_and_process_data(folder, solve_method, model_name=""):
     rejection_rate = confidence_level_mean(df_coop["rejection_rate "])
 
     return avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost, exceed, rejection_rate
-
+import matplotlib.colors as mcolors
 
 def plot_bar(ax, x, data, width, label, color):
-    if("#" in color):
-        ax.bar(x, [d[0] for d in data], width=width, label=label, color=color.split("#")[0],hatch=color.split("#")[1])
+    # Function to lighten the color
+    def lighten_color(color, amount=0.8):
+        try:
+            c = mcolors.cnames[color]
+        except:
+            c = color
+        c = mcolors.to_rgb(c)
+        return mcolors.to_hex([min(1, c[0] + amount), min(1, c[1] + amount), min(1, c[2] + amount)])
+
+    # Check if `data` contains two datasets for stacking
+    if isinstance(data[0], list) or isinstance(data[0], np.ndarray):
+        # If `data` is a list of lists (i.e., two datasets)
+            # Plot the first (base) dataset
+        base_color = color.split("#")[0]
+        light_color = lighten_color(base_color, amount=0.5)  # Lighter version of the base color
+
+        base_bar = ax.bar(x, [d[0] for d in data[0]], width=width, label=label, color=base_color)
+        # Plot the second dataset stacked on top with a hatch
+        ax.bar(x, [d[0] for d in data[1]], width=width, label=label + " (hatch)", color=light_color,
+                bottom=[d[0] for d in data[0]])
     else:
-        ax.bar(x, [d[0] for d in data], width=width, label=label, color=color)
+        # If `data` is a single dataset, plot normally
+        if("#" in color):
+            ax.bar(x, [d[0] for d in data], width=width, label=label, color=color.split("#")[0],hatch=color.split("#")[1])
+        else:
+            ax.bar(x, [d[0] for d in data], width=width, label=label, color=color)
+
+
 
 def calculate_utility(quality, latency, w1=1.0, w2=1.0):
     """Utility function combining quality and latency with weights."""
@@ -220,7 +246,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                 plot_bar(
                     ax[0][1],
                     np.array(x) + i * width,
-                    avg_delay_and_agg_list,
+                    [avg_delay_list,avg_agg_delay_list],
                     width,
                     model_label,
                     colors_HRL
@@ -347,7 +373,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                 plot_bar(
                     ax[0][1],
                     np.array(x) + i * width,
-                    avg_delay_and_agg_list,
+                    [avg_delay_list,avg_agg_delay_list],
                     width,
                     scenario_opti[scenario],
                     colors[scenario]

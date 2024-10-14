@@ -21,7 +21,7 @@ def users_send_data(users,workers,selected_peers,log,sim,hybrid_action_multi=Fal
                 w = workers[u.worker_associated]
                 dist = delays.dist_between_2_devices(u,w)
                 prop_delay = 0#delays.propagation_delay(dist)
-                trans_delay = 0#delays.transmission_delay(u,w)
+                trans_delay = delays.transmission_delay(u)
                 cpu_delay = delays.computation_delay(u,w)
                 total_data_delay = 0
                 total_data_delay += prop_delay + trans_delay+ cpu_delay
@@ -32,7 +32,7 @@ def users_send_data(users,workers,selected_peers,log,sim,hybrid_action_multi=Fal
                     w = workers[w]
                     dist = delays.dist_between_2_devices(u,w)
                     prop_delay = 0#delays.propagation_delay(dist)
-                    trans_delay = 0#delays.transmission_delay(u,w)
+                    trans_delay = delays.transmission_delay(u)
                     cpu_delay = delays.computation_delay(u,w)
                     total_data_delay = 0
                     total_data_delay += prop_delay + trans_delay+ cpu_delay
@@ -71,6 +71,8 @@ def users_send_data(users,workers,selected_peers,log,sim,hybrid_action_multi=Fal
                     u.add_exceed_deadline()
                 else:
                     u.add_within_deadline()
+                u.add_cpu_delay(cpu_delay)
+                u.add_trans_delay(trans_delay)
                 u.add_delay(total_data_delay)
                 u.add_delay_with_agg(total_data_delay,agg_delay)
                 u.add_agg_delay(agg_delay)

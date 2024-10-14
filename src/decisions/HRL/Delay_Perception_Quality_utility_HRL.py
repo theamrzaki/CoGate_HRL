@@ -1,7 +1,7 @@
 import numpy as np
 from entities.user import user
 from entities.worker import worker
-from assets import delays
+from assets import delays as delays_module
 
 from tqdm import tqdm
 import random, numpy as np, torch
@@ -73,7 +73,7 @@ def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[1
 
   single_state.extend([c*100 for c in capabilities ])
   single_state.extend([a*100 for a in actions ])
-  single_state.extend([round(d,1)*100 for d in delays ])
+  #single_state.extend([round(d,1)*100 for d in delays ])
 
 
   #return np.array(single_state).reshape(1,((4+1*num_agents_global)))
@@ -87,7 +87,7 @@ def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[1
     single_state.extend([b*100 for b in bids ])
     return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+num_workers_global+1*num_agents_global+1*num_workers_global + num_workers_global))
   else:
-    return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+num_workers_global+1*num_agents_global+1*num_workers_global))
+    return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+num_workers_global+1*num_agents_global))
 
 
 from itertools import combinations
@@ -405,8 +405,66 @@ def remove_exceeding_users(actions, capabilities, deadline):
 
     return actions
 
+def _transmission_delay(num_users, transmission_latency):
+    # Calculate transmission delay based on number of users and specific transmission characteristics
+    # This is a placeholder; replace with your actual calculation
+    return transmission_latency[num_users]  # Assuming transmission_latency is an array indexed by user count
 
 
+def remove_exceeding_users_new(actions, capabilities, deadline, transmission_latency):
+    """
+    Remove users from workers whose total latency exceeds a specified deadline.
+    
+    Args:
+    - actions: The user-to-worker assignment list (where each index corresponds to a user).
+    - capabilities: The capacities of each worker.
+    - deadline: The maximum acceptable delay.
+    - transmission_latency: An array of transmission latencies for the number of users.
+    
+    Returns:
+    - Amended actions with users removed from overloaded workers.
+    """
+    # Create a mapping of workers to their assigned users
+    usage_list = Counter(actions)  # Count how many users are assigned to each worker
+
+    # Iterate over users
+    for user in range(len(actions)):
+        worker = actions[user]  # Find which worker the user is assigned to
+        if worker == 6:
+            break
+        # Get the number of users assigned to this worker
+        num_users = usage_list[worker]  
+        
+        # Calculate both computation and transmission delays
+        cpu_delay = _computation_delay(num_users, capabilities[worker])
+        trans_delay = _transmission_delay(num_users, transmission_latency)/1000
+        
+        # Total delay is the sum of CPU and transmission delays
+        total_delay = cpu_delay + trans_delay
+        
+        # If the total delay exceeds the deadline, remove the user
+        if total_delay > deadline:
+            actions[user] = 6  # Set to 6 to indicate no offloading
+            usage_list[worker] -= 1  # Decrease the count of users for this worker
+            
+            # Recalculate delays for this worker after removing a user
+            num_users = usage_list[worker]  # Update the number of users
+            cpu_delay = _computation_delay(num_users, capabilities[worker])
+            trans_delay = _transmission_delay(num_users, transmission_latency)
+            total_delay = cpu_delay + trans_delay  # Update total delay
+            
+            # If necessary, keep removing users until within the deadline
+            while total_delay > deadline and usage_list[worker] > 0:
+                actions[user] = 6  # Set to 6 to indicate no offloading
+                usage_list[worker] -= 1  # Decrease the count of users for this worker
+                
+                # Recalculate delays
+                num_users = usage_list[worker]
+                cpu_delay = _computation_delay(num_users, capabilities[worker])
+                trans_delay = _transmission_delay(num_users, transmission_latency)
+                total_delay = cpu_delay + trans_delay  # Update total delay
+
+    return actions
 
 def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=True, exploration=True, max_episode=30000, log_episode_interval=5, verbose=False,workers=[],sim=None):
 
@@ -442,6 +500,7 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
   # Calculate the current load for each worker based on valid actions
   current_loads = np.bincount(valid_actions, minlength=6)
   actions = greedy_amend(actions, current_loads, capabilities)
+  trans_latency = [delays_module.transmission_delay(u) for u in sim.users]
   actions = remove_exceeding_users(actions, capabilities,0.4-0.1)
   x = np.zeros((20, num_workers_global), dtype=int)
   for a in range(20):
@@ -684,43 +743,6 @@ def VDN(agents,time_step,users, cpu_caps,workers,sim=None):
         actions,actions_y = test_only(agents,time_step,platoon_score, cpu_caps,workers,sim)
         return actions,actions_y
 
-def diff_delay(users:list[user],workers:list[worker]):
-    total_delay = [ [0.0]*len(workers) for i in users]
-    next_delay_matrix = [ [0.0]*len(workers) for i in users]
-    dec_percentage = [ [0.0]*len(workers) for i in users]
-    for i,u in enumerate(users):
-        #------------current step------------------#
-        current_worker = workers[u.worker_associated]
-        dist = delays.dist_between_2_devices(u,current_worker)
-        prop_delay = delays.propagation_delay(dist)
-        trans_delay = delays.transmission_delay(u,current_worker)
-        cpu_delay = delays.computation_delay(u,current_worker)
-        current_delay = prop_delay + trans_delay+ cpu_delay
-        current_power = current_worker.get_energy_used()
-
-        for j,w in enumerate(workers):
-            next_delay = 0
-            
-            #------------next step-------------#
-            dist = delays.dist_between_2_devices(u,w)
-            prop_delay = delays.propagation_delay(dist)
-            trans_delay = delays.transmission_delay(u,w)
-            cpu_delay = delays.computation_delay(u,w)
-            next_delay = prop_delay + trans_delay+ cpu_delay
-            next_power = w.get_energy_used()
-            next_delay_matrix[i][j] = next_delay
-
-            #--------total delay---------------#
-            total_delay[i][j] = ((current_delay - next_delay)/current_delay)# + 20*(current_power-next_power)
-            #if current_worker.Worker_Type == Worker_Type.static and w.Worker_Type == Worker_Type.Moving:
-            dec_percentage[i][j] = (total_delay[i][j] / current_delay) * 100
-                #if dec_percentage < 70:
-                #    total_delay[i][j]=-100
-                #else:
-                #    print(dec_percentage)
-
-                #print(dec_percentage)
-    return np.array(total_delay), np.array(next_delay_matrix),np.array(dec_percentage)
 
 def solve(users:list[user],workers:list[worker],sim):
     need_to_optimize = False
@@ -773,7 +795,6 @@ def solve(users:list[user],workers:list[worker],sim):
 
     if need_to_optimize :
         print("len_users: " + str(len(users_out_of_range)))
-        total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
         cpu_caps = [w.cpuFreq for w in workers]
         selected_workers, selected_peers = VDN(sim.VDN_model,sim.simulation_sec,users_out_of_range, cpu_caps,workers,sim)
         selected_workers = [-1 if s == num_workers_global else s for s in selected_workers]
@@ -794,7 +815,7 @@ def solve(users:list[user],workers:list[worker],sim):
 
 
             if selected_workers[i] != -1:
-                selected_workers_dist_dict[u] = delays.dist_between_2_devices(u,workers[selected_workers[i]]) 
+                selected_workers_dist_dict[u] = delays_module.dist_between_2_devices(u,workers[selected_workers[i]]) 
                 u.budget -=1
                 u.queue = max(u.queue +u.init_budget*10 - (u.init_budget*10-u.budget*10),0)
             else:

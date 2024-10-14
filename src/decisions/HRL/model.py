@@ -494,7 +494,7 @@ class DuelingLSTMCritic_top(nn.Module):
 
           q = v + a
         except Exception as e:
-          a=1
+          print("error top layer:",e)
         return q if b else (q, hc)  # dim = action dim (i.e. it computes Q(S, A) for all A)
     
     def sample_high_action__(self, obs, hc, epsilon, exploration):

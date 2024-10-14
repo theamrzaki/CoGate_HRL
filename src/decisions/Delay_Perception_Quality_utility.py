@@ -140,37 +140,14 @@ def diff_delay(users:list[user],workers:list[worker]):
     next_delay_matrix = [ [0.0]*len(workers) for i in users]
     dec_percentage = [ [0.0]*len(workers) for i in users]
     for i,u in enumerate(users):
-        #------------current step------------------#
-        current_worker = workers[u.worker_associated]
-        dist = delays.dist_between_2_devices(u,current_worker)
-        prop_delay = delays.propagation_delay(dist)
-        trans_delay = delays.transmission_delay(u,current_worker)
-        cpu_delay = delays.computation_delay(u,current_worker)
-        current_delay = prop_delay + trans_delay+ cpu_delay
-        current_power = current_worker.get_energy_used()
-
         for j,w in enumerate(workers):
             next_delay = 0
             
             #------------next step-------------#
-            dist = delays.dist_between_2_devices(u,w)
-            prop_delay = delays.propagation_delay(dist)
-            trans_delay = delays.transmission_delay(u,w)
+            trans_delay = delays.transmission_delay(u)
             cpu_delay = delays.computation_delay(u,w)
-            next_delay = prop_delay + trans_delay+ cpu_delay
-            next_power = w.get_energy_used()
+            next_delay = trans_delay+ cpu_delay
             next_delay_matrix[i][j] = next_delay
-
-            #--------total delay---------------#
-            total_delay[i][j] = ((current_delay - next_delay)/current_delay)# + 20*(current_power-next_power)
-            #if current_worker.Worker_Type == Worker_Type.static and w.Worker_Type == Worker_Type.Moving:
-            dec_percentage[i][j] = (total_delay[i][j] / current_delay) * 100
-                #if dec_percentage < 70:
-                #    total_delay[i][j]=-100
-                #else:
-                #    print(dec_percentage)
-
-                #print(dec_percentage)
     return np.array(total_delay), np.array(next_delay_matrix),np.array(dec_percentage)
 
 def solve(users:list[user],workers:list[worker],first_offlading_done,sim):

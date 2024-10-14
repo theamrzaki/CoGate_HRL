@@ -25,7 +25,7 @@ experiment_name = "12-Oct-TrueRandom-20user-6workers-20-10-3e8-0.4-models-bids1-
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-"13October1410-20agents-6workers-WithLoad100-WithBid0.7-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom"
+"14October1556-20agents-6workers-WithLoad100-WithBid2-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-again2"
 
 ]
 

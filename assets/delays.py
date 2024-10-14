@@ -37,14 +37,37 @@ def propagation_delay(dist_meters):
     output message size assumed to be very small --> neglected
 returns msec
 """
-def transmission_delay(user,worker:worker):
-    if worker.Worker_Type ==Worker_Type.static:
-        trans_delay_1 = user.service.message_size/converters.Mbps_bps(user.upBW_LTE)
-    elif worker.Worker_Type ==Worker_Type.Moving:
-        trans_delay_1 = user.service.message_size/converters.Mbps_bps(user.upBW_DSRC)
-    #trans_delay_2 = user.service.message_size/converters.Mbps_bps(worker.downBW)
-    total_trans_delay = trans_delay_1 #+ trans_delay_2
-    return converters.sec_msec(total_trans_delay)
+
+# Convert dBm to Watts
+def dBm_to_W(dBm):
+    return 10 ** ((dBm - 30) / 10)  # Convert dBm to W
+
+# Convert dB to Linear
+def dB_to_linear(dB):
+    return 10 ** (dB / 10)  # Convert dB to linear scale
+
+# Transmission function with adjustable bandwidth and channel gain
+def transmission_delay(user):
+    # Constants
+    bandwidth = 5e6  # 5 MHz bandwidth
+    data_size = 200 * 8 * 1024  # 200 kB in bits
+
+    # Noise power in dBm
+    noise_dBm = -114  # Noise power in dBm
+    noise_power = dBm_to_W(noise_dBm)  # Convert to watts
+
+    # Channel gain in dB
+    channel_gain_dB = -5  # This value can be adjusted based on expected conditions
+    trans_power_linear = user.trans_power_mW / 1000  # Convert mW to Watts
+    channel_gain_linear = dB_to_linear(channel_gain_dB)  # Convert channel gain to linear
+
+    effective_trans_power = trans_power_linear * channel_gain_linear  # Apply channel gain
+    snr = effective_trans_power / noise_power  # Signal-to-noise ratio
+    capacity = bandwidth * np.log2(1 + snr)  # Shannon's capacity formula (bps)
+    trans_delay = (data_size * 8) / capacity  # Transmission delay in seconds
+    return 0#converters.sec_msec(trans_delay)  # Return delay in ms and capacity in bps
+
+
 
 def transmission_delay_cluster(message_size,upBW_DSRC,worker:worker):
     trans_delay_1 = message_size/converters.Mbps_bps(upBW_DSRC)

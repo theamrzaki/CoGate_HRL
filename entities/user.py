@@ -16,13 +16,15 @@ import copy
 
 class user(vehicle):
 
-    def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,rssi_required=-1,quality_limit=-4,perception_mask="",car_perception_range=0,budget=0):
+    def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,rssi_required=-1,quality_limit=-4,perception_mask="",car_perception_range=0,budget=0,trans_power_mW=0):
         super().__init__(id, type.user,upBW_DSRC_limit,upBW_LTE_limit,downBW)
         self.service = ""
         self.visited_nodes = []
         self._num_migrations = 0
         self._delays = []
         self._agg_delays = []
+        self._cpu_delays = []
+        self._trans_delays = []
         self._agg_delays_with_agg = []
         self._cluster_size_list = []
         self._users_at_worker = []
@@ -85,6 +87,7 @@ class user(vehicle):
         self.budget = budget
         self.init_budget = copy.deepcopy(budget)
         self.queue = 0
+        self.trans_power_mW = trans_power_mW
 
     def set_service(self,service:service):
         self.service = service
@@ -128,6 +131,24 @@ class user(vehicle):
     def get_avg_agg_delay(self):
         return sorters.get_avg_with_no_zero(self._agg_delays)
     #endregion
+
+    #region cpu_delay
+    def add_cpu_delay(self,cpu_delay):
+        self._cpu_delays.append(cpu_delay)
+
+    def get_avg_cpu_delay(self):
+        return sorters.get_avg_with_no_zero(self._cpu_delays)
+    #endregion
+
+
+    #region agg_delay
+    def add_trans_delay(self,trans_delay):
+        self._trans_delays.append(trans_delay)
+
+    def get_avg_trans_delay(self):
+        return sorters.get_avg_with_no_zero(self._trans_delays)
+    #endregion
+
 
     #region agg_delay
     def add_delay_with_agg(self,total_delay,agg_delay):
