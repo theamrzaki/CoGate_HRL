@@ -7,52 +7,32 @@ from tqdm import tqdm
 
 
 users = 20
-cpu_base = [1.0,2.0,3.0,4.0,5.0]
-cpu_base_xplot = [1,2,3,4,5]
+cpu_base = [0.0,1.0,2.0,3.0,4.0]
+cpu_base_xplot = [0,1,2,3,4]
 
 # Define simulation scenarios
 scenarios = [
-    #"(DELAY_PERCEPTION_QUALITY_UTILITY)",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY)",
     #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)",
     "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)",
     #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)",
+    #"(LOAD_DIST_BASELINE)",
+    "(LOAD_DIST_BASELINE2)"
 ]
- ##$$#"24September1250-20agents-4workers-1e4-NoLoad-NOBid-Withspacedivisionx10-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["red","no load dist"],
-    #"24Sept-trueRandomember2118-20agents-4workers-1e4-SimplifiedLoad-NOBid-Withspacedivisionx10-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["navy","load dist 100"],
-    #"24September1353-20agents-4workers-1e4-WithLoad50-NOBid-Withspacedivisionx10-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["blue","load dist 50"],
-    #"24September1530-20agents-4workers-1e4-delayrewardFix-WithLoad100-NOBid-Withspacedivisionx10-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["orange","with min dealy"],
- #"24September1633-20agents-6workers-1e4-WithLoad100-NOBid-Withspacedivisionx10-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["navy","load dist 100"],
-#"24September1803-20agents-6workers-1e4-WithLoad100-NOBid-Withspacedivisionx10-23000-50batch-1500kreplay-specificbid-0.4-1e-4-4e8" :["navy","load dist 1.5kreplay"],
- #"24September1803-20agents-6workers-1e4-WithLoad100-NOBid-Withspacedivisionx10-23000-50batch-1500kreplay-specificbid-0.4-1e-4-4e8-noamend":["orange","load dist 1.5kreplay"],
- #"24September2137-20agents-6workers-1e4-WithLoad100-NOBid-Withspacedivisionx10-AllCPU-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["navy","load dist 100"],
- #"26September2010-20agents-6workers-1e4-WithLoad100-NoBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-withMAXDelatCost70-23000-50batch-2000kreplay-BetterQMIXwithcpu20-0.4-1e-4Top__1e-3bottom-4e8":["navy","pen70-QMIX"],
-#"26September1646-20agents-6workers-1e4-WithLoad100-NoBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-withMAXDelatCost70-23000-50batch-2000kreplay-BetterQMIX-0.4-1e-4Top__1e-3bottom-4e8":["blue","pen70-QMIX"],
-#"26September0820-20agents-6workers-1e4-WithLoad100-NoBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-withMAXDelatCost50-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8":["blue","pen50"],
-#"26September0622-20agents-6workers-1e4-WithLoad100-NoBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-withMAXDelatCost30-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8":["navy","pen30"],
-#"26September0757-20agents-6workers-1e4-WithLoad100-NoBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-withMAXDelatCost10-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8":["violet","pen10"],
-#"27September2055-20agents-6workers-1e4-WithLoad100-NoBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-withMAXDelatCost70-23000-30batch-2000kreplay-0.4-1e-4Top__1e-3bottom-4e8":["green#\\\\","batch32"],
-#"27September0002-20agents-6workers-1e4-WithLoad100-NoBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-withMAXDelatCost70-23000-70batch-2000kreplay-BetterQMIXwithcpu128GCN-0.4-1e-4Top__1e-3bottom-4e8":["violet#\\\\","batch70"],
-#"27September0233-20agents-6workers-1e4-WithLoad100-NoBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-withMAXDelatCost70-23000-100batch-2000kreplay-BetterQMIXwithcpu128GCN-0.4-1e-4Top__1e-3bottom-4e8":["green#\\\\","batch100"],
-#"27September0528-20agents-6workers-1e4-WithLoad100-NoBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-withMAXDelatCost70-23000-150batch-2000kreplay-BetterQMIXwithcpu128GCN-0.4-1e-4Top__1e-3bottom-4e8":["orange#\\\\","batch150"]
-#"28September0956-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-92000-50batch-2000kreplay-0.99994-0.4-1e-4Top__1e-3bottom":["green#\\\\","pen70"],
- #"24September2137-20agents-6workers-1e4-WithLoad100-NOBid-Withspacedivisionx10-AllCPU-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["navy","load dist 100"],
- #"24September2137-20agents-6workers-1e4-WithLoad100-NOBid-Withspacedivisionx10-AllCPU-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8-amend":["orange","load dist 100"],
- #"24September2334-20agents-6workers-1e4-WithLoad100-NOBid-Withspacedivisionx10-AllCPU-withCPUembedding-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["red","load dist 100"],
- #"25September0108-20agents-6workers-1e4-WithLoad100-NOBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["red","load dist 100"],
- #"25September0248-20agents-6workers-1e4-WithLoad100-NOBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8":["navy","with load dist"],
-#"25September1322-20agents-6workers-1e4-WithLoad100-NoBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-withMAXDelatCost-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8":["green","pen100"],
-#"25September1048-20agents-6workers-1e4-WithLoad100-WithBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8":["navy","Auction"],
-#"28September0637-20agents-6workers-WithLoad100-NoBid-WithCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["green","CPTO"],
+
+
+
 
 model_names = {
 
- "25September0646-20agents-6workers-1e4-NoLoad100-NOBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8":["red","noload"],
+#$$ "25September0646-20agents-6workers-1e4-NoLoad100-NOBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8":["red","noload"],
 
-
-"25September2337-20agents-6workers-1e4-WithLoad100-NoBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-withMAXDelatCost70-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8":["navy","pen70"],
-"28September2010-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["blue","pen70"],
-
-
+#"11October2147-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["gray","load dist"],#top was 20
+#"11October2147-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-amend":["green","load dist"],#
+"11October2147-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-amend-safe0.275":["navy","load dist"],
+"12October2232-20agents-6workers-WithLoad100-NoMAXDelatCost20-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["violet","load dist"],
+"13October1153-20agents-6workers-WithLoad100-NoMAXDelatCost20-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["green","load dist"],
+"13October1410-20agents-6workers-WithLoad100-WithBid0.7-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["pink","load dist"],
  }
 def load_and_process_data(folder, solve_method, model_name=""):
 
@@ -69,7 +49,8 @@ def load_and_process_data(folder, solve_method, model_name=""):
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method) & (df_filtered["model_name "] == model_name)]
     elif solve_method == "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)":
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
-    
+    else:
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
     avg_acc = confidence_level_mean(df_coop["avg_awareness_level "])
     avg_delay = confidence_level_mean(df_coop["avg_delay "])
     avg_agg_delay = confidence_level_mean(df_coop["avg_agg_delay "])
@@ -80,8 +61,9 @@ def load_and_process_data(folder, solve_method, model_name=""):
     avg_cost = confidence_level_mean(df_coop["avg_worker_cost "])
     total_cost = confidence_level_mean(df_coop["total_system_cost "])
     exceed = confidence_level_mean(df_coop["exceed"])
+    rejection_rate = confidence_level_mean(df_coop["rejection_rate "])
 
-    return avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost, exceed
+    return avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost, exceed, rejection_rate
 
 
 def plot_bar(ax, x, data, width, label, color):
@@ -90,6 +72,60 @@ def plot_bar(ax, x, data, width, label, color):
     else:
         ax.bar(x, [d[0] for d in data], width=width, label=label, color=color)
 
+def calculate_utility(quality, latency, w1=1.0, w2=1.0):
+    """Utility function combining quality and latency with weights."""
+    return w1 * quality + w2 * (1/latency)
+
+
+def calculate_price_utility(quality, price, w1=1.0, w2=1.0):
+    """Utility function combining quality and latency with weights."""
+    return w1 * quality + w2 * (1/price)
+
+def plot_utility_and_rejection_rate(ax, x,x_bar, quality_data, latency_data, load_data, scheme_labels, line_colors, dotted_colors, w1=0.5, w2=0.5):
+    ax2 = ax.twinx()  # Create a twin y-axis
+    #quality_data = [q[0] for q in quality_data]
+    #latency_data = [l[0] for l in latency_data]
+    # Plot utility as solid lines for each scheme
+    
+    # Compute utility for each scheme
+    utility_data = [calculate_utility(quality[0], latency[0], w1, w2) for quality, latency in zip(quality_data, latency_data)]
+    
+    # Plot utility as a solid line (for the current scheme)
+    ax.plot(x, utility_data, label=f"{scheme_labels} - Utility", color=line_colors, linestyle='-', marker='o')
+
+    # Plot rejection rate as dotted lines for each scheme
+        
+    # Plot rejection rate as a dotted line (for the current scheme)
+    #ax2.bar(x, load_data, label=f"{scheme_labels} - Rejection Rate", color=line_colors, linestyle=':', marker='x')
+    ax2.bar(x_bar, [d[0] for d in load_data], width=0.15, label="load", color=line_colors)
+    ax2.set_ylim([0.5, 10])
+    # Add labels, legends, and titles
+    ax.set_xlabel('Schemes / Time Steps')
+    ax.set_ylabel('Utility')
+    ax2.set_ylabel('Load')
+    
+
+# Function to plot utility and rejection rate with dual y-axis
+def plot_cluster_and_price(ax, x,x_bar, cluster_size, total_price, scheme_labels, line_colors, dotted_colors, w1=0.5, w2=0.5):
+    ax2 = ax.twinx()  # Create a twin y-axis
+    #quality_data = [q[0] for q in quality_data]
+    #latency_data = [l[0] for l in latency_data]
+    # Plot utility as solid lines for each scheme
+        
+    # Plot utility as a solid line (for the current scheme)
+    ax.plot(x, total_price, label=f"{scheme_labels} - Utility", color=line_colors, linestyle='-', marker='o')
+
+    # Plot rejection rate as dotted lines for each scheme
+        
+    # Plot rejection rate as a dotted line (for the current scheme)
+    #ax2.bar(x, load_data, label=f"{scheme_labels} - Rejection Rate", color=line_colors, linestyle=':', marker='x')
+    ax2.bar(x_bar, [d[0] for d in cluster_size], width=0.15, label=f"{scheme_labels} - ClusterSize", color=line_colors)
+    ax2.set_ylim([0, 20])
+    # Add labels, legends, and titles
+    ax.set_xlabel('Schemes / Time Steps')
+    ax.set_ylabel('Price')
+    ax2.set_ylabel('cluster size')
+    
 
 def extract_mean_mean(data):
     avg = []
@@ -110,17 +146,21 @@ scenario_opti = {
     "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)": "Dual Coop",
     "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)": "HRL",
     "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)": "Dual Coop Auction",
+    "(LOAD_DIST_BASELINE)":"Load",
+    "(LOAD_DIST_BASELINE2)":"Loadnocoop"
 }
 
 colors = {
-    "(DELAY_PERCEPTION_QUALITY_UTILITY)": "gray",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY)": "red",
     "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)": "blue",
     "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)": "lightblue",
     "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)": "navy",
+    "(LOAD_DIST_BASELINE)":"orange",
+    "(LOAD_DIST_BASELINE2)":"orange"
 }
 
 
-def plot_simulation_scenarios(ax, x, scenarios, width):
+def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
     i = 0
     scheme_data = {}
     
@@ -139,9 +179,10 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 avg_cost_list = []
                 total_cost_list = []
                 exceed_list = []
+                rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/24Sept-trueRandom-20user-6workers-20-10-3e8-0.4-models-bids1-1.5/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
-                    avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed = load_and_process_data(
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/12-Oct-TrueRandom-20user-6workers-20-10-3e8-0.4-models-bids1-3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([1, 30])(1.0)/"
+                    avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario, model
                     )
 
@@ -155,6 +196,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     avg_cost_list.append(avg_cost)
                     total_cost_list.append(total_cost)
                     exceed_list.append(exceed)
+                    rejection_rate_list.append(rejection_rate)
                 scheme_data[f"{scenario} {model_label}"] = {
                     "avg_acc_list": extract_mean_mean(avg_acc_list),
                     "avg_delay_list": extract_mean_mean(avg_delay_list),
@@ -165,6 +207,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     "avg_cluster_size_list": extract_mean_mean(avg_cluster_size_list),
                     "avg_cost_list": extract_mean_mean(avg_cost_list),
                     "total_cost_list": extract_mean_mean(total_cost_list),
+                    "rejection_rate_list": extract_mean_mean(rejection_rate_list),
                 }
                 plot_bar(
                     ax[0][0],
@@ -182,6 +225,17 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     model_label,
                     colors_HRL
                 )
+                plot_utility_and_rejection_rate(
+                    ax_dual[0],
+                    x,
+                    np.array(x) + i * width,
+                    avg_acc_list,
+                    avg_delay_and_agg_list,
+                    avg_load_list,
+                    model_label,
+                    colors_HRL,
+                    colors_HRL
+                )
                 plot_bar(
                     ax[0][2],
                     np.array(x) + i * width,
@@ -190,7 +244,6 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     model_label,
                     colors_HRL
                 )
-
                 plot_bar(
                     ax[0][3],
                     np.array(x) + i * width,
@@ -205,6 +258,16 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     avg_cluster_size_list,
                     width,
                     model_label,
+                    colors_HRL
+                )
+                plot_cluster_and_price(
+                    ax_dual[1],
+                    x,
+                    np.array(x) + i * width,
+                    avg_cluster_size_list,
+                    total_cost_list,
+                    model_label,
+                    colors_HRL,
                     colors_HRL
                 )
                 plot_bar(
@@ -243,9 +306,10 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 avg_cost_list = []
                 total_cost_list = []
                 exceed_list = []
+                rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/24Sept-trueRandom-20user-6workers-20-10-3e8-0.4-models-bids1-1.5/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
-                    avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed = load_and_process_data(
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/12-Oct-TrueRandom-20user-6workers-20-10-3e8-0.4-models-bids1-3/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([1, 30])(1.0)/"
+                    avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario
                     )
 
@@ -259,6 +323,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     avg_cost_list.append(avg_cost)
                     total_cost_list.append(total_cost)
                     exceed_list.append(exceed)
+                    rejection_rate_list.append(rejection_rate)
                 scheme_data[f"{scenario}"] = {
                     "avg_acc_list": extract_mean_mean(avg_acc_list),
                     "avg_delay_list": extract_mean_mean(avg_delay_list),
@@ -269,6 +334,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     "avg_cluster_size_list": extract_mean_mean(avg_cluster_size_list),
                     "avg_cost_list": extract_mean_mean(avg_cost_list),
                     "total_cost_list": extract_mean_mean(total_cost_list),
+                    "rejection_rate_list": extract_mean_mean(rejection_rate_list),
                 }
                 plot_bar(
                     ax[0][0],
@@ -284,6 +350,17 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     avg_delay_and_agg_list,
                     width,
                     scenario_opti[scenario],
+                    colors[scenario]
+                )
+                plot_utility_and_rejection_rate(
+                    ax_dual[0],
+                    x,
+                    np.array(x) + i * width,
+                    avg_acc_list,
+                    avg_delay_and_agg_list,
+                    avg_load_list,
+                    scenario_opti[scenario],
+                    colors[scenario],
                     colors[scenario]
                 )
                 plot_bar(
@@ -309,6 +386,16 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     avg_cluster_size_list,
                     width,
                     scenario_opti[scenario],
+                    colors[scenario]
+                )
+                plot_cluster_and_price(
+                    ax_dual[1],
+                    x,
+                    np.array(x) + i * width,
+                    avg_cluster_size_list,
+                    total_cost_list,
+                    scenario_opti[scenario],
+                    colors[scenario],
                     colors[scenario]
                 )
                 plot_bar(
@@ -373,9 +460,10 @@ def main():
     width = 0.15
     x = np.arange(len(cpu_base_xplot))
     fig, ax = plt.subplots(2, 4, figsize=(30, 20))
-    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [24Sept-trueRandom-20user-6workers-20-10-3e8-0.4-models-bids1-1.5]")
+    fig_dual, ax_dual = plt.subplots(1,2, figsize=(30, 20))
+    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [12-Oct-TrueRandom-20user-6workers-20-10-3e8-0.4-models-bids1-3]")
 
-    scheme_data = plot_simulation_scenarios(ax, x, scenarios, width)
+    scheme_data = plot_simulation_scenarios(ax,ax_dual, x, scenarios, width)
 
     # Compute differences between scenario pairs for each model
     for i, (scheme_label1, data1) in enumerate(scheme_data.items()):
@@ -403,7 +491,7 @@ def main():
         # Set the labels
         a.set_xticklabels(cpu_base_xplot)
         a.set_xlabel("CPU base")
-        a.set_ylabel("Value")
+        #a.set_ylabel("Value")
 
 
     # Gather all the labels and handles from all axes
@@ -415,6 +503,45 @@ def main():
         break
     # Create a single legend for the entire figure
     fig.legend(handles, labels, loc='lower center', ncol=4)
+    import matplotlib.patches as mpatches
+    import matplotlib.lines as mlines
+
+    # Define the line handles (3 lines: 'no Load red', 'with Load orange', 'Auction navy')
+    line_no_load_red = mlines.Line2D([], [], color='red', marker='o', label='No Load (utility)')
+    line_with_load_orange = mlines.Line2D([], [], color='navy', marker='o', label='With Load (utility)')
+    line_auction_navy = mlines.Line2D([], [], color='orange', marker='o', label='Auction (utility)')
+
+    # Define the bar handles (3 bars: 'no Load red', 'with Load orange', 'Auction navy')
+    bar_no_load_red = mpatches.Patch(color='red',  label='No Load (Avg Load)')
+    bar_with_load_orange = mpatches.Patch(color='navy',label='With Load (Avg Load)')
+    bar_auction_navy = mpatches.Patch(color='orange',  label='Auction (Avg Load)')
+
+    # Combine line and bar handles
+    handles = [line_no_load_red, line_with_load_orange, line_auction_navy, 
+            bar_no_load_red, bar_with_load_orange, bar_auction_navy]
+
+    # Add the legend to the figure with the manual handles and labels
+    fig_dual.legend(handles=handles, loc='lower left', ncol=2)
+
+
+
+    # Define the line handles (3 lines: 'no Load red', 'with Load orange', 'Auction navy')
+    line_no_load_red = mlines.Line2D([], [], color='red', marker='o', label='No Load (Total Price)')
+    line_with_load_orange = mlines.Line2D([], [], color='navy', marker='o', label='With Load (Total Price)')
+    line_auction_navy = mlines.Line2D([], [], color='orange', marker='o', label='Auction (Total Price)')
+
+    # Define the bar handles (3 bars: 'no Load red', 'with Load orange', 'Auction navy')
+    bar_no_load_red = mpatches.Patch(color='red',  label='No Load (Avg Cluster Size)')
+    bar_with_load_orange = mpatches.Patch(color='navy',label='With Load (Avg Cluster Size)')
+    bar_auction_navy = mpatches.Patch(color='orange',  label='Auction (Avg Cluster Size)')
+
+    # Combine line and bar handles
+    handles = [line_no_load_red, line_with_load_orange, line_auction_navy, 
+            bar_no_load_red, bar_with_load_orange, bar_auction_navy]
+
+    # Add the legend to the figure with the manual handles and labels
+    fig_dual.legend(handles=handles, loc='lower right', ncol=2)
+
     #plt.tight_layout(rect=[0, 0.03, 1, 0.95])
     plt.subplots_adjust(wspace=0.5, hspace=0.5)
     plt.show()

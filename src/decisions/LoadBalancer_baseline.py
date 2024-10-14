@@ -24,14 +24,9 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delay,
                                            workers_shape,
                                            name="y")
     
-    z = assignmnet_model.binary_var_cube(users_shape,
-                                           workers_shape,
-                                           workers_shape,
-                                           name="z")
     
     result      = np.full(shape=(users_shape  ,workers_shape),fill_value=-1)
     result_peer = np.full(shape=(workers_shape,workers_shape),fill_value=-1)
-    result_z    = np.full(shape=(users_shape,workers_shape,workers_shape),fill_value=-1)
 
     selected_workers = np.full(shape=(users_shape),fill_value=-1)
     selected_workers = selected_workers.astype(int)
@@ -97,40 +92,29 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delay,
             for k in range(len(workers)):
                         assignmnet_model.add_constraint(y[i, j] + y[j, k] <= 1 + y[i, k])
 
-    #-----------z-constraint-----------------------#
-    for a,_ in enumerate(users_out_of_range):
-        for i,_ in enumerate(workers):
-            for j,_ in enumerate(workers):
-                assignmnet_model.add_constraint(z[a,i,j] <= y[i,j] * x[a,i])
-                assignmnet_model.add_constraint(z[a,i,j] >= y[i,j]+x[a,i]-1)
+    #-----------Load balancing-----------------------#
+    avg_users = users_shape / workers_shape
+    tolerance = 1  # Allow for some imbalance
 
-    obj_fn = 0
+    for i in range(workers_shape):
+        assignmnet_model.add_constraint(
+            sum(x[a, i] for a in range(users_shape)) <= avg_users + tolerance
+        )
 
-    obj_fn = sum(
-          sum(z[a, i, i] * x[b, i] * round(users_out_of_range[a].get_utility_user_user(users_out_of_range[b]),-2) for b in range(users_shape) if b != a)
-        + sum(z[a, i, j] * x[b, j] * round(users_out_of_range[a].get_utility_user_user(users_out_of_range[b]),-2) for b in range(users_shape) if b != a for j in range(workers_shape) if i != j)
-        for a in range(users_shape) for i in range(workers_shape)
-     )
-    
-    # Add the latency minimization part
-    obj_fn += (1 - 0.1) * sum(
-            sum(x[a, i] * next_delay_matrix[a, i] for i in range(workers_shape))
-            for a in range(users_shape)
-          )
-          # Create an instance of the ProgressListener
-    assignmnet_model.set_objective('max',obj_fn)
-    assignmnet_model.parameters.mip.tolerances.mipgap.set(1)  # 10% optimality gap
-    # Set pre-solving and reduction parameters
-    assignmnet_model.parameters.preprocessing.presolve.set(1)
-    assignmnet_model.parameters.preprocessing.reduce.set(3)
+    avg_users_per_worker = users_shape / workers_shape
+    imbalance_weight = 0.5  # Adjust this to control how strongly you prioritize load balance
 
-    # Set the number of threads for parallel processing
-    assignmnet_model.parameters.threads.set(4)
+    # Objective to maximize cooperation
+    cooperation_obj_fn = sum(y[i, j] for i in range(workers_shape) for j in range(workers_shape))
 
-    # Set cutting planes or lazy constraints
-    assignmnet_model.parameters.mip.limits.cutsfactor.set(1)
+    # Objective to ensure load balance
+    #load_balance_obj_fn = sum((sum(x[a, i] for a in range(users_shape)) - avg_users_per_worker) #**2 for i in range(workers_shape))
 
-    assignmnet_model.parameters.mip.strategy.fpheur.set(1)  # Enable feasibility pump heuristic
+    ## Combined objective function: maximize cooperation and minimize load imbalance
+    #obj_fn = cooperation_obj_fn - imbalance_weight * load_balance_obj_fn
+
+    # Set the objective function to maximize cooperation and balance the load
+    assignmnet_model.set_objective('max', cooperation_obj_fn)
 
     solution = assignmnet_model.solve(log_output=True)#, lex_mipgaps=[0.1])
 
@@ -141,10 +125,6 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delay,
     for i in range(workers_shape):
         for j in range(workers_shape):
             result_peer[i][j] = y[(i,j)].solution_value 
-    for a in range(users_shape):
-        for i in range(workers_shape):
-            for j in range(workers_shape):
-                result_z[a][i][j] = z[(a,i,j)].solution_value 
 
     for a in range(users_shape):
         try:
@@ -331,6 +311,45 @@ def agg_delay_compute(agg_latency, workers:list[worker]):
     return agg_delay
 
 
+def diff_delay(users:list[user],workers:list[worker]):
+    total_delay = [ [0.0]*len(workers) for i in users]
+    next_delay_matrix = [ [0.0]*len(workers) for i in users]
+    dec_percentage = [ [0.0]*len(workers) for i in users]
+    for i,u in enumerate(users):
+        #------------current step------------------#
+        current_worker = workers[u.worker_associated]
+        dist = delays.dist_between_2_devices(u,current_worker)
+        prop_delay = delays.propagation_delay(dist)
+        trans_delay = delays.transmission_delay(u,current_worker)
+        cpu_delay = delays.computation_delay(u,current_worker)
+        current_delay = prop_delay + trans_delay+ cpu_delay
+        current_power = current_worker.get_energy_used()
+
+        for j,w in enumerate(workers):
+            next_delay = 0
+            
+            #------------next step-------------#
+            dist = delays.dist_between_2_devices(u,w)
+            prop_delay = delays.propagation_delay(dist)
+            trans_delay = delays.transmission_delay(u,w)
+            cpu_delay = delays.computation_delay(u,w)
+            next_delay = prop_delay + trans_delay+ cpu_delay
+            next_power = w.get_energy_used()
+            next_delay_matrix[i][j] = next_delay
+
+            #--------total delay---------------#
+            total_delay[i][j] = ((current_delay - next_delay)/current_delay)# + 20*(current_power-next_power)
+            #if current_worker.Worker_Type == Worker_Type.static and w.Worker_Type == Worker_Type.Moving:
+            dec_percentage[i][j] = (total_delay[i][j] / current_delay) * 100
+                #if dec_percentage < 70:
+                #    total_delay[i][j]=-100
+                #else:
+                #    print(dec_percentage)
+
+                #print(dec_percentage)
+    return np.array(total_delay), np.array(next_delay_matrix),np.array(dec_percentage)
+
+
 def solve(users:list[user],workers:list[worker],sim):
     need_to_optimize = False
     selected_workers = []
@@ -346,26 +365,28 @@ def solve(users:list[user],workers:list[worker],sim):
 
     print("------>"+str(len(users_out_of_range)))
     if need_to_optimize :
+        #agg_delays = agg_delay_compute(sim.agg_latency,workers)
+        #cpu_capacities = [w.cpuFreq for w in workers]
+#
+        ## Execute the combined pipeline
+        ## Define workers and their CPU frequencies (in GHz)
+        #workers = [Worker(w.id, w.cpuFreq) for w in workers]
+#
+        ## User task deadlines (in seconds)
+        #deadlines = [u.service.deadline/1000 for u in users_out_of_range]
+#
+        ## Maximum allowed latency (as a constraint for clusters)
+        #max_allowed_latency = deadlines[0]  # Adjust as per system requirement
+        #selected_workers, selected_peers = offloading_and_cooperation_pipeline(
+        #    users=len(deadlines),
+        #    workers=workers,
+        #    deadlines=deadlines,
+        #    max_allowed_latency=max_allowed_latency
+        #)
+        total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
         agg_delays = agg_delay_compute(sim.agg_latency,workers)
         cpu_capacities = [w.cpuFreq for w in workers]
-
-        # Execute the combined pipeline
-        # Define workers and their CPU frequencies (in GHz)
-        workers = [Worker(w.id, w.cpuFreq) for w in workers]
-
-        # User task deadlines (in seconds)
-        deadlines = [u.service.deadline/1000 for u in users_out_of_range]
-
-        # Maximum allowed latency (as a constraint for clusters)
-        max_allowed_latency = deadlines[0]  # Adjust as per system requirement
-        selected_workers, selected_peers = offloading_and_cooperation_pipeline(
-            users=len(deadlines),
-            workers=workers,
-            deadlines=deadlines,
-            max_allowed_latency=max_allowed_latency
-        )
-
-        #selected_workers,selected_peers = optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delays,cpu_capacities,sim.bids)
+        selected_workers,selected_peers = optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delays,cpu_capacities,sim.bids)
         
         for i,u in enumerate(users_out_of_range):
             selected_workers_dict[u] = selected_workers[i]

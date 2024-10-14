@@ -24,7 +24,7 @@ from entities.type import Worker_Type,SolveMethod,SystemModel
 
 
 from src.decisions import Delay_Perception,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_fcs,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility_mutual_benefit,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
-from src.decisions import Delay_Perception_Quality_utility_budget,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_peer_2,Random_CPTO,Delay_Perception_Quality_utility_budget_lyapnouv_fixed
+from src.decisions import Delay_Perception_Quality_utility_budget,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_peer_2,Random_CPTO,Delay_Perception_Quality_utility_budget_lyapnouv_fixed,LoadBalancer_baseline
 from src.decisions.CriticalValue import critical_val
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
@@ -88,7 +88,7 @@ class simulation:
         self.predicted_true = 0 
         self.predicted_wrong = 0
 
-        self.timesteps = 10
+        self.timesteps = 20
         self.num_users_in_episode = subsetusers
         self.minutes = minutes
         self.quality_memory = quality_memory
@@ -438,6 +438,8 @@ class simulation:
                             selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer_2.solve(self.users,self.workers,first_offlading,self,peer_limit=self.peer_limit)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_HRL:
                             selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_HRL.solve(self.users,self.workers,self)
+                        elif self.Solve_Method == SolveMethod.LOAD_DIST_BASELINE2:
+                            selected_workers,selected_peers,users_with_no_worker_percentage = LoadBalancer_baseline.solve(self.users,self.workers,self)
 
                     budgets = [u.budget for u in self.users]
                     #except Exception as e:
@@ -448,6 +450,7 @@ class simulation:
                     end = timer()
                     self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
                     self.log.load_balancing_index(selected_workers)
+                    self.log.add_rejection_rate(users_with_no_worker_percentage)
                     print("selected_workers:", [w for _,w in selected_workers.items()])        
                     print("selected_peers:" ,selected_peers)                          
                     run_offloading_if_needed(self.users,self.workers,selected_workers,self.log,-1)
@@ -596,7 +599,7 @@ class simulation:
         episodes_current_lane = []
         episodes_dist = []
         episodes_location = []
-        for run in tqdm(range(3000)):
+        for run in tqdm(range(2000)):
             print("--------run-----------"+str(run))
             for ep in range(1):
                 step_data = []
@@ -639,7 +642,7 @@ class simulation:
                     if sec == 0:
                         #skip the first 15 seconds
                         #25 +10ep for the simple scenario
-                        for _ in range(15):
+                        for _ in range(30):
                             for u in self.users:
                                 u.update_x_y_dir_speed()
                         delays.cars_within_sensor(self.users,self)
@@ -696,7 +699,7 @@ class simulation:
                 #episodes_dist.append(dist_data)
                 #episodes_location.append(x_y_location)
 
-        saver_loader.save(episodes,"Intersection_14Aug-20user-10timstep_utility_decimal_opti_xy-20-10_12.pkl")
+        saver_loader.save(episodes,"Intersection_2Oct-20user-10timstep_utility_decimal_opti_xy-20-10_15.pkl")
         #######saver_loader.save(episodes_dist,"Intersection_14Aug-20user-10timstep_dist_decimal_opti_xy-20-10_6.pkl")
         #######saver_loader.save(episodes_location,"Intersection_14Aug-20user-10timstep_location_opti_xy-20-10_6.pkl")
         return

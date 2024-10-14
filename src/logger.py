@@ -76,6 +76,7 @@ class logger():
         self.load_index_list = []
         self.worker_cost_list = []
         self.worker_cost_total_list = []
+        self.rejection_rates = []
         self.workers_bids_required = [0 for _ in range(6)]
         self.workers_payment_given = [0 for _ in range(6)]
         path = self.sim.sim_folder+'/'+'result_each_step.csv'
@@ -323,6 +324,13 @@ class logger():
         self.execution_times.append(execution_time)
     #endregion
 
+    #region execution_time
+    def add_rejection_rate(self,rejection_rate):
+        self.rejection_rates.append(rejection_rate)
+    
+    def get_avg_rejection_rate(self):
+        return sorters.get_avg_no_neg_one(self.rejection_rates)
+    #endregion
 
     #region one_tier_multi_tier counter
     def add_no_offloading(self):
@@ -948,76 +956,6 @@ class logger():
 
 
 
-
-    def _print_results(self):
-        path = self.sim.sim_folder_results+'/'+'results.csv'
-
-        solve_method = "("+self.sim.Solve_Method.name+")"
-        if self.sim.System_Model == SystemModel.HYBRID_DQN:
-            solve_method = "(HYBRID_DQN)"
-            if self.sim.DQN_Train:
-                solve_method += "(train)"
-        elif self.sim.System_Model == SystemModel.HYBRID:
-            solve_method = "(HYBRID_RANDOM)"
-
-        if not os.path.exists(path):
-            with open(path, 'w') as fd:
-                fd.write("aaabatch"+" ,solve_method"+
-                 " ,peer_limit"+
-                 " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
-                 +" ,avg_awareness_level"+ " ,avg_duration_of_coverage" + " ,percentiles_awareness_level"+" ,largest_detected_dist"
-                 #" ,worker_usage"+
-                 " ,path_loss"+
-                 " ,packets_successful_%"+" ,packets_dropped_%"+
-                 " ,percpetion_successful_%"+" ,percpetion_failed_%"+
-                 " ,avg_migrations"+ " ,avg_delay"+" ,avg_agg_delay"+" ,avg_cluster_size"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,offloading_satistfaction"+ " ,failed_optimizations"+" ,execution_times"+"\n")
-
-        with open(path, 'a') as fd:
-            bad,no_offloading,good = self.sum_counters_percentage_agg(self.counters)
-            fd.write(
-                        self.sim.batch  +","+ 
-                        solve_method+","+   
-                        str(self.sim.peer_limit)+","+
-                        str(len(self.sim.users)) +","+ 
-                        str(self.sim.comm_range_moving) +","+ 
-                        str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.Moving]) ) +","+ 
-                        str(len([w for w in self.sim.workers if w.Worker_Type == Worker_Type.static]) ) +","+ 
-                        str(self.get_static_worker_percentage())  +","+
-                        str(self.get_moving_worker_percentage())  +","+
-                        str(self.get_not_used_worker_percentage())  +","+
-                        
-                        str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
-                        str(self.avg_high_coverage_duration)         +","+
-                        str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
-                        str(sorters.get_avg(self.total_avg_largest_detected_dist))  +","+
-
-                        #str(str(self.worker_usage_for_each_worker).replace(",","/")) +","+
-
-                        str(sorters.get_avg(self.total_avg_path_loss)) +","+
-
-                        str(sorters.get_avg(self.total_avg_packet_success)) +","+
-                        str(sorters.get_avg(self.total_avg_packet_dropped)) +","+
-
-                        str(sorters.get_avg_with_no_zero(self.total_avg_perception_success)) +","+
-                        str(sorters.get_avg_with_no_zero(self.total_avg_perception_failed)) +","+
-
-                        str(sorters.get_avg(self.total_avg_number_of_migs))  +","+  
-                        str(self.real_avg_delay)  +","+  
-                        str(sorters.get_avg_with_no_zero(self.total_avg_agg_delays))  +","+ 
-                        
-                        str(sorters.get_avg_with_no_zero(self.total_avg_cluster_size))  +","+ 
-
-                        str(sorters.get_avg_with_no_zero(self.total_exceed_deadlines))  +","+ 
-                        str(sorters.get_avg_with_no_zero(self.total_avg_users_at_worker))+","+
-                        str(bad)+","+
-                        str(no_offloading)+","+
-                        str(good)+","+
-                        str(self.get_average_offloading_satisfaction())+","+
-                        str(self.get_percentage_of_failed_optimizations()*100) +"," +
-                        str(sorters.get_avg(self.execution_times)) +"\n"
-                    )
-
-
     def _print_results_DRL(self):
         if (sorters.get_avg_no_neg_one(self.total_avg_awareness_level) == 34.56359861558211 \
             or sorters.get_avg_no_neg_one(self.total_avg_awareness_level) == 0.0) and \
@@ -1046,6 +984,7 @@ class logger():
                 " ,avg_worker_cost"+
                 " ,total_system_cost"+
 
+                " ,rejection_rate"+
                 " ,execution_times"+
                 " ,exceed"+"\n")
 
@@ -1069,6 +1008,8 @@ class logger():
 
                         str(sorters.get_avg_with_no_zero(self.worker_cost_list))  +","+ 
                         str(sorters.sum(self.worker_cost_total_list))  +","+ 
+
+                        str(self.get_avg_rejection_rate())  +","+ 
 
                         str(sorters.get_avg(self.execution_times)) +","+
                         str(sorters.get_avg_with_no_zero(self.total_exceed_deadlines))  + "\n"

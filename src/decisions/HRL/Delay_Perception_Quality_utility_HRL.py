@@ -78,7 +78,7 @@ def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[1
 
   #return np.array(single_state).reshape(1,((4+1*num_agents_global)))
   #if global_model_name == ""
-  if sim.model_name == "25September1048-20agents-6workers-1e4-WithLoad100-WithBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8":
+  if sim.model_name == "13October1410-20agents-6workers-WithLoad100-WithBid0.7-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":
     with_bids = True
   else:
     with_bids = False

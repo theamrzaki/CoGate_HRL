@@ -20,11 +20,12 @@ quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 300
-cpu_base = 2
-experiment_name = "24Sept-trueRandom-20user-6workers-20-10-3e8-0.4-models-bids1-1.5"
+cpu_base = 1
+experiment_name = "12-Oct-TrueRandom-20user-6workers-20-10-3e8-0.4-models-bids1-3"
 trajectories = "Intersection-simple-all-directions"
 model_name_list = [
-"28September2010-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom"
+"13October1410-20agents-6workers-WithLoad100-WithBid0.7-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom"
+
 ]
 def delete_folder_except_for_random(folder_path):
     folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"

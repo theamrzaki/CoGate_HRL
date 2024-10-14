@@ -14,7 +14,7 @@ users = 120
 subsetusers = 13#,15
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY_HRL"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_HRL"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
@@ -22,12 +22,13 @@ quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 300
 cpu_base = 3
-experiment_name = "21Sept-4workers-VarUsers-3e8-0.4-models-bids1-1.5-20-15"
+experiment_name = "29Sept-6workers-VarUsers-3e8-0.4-models-bids1-1.5-20-15"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 clust_modifier_list = [2.5]
 model_name_list = [
-"22September1837-20agents-4workers-1e4-AVGcu-NoLoad-NOBid-NOspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8"]
+"25September0646-20agents-6workers-1e4-NoLoad100-NOBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8",
+"28September2010-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom"]
 
 
 def delete_folder_except_for_random(folder_path):

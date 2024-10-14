@@ -81,28 +81,59 @@ def greedy_amend(actions, current_loads, worker_capabilities):
 
     return amended_actions
 
+def _computation_delay(num_users_coop, capacity):
+    """
+    Calculate the computation delay based on the number of cooperative users and worker capacity.
+    """
+    comp_req = 3e8  # constant for now
+    delay = (num_users_coop * comp_req) / (capacity * 1e9)
+    return delay
+
+def _get_delays(actions, capabilities):
+    """
+    Get the computation delays for each worker based on the current actions and their capabilities.
+    """
+    usage_list = Counter(actions)
+    delay_list = []
+    for i, c in enumerate(capabilities):
+        num_users_at_worker = usage_list[i]
+        delay = _computation_delay(num_users_at_worker, c)
+        delay_list.append(delay)
+    return delay_list
+
+def remove_exceeding_users(actions, capabilities, deadline):
+    """
+    Remove users from workers whose delays exceed a specified deadline.
+    
+    Args:
+    - actions: The user-to-worker assignment list.
+    - capabilities: The capacities of each worker.
+    - deadline: The maximum acceptable delay.
+    
+    Returns:
+    - Amended actions with users removed from overloaded workers.
+    """
+    usage_list = Counter(actions)
+    for worker in range(len(capabilities)):
+        delay = _computation_delay(usage_list[worker], capabilities[worker])
+        
+        # While the delay exceeds the deadline, remove users
+        while delay > deadline and usage_list[worker] > 0:
+            # Remove one user from this worker
+            actions[actions.index(worker)] = 6  # Set to 6 to indicate no offloading
+            usage_list[worker] -= 1  # Decrease the count of users for this worker
+            delay = _computation_delay(usage_list[worker], capabilities[worker])  # Recalculate delay
+
+    return actions
+
+deadline = 0.3
 # Test the greedy amend function
 amended_actions = greedy_amend(actions, current_loads, worker_capabilities)
 
-def _computation_delay(num_users_coop, capacity):
-    #4e8*5 / 2e9
-    comp_req = 3e8 #constant for now
-    delay = (num_users_coop * comp_req)/(capacity*1e9)
-    return delay
+# Remove users exceeding the deadline
+final_actions = remove_exceeding_users(amended_actions, worker_capabilities, deadline)
 
-def _get_delays(actions,capabilities):
-   """
-      #actions = [0,1,0,0]
-      #capabilities = [2,4]
-      #_get_delays(actions,capabilities)
-   """
-   usage_list = Counter(actions)
-   delay_list = []
-   for i,c in enumerate(capabilities):
-      num_users_at_worker = usage_list[i]
-      delay = _computation_delay(num_users_at_worker,c)
-      delay_list.append(delay)
-   return delay_list
-
-print("Original Actions (User-to-Worker):", actions, "Delay:", _get_delays(actions,worker_capabilities))
-print("Amended Actions (User-to-Worker):", amended_actions, "Delay:", _get_delays(amended_actions,worker_capabilities))
+# Display results
+print("Original Actions (User-to-Worker):", actions, "Delay:", _get_delays(actions, worker_capabilities))
+print("Amended Actions (User-to-Worker):", amended_actions, "Delay:", _get_delays(amended_actions, worker_capabilities))
+print("Final Actions after User Removal (User-to-Worker):", final_actions, "Delay:", _get_delays(final_actions, worker_capabilities))

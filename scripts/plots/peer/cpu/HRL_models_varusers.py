@@ -7,12 +7,12 @@ from tqdm import tqdm
 
 
 users = 120
-subset_users = [7,9,11,13,15]#,15]#,11,13,15]
+subset_users = [9,11,13,15,17]#,15]#,11,13,15]
 subset_users_xplot = [1,2,3,4,5]#,5]#,11,13,15]
 
 # Define simulation scenarios
 scenarios = [
-   "(DELAY_PERCEPTION_QUALITY_UTILITY)",
+   #"(DELAY_PERCEPTION_QUALITY_UTILITY)",
     #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)",
    # "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST-noagg)",
     "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)",
@@ -23,33 +23,11 @@ scenarios = [
 
 
 model_names={
-   # "18September1211-20agents-6workers-1e4-NOLoad-NOBid-NOpendelay100-NOspacedivision-23000-100batch-1000kreplay-specificbid-0.4-1e-4-4e8":["red","no loadBalance"],
-#"18September1400-20agents-6workers-1e4-NOLoad-NOBid-NOpendelay100-NOspacedivision-23000-100batch-1000kreplay-specificbid-0.4-1e-4-4e8":["red","no loadBalance"],
 
 
-#"05September0007-20agents-6workers-1e3-WITHLoad2k-NOBid-withEmptyCoop-23000-100batch-1000kreplay-specificbid-0.4-1e-4-4e8-dist":["red","no loadBalance"],
-"06September1602-20agents-6workers-1e3-WITHLoad2k-NOBid-withEmptyCoop-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["orange","loadBalance"],
-#"18September1539-20agents-6workers-1e4-NOLoad-NOBid-WITHpendelay100-WITHspacedivision-23000-100batch-1000kreplay-specificbid-0.4-1e-4-4e8":["navy","no loadBalance"],
-#"18September1719-20agents-6workers-1e4-NOLoad-NOBid-WITHpendelay100-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["navy","no loadBalance"],
-#"06September1602-20agents-6workers-1e3-WITHLoad2k-NOBid-withEmptyCoop-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8-again":["navy","no loadBalance"],
-#"22September1343-20agents-4workers-1e4-AVGcu-WithLOad2k-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["green","no AVG"],
-#"22September1456-20agents-4workers-1e4-AVGcu-NoLoad-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["navy","no AVG"],
-##"22September1456-20agents-4workers-1e4-AVGcu-NoLoad-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8-withy":["blue","withY"],
+ "25September0646-20agents-6workers-1e4-NoLoad100-NOBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8":["red","noload"],
 
-#"22September1837-20agents-4workers-1e4-AVGcu-NoLoad-NOBid-NOspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["blue","withY"],
-
-#"21September2332-20agents-6workers-1e4-AVGcu-WithLOad2k-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["green","no VG with util"],
-#"19September1433-20agents-6workers-1e4-NOLoad-NOBid-WITHpendelay100-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["green","no loadBalance"],
-
-#"19September1945-20agents-6workers-1e4-NOLoad-NOBid-WITHpendelay100-WITHspacedivision-23000-50batch-1300kreplay-specificbid-0.4-1e-4-4e8":["green","no loadBalance"],
-
-
-#"20September0746-20agents-6workers-1e4-WithLoad500-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["yellow","WithLoad500k"],
-#"20September0454-20agents-6workers-1e4-WithLoad1k-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["orange","WithLoad1k"],
-#"20September0024-20agents-6workers-1e4-WithLoad1.5k-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["red","WithLoad1.5k"],
-#"19September2151-20agents-6workers-1e4-NOLoad-NOBid-WITHpendelay100-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["violet","WithLoad2k"],
-#"06September1602-20agents-6workers-1e3-WITHLoad2k-NOBid-withEmptyCoop-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8-again":["violet","WithLoad2k"],
-#"20September2018-20agents-6workers-1e4-NoLOad-NOBid-WITHspacedivision-23000-50batch-1000kreplay-specificbid-0.4-1e-4-4e8":["navy","loadBalance"],
+"28September2010-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["blue","pen70"],
 
 
 }
@@ -142,7 +120,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 total_cost_list = []
                 total_exceed_list = []
                 for suser in tqdm(subset_users):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/5Sept-6workers-VarUsers-20-15-3e8-0.4-models-bids1-1.5-20-10/(U_{suser})(3.0m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/29Sept-6workers-VarUsers-3e8-0.4-models-bids1-1.5-20-15/(U_{suser})(3.0m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
                     avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed = load_and_process_data(
                         folder, scenario, model
                     )
@@ -248,7 +226,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 total_cost_list = []
                 total_exceed_list = []
                 for suser in tqdm(subset_users):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/5Sept-6workers-VarUsers-20-15-3e8-0.4-models-bids1-1.5-20-10/(U_{suser})(3.0m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/29Sept-6workers-VarUsers-3e8-0.4-models-bids1-1.5-20-15/(U_{suser})(3.0m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
                     avg_acc, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed = load_and_process_data(
                         folder, scenario
                     )
@@ -378,7 +356,7 @@ def main():
     width = 0.15
     x = np.arange(len(subset_users_xplot))
     fig, ax = plt.subplots(2, 4, figsize=(30, 20))
-    plt.suptitle("Simulations of scenarios (Var users) over Fixed CPU [5Sept-6workers-VarUsers-20-15-3e8-0.4-models-bids1-1.5-20-10]")
+    plt.suptitle("Simulations of scenarios (Var users) over Fixed CPU [29Sept-6workers-VarUsers-3e8-0.4-models-bids1-1.5-20-15]")
 
     scheme_data = plot_simulation_scenarios(ax, x, scenarios, width)
 
