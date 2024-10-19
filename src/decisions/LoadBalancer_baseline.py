@@ -9,139 +9,126 @@ from entities.worker import worker
 from assets import delays
 from src.decisions import filters
 from assets.helpers import converters,vehicle_in_worker,sorters
+from assets import delays as delays_module
 
 
 def optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delay,cpu_capacities,bids):
-    assignmnet_model = Model('Assignment')
 
     users_shape   = len(users_out_of_range)
     workers_shape = len(workers)
-
-    x = assignmnet_model.binary_var_matrix(users_shape,
-                                           workers_shape,
-                                           name="x")
-    y = assignmnet_model.binary_var_matrix(workers_shape,
-                                           workers_shape,
-                                           name="y")
-    
     
     result      = np.full(shape=(users_shape  ,workers_shape),fill_value=-1)
-    result_peer = np.full(shape=(workers_shape,workers_shape),fill_value=-1)
+    result_peer = np.full(shape=(workers_shape,workers_shape),fill_value=1)
 
     selected_workers = np.full(shape=(users_shape),fill_value=-1)
     selected_workers = selected_workers.astype(int)
     selected_peers = []
 
-    #--------service_at_one_node--------------#
-    #assignmnet_model.add_constraints((sum(x[a,i] for i in range(workers_shape)) <= 1
-    #                                for a in range(users_shape)),
-    #                                names = 'service_at_one_node')
-    for a in range(users_shape):
-        assignmnet_model.add_constraint(sum(x[a,i] for i in range(workers_shape)) <= 1)
+    trans_latency = [delays_module.transmission_delay(u) for u in users_out_of_range]
+    worst_trans_latency = max(trans_latency)
+    workers_cap = {}
+    users_assigned = []
+    effective_deadline = ((users_out_of_range[0].service.deadline - worst_trans_latency)/ 1000) 
+    for w in workers:
+        available_cpu = converters.Ghz_cyclepersec(w.cpuFreq)
+        workers_cap[w]  = ((effective_deadline* available_cpu) /users_out_of_range[0].service.computation_intensity)
+    workers_cap_sorted_list = sorters.sort_dict_by_value(workers_cap)
+    workers_cap_sorted_list.reverse()
+    for item in workers_cap_sorted_list:
+        w = item[0]
+        for i,u in enumerate(users_out_of_range):
+            if u not in users_assigned and workers_cap[w]>1:
+                workers_cap[w] -= 1
+                users_assigned.append(u)
+                selected_workers[i] = w.id
+    #selected_workers = sorters.fix_single(selected_workers)
 
-    #--------current-worker-utilized-->y=1------#
-    """
-    when current worker utilized --> yii = 0
-
-    yii sum_at_i(x) = sum_at_i(x)
-    for all workers
-    """
-    for i, u in enumerate(users_out_of_range):
-        for j, w in enumerate(workers):
-            sum_of_users_at_worker = sum(x[i_prime, j] for i_prime in range(users_shape)) 
-            # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
-            assignmnet_model.add_constraint(sum_of_users_at_worker + (1 - x[i, j]) * 2 * 2 >= 2)
-    #for i, u in enumerate(users_out_of_range):
-    #    for j, w in enumerate(workers):
-    #        sum_of_users_at_worker = sum(x[i_prime, j] for i_prime in range(users_shape)) 
-    #        # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
-    #        assignmnet_model.add_constraint(sum_of_users_at_worker + (1 - x[i, j]) * 2 * 2 >= 2)
+    # Create the user-worker assignment matrix
+    result = create_user_worker_matrix(selected_workers)
 
 
-    #--------y_constraint-----------#
-    """
-    y_01 --> at least one user at worker 0 
-             at least one user at worker 1
-    """
-    #assignmnet_model.add_constraints(sum(x[a, i] for a in range(users_shape)) >= y[i, i] for i in range(workers_shape))
-    for i in range(workers_shape):
-        assignmnet_model.add_constraint(y[i, i] == (sum(x[a, i] for a in range(users_shape)) >= 1))
-    #assignmnet_model.add_constraints(sum(x[a, j] for a in range(users_shape)) >= y[i, j] for i in range(workers_shape) for j in range(workers_shape))
 
-    ##-----deadline constraint-----------------#
-    # Calculate the total number of aggregated users for each worker pair
-    deadline = 500
-    for j, w in enumerate(workers):
-        assignmnet_model.add_constraint(
-            sum(round(next_delay_matrix[i, j],2) * x[i, j] for i in range(len(users_out_of_range))) +
-            sum(y[j,k] * agg_delay[j] for k in range(len(workers)) if j!=k ) <= users_out_of_range[0].service.deadline,
-            ctname=f'deadline_{j}'
-        )
-          
+    
 
-
-    # Symmetry constraint: y[i, j] == y[j, i] for all i, j
-    for i in range(len(workers)):
-        for j in range(len(workers)):
-            if i != j:
-                assignmnet_model.add_constraint(y[i, j] == y[j, i])
-
-    # Transitivity constraint
-    for i in range(len(workers)):
-        for j in range(len(workers)):
-            for k in range(len(workers)):
-                        assignmnet_model.add_constraint(y[i, j] + y[j, k] <= 1 + y[i, k])
-
-    #-----------Load balancing-----------------------#
-    avg_users = users_shape / workers_shape
-    tolerance = 1  # Allow for some imbalance
-
-    for i in range(workers_shape):
-        assignmnet_model.add_constraint(
-            sum(x[a, i] for a in range(users_shape)) <= avg_users + tolerance
-        )
-
-    avg_users_per_worker = users_shape / workers_shape
-    imbalance_weight = 0.5  # Adjust this to control how strongly you prioritize load balance
-
-    # Objective to maximize cooperation
-    cooperation_obj_fn = sum(y[i, j] for i in range(workers_shape) for j in range(workers_shape))
-
-    # Objective to ensure load balance
-    #load_balance_obj_fn = sum((sum(x[a, i] for a in range(users_shape)) - avg_users_per_worker) #**2 for i in range(workers_shape))
-
-    ## Combined objective function: maximize cooperation and minimize load imbalance
-    #obj_fn = cooperation_obj_fn - imbalance_weight * load_balance_obj_fn
-
-    # Set the objective function to maximize cooperation and balance the load
-    assignmnet_model.set_objective('max', cooperation_obj_fn)
-
-    solution = assignmnet_model.solve(log_output=True)#, lex_mipgaps=[0.1])
-
-
-    for a in range(users_shape):
-        for i in range(workers_shape):
-            result[a][i] = x[(a,i)].solution_value
-    for i in range(workers_shape):
-        for j in range(workers_shape):
-            result_peer[i][j] = y[(i,j)].solution_value 
-
-    for a in range(users_shape):
-        try:
-            selected_workers[a] = np.where(result[a]==1)[0][0]
-        except: #if not found #TODO we can find a better condition
-            selected_workers[a] = -1
-
+    result_peer = action_amender(result,result_peer).tolist()
+    result_peer = np.array(result_peer).reshape(6,6)
     for j in range(workers_shape):
         if np.where(result_peer[j]==1)[0].size == 0:
             selected_peers.append(-1)
         else:
             selected_peers.append(list(np.where(result_peer[j]==1)[0]))
-    
     print("result",result)
     print("result_peer",result_peer)
     print("selected_peers",selected_peers)
     return selected_workers,selected_peers
+
+
+
+def create_user_worker_matrix(selected_workers, num_columns=6):
+    """
+    Create a one-hot encoded matrix for user-worker assignments.
+    
+    Parameters:
+    - selected_workers: List of worker IDs assigned to each user. A value of -1 indicates no assignment.
+    - num_columns: Number of workers (default is 6).
+    
+    Returns:
+    - user_worker_matrix: A 2D NumPy array with shape (num_users, num_columns).
+    """
+    # Number of users is the length of the selected_workers list
+    num_users = len(selected_workers)
+    
+    # Initialize the matrix with zeros
+    user_worker_matrix = np.zeros((num_users, num_columns), dtype=int)
+
+    # Populate the matrix based on the selected_workers list
+    for user_index, worker_id in enumerate(selected_workers):
+        if worker_id == -1:
+            # If the worker_id is -1, keep the row all zeros (already initialized)
+            continue
+        elif 0 <= worker_id < num_columns:
+            # Set the corresponding index to 1
+            user_worker_matrix[user_index, worker_id] = 1
+
+    return user_worker_matrix
+
+
+
+def action_amender(x, y):
+    """
+    Amend the action matrix y according to the rules:
+    1. If x uses any worker (x[i][j] == 1 for any i), then y[j][j] = 1.
+    2. If y[w][k] == 1 and no users utilize both worker w and worker k, set y[w][k] = 0.
+    
+    Args:
+    x (torch.Tensor): A binary tensor of shape (10, 4) representing user-worker assignments.
+    y (torch.Tensor): A binary tensor of shape (4, 4) representing worker-worker cooperation.
+
+    Returns:
+    torch.Tensor: Amended action matrix y of the same shape.
+    """
+    worker_shape = 6#x.shape[1]
+    y = np.array(y).reshape(worker_shape, worker_shape)
+    # Rule 1: Amend y[j][j] if any user uses worker j
+    for worker in range(worker_shape):
+        if x[:, worker].any():
+            y[worker, worker] = 1
+        else:
+            y[worker, worker] = 0
+    
+    # Rule 2: Remove empty cooperation
+    for w in range(worker_shape):
+        for k in range(worker_shape):
+            if w != k and y[w, k] == 1 and not (x[:, w].any() and x[:, k].any()):
+                y[w, k] = 0
+    
+    # Rule 3: Ensure symmetry
+    for w in range(worker_shape):
+        for k in range(worker_shape):
+            if y[w, k] == 1:
+                y[k, w] = 1
+    return y#.flatten()
+
 
 # Load balancing function
 def pen_load_balancing_index(offloading_decisions, nums_workers):
@@ -310,45 +297,20 @@ def agg_delay_compute(agg_latency, workers:list[worker]):
         agg_delay[i] = delays.computation_delay_aggregation(agg_latency,w1)
     return agg_delay
 
-
 def diff_delay(users:list[user],workers:list[worker]):
     total_delay = [ [0.0]*len(workers) for i in users]
     next_delay_matrix = [ [0.0]*len(workers) for i in users]
     dec_percentage = [ [0.0]*len(workers) for i in users]
     for i,u in enumerate(users):
-        #------------current step------------------#
-        current_worker = workers[u.worker_associated]
-        dist = delays.dist_between_2_devices(u,current_worker)
-        prop_delay = delays.propagation_delay(dist)
-        trans_delay = delays.transmission_delay(u,current_worker)
-        cpu_delay = delays.computation_delay(u,current_worker)
-        current_delay = prop_delay + trans_delay+ cpu_delay
-        current_power = current_worker.get_energy_used()
-
         for j,w in enumerate(workers):
             next_delay = 0
             
             #------------next step-------------#
-            dist = delays.dist_between_2_devices(u,w)
-            prop_delay = delays.propagation_delay(dist)
-            trans_delay = delays.transmission_delay(u,w)
+            trans_delay = delays.transmission_delay(u)
             cpu_delay = delays.computation_delay(u,w)
-            next_delay = prop_delay + trans_delay+ cpu_delay
-            next_power = w.get_energy_used()
+            next_delay = trans_delay+ cpu_delay
             next_delay_matrix[i][j] = next_delay
-
-            #--------total delay---------------#
-            total_delay[i][j] = ((current_delay - next_delay)/current_delay)# + 20*(current_power-next_power)
-            #if current_worker.Worker_Type == Worker_Type.static and w.Worker_Type == Worker_Type.Moving:
-            dec_percentage[i][j] = (total_delay[i][j] / current_delay) * 100
-                #if dec_percentage < 70:
-                #    total_delay[i][j]=-100
-                #else:
-                #    print(dec_percentage)
-
-                #print(dec_percentage)
     return np.array(total_delay), np.array(next_delay_matrix),np.array(dec_percentage)
-
 
 def solve(users:list[user],workers:list[worker],sim):
     need_to_optimize = False
