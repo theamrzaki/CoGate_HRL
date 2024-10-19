@@ -11,16 +11,15 @@ from src.decisions import filters
 from assets.helpers import converters,vehicle_in_worker,sorters
 from assets import delays as delays_module
 
+def optimization_problem(users_out_of_range, workers, next_delay_matrix, agg_delay, cpu_capacities, bids):
 
-def optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delay,cpu_capacities,bids):
-
-    users_shape   = len(users_out_of_range)
+    users_shape = len(users_out_of_range)
     workers_shape = len(workers)
     
-    result      = np.full(shape=(users_shape  ,workers_shape),fill_value=-1)
-    result_peer = np.full(shape=(workers_shape,workers_shape),fill_value=1)
+    result = np.full(shape=(users_shape, workers_shape), fill_value=-1)
+    result_peer = np.full(shape=(workers_shape, workers_shape), fill_value=1)
 
-    selected_workers = np.full(shape=(users_shape),fill_value=-1)
+    selected_workers = np.full(shape=(users_shape), fill_value=-1)
     selected_workers = selected_workers.astype(int)
     selected_peers = []
 
@@ -46,23 +45,51 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delay,
     # Create the user-worker assignment matrix
     result = create_user_worker_matrix(selected_workers)
 
-
-
+    result_peer = action_amender(result, result_peer)
     
+    # Initialize a dictionary to store the delay for each worker
+    worker_delay = {w: 0 for w in workers}
 
-    result_peer = action_amender(result,result_peer).tolist()
-    result_peer = np.array(result_peer).reshape(6,6)
+    # Compute individual delay for each worker based on the assigned users (transmission + CPU delay)
+    for w in workers:
+        assigned_users = [u for i, u in enumerate(users_out_of_range) if selected_workers[i] == w.id]
+        available_cpu = converters.Ghz_cyclepersec(w.cpuFreq)  # Available CPU for the worker
+
+        for u in assigned_users:
+            # Transmission delay
+            user_worker_delay = delays_module.transmission_delay(u)
+
+            # CPU processing delay (task computation time = computation_intensity / available_cpu)
+            user_cpu_delay = u.service.computation_intensity / available_cpu
+
+            # Accumulate both transmission and CPU delays
+            worker_delay[w] += (user_worker_delay + user_cpu_delay)
+
+    # Now add aggregate delay when two workers cooperate
     for j in range(workers_shape):
-        if np.where(result_peer[j]==1)[0].size == 0:
+        for k in range(workers_shape):
+            if j != k and result_peer[j, k] == 1:
+                # Add the aggregate delay
+                coop_delay = agg_delay[j]
+                worker_delay[workers[j]] += coop_delay  # Add coop delay to worker j
+                
+                # Check if the total delay exceeds the effective deadline
+                if worker_delay[workers[j]] > users_out_of_range[0].service.deadline:
+                    result_peer[j, k] = 0  # Cancel cooperation if delay exceeds deadline
+                    result_peer[k, j] = 0  # Cancel cooperation if delay exceeds deadline
+
+
+    for j in range(workers_shape):
+        if np.where(result_peer[j] == 1)[0].size == 0:
             selected_peers.append(-1)
         else:
-            selected_peers.append(list(np.where(result_peer[j]==1)[0]))
-    print("result",result)
-    print("result_peer",result_peer)
-    print("selected_peers",selected_peers)
-    return selected_workers,selected_peers
+            selected_peers.append(list(np.where(result_peer[j] == 1)[0]))
 
+    print("result", result)
+    print("result_peer", result_peer)
+    print("selected_peers", selected_peers)
 
+    return selected_workers, selected_peers
 
 def create_user_worker_matrix(selected_workers, num_columns=6):
     """
