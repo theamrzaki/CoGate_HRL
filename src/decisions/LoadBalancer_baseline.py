@@ -14,7 +14,8 @@ from assets import delays as delays_module
 """
 If by "greedy bin-packing" you mean that we want to assign all possible users to as few workers as possible 
 (i.e., filling up one worker fully before moving on to the next),
- this means the objective changes to a "first fit decreasing" (FFD) approach, where we try to pack as many users as we can into the fewest workers.
+ this means the objective changes to a "first fit decreasing" (FFD) approach, 
+ where we try to pack as many users as we can into the fewest workers.
 """
 def first_fit_decreasing(users_out_of_range, workers, next_delay_matrix, agg_delay, cpu_capacities, bids):
     # Create CPLEX model
