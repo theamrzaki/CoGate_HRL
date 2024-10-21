@@ -34,7 +34,7 @@ def first_fit_decreasing(users_out_of_range, workers, next_delay_matrix, agg_del
 
     # -------- Service Constraint (Each user can be assigned to one worker) -------- #
     assignment_model.add_constraints(
-        (sum(x[i, j] for j in range(workers_shape)) == 1 for i in range(users_shape)),
+        (sum(x[i, j] for j in range(workers_shape)) <= 1 for i in range(users_shape)),
         names='service_at_one_node'
     )
     
@@ -57,11 +57,20 @@ def first_fit_decreasing(users_out_of_range, workers, next_delay_matrix, agg_del
         for i in range(users_shape):
             assignment_model.add_constraint(x[i, j] <= y[j])
     
-    # -------- Objective: Minimize the number of workers used -------- #
-    # Greedy strategy: Fill one worker fully before moving to the next
-    obj_fn = assignment_model.sum(y[j] for j in range(workers_shape))
-    assignment_model.set_objective('min', obj_fn)
-    
+    # -------- Objective: Minimize the number of workers used -------- #    
+    # Maximize total users assigned
+    obj_max_users = sum(x[i, j] for i in range(users_shape) for j in range(workers_shape))
+
+    # Minimize total workers used
+    obj_min_workers = sum(y[j] for j in range(workers_shape))
+
+    # Combine objectives: a weighted sum can be used
+    alpha = 1  # weight for user assignment
+    beta = -1  # weight for worker minimization (negative since we want to minimize)
+
+    assignment_model.set_objective('max', alpha * obj_max_users + beta * obj_min_workers)
+
+
     # Solve the model
     solution = assignment_model.solve()
     print(solution)
