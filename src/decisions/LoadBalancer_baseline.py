@@ -11,6 +11,74 @@ from src.decisions import filters
 from assets.helpers import converters,vehicle_in_worker,sorters
 from assets import delays as delays_module
 
+"""
+If by "greedy bin-packing" you mean that we want to assign all possible users to as few workers as possible 
+(i.e., filling up one worker fully before moving on to the next),
+ this means the objective changes to a "first fit decreasing" (FFD) approach, where we try to pack as many users as we can into the fewest workers.
+"""
+def first_fit_decreasing(users_out_of_range, workers, next_delay_matrix, agg_delay, cpu_capacities, bids):
+    # Create CPLEX model
+    assignment_model = Model('GreedyBinPacking')
+
+    users_shape = len(users_out_of_range)
+    workers_shape = len(workers)
+
+    # Binary decision variables
+    x = assignment_model.binary_var_matrix(users_shape, workers_shape, name="x")
+    y = {j: assignment_model.binary_var(name=f'y_{j}') for j in range(workers_shape)}
+
+    # Result storage
+    result = np.full(shape=(users_shape, workers_shape), fill_value=-1)
+    selected_workers = np.full(shape=(users_shape), fill_value=-1)
+
+    # -------- Service Constraint (Each user can be assigned to one worker) -------- #
+    assignment_model.add_constraints(
+        (sum(x[i, j] for j in range(workers_shape)) == 1 for i in range(users_shape)),
+        names='service_at_one_node'
+    )
+    
+    # -------- Deadline Constraint (Transmission + CPU delay must be <= deadline) -------- #
+    for j, w in enumerate(workers):
+        assignment_model.add_constraint(
+            sum(next_delay_matrix[i, j] * x[i, j] for i in range(users_shape)) <= users_out_of_range[0].service.deadline,
+            ctname=f'deadline_{j}'
+        )
+    
+    #--------perception_constraint-----------#
+    for i, u in enumerate(users_out_of_range):
+        for j, w in enumerate(workers):
+            sum_of_users_at_worker = sum(x[i_prime, j] for i_prime in range(users_shape)) 
+            # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
+            assignment_model.add_constraint(sum_of_users_at_worker + (1 - x[i, j]) * 2 * 2 >= 2)
+    
+    # -------- Ensure worker is used if any user is assigned -------- #
+    for j in range(workers_shape):
+        for i in range(users_shape):
+            assignment_model.add_constraint(x[i, j] <= y[j])
+    
+    # -------- Objective: Minimize the number of workers used -------- #
+    # Greedy strategy: Fill one worker fully before moving to the next
+    obj_fn = assignment_model.sum(y[j] for j in range(workers_shape))
+    assignment_model.set_objective('min', obj_fn)
+    
+    # Solve the model
+    solution = assignment_model.solve()
+    print(solution)
+    
+    for i in range(users_shape):
+        for j in range(workers_shape):
+            result[i][j] = x[i, j].solution_value
+    
+    # Assign selected workers
+    for i in range(users_shape):
+        try:
+            selected_workers[i] = np.where(result[i] == 1)[0][0]
+        except:
+            selected_workers[i] = -1  # If no assignment is found, mark as -1
+
+    return selected_workers, solution.objective_value
+
+
 def optimization_problem(users_out_of_range, workers, next_delay_matrix, agg_delay, cpu_capacities, bids):
 
     users_shape = len(users_out_of_range)
@@ -23,25 +91,8 @@ def optimization_problem(users_out_of_range, workers, next_delay_matrix, agg_del
     selected_workers = selected_workers.astype(int)
     selected_peers = []
 
-    trans_latency = [delays_module.transmission_delay(u) for u in users_out_of_range]
-    worst_trans_latency = max(trans_latency)
-    workers_cap = {}
-    users_assigned = []
-    effective_deadline = ((users_out_of_range[0].service.deadline - worst_trans_latency)/ 1000) 
-    for w in workers:
-        available_cpu = converters.Ghz_cyclepersec(w.cpuFreq)
-        workers_cap[w]  = ((effective_deadline* available_cpu) /users_out_of_range[0].service.computation_intensity)
-    workers_cap_sorted_list = sorters.sort_dict_by_value(workers_cap)
-    workers_cap_sorted_list.reverse()
-    for item in workers_cap_sorted_list:
-        w = item[0]
-        for i,u in enumerate(users_out_of_range):
-            if u not in users_assigned and workers_cap[w]>1:
-                workers_cap[w] -= 1
-                users_assigned.append(u)
-                selected_workers[i] = w.id
-    #selected_workers = sorters.fix_single(selected_workers)
 
+    selected_workers,_= first_fit_decreasing(users_out_of_range, workers, next_delay_matrix, agg_delay, cpu_capacities, bids)
     # Create the user-worker assignment matrix
     result = create_user_worker_matrix(selected_workers)
 
@@ -60,24 +111,12 @@ def optimization_problem(users_out_of_range, workers, next_delay_matrix, agg_del
             user_worker_delay = delays_module.transmission_delay(u)
 
             # CPU processing delay (task computation time = computation_intensity / available_cpu)
-            user_cpu_delay = u.service.computation_intensity / available_cpu
+            user_cpu_delay = (u.service.computation_intensity / available_cpu)*1000
 
             # Accumulate both transmission and CPU delays
             worker_delay[w] += (user_worker_delay + user_cpu_delay)
 
-    # Now add aggregate delay when two workers cooperate
-    for j in range(workers_shape):
-        for k in range(workers_shape):
-            if j != k and result_peer[j, k] == 1:
-                # Add the aggregate delay
-                coop_delay = agg_delay[j]
-                worker_delay[workers[j]] += coop_delay  # Add coop delay to worker j
-                
-                # Check if the total delay exceeds the effective deadline
-                if worker_delay[workers[j]] > users_out_of_range[0].service.deadline:
-                    result_peer[j, k] = 0  # Cancel cooperation if delay exceeds deadline
-                    result_peer[k, j] = 0  # Cancel cooperation if delay exceeds deadline
-
+    result_peer = binpacking_worker_cooperation(workers, result_peer, worker_delay, agg_delay, users_out_of_range[0].service.deadline)
 
     for j in range(workers_shape):
         if np.where(result_peer[j] == 1)[0].size == 0:
@@ -90,6 +129,63 @@ def optimization_problem(users_out_of_range, workers, next_delay_matrix, agg_del
     print("selected_peers", selected_peers)
 
     return selected_workers, selected_peers
+
+def binpacking_worker_cooperation(workers, result_peer, worker_delay, agg_delay, service_deadline):
+    """
+    Implements bin-packing inspired approach for worker cooperation based on delay constraints.
+    
+    Args:
+    workers (list): List of workers.
+    result_peer (np.array): The worker-worker cooperation matrix.
+    worker_delay (dict): Delay for each worker.
+    agg_delay (list): Precomputed aggregate delay for worker cooperation.
+    service_deadline (float): The effective deadline for user service.
+    
+    Returns:
+    np.array: Updated result_peer matrix with valid cooperation links.
+    """
+    workers_shape = len(workers)
+    
+    # Iterate over each worker to try and form cooperative sets
+    for j in range(workers_shape):
+        coop_set = [j]  # Start with worker j in its own set
+        total_delay = worker_delay[workers[j]]
+        
+        # Try adding workers to the cooperation set as long as the total delay remains feasible
+        for k in range(workers_shape):
+            if j != k and result_peer[j, k] == 1:
+                potential_delay = total_delay + agg_delay[k]
+                
+                if potential_delay <= service_deadline:
+                    coop_set.append(k)
+                    total_delay = potential_delay
+                else:
+                    result_peer[j, k] = 0  # Cancel cooperation if delay exceeds deadline
+                    result_peer[k, j] = 0
+        
+        # Ensure transitivity: If worker j cooperates with workers k and m, ensure k and m also cooperate
+        for w1 in coop_set:
+            for w2 in coop_set:
+                if w1 != w2:
+                    result_peer[w1, w2] = 1
+                    result_peer[w2, w1] = 1
+    result_peer = ensure_transitivity(result_peer)
+
+    return result_peer
+def ensure_transitivity(result_peer):
+    workers_shape = result_peer.shape[0]
+    
+    for i in range(workers_shape):
+        for j in range(workers_shape):
+            if result_peer[i, j] == 1:
+                # If worker i cooperates with worker j, check all other workers
+                for k in range(workers_shape):
+                    if result_peer[j, k] == 1:  # If worker j cooperates with worker k
+                        result_peer[i, k] = 1  # Ensure worker i also cooperates with worker k
+                        result_peer[k, i] = 1  # Ensure symmetry
+
+    return result_peer
+
 
 def create_user_worker_matrix(selected_workers, num_columns=6):
     """
