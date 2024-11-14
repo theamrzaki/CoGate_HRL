@@ -12,6 +12,73 @@ from src.decisions import filters
 from assets.helpers import converters,vehicle_in_worker,sorters
 from assets import delays as delays_module
 
+import numpy as np
+import random
+
+def simplified_offload(users_out_of_range, workers):
+    users_shape = len(users_out_of_range)
+    workers_shape = len(workers)
+    
+    # Initialize matrices and assignment trackers
+    result = np.full((users_shape, workers_shape), fill_value=-1)
+    result_peer = np.full((workers_shape, workers_shape), fill_value=1)
+    selected_workers = np.full(users_shape, fill_value=-1, dtype=int)
+    selected_peers = []
+
+    # Calculate transmission latency and effective deadlines
+    trans_latency = [delays_module.transmission_delay(u) for u in users_out_of_range]
+    worst_trans_latency = max(trans_latency)
+    effective_deadline = (users_out_of_range[0].service.deadline - worst_trans_latency) / 1000
+    
+    # Initialize worker capacities
+    workers_cap = {}
+    for w in workers:
+        available_cpu = converters.Ghz_cyclepersec(w.cpuFreq)
+        workers_cap[w] = (effective_deadline * available_cpu) / users_out_of_range[0].service.computation_intensity
+    
+    # Randomly assign users to workers, respecting capacity constraints
+    users_assigned = []
+    for i, u in enumerate(users_out_of_range):
+        assigned = False
+        attempts = 0
+        max_attempts = len(workers)
+        
+        while not assigned and attempts < max_attempts:
+            w = random.choice(workers)
+            if workers_cap[w] > 1:
+                workers_cap[w] -= 1
+                users_assigned.append(u)
+                selected_workers[i] = w.id
+                assigned = True
+            else:
+                attempts += 1
+
+        # In case assignment fails, print a warning
+        if not assigned:
+            print(f"Warning: Could not assign user {u} due to capacity constraints.")
+    
+    # Enforce at least two users assigned to the same worker
+    user_assignments = [[] for _ in range(workers_shape)]
+    for user_idx, worker_id in enumerate(selected_workers):
+        if worker_id != -1:
+            user_assignments[worker_id].append(user_idx)
+    
+    single_user_workers = [idx for idx, users in enumerate(user_assignments) if len(users) == 1]
+    if len(single_user_workers) == workers_shape:
+        reassign_user_idx = single_user_workers.pop()
+        for worker_idx in range(workers_shape):
+            if len(user_assignments[worker_idx]) > 0:
+                original_worker = selected_workers[reassign_user_idx]
+                selected_workers[reassign_user_idx] = worker_idx
+                user_assignments[original_worker].remove(reassign_user_idx)
+                user_assignments[worker_idx].append(reassign_user_idx)
+                break
+
+    # Calculate the load balancing index (optional)
+    load_balance_index = pen_load_balancing_index(selected_workers, workers_shape)
+    
+    return selected_workers, load_balance_index, user_assignments
+
 
 def optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delay,cpu_capacities,bids):
 
@@ -36,35 +103,39 @@ def optimization_problem(users_out_of_range,workers,next_delay_matrix,agg_delay,
     # Assign users to workers randomly, considering capacity
     for i, u in enumerate(users_out_of_range):
         assigned = False
-        while not assigned:
-            # Randomly select a worker from the list
+        attempts = 0
+        max_attempts = len(workers)  # Limit attempts to avoid infinite loop
+        
+        while not assigned and attempts < max_attempts:
             w = random.choice(workers)
-            
-            # Check if the worker has available capacity
             if workers_cap[w] > 1:
-                workers_cap[w] -= 1  # Reduce capacity
+                workers_cap[w] -= 1
                 users_assigned.append(u)
                 selected_workers[i] = w.id
-                assigned = True  # Mark the user as assigned
-    selected_workers = sorters.fix_single(selected_workers)
+                assigned = True
+            else:
+                attempts += 1
+        
+    #######selected_workers = sorters.fix_single(selected_workers) as it is a decentralized system
 
     # Create the user-worker assignment matrix
-    result = create_user_worker_matrix(selected_workers)
-
-
-
     
 
-    result_peer = action_amender(result,result_peer).tolist()
-    result_peer = np.array(result_peer).reshape(6,6)
-    for j in range(workers_shape):
-        if np.where(result_peer[j]==1)[0].size == 0:
-            selected_peers.append(-1)
-        else:
-            selected_peers.append(list(np.where(result_peer[j]==1)[0]))
-    print("result",result)
-    print("result_peer",result_peer)
-    print("selected_peers",selected_peers)
+
+    selected_workers, load_balance_index, user_assignments = simplified_offload(users_out_of_range,workers)
+    result = create_user_worker_matrix(selected_workers)
+    result_peer = worker_cooperation(workers,user_assignments,0.4)
+    #result_peer = action_amender(result,result_peer).tolist()
+    #result_peer = np.array(result_peer).reshape(6,6)
+    selected_peers = result_peer
+    #for j in range(workers_shape):
+    #    if np.where(result_peer[j]==1)[0].size == 0:
+    #        selected_peers.append(-1)
+    #    else:
+    #        selected_peers.append(list(np.where(result_peer[j]==1)[0]))
+    #print("result",result)
+    #print("result_peer",result_peer)
+    #print("selected_peers",selected_peers)
     return selected_workers,selected_peers
 
 
@@ -111,7 +182,7 @@ def action_amender(x, y):
     torch.Tensor: Amended action matrix y of the same shape.
     """
     worker_shape = 6#x.shape[1]
-    y = np.array(y).reshape(worker_shape, worker_shape)
+    #y = np.array(y).reshape(worker_shape, worker_shape)
     # Rule 1: Amend y[j][j] if any user uses worker j
     for worker in range(worker_shape):
         if x[:, worker].any():
@@ -223,7 +294,7 @@ def get_worker_latency(worker):
 def worker_cooperation(workers, user_assignments, deadline):
     clusters = []
     used_workers = set()  # Track workers that are already part of a cluster
-    cooperation_delay = 0.1e8  # The base delay for cooperation
+    cooperation_delay = 2e8  # The base delay for cooperation
 
     for i in range(len(workers)):
         if i not in used_workers:
