@@ -7,8 +7,8 @@ from tqdm import tqdm
 
 
 users = 20
-cpu_base = [1.0,3.0,5.0]
-cpu_base_xplot = [1,3,5]
+cpu_base = [1.0,2.0,3.0,5.0]
+cpu_base_xplot = [1,2,3,5]
 
 # Define simulation scenarios
 scenarios = [
@@ -26,34 +26,8 @@ scenarios = [
 
 
 model_names = {
-
-#"11October2147-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-amend-safe0.275":["blue","load dist"],
-#"14October1556-20agents-6workers-WithLoad100-WithBid2-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-again2":["green","load dist"],
- 
-#"14October2221-20agents-6workers-WithLoad100-WithBid2-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom2":["blue","load dist"],
-#"15October0650-20agents-6workers-WithLoad100-WithTrueBid2-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom2":["green","auction"],
- ##############$$$"17October1033-20agents-6workers-WithLoad100-NoBid-23000-100batch-3000kreplay-0.3-1e-4Top__1e-3bottom":["blue","load dist"],
-
-##$"17October2248-20agents-6workers-WithLoad100-NoBid-10000-100batch-3000kreplay-0.3-1e-4Top__1e-3bottom":["navy","load dist"],
-#"20October1339-20agents-6workers-roundDataset-10Mhz-0.1e8agg-WithLoad100-NoBid-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom"
-#:["blue","load dist"],
-
-#"21October1348-20agents-6workers-roundDataset-10Mhz-0.1e8agg-WithLoad100-NoBid-lowerpenlatency-23000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom":["green","load dist"],
-
-##"12November0202-20agents-6workers-NoLoad100-dead50-NOpacediv-complexcpu-cpuNN-69000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-nocoop":["red","no-load"],
-#"12November0202-20agents-6workers-NoLoad100-dead50-NOpacediv-complexcpu-cpuNN-69000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["green","delay50"],
-#"12November1438-20agents-6workers-NoLoad100-dead50-intersection-NOpacediv-complexcpu-cpuNN-57000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-nocoop":["red","no-load"],
-#"12November1438-20agents-6workers-NoLoad100-dead50-intersection-NOpacediv-complexcpu-cpuNN-57000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["blue","customized"],
-#"12November1932-20agents-6workers-NoLoad100-dead50-intersection-NOpacediv-complexcpu-cpuNN-19000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["blue","customized2"]
-#"12November2045-20agents-6workers-NoLoad100-dead50-intersection-NOpacediv-complexcpu-cpuNN-noUtilNN-57000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-nocoop":["red","customized3"],
-#"12November2045-20agents-6workers-NoLoad100-dead50-intersection-NOpacediv-complexcpu-cpuNN-noUtilNN-57000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["blue","customized3"],
-
-
-"12November1438-20agents-6workers-NoLoad100-dead50-intersection-NOpacediv-complexcpu-cpuNN-57000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-nocoop":["red","customized3"],
-#"12November1438-20agents-6workers-NoLoad100-dead50-intersection-NOpacediv-complexcpu-cpuNN-57000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["green","customized3NN"],
-"13November0806-20agents-6workers-2e8agg-NoLoad100-dead50-intersection-NOpacediv-complexcpu-cpuNN-57000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom":["violet","customized3NN"],
-"13November1458-20agents-6workers-noActionEmbedding-2e8agg-NoLoad100-dead50-intersection-NOpacediv-complexcpu-cpuNN-57000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom":["green","customized3NN"],
-#"14November0605-20agents-6workers-noActionEmbedding-2e8agg-NoLoad20-dead50-intersection-NOpacediv-complexcpu-cpuNN-57000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom":["yellow","customized3NN"],
+"01December2000-20agents-4workers-deeperlower-SolidPen-NOembeddingATALL-simpleCPU-2e8-20000-50batch-1000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["pink","1e-3-50batch"],
+"01December2048-20agents-4workers-deeperlower-SolidPen-NOembeddingATALL-simpleCPU-2e8-20000-200batch-3000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["green","1e-3-50batch"],
  }
 def load_and_process_data(folder, solve_method, model_name=""):
 
@@ -261,7 +235,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13Nov-20user-6workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([1, 5])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/1Dec-again-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
                     avg_acc, avg_cpu_delay,avg_trans_delay,avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario, model
                     )
@@ -394,7 +368,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13Nov-20user-6workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([1, 5])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/1Dec-again-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
                     avg_acc,avg_cpu_delay,avg_trans_delay, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario
                     )
@@ -551,7 +525,7 @@ def main():
     x = np.arange(len(cpu_base_xplot))
     fig, ax = plt.subplots(2, 4, figsize=(30, 20))
     fig_dual, ax_dual = plt.subplots(1,2, figsize=(30, 20))
-    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [13Nov-20user-6workers-0.4-2e8]")
+    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [1Dec-again-20user-4workers-0.4-2e8]")
 
     scheme_data = plot_simulation_scenarios(ax,ax_dual, x, scenarios, width)
 

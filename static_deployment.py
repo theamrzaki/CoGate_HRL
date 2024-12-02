@@ -42,7 +42,7 @@ class DQRN_Hyp():
     #env = Switch(num_agents=n_agents)
     
 num_users = 120
-subsetusers = 20
+subsetusers = 10
 comm_range_moving = 50 #meter  #association range
 
 batch = "[A_01]"
@@ -52,22 +52,26 @@ experiment_name = "test"
 #DELAY_PERCEPTION_QUALITY_UTILITY
 #DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION
 #LOAD_DIST_BASELINE2
+#LOAD_DIST_PRICE_BASELINE
 Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_HRL
-System_Model = SystemModel.ONE_LEVEL_OFFLOADING
+System_Model = SystemModel.CREATE_DATA_SET
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [1,30] 
-perception_range = 5
+car_sensor_range = [20] 
+perception_range = 10
 A = 1
 c = 5
-agg_latency = 0.1e8
-cpuFreq_static_limit = [5,6,5,6]
-bids = [1.5,1,1.5,1,1.5,1]
+agg_latency = 2e8
+cpuFreq_static_limit = [5,5,5,5]
+bids = [1.5,1,1.5,1]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.4
 peer_limit = 4
 bid_factor = 1
-model_name ="11October2147-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-amend-safe0.275"
+model_name = "29November1757-20agents-4workers-DQN-NewState-delay100-upper128-lower-2e8-40000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom"
+
+
+
 
 #model_name ="26August1507-20agents-ifANYRover5-1e3-WITHLoad2k-WITHBIDpricex0.5-Rounded-FixedPen1k-23000-100batch-500kreplay-0.4-1e-4-4e8"
 ##model_name = "14August0300-20agents-WITHLoad-WITHBid-TopDead1000-Load1000-EXP500-single10-23000-256batch-1000kreplay-0.4-1e-4-4e8"
@@ -79,14 +83,14 @@ limit_50percent = False
 limit_10percent = False
 
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     random_scheule_budget  = False
     limit_50percent = False
     limit_10percent = False
     parser = argparse.ArgumentParser(description='Description of your program')
-    parser.add_argument('--experiment_name',default="testing", help='Experiment Name', required=True)
+    parser.add_argument('--experiment_name',default="testing", help='Experiment Name', required=False)
     parser.add_argument('--trajectories',default="Intersection", help='trajectories path', required=True)
     parser.add_argument('--users',default=50, help='Number of Users', required=True)
     parser.add_argument('--moving_workers',default=50, help='Number of Moving workers', required=True)
@@ -207,6 +211,8 @@ if arguments:
         Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget_lyapnouv_fixed
     elif str(args["Solve_Method"]) == "LOAD_DIST_BASELINE": 
         Solve_Method = SolveMethod.LOAD_DIST_BASELINE2
+    elif str(args["Solve_Method"]) == "LOAD_DIST_PRICE_BASELINE": 
+        Solve_Method = SolveMethod.LOAD_DIST_PRICE_BASELINE
     elif str(args["Solve_Method"]) == "CREATE_DATA_SET":
         Solve_Method = SystemModel.CREATE_DATA_SET
     #-------------System Model-----------------#

@@ -1,64 +1,41 @@
-import numpy as np
-import matplotlib.pyplot as plt
+# Function to maximize worker cooperation with agg_delay constraint
+def worker_cooperation_with_constraint(workers, user_assignments, max_agg_delay=0.1):
+    clusters = []
+    used_workers = set()  # Track workers that are already part of a cluster
 
-# Convert dBm to Watts
-def dBm_to_W(dBm):
-    return 10 ** ((dBm - 30) / 10)  # Convert dBm to Watts
+    for i in range(len(workers)):
+        if i not in used_workers:
+            current_cluster = []
+            current_worker_users = user_assignments[i]
 
-# Convert dB to linear scale
-def dB_to_linear(dB):
-    return 10 ** (dB / 10)  # Convert dB to a linear ratio
+            # Only include non-empty workers
+            if current_worker_users:
+                current_cluster.append(i)
+                used_workers.add(i)
 
-# Transmission function with adjustable bandwidth and channel gain
-def transmission_delay(trans_power_mW, bandwidth, data_size, noise_power, channel_gain_dB):
-    trans_power_linear = trans_power_mW / 1000  # Convert mW to Watts
-    channel_gain_linear = dB_to_linear(channel_gain_dB)  # Convert channel gain to linear
+                # Initialize the aggregated delay for this cluster
+                agg_delay_cluster = get_agg_delay(workers[i])
 
-    effective_trans_power = trans_power_linear * channel_gain_linear  # Apply channel gain
-    snr = effective_trans_power / noise_power  # Signal-to-noise ratio
-    capacity = bandwidth * np.log2(1 + snr)  # Shannon's capacity formula (bps)
-    trans_delay = (data_size * 8) / capacity  # Transmission delay in seconds
-    return trans_delay * 1e3, capacity  # Return delay in ms and capacity in bps
+                # Try to add more workers to this cluster while respecting the agg_delay constraint
+                for j in range(i + 1, len(workers)):
+                    if j not in used_workers and user_assignments[j]:  # Skip empty workers
+                        worker_agg_delay = get_agg_delay(workers[j])
 
-# Constants
-bandwidth = 5e6  # 5 MHz bandwidth
-data_size = 200 * 8 * 1024  # 200 kB in bits
-trans_power_mW = np.linspace(10, 100, 5)  # Transmission powers from 10 mW to 100 mW
+                        # Calculate the new aggregated delay if this worker is added
+                        new_agg_delay = agg_delay_cluster + worker_agg_delay
 
-# Noise power in dBm
-noise_dBm = -114  # Noise power in dBm
-noise_power = dBm_to_W(noise_dBm)  # Convert to watts
+                        # Check if the new aggregated delay respects the constraint
+                        if new_agg_delay <= max_agg_delay:
+                            current_cluster.append(j)
+                            used_workers.add(j)
+                            agg_delay_cluster = new_agg_delay  # Update the cluster's aggregated delay
 
-# Channel gain in dB
-channel_gain_dB = -5  # This value can be adjusted based on expected conditions
+            # If no peers were added, include the current worker alone
+            if not current_cluster:
+                current_cluster.append(i)
 
-# Calculate transmission delays and data rates
-trans_delays = []
-data_rates = []
-for p in trans_power_mW:
-    delay, rate = transmission_delay(p, bandwidth, data_size, noise_power, channel_gain_dB)
-    trans_delays.append(delay)
-    data_rates.append(rate / 1e6)  # Convert data rate to Mbps for easier interpretation
+            # Add this cluster to the list of clusters, repeating it for each worker in the cluster
+            for worker_id in current_cluster:
+                clusters.append(current_cluster)
 
-# Plotting
-fig, ax1 = plt.subplots(figsize=(10, 6))
-
-# Plotting transmission delay
-ax1.plot(trans_power_mW, trans_delays, marker='o', color='b', label='Transmission Delay (ms)')
-ax1.set_xlabel("Transmission Power (mW)")
-ax1.set_ylabel("Transmission Delay (ms)", color='b')
-ax1.tick_params(axis='y', labelcolor='b')
-ax1.grid()
-
-# Creating a secondary y-axis for data rate
-ax2 = ax1.twinx()  
-ax2.plot(trans_power_mW, data_rates, marker='x', color='r', linestyle='--', label='Data Rate (Mbps)')
-ax2.set_ylabel("Data Rate (Mbps)", color='r')
-ax2.tick_params(axis='y', labelcolor='r')
-
-# Adding titles and legends
-plt.title("Transmission Delay and Data Rate vs Transmission Power (5 MHz Bandwidth with Channel Gain)")
-ax1.legend(loc='upper left')
-ax2.legend(loc='upper right')
-
-plt.show()
+    return clusters

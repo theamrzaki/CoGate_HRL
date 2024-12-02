@@ -135,34 +135,7 @@ def log_redundancy_with_perception_intensity(users,workers,selected_peers,sim,no
                 else:
                     non_zero_percentage_all = 0#take ego
 
-                ##non_zero_percentage_without_ego = u.add_relative_perception_view([h for h in helper_vehicles if h.id != u.id],sim.perception_range,sim=sim)
-                ##if non_zero_percentage_without_ego == 0:
-                ##    u.add_perception_failed()
-                ##else:
-                ##    u.add_perception_succed()
 
-                just_ego_vehicles = []
-                for h in helper_vehicles:
-                    if h.id == u.id:
-                        just_ego_vehicles.append(h)
-                if len(just_ego_vehicles)>0:
-                    non_zero_percentage_ego = u.add_relative_perception_view(just_ego_vehicles,sim.perception_range,False,sim=sim)
-                    diff_non_zero_percentage = non_zero_percentage_all - non_zero_percentage_ego
-                    if len(helper_vehicles)==0:
-                        non_zero_percentage_all=non_zero_percentage_ego
-                else:#no new helper vehicles
-                    diff_non_zero_percentage = 0
-
-                #if u.true_mask == u.current_mask:
-                #    sim.association_quality[u.id] = non_zero_percentage_all
-                #else:
-                #    sim.association_quality[u.id] = non_zero_percentage_ego
-                
-                ##if u.current_mask != 0:
-                ##    if sim.association_quality[u.id] ==0:
-                ##        u.add_perception_failed()
-                ##    else:
-                ##        u.add_perception_succed()
 
             else:
                 if u.start:
@@ -181,3 +154,12 @@ def log_redundancy_with_perception_intensity(users,workers,selected_peers,sim,no
 
     return
         
+"""
+[(str("u_"+str(id.id)),val) for id,val in non_zero_percentage_all_DICT.items()]
+[('u_11', 37.5), ('u_15', 100.0), ('u_10', 18.75), ('u_6', 73.91304347826086), ('u_7', 100.0), ('u_5', 100.0), ('u_17', 100.0), ('u_16', 38.88888888888889)]
+[(str("u_"+str(id.id)),val) for id,val in non_zero_percentage_all_DICT.items()]
+[('u_11', 37.5), ('u_15', 100.0), ('u_10', 18.75), ('u_6', 73.91304347826086), ('u_7', 100.0), ('u_5', 100.0), ('u_17', 100.0), ('u_16', 38.88888888888889)]
+
+
+
+"""

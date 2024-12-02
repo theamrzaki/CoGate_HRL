@@ -38,7 +38,7 @@ def fix_repeated_once(elements):
 
 def fix_single(arr):
     count_dict = {}
-    
+    arr = arr.tolist()
     # Count the occurrences of each element
     for num in arr:
         if num in count_dict:

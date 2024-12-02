@@ -24,7 +24,7 @@ from entities.type import Worker_Type,SolveMethod,SystemModel
 
 
 from src.decisions import Delay_Perception,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_fcs,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility_mutual_benefit,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
-from src.decisions import Delay_Perception_Quality_utility_budget,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_peer_2,Random_CPTO,Delay_Perception_Quality_utility_budget_lyapnouv_fixed,LoadBalancer_baseline
+from src.decisions import Delay_Perception_Quality_utility_budget,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_peer_2,Random_CPTO,Delay_Perception_Quality_utility_budget_lyapnouv_fixed,LoadBalancer_baseline,LoadBalancer_price_baseline
 from src.decisions.CriticalValue import critical_val
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
@@ -389,11 +389,11 @@ class simulation:
                         for u in self.users:
                             u.update_x_y_dir_speed()
                     delays.cars_within_sensor(self.users,self)
-                    ids = [u.id for u in users if u.current_mask != 0]
+                    ids = [u.id for u in self.users if u.current_mask != 0]
                     print(ids,"len of ids:",len(ids))
                     
                     ##self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
-                    self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],self.num_users_in_episode))
+                    self.users = copy.deepcopy(random.sample([u for u in self.users if u.current_mask != 0],self.num_users_in_episode))
                     print("ids", [u.id for u in self.users])
                     print("budget", [u.budget for u in self.users])
                     
@@ -442,6 +442,8 @@ class simulation:
                             selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_HRL.solve(self.users,self.workers,self)
                         elif self.Solve_Method == SolveMethod.LOAD_DIST_BASELINE2:
                             selected_workers,selected_peers,users_with_no_worker_percentage = LoadBalancer_baseline.solve(self.users,self.workers,self)
+                        elif self.Solve_Method == SolveMethod.LOAD_DIST_PRICE_BASELINE:
+                            selected_workers,selected_peers,users_with_no_worker_percentage = LoadBalancer_price_baseline.solve(self.users,self.workers,self)
 
                     budgets = [u.budget for u in self.users]
                     #except Exception as e:
@@ -665,7 +667,6 @@ class simulation:
                             u.update_x_y_dir_speed()
                         delays.cars_within_sensor(self.users,self)
 #
-                    dist = np.full(shape=(20,20),fill_value=0)
                     platoon_score = np.full(shape=(20,20),fill_value=0)
                     users_need_to_offload = []
                     
@@ -681,10 +682,8 @@ class simulation:
                             if u_a.current_mask != 0 and u_b.current_mask!= 0:
                                 score = u_a.get_utility_user_user(u_b)
                                 platoon_score[i_a][i_b]= score
-                                dist[i_a][i_b]= delays.dist_between_2_devices(u_a,u_b)
                     end = timer()
                     step_data.append(platoon_score)
-                    dist_data.append(dist)
 
                     x_y_location.append([(u.x,u.y,u.dir_rad_anti) for u in self.users])
                     #print("cars_within_sensor: " + str(end - start))#https://stackoverflow.com/a/25823885
@@ -701,7 +700,7 @@ class simulation:
                 #episodes_dist.append(dist_data)
                 #episodes_location.append(x_y_location)
 
-        saver_loader.save(episodes,"Intersection_2Oct-20user-10timstep_utility_decimal_opti_xy-20-10_15.pkl")
+        saver_loader.save(episodes,"Intersection_1Dec2024----20user-10timestep-20-10-resolution40_10.pkl")
         #######saver_loader.save(episodes_dist,"Intersection_14Aug-20user-10timstep_dist_decimal_opti_xy-20-10_6.pkl")
         #######saver_loader.save(episodes_location,"Intersection_14Aug-20user-10timstep_location_opti_xy-20-10_6.pkl")
         return

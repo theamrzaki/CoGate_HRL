@@ -20,13 +20,14 @@ quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 300
-cpu_base = 1
-experiment_name = "12-Oct-TrueRandom-20user-6workers-20-10-3e8-0.4-models-bids1-3"
+cpu_base = 2
+experiment_name = "1Dec-again-20user-4workers-0.4-2e8"
 trajectories = "Intersection-simple-all-directions"
+clust_modifier_list = [2.5]
 model_name_list = [
-"14October1556-20agents-6workers-WithLoad100-WithBid2-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom-again2"
+     "01December2048-20agents-4workers-deeperlower-SolidPen-NOembeddingATALL-simpleCPU-2e8-20000-200batch-3000kreplay-0.4-1e-3Top__1e-3bottom-nocoop"]
 
-]
+
 def delete_folder_except_for_random(folder_path):
     folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"
     cleanupFiles = glob.glob(folder_path)

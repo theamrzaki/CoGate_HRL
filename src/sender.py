@@ -28,6 +28,8 @@ def users_send_data(users,workers,selected_peers,log,sim,hybrid_action_multi=Fal
             else:
                 selected_peer_element = selected_peers[u.worker_associated]
                 delay_list = {}
+                cpu_list = {}
+                trans_list = {}
                 for w in selected_peer_element:
                     w = workers[w]
                     dist = delays.dist_between_2_devices(u,w)
@@ -37,13 +39,17 @@ def users_send_data(users,workers,selected_peers,log,sim,hybrid_action_multi=Fal
                     total_data_delay = 0
                     total_data_delay += prop_delay + trans_delay+ cpu_delay
                     delay_list[w] = total_data_delay
+                    cpu_list[w] = cpu_delay
+                    trans_list[w] = trans_delay
+                cpu_delay= max(cpu_list.values())
+                trans_delay= max(trans_list.values())
                 total_data_delay = max(delay_list.values())
 
                 cluster_size = len(selected_peer_element)
                 if cluster_size>1:
                     #choose the least delay (most computational capable worker or the least congested as the cluster head)
                     #agg_delay = cluster_size * delays.computation_delay_aggregation( u.service.computation_intensity*0.007  , min(delay_list, key=delay_list.get)) #https://stackoverflow.com/a/280156
-                    cluster_head = min(delay_list, key=delay_list.get)
+                    cluster_head = max(cpu_list, key=cpu_list.get)
                     agg_delay = delays.computation_delay_aggregation(cluster_size * sim.agg_latency  , cluster_head) #https://stackoverflow.com/a/280156
                     if(workers[u.worker_associated]!= cluster_head):
                         u.add_worker_cost(cluster_head.bid)
@@ -53,7 +59,8 @@ def users_send_data(users,workers,selected_peers,log,sim,hybrid_action_multi=Fal
                 if cluster_size <= 0:
                     a=1
                 u.add_cluster_size(cluster_size)
-                
+            if agg_delay >100:
+                print("#######   high agg delay   ########", agg_delay)
             freq_message_sending = 1###int(1000/total_data_delay)
             if freq_message_sending == 0:
                 freq_message_sending = 1
@@ -73,7 +80,7 @@ def users_send_data(users,workers,selected_peers,log,sim,hybrid_action_multi=Fal
                     u.add_within_deadline()
                 u.add_cpu_delay(cpu_delay)
                 u.add_trans_delay(trans_delay)
-                u.add_delay(total_data_delay)
+                u.add_delay(total_data_delay+agg_delay)
                 u.add_delay_with_agg(total_data_delay,agg_delay)
                 u.add_agg_delay(agg_delay)
                 ##if total_users_at_worker<2:

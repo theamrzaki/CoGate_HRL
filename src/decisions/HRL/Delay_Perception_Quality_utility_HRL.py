@@ -7,13 +7,14 @@ from tqdm import tqdm
 import random, numpy as np, torch
 from collections import Counter
 import time
+from assets.helpers import converters,vehicle_in_worker,sorters
 
 nn = torch.nn
 F = torch.nn.functional
 optim = torch.optim
 
 global num_workers_global 
-num_workers_global = 6
+num_workers_global = 4
 
 def set_all_seeds(seed):
   random.seed(seed)
@@ -39,7 +40,7 @@ def if_0(utility,episode_count):
 
 
 
-def _append_action_tlow_state(agents_utilites,capabilities):
+def _append_action_tlow_state(agents_utilites,capabilities,trans_power):
   num_agents_global = 20
   states_appended = []
   all_combinations_dict = {
@@ -52,12 +53,51 @@ def _append_action_tlow_state(agents_utilites,capabilities):
   for i,s in enumerate(agents_utilites):
     s = [round(ss) for ss in s[:num_agents_global]]
     state = np.append(s,[c*100 for c in capabilities ])
+    #state = np.append(state,trans_power[i])
     #state = np.append(s,all_combinations_dict[tuple(capabilities)])
     states_appended.append(state)
 
   return np.array(states_appended)
 
+
+def compute_worker_potential(U, actions):
+    X = np.zeros((20, num_workers_global), dtype=int)
+    for a in range(20):
+      worker_idx = actions[a]
+      if worker_idx != num_workers_global:
+          X[a, worker_idx] = 1
+    n_users, n_workers = X.shape
+    P = np.zeros((n_workers, n_workers))  # Worker cooperation potential matrix
+
+    # Identify users assigned to each worker
+    worker_users = {i: np.where(X[:, i] > 0)[0] for i in range(n_workers)}
+
+    # Compute cooperation potential
+    for i in range(n_workers):
+        for j in range(i, n_workers):  # Upper triangle (symmetry)
+            users_i = worker_users[i]
+            users_j = worker_users[j]
+
+            # Compute potential as the sum of utilities between users in workers i and j
+            total_utility = 0
+            for a in users_i:
+                for c in users_j:
+                    total_utility += U[a, c]
+
+            # Assign the potential (symmetric)
+            P[i, j] = total_utility
+            P[j, i] = total_utility
+
+    return P
+
+
 def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[1,1,4,4],sim=None):
+  single_state = []
+  single_state.extend(compute_worker_potential(agents_utilites,actions).flatten())
+  single_state.extend([c*100 for c in capabilities ])
+  return np.array(single_state).reshape(1,num_workers_global*num_workers_global+num_workers_global)
+
+def _append_horizontal_state_old(agents_utilites,capabilities,actions,delays,bids=[1,1,4,4],sim=None):
   single_state = []
   num_agents_global = 20
   #all_combinations_dict = {
@@ -71,9 +111,9 @@ def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[1
     s = [round(ss) for ss in s[:num_agents_global]]
     single_state.extend(s)
 
-  single_state.extend([c*100 for c in capabilities ])
+  #single_state.extend([c*100 for c in capabilities ])
   single_state.extend([a*100 for a in actions ])
-  #single_state.extend([round(d,1)*100 for d in delays ])
+  #single_state.extend([d*100 for d in delays ])
 
 
   #return np.array(single_state).reshape(1,((4+1*num_agents_global)))
@@ -87,16 +127,13 @@ def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[1
     single_state.extend([b*100 for b in bids ])
     return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+num_workers_global+1*num_agents_global+1*num_workers_global + num_workers_global))
   else:
-    return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+num_workers_global+1*num_agents_global))
+    return np.array(single_state).reshape(1,(((num_agents_global)*num_agents_global)+1*num_agents_global))
 
 
 from itertools import combinations
-
-workers = ["w"+str(i+1) for i in range(num_workers_global)]
-combinations_list = [0]#0 case with no cooperation
-for r in range(2, num_workers_global+1):
-    combinations_list.extend(combinations(workers, r))
-
+from more_itertools import set_partitions
+workers_names = ["w"+str(i+1) for i in range(num_workers_global)]
+combinations_list= list(set_partitions(workers_names))
 
 def generate_cooperation_matrix(combo):
     # List of workers
@@ -120,6 +157,37 @@ def generate_cooperation_matrix(combo):
                 matrix[index, other_index] = 1
 
     return matrix
+
+
+def partition_to_y_matrix(workers, partition):
+    """
+    Convert a partition of workers into a cooperation (y) matrix.
+    
+    Args:
+    - workers (list): List of worker names, e.g., ["w1", "w2", "w3", ...].
+    - partition (list): List of clusters, e.g., [["w1", "w2"], ["w3"], ["w4", "w5"]].
+    
+    Returns:
+    - y_matrix (np.ndarray): Cooperation matrix.
+    """
+    # Number of workers
+    n = len(workers)
+    # Initialize an n x n matrix with zeros
+    y_matrix = np.zeros((n, n), dtype=int)
+    
+    # Create a mapping from worker name to index
+    worker_to_index = {worker: idx for idx, worker in enumerate(workers)}
+    
+    # Iterate through clusters in the partition
+    for cluster in partition:
+        # Get the indices of all workers in the current cluster
+        indices = [worker_to_index[worker] for worker in cluster]
+        # Set y[i][j] = 1 for all pairs in this cluster
+        for i in indices:
+            for j in indices:
+                y_matrix[i][j] = 1
+                
+    return y_matrix
 
 
 
@@ -380,7 +448,7 @@ def greedy_amend(actions, current_loads, worker_capabilities):
     return amended_actions
 
 
-def remove_exceeding_users(actions, capabilities, deadline):
+def remove_exceeding_users_old(actions, capabilities, deadline):
     """
     Remove users from workers whose delays exceed a specified deadline.
     
@@ -411,7 +479,7 @@ def _transmission_delay(num_users, transmission_latency):
     return transmission_latency[num_users]  # Assuming transmission_latency is an array indexed by user count
 
 
-def remove_exceeding_users_new(actions, capabilities, deadline, transmission_latency):
+def remove_exceeding_users(actions, capabilities, deadline, transmission_latency):
     """
     Remove users from workers whose total latency exceeds a specified deadline.
     
@@ -479,7 +547,8 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
 
 
   num_agents_global = 10
-  state = _append_action_tlow_state(state_n,capabilities)
+  trans_power_list = [u.trans_power_mW for u in sim.users]
+  state = _append_action_tlow_state(state_n,capabilities,trans_power_list)
   done_n = [0 for n in range(10)]
 
   start_time = time.time() 
@@ -496,12 +565,12 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
   #actions = amend_actions_qual(actions,capabilities,state_n)
   #actions = amend_actions(actions,capabilities)
   # We exclude users who don't offload (marked by '6')
-  valid_actions = [action for action in actions if action != 6]
+  valid_actions = [action for action in actions if action != num_workers_global]
   # Calculate the current load for each worker based on valid actions
-  current_loads = np.bincount(valid_actions, minlength=6)
-  actions = greedy_amend(actions, current_loads, capabilities)
+  current_loads = np.bincount(valid_actions, minlength=num_workers_global)
+  ###actions = greedy_amend(actions, current_loads, capabilities)
   trans_latency = [delays_module.transmission_delay(u) for u in sim.users]
-  actions = remove_exceeding_users(actions, capabilities,0.4-0.1)
+  #actions = remove_exceeding_users(actions, capabilities,0.4,trans_latency)
   x = np.zeros((20, num_workers_global), dtype=int)
   for a in range(20):
     worker_idx = actions[a]
@@ -512,15 +581,16 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
   bids_workers = [w.bid for w in workers]
   state_horizontal = _append_horizontal_state(state_n,capabilities,actions,delays,bids=bids_workers,sim=sim)# need to add the latencies here  
 
-  
-  if sim.model_name ==    "08October0036-20agents-6workers-WITHLoad50-Withspacediv10-WithMAXDelatCost70-toppendealy100-23000-100batch-2000kreplay-0.4-1e-4Top__1e-3bottom-nodict":
-    actions_y = generate_cooperation_matrix(combinations_list[0])#combinations_list[actions_y[0]]
+                           
+  if "nocoop" in sim.model_name :
+    actions_y = partition_to_y_matrix(workers_names,combinations_list[-1])#combinations_list[actions_y[0]]
   else:
     actions_y = act_high(state_horizontal,exploration)
-    actions_y = generate_cooperation_matrix(combinations_list[actions_y[0]])#combinations_list[actions_y[0]]
+    actions_y = partition_to_y_matrix(workers_names,combinations_list[actions_y[0]])#combinations_list[actions_y[0]]
+
 #combinations_list[0]
-  actions_y = add_single_utilization(x,actions_y)
-  actions_y = action_amender(x,actions_y)
+  #########actions_y = add_single_utilization(x,actions_y)
+  #actions_y = action_amender(x,actions_y)
   actions_y_matrix = actions_y.reshape(num_workers_global,num_workers_global)
   #agg_delays = agg_delay_compute(sim.agg_latency,workers)
   #selected_workers, selected_peers = optimization_problem(sim.users, workers, delays, agg_delays, capabilities, bids_workers, x, actions_y_matrix)
@@ -541,8 +611,62 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
   #if steps == 9:
   #  if not train:
   #    for a in agents: a.reset()
-      
+  #selected_peers = worker_cooperation(workers,2e8,0.1)
   return  actions, selected_peers
+
+
+#needs to be a function in the size of cluster
+def worker_cooperation(workers, cooperation_delay=1e8, delay_threshold=0.1):
+    """
+    Build clusters of cooperating workers based on CPU frequency and delay threshold.
+
+    Args:
+        workers (list): List of worker objects with `cpuFreq` attribute.
+        cooperation_delay (float): Base delay for cooperation.
+        delay_threshold (float): Maximum allowable aggregated delay for cooperation.
+
+    Returns:
+        list: List of clusters, where each cluster is a list of worker indices.
+    """
+    cooperation_delay=2e8
+    delay_threshold = 0.1
+    clusters = []          # List to store clusters
+    used_workers = set()   # Set to track workers already in a cluster
+
+    for i in range(len(workers)):
+        if i not in used_workers:  # If worker is not part of an existing cluster
+            current_cluster = [i]  # Start a new cluster with this worker
+            used_workers.add(i)
+
+            # Select the cluster head (worker with the highest CPU frequency)
+            cluster_head_idx = max(current_cluster, key=lambda w: workers[w].cpuFreq)
+            cluster_head_cpu = workers[cluster_head_idx].cpuFreq
+
+            # Calculate the cooperation delay for the cluster
+            #cluster_delay = cooperation_delay / converters.Ghz_cyclepersec(cluster_head_cpu)
+
+            # Try to add more workers to the cluster while respecting the delay threshold
+            new_agg_delay = 0
+            for j in range(i + 1, len(workers)):
+                if j not in used_workers:  # Skip workers already in a cluster
+                    worker_delay = cooperation_delay / converters.Ghz_cyclepersec(cluster_head_cpu) 
+                    new_agg_delay += worker_delay
+
+                    # Add worker to cluster if the new aggregated delay is below the threshold
+                    if new_agg_delay < delay_threshold:
+                        current_cluster.append(j)
+                        used_workers.add(j)
+
+            # If no peers were added, include the current worker alone
+            if not current_cluster:
+                current_cluster.append(i)
+
+            # Add this cluster to the list of clusters, repeating it for each worker in the cluster
+            for worker_id in current_cluster:
+                clusters.append(current_cluster)
+    return clusters
+
+
 
 def agg_delay_compute(agg_latency, workers:list[worker]):
     agg_delay =  [0.0]*len(workers)
@@ -585,7 +709,7 @@ def action_amender(x, y):
                 y[k, w] = 1
     return y.flatten()
 
-def action_amender_lower(offload_list, num_workers=4, no_offload=4):
+def action_amender_lower(offload_list, num_workers=6, no_offload=6):
     # Initialize a list to count the number of users offloading to each worker
     worker_loads = [0] * num_workers
     
@@ -815,15 +939,16 @@ def solve(users:list[user],workers:list[worker],sim):
 
 
             if selected_workers[i] != -1:
-                selected_workers_dist_dict[u] = delays_module.dist_between_2_devices(u,workers[selected_workers[i]]) 
+                #selected_workers_dist_dict[u] = delays_module.dist_between_2_devices(u,workers[selected_workers[i]]) 
                 u.budget -=1
                 u.queue = max(u.queue +u.init_budget*10 - (u.init_budget*10-u.budget*10),0)
             else:
-                selected_workers_dist_dict[u] = -1
+                #selected_workers_dist_dict[u] = -1
+                pass
         for u in users:
              if u not in users_out_of_range:
                   selected_workers_dict[u] = -1
-                  selected_workers_dist_dict[u] = -1
+                  #selected_workers_dist_dict[u] = -1
         
         #len(users_out_of_range) = len(list(selected_workers))
         users_with_no_worker_percentage = (list(selected_workers).count(-1) / len(list(selected_workers))) *100

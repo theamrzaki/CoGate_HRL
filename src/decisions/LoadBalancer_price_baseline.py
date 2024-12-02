@@ -63,16 +63,16 @@ def simplified_offload(users_out_of_range, workers):
         if worker_id != -1:
             user_assignments[worker_id].append(user_idx)
     
-    single_user_workers = [idx for idx, users in enumerate(user_assignments) if len(users) == 1]
-    if len(single_user_workers) == workers_shape:
-        reassign_user_idx = single_user_workers.pop()
-        for worker_idx in range(workers_shape):
-            if len(user_assignments[worker_idx]) > 0:
-                original_worker = selected_workers[reassign_user_idx]
-                selected_workers[reassign_user_idx] = worker_idx
-                user_assignments[original_worker].remove(reassign_user_idx)
-                user_assignments[worker_idx].append(reassign_user_idx)
-                break
+    #single_user_workers = [idx for idx, users in enumerate(user_assignments) if len(users) == 1]
+    #if len(single_user_workers) == workers_shape:
+    #    reassign_user_idx = single_user_workers.pop()
+    #    for worker_idx in range(workers_shape):
+    #        if len(user_assignments[worker_idx]) > 0:
+    #            original_worker = selected_workers[reassign_user_idx]
+    #            selected_workers[reassign_user_idx] = worker_idx
+    #            user_assignments[original_worker].remove(reassign_user_idx)
+    #            user_assignments[worker_idx].append(reassign_user_idx)
+    #            break
 
     # Calculate the load balancing index (optional)
     load_balance_index = pen_load_balancing_index(selected_workers, workers_shape)
@@ -291,10 +291,10 @@ def get_worker_latency(worker):
     return 1 / worker.cpuFreq  # Example: higher frequency = lower latency
 
 # Function to maximize worker cooperation while minimizing cluster latency
-def worker_cooperation(workers, user_assignments, deadline):
+def worker_cooperation___(workers, user_assignments, deadline):
     clusters = []
     used_workers = set()  # Track workers that are already part of a cluster
-    cooperation_delay = 2e8  # The base delay for cooperation
+    cooperation_delay = 1e8  # The base delay for cooperation
 
     for i in range(len(workers)):
         if i not in used_workers:
@@ -307,12 +307,12 @@ def worker_cooperation(workers, user_assignments, deadline):
                 used_workers.add(i)
 
                 # Initialize cluster latency as the latency of the first worker
-                current_cluster_latency = get_worker_latency(workers[i])
+                current_cluster_latency = 0#get_worker_latency(workers[i])
 
                 # Try to add more workers to this cluster while respecting the latency constraint
                 for j in range(i + 1, len(workers)):
                     if j not in used_workers and user_assignments[j]:  # Skip empty workers
-                        worker_latency = get_worker_latency(workers[j])
+                        #worker_latency = get_worker_latency(workers[j])
                         
                         # Calculate the new cluster delay based on the size of the cluster
                         cluster_size = len(current_cluster) + 1
@@ -324,7 +324,7 @@ def worker_cooperation(workers, user_assignments, deadline):
                         cluster_delay = cooperation_delay * (cluster_size) / converters.Ghz_cyclepersec(cluster_head_cpu)
 
                         # Check if adding this worker respects the deadline
-                        new_cluster_latency = max(current_cluster_latency, worker_latency)
+                        new_cluster_latency = current_cluster_latency #max(current_cluster_latency, worker_latency)
                         if new_cluster_latency + cluster_delay <= deadline:
                             current_cluster.append(j)
                             used_workers.add(j)
@@ -340,6 +340,56 @@ def worker_cooperation(workers, user_assignments, deadline):
 
     return clusters
 
+#needs to be a function in the size of cluster
+def worker_cooperation(workers, cooperation_delay=1e8, delay_threshold=0.1):
+    """
+    Build clusters of cooperating workers based on CPU frequency and delay threshold.
+
+    Args:
+        workers (list): List of worker objects with `cpuFreq` attribute.
+        cooperation_delay (float): Base delay for cooperation.
+        delay_threshold (float): Maximum allowable aggregated delay for cooperation.
+
+    Returns:
+        list: List of clusters, where each cluster is a list of worker indices.
+    """
+    cooperation_delay=10e8#just for testing
+    delay_threshold = 0.1
+    clusters = []          # List to store clusters
+    used_workers = set()   # Set to track workers already in a cluster
+
+    for i in range(len(workers)):
+        if i not in used_workers:  # If worker is not part of an existing cluster
+            current_cluster = [i]  # Start a new cluster with this worker
+            used_workers.add(i)
+
+            # Select the cluster head (worker with the highest CPU frequency)
+            cluster_head_idx = max(current_cluster, key=lambda w: workers[w].cpuFreq)
+            cluster_head_cpu = workers[cluster_head_idx].cpuFreq
+
+            # Calculate the cooperation delay for the cluster
+            #cluster_delay = cooperation_delay / converters.Ghz_cyclepersec(cluster_head_cpu)
+
+            # Try to add more workers to the cluster while respecting the delay threshold
+            new_agg_delay = 0
+            for j in range(i + 1, len(workers)):
+                if j not in used_workers:  # Skip workers already in a cluster
+                    worker_delay = cooperation_delay / converters.Ghz_cyclepersec(cluster_head_cpu) 
+                    new_agg_delay += worker_delay
+
+                    # Add worker to cluster if the new aggregated delay is below the threshold
+                    if new_agg_delay < delay_threshold:
+                        current_cluster.append(j)
+                        used_workers.add(j)
+
+            # If no peers were added, include the current worker alone
+            if not current_cluster:
+                current_cluster.append(i)
+
+            # Add this cluster to the list of clusters, repeating it for each worker in the cluster
+            for worker_id in current_cluster:
+                clusters.append(current_cluster)
+    return clusters
 
 
 # Main function to combine both modules

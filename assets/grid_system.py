@@ -4,7 +4,7 @@ from __future__ import division
 import numpy as np
 import matplotlib.pyplot as plt
 
-def rasterize_triangle(tri):
+def rasterize_triangle_old(tri):
     """
     Given a 3x2 numpy array TRI describing the integer vertices of a general
     triangle, return an array containing all the points that lie within this
@@ -43,7 +43,7 @@ def rasterize_triangle(tri):
     return points
 
 
-def rasterize_flat_triangle(tri, helper_point=None):
+def rasterize_flat_triangle_old(tri, helper_point=None):
     '''
     Given a 3x2 numpy array TRI describing the vertices of a triangle where the
     second and third vertex have the same y coordinate, return an array
@@ -100,7 +100,7 @@ def rasterize_flat_triangle(tri, helper_point=None):
     return np.array(points, dtype='int')
 
 
-def plot_perception_views(users):
+def plot_perception_views_old(users):
     total_perceptions = []
     for u in users:
         points = rasterize_triangle(u.triangular_sensor_range_tri)
@@ -114,7 +114,7 @@ def plot_perception_views(users):
     plt.show()
     return
 
-def get_perception_views(tri,max_x=int(50/2.5),max_y=int(50/2.5)):
+def get_perception_views_old(tri,max_x=int(50/2.5),max_y=int(50/2.5)):
     total_perceptions = []
     points = rasterize_triangle(tri)
     array = np.zeros([max_x,max_y])
@@ -173,6 +173,84 @@ def create_rhombus_horizontal():
     plt.scatter(*triangleA.T, c='white')
     plt.scatter(*triangleB.T, c='white')
     plt.show()
+
+
+
+import numpy as np
+
+def rasterize_triangle(tri):
+    """
+    Rasterizes a triangle, returning all points inside or on the edge of the triangle.
+    """
+    # Sort vertices by y-coordinate
+    tri = tri[np.argsort(tri[:, 1])]
+
+    if tri[1, 1] == tri[2, 1]:
+        # Bottom-flat triangle case
+        return rasterize_flat_triangle(tri)
+    elif tri[0, 1] == tri[1, 1]:
+        # Top-flat triangle case
+        return rasterize_flat_triangle(tri[[2, 0, 1], :])
+    else:
+        # General triangle: Split into two flat triangles
+        split_x = tri[0, 0] + (tri[1, 1] - tri[0, 1]) / (tri[2, 1] - tri[0, 1]) * (tri[2, 0] - tri[0, 0])
+        split_point = np.array([split_x, tri[1, 1]])
+
+        # Rasterize top and bottom triangles
+        top_triangle = np.vstack([tri[0], tri[1], split_point])
+        bottom_triangle = np.vstack([tri[2], tri[1], split_point])
+
+        # Combine the two sets of points
+        top_points = rasterize_flat_triangle(top_triangle)
+        bottom_points = rasterize_flat_triangle(bottom_triangle)
+        return np.vstack([top_points, bottom_points])
+
+
+def rasterize_flat_triangle(tri):
+    """
+    Rasterizes a flat-sided triangle (either top-flat or bottom-flat).
+    """
+    points = []
+    # Sort the vertices by x-coordinate for a proper left-right orientation
+    if tri[1, 0] > tri[2, 0]:
+        tri[[1, 2]] = tri[[2, 1]]
+
+    # Inverse slopes
+    invslope1 = (tri[1, 0] - tri[0, 0]) / (tri[1, 1] - tri[0, 1])
+    invslope2 = (tri[2, 0] - tri[0, 0]) / (tri[2, 1] - tri[0, 1])
+
+    # Initialize starting x positions
+    curx1 = tri[0, 0]
+    curx2 = tri[0, 0]
+
+    # Rasterize the triangle by iterating over y-coordinates
+    for y in np.arange(tri[0, 1], tri[1, 1]):
+        points.extend([(x, y) for x in np.arange(curx1, curx2 + 1)])
+        curx1 += invslope1
+        curx2 += invslope2
+
+    # Add the points on the flat edge
+    points.extend([(x, tri[1, 1]) for x in np.arange(tri[1, 0], tri[2, 0] + 1)])
+
+    return np.array(points, dtype=int)
+
+
+def get_perception_views(tri, max_x=int(50 / 2.5), max_y=int(50 / 2.5)):
+    """
+    Converts the rasterized triangle points into a perception view array.
+    """
+    points = rasterize_triangle(tri)
+    array = np.zeros((max_x, max_y), dtype=bool)  # Use boolean array for efficiency
+
+    # Vectorized boundary checking
+    valid_points = (points[:, 0] >= 0) & (points[:, 0] < max_x) & (points[:, 1] >= 0) & (points[:, 1] < max_y)
+    valid_points = points[valid_points]
+
+    array[valid_points[:, 0], valid_points[:, 1]] = 1
+    return array
+
+
+
 
 
 if __name__ == "__main__":

@@ -81,7 +81,7 @@ class user(vehicle):
         self.perception_succeed = 0
         self.perception_failed = 0
 
-        self.masked_perception_matrix  = np.zeros([20,20])
+        #self.masked_perception_matrix  = np.zeros([22,22])
         
         self.prev_budget = copy.deepcopy(budget)
         self.budget = budget
@@ -343,7 +343,7 @@ class user(vehicle):
         new_origin_y = self.y -100
         total_perception_view_matrix = []
         for u in helper_vehicles:
-            if delays.dist_between_2_devices(u,self) <= 200: #for now get the perception of ego vehicle
+            if delays.dist_between_2_devices(u,self) <= resolution0: #for now get the perception of ego vehicle
                 tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
                 
                 tri = tri / 10
@@ -397,6 +397,7 @@ class user(vehicle):
             total_perception_view_matrix_ego = {}
             helper_vehicles_ids = [a.id for a in helper_vehicles]
             sample_users = [u for u in sim.users if u.current_mask!= 0]
+            resolution = 40
             for u in sample_users:
                 if u.start == False:
                     continue
@@ -405,7 +406,7 @@ class user(vehicle):
                     tri = u.triangular_sensor_range_tri - np.array([new_origin_x,new_origin_y])
                 else:
                     tri = u.triangular_sensor_range_tri - np.array([self.x,self.y])
-                divide_by = (float(perception_range)/float(10)) #2.5 --> as we need a matrix of size 20
+                divide_by = (float(perception_range)/float(resolution)) #2.5 --> as we need a matrix of size resolution
                 tri = tri / divide_by
                 perception_view = grid_system.get_perception_views(tri.astype(int),max_x=int(perception_range/divide_by),max_y=int(perception_range/divide_by))
                 if u.id in helper_vehicles_ids:
@@ -442,35 +443,35 @@ class user(vehicle):
                 #if sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
                 if (self.current_mask == "right/left"):
                     pointsA = grid_system.rasterize_triangle(self.left_mask)
-                    array = np.zeros([10,10])
+                    array = np.zeros([resolution,resolution])
                     #array[pointsA[:,1], pointsA[:,0]] = 1
                     for p in pointsA:
                         x = p[1]
                         y = p[0]
-                        if x<10 and y<10 and x>=0 and y>=0:
+                        if x<resolution and y<resolution and x>=0 and y>=0:
                             array[x, y] = 1
                     pointsA = grid_system.rasterize_triangle(self.right_mask)
                     for p in pointsA:
                         x = p[1]
                         y = p[0]
-                        if x<10 and y<10 and x>=0 and y>=0:
+                        if x<resolution and y<resolution and x>=0 and y>=0:
                             array[x, y] = 1
                 elif (self.current_mask == "right"):
-                    array = np.zeros([10,10])
+                    array = np.zeros([resolution,resolution])
                     pointsA = grid_system.rasterize_triangle(self.right_mask)
                     for p in pointsA:
                         x = p[1]
                         y = p[0]
-                        if x<10 and y<10 and x>=0 and y>=0:
+                        if x<resolution and y<resolution and x>=0 and y>=0:
                             array[x, y] = 1
                 elif (self.current_mask == "left"):
                     pointsA = grid_system.rasterize_triangle(self.left_mask)
-                    array = np.zeros([10,10])
+                    array = np.zeros([resolution,resolution])
                     #array[pointsA[:,1], pointsA[:,0]] = 1
                     for p in pointsA:
                         x = p[1]
                         y = p[0]
-                        if x<10 and y<10 and x>=0 and y>=0:
+                        if x<resolution and y<resolution and x>=0 and y>=0:
                             array[x, y] = 1
                 #elif sim.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER:
                 #    if self.current_mask == "right":

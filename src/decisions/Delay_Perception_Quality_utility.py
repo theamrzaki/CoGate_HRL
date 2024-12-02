@@ -36,10 +36,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
             # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
             assignmnet_model.add_constraint(sum_of_users_at_worker + (1 - x[i, j]) * 2 * 2 >= 2)
     
-    for i, u in enumerate(users_out_of_range):
-        for j, w in enumerate(workers):
-            # Add constraint to ensure if x[i, j] == 0, then sum_of_users_at_worker >= 2
-            assignmnet_model.add_constraint(x[i,j] * (u.budget-1)>=0)
+
    
     
     """"""
@@ -68,7 +65,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #            )
     for j,w in enumerate(workers):
                 assignmnet_model.add_constraint(
-                            sum(round(next_delay_matrix[i,j],2)*x[i,j] for i,u in enumerate(users_out_of_range))  <= users_out_of_range[0].service.deadline
+                            sum(next_delay_matrix[i,j]*x[i,j] for i,u in enumerate(users_out_of_range))  <= users_out_of_range[0].service.deadline
                             ,
                             ctname = 'deadline'
                 )
@@ -99,7 +96,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     #obj_fn = sum(sum([x[ia,j]*x[ib,j]*(users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib]))* (max(total_delay[ia][j] , total_delay[ib][j])) for ib in range(ia,users_shape)]) for ia in range(users_shape) for j in range(workers_shape))
 
     #obj_fn = sum(sum([x[ia,j]*x[ib,j]*(users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib])-(round(next_delay_matrix[ia,j],2)/10)) for ib in range(users_shape)]) for ia in range(users_shape) for j in range(workers_shape))
-    obj_fn = sum(sum([x[ia,j]*x[ib,j]*(users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib])) for ib in range(users_shape)]) for ia in range(users_shape) for j in range(workers_shape))
+    obj_fn = sum(sum([x[ia,j]*x[ib,j]*(users_out_of_range[ia].get_utility_user_user(users_out_of_range[ib])) for ib in range(users_shape) if ia!=ib  ]) for ia in range(users_shape)  for j in range(workers_shape))
 
     assignmnet_model.set_objective('max',obj_fn)
 

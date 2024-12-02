@@ -19,6 +19,8 @@ class logger():
         self.total_avg_delays = []
         self.total_avg_delays_small = []
         self.total_avg_delays_large = []
+        self.total_avg_cpu_delays = []
+        self.total_avg_trans_delays = []
         self.total_avg_agg_delays = []
         self.total_with_agg_delay = []
         self.total_avg_cluster_size = []
@@ -454,7 +456,6 @@ class logger():
             self._print_out_awareness_level_list()
             self._print_avg_duration_of_coverage()
             self._print_out_path_loss_list()
-            self._print_results_no_offloading()
 
     def _print_worker_not_found(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
@@ -512,6 +513,8 @@ class logger():
                 if u.start:
                     #fd\.write\("user:" + str(u.id) + " avg_delay:" + str(u.get_avg_delay())+ "\n")
                     self.total_avg_delays.append(u.get_sum_delay())
+                    self.total_avg_cpu_delays.append(u.get_avg_cpu_delay())
+                    self.total_avg_trans_delays.append(u.get_avg_trans_delay())
                     self.total_avg_agg_delays.append(u.get_avg_agg_delay())
                     self.total_with_agg_delay.append(u.get_avg_agg_with_agg_delay())
                     if u.init_budget == self.budget_list[0]:
@@ -974,6 +977,8 @@ class logger():
 
                 " ,avg_awareness_level"+
                 " ,avg_delay"+ 
+                " ,avg_cpu_delay"+ 
+                " ,avg_trans_delay"+ 
                 " ,avg_agg_delay"+ 
                 " ,avg_delay_and_agg"+ 
                 " ,avg_load"+
@@ -999,6 +1004,8 @@ class logger():
 
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
                         str(self.real_avg_delay)  +","+  
+                        str(sorters.get_avg_with_no_zero(self.total_avg_cpu_delays))  +","+ 
+                        str(sorters.get_avg_with_no_zero(self.total_avg_trans_delays))  +","+ 
                         str(sorters.get_avg_with_no_zero(self.total_avg_agg_delays))  +","+ 
                         str(sorters.get_avg_with_no_zero(self.total_with_agg_delay))  +","+ 
                         str(sorters.get_avg(self.load_index_list))  +","+ 
@@ -1013,61 +1020,4 @@ class logger():
 
                         str(sorters.get_avg(self.execution_times)) +","+
                         str(sorters.get_avg_with_no_zero(self.total_exceed_deadlines))  + "\n"
-                    )
-
-
-    def _print_results_no_offloading(self):
-        path = self.sim.sim_folder_results+'/'+'results.csv'
-
-        solve_method = "("+self.sim.System_Model.name+")"
-        if self.sim.System_Model == SystemModel.HYBRID_DQN:
-            solve_method = "(HYBRID_DQN)"
-            if self.sim.DQN_Train:
-                solve_method += "(train)"
-        elif self.sim.System_Model == SystemModel.HYBRID:
-            solve_method = "(HYBRID_RANDOM)"
-
-        if not os.path.exists(path):
-            with open(path, 'w') as fd:
-                fd.write("batch"+" ,solve_method"+
-                 " ,peer_limit"+
-                 " ,user" + " ,comm_range_moving" +" ,moving_workers"+  " ,RSU" +" ,static_workers_%"+" ,moving_workers_%"+" ,not_used_workers_%"
-                 +" ,avg_awareness_level"+" ,percentiles_awareness_level"+" ,largest_detected_dist"
-                 #" ,worker_usage"+
-                 " ,path_loss"+
-                 " ,packets_successful_%"+" ,packets_dropped_%"+
-                 " ,percpetion_successful_%"+" ,percpetion_failed_%"+
-                 " ,avg_migrations"+ " ,avg_delay"+" ,avg_agg_delay"+" ,avg_cluster_size"+ " ,avg_exceed_deadline"+ " ,avg_cooperation"+" ,bad-offloading"+" ,no-offloading"+ " ,goog-offloading"+ " ,offloading_satistfaction"+ " ,failed_optimizations"+" ,execution_times"+"\n")
-
-        with open(path, 'a') as fd:
-            neg_avg_all_users,zero_cars_detected,oneplus_cars_detected = self.sum_counters_percentage_agg(self.counters)
-            fd.write(
-                        self.sim.batch  +","+ 
-                        solve_method+","+   
-                        str(self.sim.cluster_modifier)+","+
-                        str(len(self.sim.users)) +","+ 
-                        str(self.sim.comm_range_moving) +","+ 
-                        ","+ 
-                        ","+ 
-                        ","+
-                        ","+
-                        ","+
-                        str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
-                        str(sorters.get_percentiles(self.total_avg_awareness_level))         +","+
-                        str(sorters.get_avg(self.total_avg_largest_detected_dist))      +","+
-                        ","+","+
-                        str(sorters.get_avg_with_no_zero(self.total_avg_perception_success)) +","+
-                        str(sorters.get_avg_with_no_zero(self.total_avg_perception_failed)) +","+
-                        
-                        ","+  
-                        ","+  
-                        ","+ 
-                        ","+
-                        ","+
-                        ","+
-                        ","+
-                        ","+
-                        ","+
-                        "," +
-                        "\n"
                     )

@@ -1,125 +1,51 @@
-import numpy as np
-import matplotlib.pyplot as plt
-import time
 
-# Global constants and defaults
-QUIET = False
-MAX_ITER = 1000
-ABSTOL = 1e-4
-RELTOL = 1e-2
-#lis 7 
-#read 8
-#10
-#10
-def admm_knapsack(weights, values, capacities, rho=1.0, alpha=1.0):
-    n = len(weights)
-    m = len(capacities)
-    
-    # Initialize variables
-    x = np.zeros((m, n))  # items in knapsacks
-    z = np.zeros((m, n))  # auxiliary variable
-    u = np.zeros((m, n))  # scaled dual variables
-    
-    def objective(x):
-        return np.sum(values * x)
-    
-    def projection_knapsack(y, weights, capacities):
-        x_proj = np.zeros_like(y) 
-        remaining_capacities = capacities.copy()
-        
-        # Sort items by value-to-weight ratio
-        indices = np.argsort(-values / weights)
-        
-        for j in indices:
-            for i in range(m):
-                if weights[j] <= remaining_capacities[i] and np.sum(x_proj[:, j]) == 0:
-                    x_proj[i, j] = 1
-                    remaining_capacities[i] -= weights[j]
-                    break
-        return x_proj
-    
-    if not QUIET:
-        print(f"{'iter':>3s}\t{'r norm':>10s}\t{'eps pri':>10s}\t{'s norm':>10s}\t{'eps dual':>10s}\t{'objective':>10s}")
-    
-    history = {'objval': [], 'r_norm': [], 's_norm': [], 'eps_pri': [], 'eps_dual': []}
-    
-    start_time = time.time()
-    for k in range(MAX_ITER):
-        # x-update
-        x = projection_knapsack(z - u, weights, capacities)
-        
-        # z-update with relaxation
-        zold = z.copy()
-        x_hat = alpha * x + (1 - alpha) * zold
-        z = np.clip(x_hat + u, 0, 1)
-        
-        # u-update
-        u = u + (x_hat - z)
-        
-        # Diagnostics, reporting, termination checks
-        obj_val = objective(x)
-        r_norm = np.linalg.norm(x - z)
-        s_norm = np.linalg.norm(-rho * (z - zold))
-        eps_pri = np.sqrt(m * n) * ABSTOL + RELTOL * max(np.linalg.norm(x), np.linalg.norm(-z))
-        eps_dual = np.sqrt(m * n) * ABSTOL + RELTOL * np.linalg.norm(rho * u)
-        
-        history['objval'].append(obj_val)
-        history['r_norm'].append(r_norm)
-        history['s_norm'].append(s_norm)
-        history['eps_pri'].append(eps_pri)
-        history['eps_dual'].append(eps_dual)
-        
-        if not QUIET:
-            print(f"{k+1:3d}\t{r_norm:10.4f}\t{eps_pri:10.4f}\t{s_norm:10.4f}\t{eps_dual:10.4f}\t{obj_val:10.2f}")
-        
-        if r_norm < eps_pri and s_norm < eps_dual:
-            break
-    
-    if not QUIET:
-        elapsed_time = time.time() - start_time
-        print(f"Elapsed time is {elapsed_time:.6f} seconds.")
-    
-    return x, obj_val, history
+# Function to maximize worker cooperation while minimizing cluster latency
+def worker_cooperation(workers, user_assignments, deadline):
+    clusters = []
+    used_workers = set()  # Track workers that are already part of a cluster
+    cooperation_delay = 1e8  # The base delay for cooperation
 
-# Example problem data
-np.random.seed(0)
-n = 10
-m = 6
-weights = np.random.randint(1, 60, size=n)
-values = np.random.randint(1, 100, size=n)
-capacities = np.random.randint(20, 50, size=m)
+    for i in range(len(workers)):
+        if i not in used_workers:
+            current_cluster = []
+            current_worker_users = user_assignments[i]
 
-# Solve problem
-x, obj_val, history = admm_knapsack(weights, values, capacities, rho=1.0, alpha=1.0)
+            # Only include non-empty workers
+            if current_worker_users:
+                current_cluster.append(i)
+                used_workers.add(i)
 
-# Reporting
-K = len(history['objval'])
+                # Initialize cluster latency as the latency of the first worker
+                current_cluster_latency = get_worker_latency(workers[i])
 
-print("Final x matrix (items in knapsacks):")
-print(x)
-print("Objective value:", obj_val)
+                # Try to add more workers to this cluster while respecting the latency constraint
+                for j in range(i + 1, len(workers)):
+                    if j not in used_workers and user_assignments[j]:  # Skip empty workers
+                        worker_latency = get_worker_latency(workers[j])
+                        
+                        # Calculate the new cluster delay based on the size of the cluster
+                        cluster_size = len(current_cluster) + 1
+                        # Select the cluster head (worker with the largest CPU)
+                        cluster_head_idx = max(current_cluster, key=lambda w: workers[w].cpuFreq)
+                        cluster_head_cpu = workers[cluster_head_idx].cpuFreq
 
-plt.figure()
-plt.plot(range(1, K + 1), history['objval'], 'k', markersize=10, linewidth=2)
-plt.ylabel('Objective value')
-plt.xlabel('Iteration')
-plt.title('Convergence of Objective Value')
-plt.grid(True)
-plt.show()
+                        # Divide the cooperation delay by the cluster head's CPU capacity
+                        cluster_delay = cooperation_delay * (cluster_size) / converters.Ghz_cyclepersec(cluster_head_cpu)
 
-plt.figure()
-plt.subplot(2, 1, 1)
-plt.semilogy(range(1, K + 1), np.maximum(1e-8, history['r_norm']), 'k', linewidth=2, label='||r||_2')
-plt.semilogy(range(1, K + 1), history['eps_pri'], 'k--', linewidth=2, label='eps_pri')
-plt.ylabel('||r||_2')
-plt.legend()
+                        # Check if adding this worker respects the deadline
+                        new_cluster_latency = max(current_cluster_latency, worker_latency)
+                        if new_cluster_latency + cluster_delay <= deadline:
+                            current_cluster.append(j)
+                            used_workers.add(j)
+                            current_cluster_latency = new_cluster_latency
 
-plt.subplot(2, 1, 2)
-plt.semilogy(range(1, K + 1), np.maximum(1e-8, history['s_norm']), 'k', linewidth=2, label='||s||_2')
-plt.semilogy(range(1, K + 1), history['eps_dual'], 'k--', linewidth=2, label='eps_dual')
-plt.ylabel('||s||_2')
-plt.xlabel('Iteration')
-plt.legend()
+            # If no peers were added, include the current worker alone
+            if not current_cluster:
+                current_cluster.append(i)
 
-plt.grid(True)
-plt.show()
+            # Add this cluster to the list of clusters, repeating it for each worker in the cluster
+            for worker_id in current_cluster:
+                clusters.append(current_cluster)
+
+    return clusters
+
