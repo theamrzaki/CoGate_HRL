@@ -141,7 +141,7 @@ class DuelingLSTMCritic(nn.Module):
 
         self.Head = nn.Sequential(nn.Linear(10 + 100+100, h), nn.ReLU())
         self.utility_embedding = nn.Sequential(nn.Linear(10, 50), nn.ReLU(),nn.Linear(50, 100))
-        #self.cpu_embedding = nn.Sequential(nn.Linear(4, 100), nn.ReLU())
+        self.cpu_embedding = nn.Sequential(nn.Linear(4, 100), nn.ReLU())
 
         self.V = nn.Sequential(nn.Linear(h, 64), nn.ReLU(), nn.Linear(64, 1))
         self.A = nn.Sequential(nn.Linear(h, 64), nn.ReLU(), nn.Linear(64, action_dim))
@@ -365,6 +365,43 @@ class DuelingLSTMCritic_top_normal(nn.Module):
         return None  # No LSTM, so no hidden state needed
   
 
+class AdjacencyEmbedding(nn.Module):
+    def __init__(self, num_agents_global, output_size=64, num_conv_layers=2):
+        super(AdjacencyEmbedding, self).__init__()
+        
+        self.input_size = 20 * 20
+        self.output_size = output_size
+        
+        # Initial channels for convolutional layers
+        self.in_channels = 1
+        self.out_channels = 32
+        
+        # Dynamically create convolutional layers
+        self.convs = nn.ModuleList()
+        for _ in range(num_conv_layers):
+            self.convs.append(
+                nn.Conv2d(self.in_channels, self.out_channels, kernel_size=3, stride=1, padding=1)
+            )
+            self.in_channels = self.out_channels  # Update for next layer
+            
+        # Compute the output size after convolutions for the fully connected layer
+        flattened_size = self.input_size * self.out_channels
+        
+        # Fully connected layer to map to the desired output size
+        self.adj_fc = nn.Linear(flattened_size, self.output_size)
+
+    def forward(self, x):
+        # Input: (batch_size, 1, num_agents_global, num_agents_global)
+        for conv in self.convs:
+            x = conv(x)  # Apply convolution
+            x = torch.relu(x)  # Activation function
+            
+        # Flatten the output for the fully connected layer
+        x = torch.flatten(x, start_dim=1)  # Flatten across all dimensions except batch
+        x = self.adj_fc(x)  # Apply fully connected layer
+        
+        return x
+ 
 class DuelingLSTMCritic_top(nn.Module):
     def __init__(self, state_dim, action_dim, h=128):
         super().__init__()
@@ -392,9 +429,9 @@ class DuelingLSTMCritic_top(nn.Module):
 
 
 
-        #self.cpu_embedding  = nn.Sequential(
-        #    nn.Linear(4, 10)
-        #)
+        self.cpu_embedding  = nn.Sequential(
+            nn.Linear(4, 10)
+        )
 
         #self.cpu_embedding  = nn.Sequential(
         #    nn.Linear(nums_workers, 20)
@@ -453,7 +490,7 @@ class DuelingLSTMCritic_top(nn.Module):
         b = type(hc) == int
 
         utility = obs[...,:self.headdim_input]
-        utility_output = self.utility_embedding(utility)
+        utility_output = utility
         cpu_output = obs[...,self.headdim_input:self.headdim_input+4]
         x = torch.cat((utility_output , cpu_output), dim=-1)
         x = self.Head(x)

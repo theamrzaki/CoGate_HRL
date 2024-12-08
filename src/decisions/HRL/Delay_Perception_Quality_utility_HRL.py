@@ -51,7 +51,7 @@ def _append_action_tlow_state(agents_utilites,capabilities,trans_power):
      (5,6,5,6):500
   }
   for i,s in enumerate(agents_utilites):
-    s = [round(ss) for ss in s[:num_agents_global]]
+    s = [round(ss,-1) for ss in s[:num_agents_global]]
     state = np.append(s,[c*100 for c in capabilities ])
     #state = np.append(state,trans_power[i])
     #state = np.append(s,all_combinations_dict[tuple(capabilities)])
@@ -85,8 +85,8 @@ def compute_worker_potential(U, actions):
                     total_utility += U[a, c]
 
             # Assign the potential (symmetric)
-            P[i, j] = total_utility
-            P[j, i] = total_utility
+            P[i, j] = round(total_utility,-2)
+            P[j, i] = round(total_utility,-2)
 
     return P
 
@@ -611,7 +611,7 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
   #if steps == 9:
   #  if not train:
   #    for a in agents: a.reset()
-  #selected_peers = worker_cooperation(workers,2e8,0.1)
+  ##############selected_peers = worker_cooperation(workers,2e8,0.1)#greedy#TODO#TODO
   return  actions, selected_peers
 
 
@@ -709,7 +709,7 @@ def action_amender(x, y):
                 y[k, w] = 1
     return y.flatten()
 
-def action_amender_lower(offload_list, num_workers=6, no_offload=6):
+def action_amender_lower(offload_list, num_workers=4, no_offload=4):
     # Initialize a list to count the number of users offloading to each worker
     worker_loads = [0] * num_workers
     

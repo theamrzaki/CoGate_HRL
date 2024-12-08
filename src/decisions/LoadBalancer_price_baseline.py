@@ -353,7 +353,7 @@ def worker_cooperation(workers, cooperation_delay=1e8, delay_threshold=0.1):
     Returns:
         list: List of clusters, where each cluster is a list of worker indices.
     """
-    cooperation_delay=10e8#just for testing
+    cooperation_delay=2e8#just for testing
     delay_threshold = 0.1
     clusters = []          # List to store clusters
     used_workers = set()   # Set to track workers already in a cluster

@@ -83,7 +83,7 @@ limit_50percent = False
 limit_10percent = False
 
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     random_scheule_budget  = False
@@ -133,7 +133,7 @@ if arguments:
         cpuFreq_static_limit = [c+1*A,c+2*A]
     if args["bid_factor"] is not None:
         bid_factor = float(args["bid_factor"])
-        bids = [a*bid_factor for a in [1,3,1,3,1,3]]
+        bids = [a*bid_factor for a in [0.01,0.02]]
     if args["subsetusers"] is not None:
         subsetusers = int(args["subsetusers"])
         

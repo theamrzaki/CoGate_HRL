@@ -19,6 +19,7 @@ scenarios = [
     #"(LOAD_DIST_BASELINE)",
     #"(LOAD_DIST_BASELINE2_old2_old)",
     #"(LOAD_DIST_BASELINE2)",
+    #"(Random)",
     "(LOAD_DIST_PRICE_BASELINE)"
 ]
 
@@ -26,9 +27,17 @@ scenarios = [
 
 
 model_names = {
-"01December2000-20agents-4workers-deeperlower-SolidPen-NOembeddingATALL-simpleCPU-2e8-20000-50batch-1000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["pink","1e-3-50batch"],
-"01December2048-20agents-4workers-deeperlower-SolidPen-NOembeddingATALL-simpleCPU-2e8-20000-200batch-3000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["green","1e-3-50batch"],
- }
+
+"Test06December1626-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-4bottom-nocoop":["teal","100delay-100single-CNN-utilembedding-deeper"],
+#"Test06December1626-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-4bottom-nocoop-amendlower":["green","100delay-100single-CNN-utilembedding-deeper"],
+"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["red","100delay-100single-CNN-utilembedding-deeper"],
+#"Test07December1850-20agents-4workers-upperWITHutil-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-40000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
+
+#"DEBUG07December1557-20agents-4workers-Normal-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-5bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+#"Test07December1850-20agents-4workers-upperWITHutil-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-40000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+
+}
 def load_and_process_data(folder, solve_method, model_name=""):
 
     df = pd.read_csv(folder + 'results.csv')
@@ -73,7 +82,7 @@ def plot_bar(ax, x, data, width, label, color):
         c = mcolors.to_rgb(c)
         return mcolors.to_hex([min(1, c[0] + amount), min(1, c[1] + amount), min(1, c[2] + amount)])
     
-    def darken_color(color, amount=0.7):
+    def darken_color(color, amount=0.6):
         try:
             c = mcolors.cnames[color]
         except:
@@ -86,8 +95,8 @@ def plot_bar(ax, x, data, width, label, color):
     if isinstance(data[0], list) or isinstance(data[0], np.ndarray):
         # If `data` is a list of lists (i.e., multiple datasets)
         base_color = color.split("#")[0]
-        dark_color = darken_color(base_color, amount=0.5)  # Lighter version of the base color
-        lighter_color = lighten_color(base_color, amount=0.3)  # Even lighter version for the third dataset
+        dark_color = base_color#darken_color(base_color, amount=0.35)  # Lighter version of the base color
+        lighter_color = lighten_color(base_color, amount=0.2)  # Even lighter version for the third dataset
         try:
             # Plot the first (base) dataset
             base_bar = ax.bar(x, [d[0] for d in data[0]], width=width,  label=label, color=dark_color)
@@ -127,7 +136,7 @@ def calculate_utility(quality, latency, w1=1.0, w2=1.0):
 
 def calculate_price_utility(quality, price, w1=1.0, w2=1.0):
     """Utility function combining quality and latency with weights."""
-    return w1 * quality + w2 * (1/price)
+    return quality/price
 
 def plot_utility_and_rejection_rate(ax, x,x_bar, quality_data, latency_data, load_data, scheme_labels, line_colors, dotted_colors, w1=0.5, w2=0.5):
     ax2 = ax.twinx()  # Create a twin y-axis
@@ -139,7 +148,7 @@ def plot_utility_and_rejection_rate(ax, x,x_bar, quality_data, latency_data, loa
     utility_data = [calculate_price_utility(quality[0], latency[0], w1, w2) for quality, latency in zip(quality_data, latency_data)]
     
     # Plot utility as a solid line (for the current scheme)
-    ax.plot(x, utility_data, label=f"{scheme_labels} - Utility", color=line_colors, linestyle='-', marker='o')
+    ax.plot(x, utility_data, label=f"{scheme_labels} - UtilityPRRRICE", color=line_colors, linestyle='-', marker='o')
 
     # Plot rejection rate as dotted lines for each scheme
         
@@ -149,7 +158,7 @@ def plot_utility_and_rejection_rate(ax, x,x_bar, quality_data, latency_data, loa
     ax2.set_ylim([0.5, 10])
     # Add labels, legends, and titles
     ax.set_xlabel('Schemes / Time Steps')
-    ax.set_ylabel('Utility')
+    ax.set_ylabel('UtilityPRRICE')
     ax2.set_ylabel('Load')
     
 
@@ -197,7 +206,8 @@ scenario_opti = {
     "(LOAD_DIST_BASELINE)":"Load",
     "(LOAD_DIST_BASELINE2_old2_old)":"Loadnocoop",
     "(LOAD_DIST_BASELINE2)":"greedy",
-    "(LOAD_DIST_PRICE_BASELINE)":"random"
+    "(Random)":"random",
+    "(LOAD_DIST_PRICE_BASELINE)":"random-coop"
 }
 
 colors = {
@@ -208,7 +218,9 @@ colors = {
     "(LOAD_DIST_BASELINE)":"orange",
     "(LOAD_DIST_BASELINE2_old2_old)":"orange",
     "(LOAD_DIST_BASELINE2)":"orange",
+    "(Random)":"blue",
     "(LOAD_DIST_PRICE_BASELINE)":"navy"
+
 }
 
 
@@ -235,7 +247,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/1Dec-again-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/7Dec-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
                     avg_acc, avg_cpu_delay,avg_trans_delay,avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario, model
                     )
@@ -368,7 +380,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/1Dec-again-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/7Dec-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
                     avg_acc,avg_cpu_delay,avg_trans_delay, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario
                     )
@@ -525,7 +537,7 @@ def main():
     x = np.arange(len(cpu_base_xplot))
     fig, ax = plt.subplots(2, 4, figsize=(30, 20))
     fig_dual, ax_dual = plt.subplots(1,2, figsize=(30, 20))
-    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [1Dec-again-20user-4workers-0.4-2e8]")
+    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [7Dec-20user-4workers-0.4-2e8]")
 
     scheme_data = plot_simulation_scenarios(ax,ax_dual, x, scenarios, width)
 
@@ -612,3 +624,68 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+
+"""
+
+
+
+model_names = {
+
+#"TEST04December2202-20agents-4workers-rouding-newarch-solidpen-VDN-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["green","200delay"],
+#--> started QMIX
+####"TEST05December1418-20agents-4workers-rouding-newarch-solidpen-QMIX-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["red","100delay"],
+#"TEST05December1607-20agents-4workers-upperWITHutil-QMIX-100lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay"],
+#"TEST05December1749-20agents-4workers-upperWITHutil-QMIX-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single"],
+#"TEST05December1851-20agents-4workers-upperWITHutil-QMIX-200lowerdelay-100single-2e8-40000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["red","100delay-100single-40k"],
+#--> started QMIX-CNN
+"Test05December2144-20agents-4workers-upperWITHutil-QMIXCNN-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["red","100delay-100single-CNN"],
+#"Test05December2333-20agents-4workers-upperWITHutil-QMIXCNN-withBIDEmbedding-200lowerdelay-100single-2e8-80000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-80k"],
+"Test06December0650-20agents-4workers-upperWITHutil-QMIXCNN-withBIDEmbedding-200lowerdelay-100single-2e8-180000-50batch-7000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["green","100delay-100single-CNN-80k"],
+"Test06December1354-20agents-4workers-upperWITHutil-QMIXCNN-withUtilEmbedding-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-80k"],
+
+#"TEST04December2202-20agents-4workers-rouding-newarch-solidpen-VDN-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["violet","1e-4"],
+#"TEST05December1418-20agents-4workers-rouding-newarch-solidpen-QMIX-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay"],
+####"TEST05December1607-20agents-4workers-upperWITHutil-QMIX-100lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["darkblue","100delay"],
+#"TEST05December1749-20agents-4workers-upperWITHutil-QMIX-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["green","100delay-100single"],
+#"TEST05December1851-20agents-4workers-upperWITHutil-QMIX-200lowerdelay-100single-2e8-40000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["violet","100delay-100single-40k"],
+#"Test05December2144-20agents-4workers-upperWITHutil-QMIXCNN-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN"],
+#"Test05December2333-20agents-4workers-upperWITHutil-QMIXCNN-withBIDEmbedding-200lowerdelay-100single-2e8-80000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["violet","100delay-100single-CNN-80k"],
+#"Test06December0650-20agents-4workers-upperWITHutil-QMIXCNN-withBIDEmbedding-200lowerdelay-100single-2e8-180000-50batch-7000kreplay-0.4-1e-3Top__1e-3bottom":["violet","100delay-100single-CNN-80k"],
+#"Test06December1354-20agents-4workers-upperWITHutil-QMIXCNN-withUtilEmbedding-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN-80k"],
+
+
+}
+
+
+#"TEST04December2202-20agents-4workers-rouding-newarch-solidpen-VDN-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["green","200delay"],
+#--> started QMIX
+#"TEST05December1418-20agents-4workers-rouding-newarch-solidpen-QMIX-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["red","100delay"],
+#--> started QMIX-CNN
+#"Test05December2144-20agents-4workers-upperWITHutil-QMIXCNN-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN"],
+#"Test06December1354-20agents-4workers-upperWITHutil-QMIXCNN-withUtilEmbedding-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["teal","100delay-100single-CNN-utilembedding"],
+#"Test06December1506-20agents-4workers-upperWITHutil-QMIXCNN-withUtilEmbedding-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-4bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-1e-4"],
+"Test06December1626-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-4bottom-nocoop":["teal","100delay-100single-CNN-utilembedding-deeper"],
+#"Test06December2205-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-TOTALRewardTotaldelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom-nocoop":["orange","total"],
+#"Test06December2331-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-withAVGperception-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom-nocoop":["orange","total"],
+#"DEBUG07December1348-20agents-4workers-upperWITHutil-QMIXCNNDeeper-norounds-lowerdeeper-2xwithAVGperception-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom-nocoop":["green","total"],
+#"DEBUG07December1456-20agents-4workers-Normal-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom-nocoop":["red","100delay-100single-CNN-utilembedding-deeper"],
+
+
+#"TEST04December2202-20agents-4workers-rouding-newarch-solidpen-VDN-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["violet","1e-4"],
+#"TEST05December1418-20agents-4workers-rouding-newarch-solidpen-QMIX-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay"],
+#"Test05December2144-20agents-4workers-upperWITHutil-QMIXCNN-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN"],
+#"Test06December1354-20agents-4workers-upperWITHutil-QMIXCNN-withUtilEmbedding-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN-80k"],
+#"Test06December1506-20agents-4workers-upperWITHutil-QMIXCNN-withUtilEmbedding-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-4bottom":["blue","100delay-100single-CNN-utilembedding-1e-4"],
+#"Test06December1626-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-4bottom":["violet","100delay-100single-CNN-utilembedding-deeper"],
+#"Test06December1845-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-TOTALReward-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom":["blue","total"],
+#"Test06December1954-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-TOTALReward-1klowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom":["green","total"],
+#"Test06December2331-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-withAVGperception-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom":["orange","total"],
+#"Test07December0715-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-withAVGperception-100single-2e8-140000-50batch-4000kreplay-0.4-1e-4Top__1e-4bottom":["blue","total"],
+#"DEBUG07December1348-20agents-4workers-upperWITHutil-QMIXCNNDeeper-norounds-lowerdeeper-2xwithAVGperception-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom":["blue","total"],
+#"Test06December1626-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-4bottom-greedy":["blue","100delay-100single-CNN-utilembedding-deeper"],
+#"DEBUG07December1456-20agents-4workers-Normal-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+
+"""

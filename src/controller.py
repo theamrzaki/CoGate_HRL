@@ -131,7 +131,7 @@ class simulation:
             if self.System_Model == SystemModel.NO_OFFLOADING:
                 rands = random_folders.create_random_folder(self.sim_folder + "/" + "_Random_integers_1_10.txt")
             else: #for (DelayOnly)
-                rands = random_folders.read_random_file(self.rand_folder + "/" + "_Random_integers_1_10.txt")
+                rands = random_folders.read_random_file(self.rand_folder + "/"+self.batch+ "/" + "_Random_integers_1_10.txt")
         else:
             rands = random_folders.read_random_file("/home/zaki/Desktop/Projects/PlatoonMigrate/_Random_integers_1_10.txt")
 
@@ -191,7 +191,7 @@ class simulation:
         if not os.path.exists(folder_with_users_movingworkers_batch):
             os.mkdir(folder_with_users_movingworkers_batch)
         
-        self.rand_folder = os.path.join(folder_with_users_movingworkers , self.batch,"(NO_OFFLOADING)")
+        self.rand_folder = "/home/zaki/Desktop/Projects/PlatoonMigrate/sims/random_files"
 
         self.sim_folder =  os.path.join(folder_with_users_movingworkers , self.batch,self.sim_folder)
         self.sim_folder_results = os.path.join(folder_with_users_movingworkers)
@@ -603,7 +603,7 @@ class simulation:
         episodes_current_lane = []
         episodes_dist = []
         episodes_location = []
-        for run in tqdm(range(2000)):
+        for run in tqdm(range(1000)):
             print("--------run-----------"+str(run))
             for ep in range(1):
                 step_data = []
@@ -700,7 +700,7 @@ class simulation:
                 #episodes_dist.append(dist_data)
                 #episodes_location.append(x_y_location)
 
-        saver_loader.save(episodes,"Intersection_1Dec2024----20user-10timestep-20-10-resolution40_10.pkl")
+        saver_loader.save(episodes,"Intersection_2Dec2024-20user-10timestep-20-10-resolution40_10.pkl")
         #######saver_loader.save(episodes_dist,"Intersection_14Aug-20user-10timstep_dist_decimal_opti_xy-20-10_6.pkl")
         #######saver_loader.save(episodes_location,"Intersection_14Aug-20user-10timstep_location_opti_xy-20-10_6.pkl")
         return

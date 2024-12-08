@@ -23,15 +23,26 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limi
     id = len(workers)
     low = cpuFreq_limit[0]
     high= cpuFreq_limit[1]
-    cpu_pattern = [low,low,high,high]
+    #cpu_pattern = [low,low,high,high]
+
+    cpu_patterns = {
+        (2, 3): [[2, 2, 2, 3], [2, 2, 3, 3], [2, 3, 3, 3]],
+        (3, 4): [[3, 3, 3, 4], [3, 3, 4, 4], [3, 4, 4, 4]],
+        (4, 5): [[4, 4, 4, 5], [4, 4, 5, 5], [4, 5, 5, 5]],
+        (5, 6): [[5, 5, 5, 6], [5, 5, 6, 6], [5, 6, 6, 6]],
+        (6, 7): [[6, 6, 6, 7], [6, 6, 7, 7], [6, 7, 7, 7]],
+        (7, 8): [[7, 7, 7, 8], [7, 7, 8, 8], [7, 8, 8, 8]]
+    }
+    cpu_patterns = cpu_patterns[(low, high)]
+
     #cpu_patterns = generate_patterns(low = cpuFreq_limit[0], high= cpuFreq_limit[1], num_workers=len(coords) )
     #random.shuffle(cpu_patterns)
     #low = cpuFreq_limit[0]
     #high = cpuFreq_limit[1]
-    ##random.shuffle(cpu_patterns)
-    #cpu_patterns_selected = cpu_patterns[0]
+    random.shuffle(cpu_patterns)
+    cpu_patterns_selected = cpu_patterns[0]
     for i,h in enumerate(coords):
-        cpu_selected = cpu_pattern[id]  #cpu_patterns_selected[id]
+        cpu_selected = cpu_patterns_selected[id]  #cpu_patterns_selected[id]
         """
             if the selected cpu -> max
                 then bid -> max 
