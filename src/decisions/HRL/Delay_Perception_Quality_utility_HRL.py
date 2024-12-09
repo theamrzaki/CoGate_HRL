@@ -534,6 +534,21 @@ def remove_exceeding_users(actions, capabilities, deadline, transmission_latency
 
     return actions
 
+
+def action_empty_full(actions,users_empty,users_full_wrong,delays,capabilities):
+    for u in users_full_wrong:
+        actions[u]=4 
+    delays = _get_delays(actions,capabilities)
+    for u in users_empty:
+        sorted_delays = sorted(enumerate(delays), key=lambda x: x[1], reverse=True)
+        for i, delay in sorted_delays:
+            if delay < 0.4-0.15:
+                actions[u] = i
+                break
+        delays = _get_delays(actions,capabilities)
+        sorted_delays = sorted(enumerate(delays), key=lambda x: x[1], reverse=True)
+    return actions
+
 def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=True, exploration=True, max_episode=30000, log_episode_interval=5, verbose=False,workers=[],sim=None):
 
   state_n = np.array(state_n)
@@ -554,13 +569,25 @@ def rollout_centralised(state_n,steps,current_lane,capabilities, agents, train=T
   start_time = time.time() 
   
   actions = act(state, exploration)
-  #actions = action_amender_lower(actions)
+  amend = False
+  if amend:
+    actions = action_amender_lower(actions)
+
   x = np.zeros((20, num_workers_global), dtype=int)
   for a in range(20):
     worker_idx = actions[a]
     if worker_idx != num_workers_global:
         x[a, int(worker_idx)] = 1
   delays= _get_delays(actions,capabilities)
+  users_empty = [i for i,a in enumerate(actions) if a==4 and sum(state[i][:-4])!=0]
+  users_full_wrong = [i for i,a in enumerate(actions) if a!=4 and sum(state[i][:-4])==0]
+  if amend:
+    print("before",users_empty,users_full_wrong)
+    actions = action_empty_full(actions,users_empty,users_full_wrong,delays,capabilities)
+    users_empty = [i for i,a in enumerate(actions) if a==4 and sum(state[i][:-4])!=0]
+    users_full_wrong = [i for i,a in enumerate(actions) if a!=4 and sum(state[i][:-4])==0]
+    delays= _get_delays(actions,capabilities)
+    print("after",users_empty,users_full_wrong)
   print("delays before:",delays)
   #actions = amend_actions_qual(actions,capabilities,state_n)
   #actions = amend_actions(actions,capabilities)

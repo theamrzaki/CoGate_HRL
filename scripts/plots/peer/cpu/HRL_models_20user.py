@@ -28,14 +28,16 @@ scenarios = [
 
 model_names = {
 
-"Test06December1626-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-4bottom-nocoop":["teal","100delay-100single-CNN-utilembedding-deeper"],
-#"Test06December1626-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-4bottom-nocoop-amendlower":["green","100delay-100single-CNN-utilembedding-deeper"],
-"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["red","100delay-100single-CNN-utilembedding-deeper"],
-#"Test07December1850-20agents-4workers-upperWITHutil-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-40000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
+#"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
+ #"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop-amend":["green","100delay-100single-CNN-utilembedding-deeper"],
+"DEBUG08December2041-20agents-4workers-withEmpty-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom-nocoop-newcost":["orange","100delay-100single-CNN-utilembedding-deeper"],
 
-#"DEBUG07December1557-20agents-4workers-Normal-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-5bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
-"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
-#"Test07December1850-20agents-4workers-upperWITHutil-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-40000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+
+
+#"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+###"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom-new":["teal","100delay-100single-CNN-utilembedding-deeper"],
+#"DEBUG08December2041-20agents-4workers-withEmpty-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom":["teal","100delay-100single-CNN-utilembedding-deeper"],
+"DEBUG08December2041-20agents-4workers-withEmpty-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom-newcost2":["lightblue","100delay-100single-CNN-utilembedding-deeper"],
 
 }
 def load_and_process_data(folder, solve_method, model_name=""):
@@ -247,7 +249,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/7Dec-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/7Dec-price-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
                     avg_acc, avg_cpu_delay,avg_trans_delay,avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario, model
                     )
@@ -300,7 +302,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                     x,
                     np.array(x) + i * width,
                     avg_acc_list,
-                    total_cost_list,
+                    avg_cost_list,
                     avg_load_list,
                     model_label,
                     colors_HRL,
@@ -335,7 +337,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                     x,
                     np.array(x) + i * width,
                     avg_cluster_size_list,
-                    total_cost_list,
+                    avg_cost_list,
                     model_label,
                     colors_HRL,
                     colors_HRL
@@ -351,7 +353,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                 plot_bar(
                     ax[1][2],
                     np.array(x) + i * width,
-                    total_cost_list,
+                    avg_cost_list,
                     width,
                     model_label,
                     colors_HRL
@@ -380,7 +382,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/7Dec-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/7Dec-price-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
                     avg_acc,avg_cpu_delay,avg_trans_delay, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario
                     )
@@ -433,7 +435,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                     x,
                     np.array(x) + i * width,
                     avg_acc_list,
-                    total_cost_list,
+                    avg_cost_list,
                     avg_load_list,
                     scenario_opti[scenario],
                     colors[scenario],
@@ -469,7 +471,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                     x,
                     np.array(x) + i * width,
                     avg_cluster_size_list,
-                    total_cost_list,
+                    avg_cost_list,
                     scenario_opti[scenario],
                     colors[scenario],
                     colors[scenario]
@@ -485,7 +487,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                 plot_bar(
                     ax[1][2],
                     np.array(x) + i * width,
-                    total_cost_list,
+                    avg_cost_list,
                     width,
                     scenario_opti[scenario] ,
                     colors[scenario]
@@ -537,7 +539,7 @@ def main():
     x = np.arange(len(cpu_base_xplot))
     fig, ax = plt.subplots(2, 4, figsize=(30, 20))
     fig_dual, ax_dual = plt.subplots(1,2, figsize=(30, 20))
-    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [7Dec-20user-4workers-0.4-2e8]")
+    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [7Dec-price-20user-4workers-0.4-2e8]")
 
     scheme_data = plot_simulation_scenarios(ax,ax_dual, x, scenarios, width)
 

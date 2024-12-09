@@ -13,7 +13,7 @@ import math
 import matplotlib.pyplot as plt
 import random
 import copy 
-
+from collections import defaultdict
 class user(vehicle):
 
     def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,rssi_required=-1,quality_limit=-4,perception_mask="",car_perception_range=0,budget=0,trans_power_mW=0):
@@ -68,7 +68,7 @@ class user(vehicle):
         self.car_perception_range = car_perception_range
         self.helper_vehicles = [] #used in Ad-Hoc
         self.path_loss = []
-        self.worker_cost = []
+        self.worker_cost = defaultdict(list)
 
         self.left_mask = np.array([[10,17],[2,10],[10,2]])/2
         self.right_mask = np.array([[10,17],[17,10],[10,2]])/2
@@ -569,9 +569,17 @@ class user(vehicle):
 
 
     #region worker_cost
-    def add_worker_cost(self,cost):
-        self.worker_cost.append(cost)
+    def add_worker_cost(self,cost,time):
+        if self.worker_cost[time] is None:
+            self.worker_cost[time] = []
+            self.worker_cost[time].append(cost)
+        else:
+            self.worker_cost[time].append(cost)
 
     def get_avg_worker_cost(self):
-        return sorters.get_avg(self.worker_cost)
+        avg_across_time = [
+            sum(self.worker_cost[t]) for t in self.worker_cost if self.worker_cost[t]
+        ]
+        
+        return sorters.get_avg(avg_across_time) if avg_across_time else 0.0  # Handle empty case gracefully
     #endregion

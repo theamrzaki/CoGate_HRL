@@ -42,7 +42,7 @@ class DQRN_Hyp():
     #env = Switch(num_agents=n_agents)
     
 num_users = 120
-subsetusers = 10
+subsetusers = 20
 comm_range_moving = 50 #meter  #association range
 
 batch = "[A_01]"
@@ -54,7 +54,7 @@ experiment_name = "test"
 #LOAD_DIST_BASELINE2
 #LOAD_DIST_PRICE_BASELINE
 Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_HRL
-System_Model = SystemModel.CREATE_DATA_SET
+System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
 car_sensor_range = [20] 
@@ -62,13 +62,13 @@ perception_range = 10
 A = 1
 c = 5
 agg_latency = 2e8
-cpuFreq_static_limit = [5,5,5,5]
+cpuFreq_static_limit = [2,3]
 bids = [1.5,1,1.5,1]
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.4
 peer_limit = 4
 bid_factor = 1
-model_name = "29November1757-20agents-4workers-DQN-NewState-delay100-upper128-lower-2e8-40000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom"
+model_name = "DEBUG08December2145-20agents-4workers-withEmpty-64-32-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom"
 
 
 
@@ -133,7 +133,7 @@ if arguments:
         cpuFreq_static_limit = [c+1*A,c+2*A]
     if args["bid_factor"] is not None:
         bid_factor = float(args["bid_factor"])
-        bids = [a*bid_factor for a in [0.01,0.02]]
+        bids = [a*bid_factor for a in [10,30]]
     if args["subsetusers"] is not None:
         subsetusers = int(args["subsetusers"])
         

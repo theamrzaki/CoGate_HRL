@@ -52,7 +52,7 @@ def users_send_data(users,workers,selected_peers,log,sim,hybrid_action_multi=Fal
                     cluster_head = max(cpu_list, key=cpu_list.get)
                     agg_delay = delays.computation_delay_aggregation(cluster_size * sim.agg_latency  , cluster_head) #https://stackoverflow.com/a/280156
                     if(workers[u.worker_associated]!= cluster_head):
-                        u.add_worker_cost(cluster_head.bid)
+                        u.add_worker_cost(cluster_head.bid,sim.simulation_sec)
                         #total_price.append("cooperate:" + str(cluster_head.bid))
                 else:
                     agg_delay = 0
@@ -86,7 +86,7 @@ def users_send_data(users,workers,selected_peers,log,sim,hybrid_action_multi=Fal
                 ##if total_users_at_worker<2:
                 ##    print()
                 u.add_users_at_worker(total_users_at_worker)
-                u.add_worker_cost(workers[u.worker_associated].bid)
+                u.add_worker_cost(workers[u.worker_associated].bid,sim.simulation_sec)
                 #total_price+= workers[u.worker_associated].bid
                 #total_price.append("normal:" + str(workers[u.worker_associated].bid))
                 #log.sending_data_per_user_per_second(#per message

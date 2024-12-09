@@ -88,7 +88,7 @@ class simulation:
         self.predicted_true = 0 
         self.predicted_wrong = 0
 
-        self.timesteps = 20
+        self.timesteps = 10
         self.num_users_in_episode = subsetusers
         self.minutes = minutes
         self.quality_memory = quality_memory
