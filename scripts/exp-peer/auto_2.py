@@ -13,7 +13,7 @@ deadline = 0.4
 users = 120
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["LOAD_DIST_PRICE_BASELINE"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY_HRL"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
@@ -25,7 +25,8 @@ experiment_name = "7Dec-price-20user-4workers-0.4-2e8"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-     "DEBUG08December2041-20agents-4workers-withEmpty-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom-newcost2"]
+     "10December1842-20agents-4workers-BINARY-WITHBids-embedding-noemptycoop-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom-nocoop",
+     "10December1842-20agents-4workers-BINARY-WITHBids-embedding-noemptycoop-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom"]
 
 
 def delete_folder_except_for_random(folder_path):

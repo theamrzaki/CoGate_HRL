@@ -16,6 +16,9 @@ optim = torch.optim
 global num_workers_global 
 num_workers_global = 4
 
+global with_bids 
+with_bids = True
+
 def set_all_seeds(seed):
   random.seed(seed)
   # os.environ('PYTHONHASHSEED') = str(seed)
@@ -91,11 +94,15 @@ def compute_worker_potential(U, actions):
     return P
 
 
-def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[1,1,4,4],sim=None):
+def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[],sim=None):
   single_state = []
-  single_state.extend(compute_worker_potential(agents_utilites,actions).flatten())
+  single_state.extend([1 if a != 0 else 0 for a in compute_worker_potential(agents_utilites, actions).flatten()])
   single_state.extend([c*100 for c in capabilities ])
-  return np.array(single_state).reshape(1,num_workers_global*num_workers_global+num_workers_global)
+  if with_bids:
+    single_state.extend([b*100 for b in bids ])
+    return np.array(single_state).reshape(1,num_workers_global*num_workers_global+num_workers_global+num_workers_global)
+  else:
+    return np.array(single_state).reshape(1,num_workers_global*num_workers_global+num_workers_global)
 
 def _append_horizontal_state_old(agents_utilites,capabilities,actions,delays,bids=[1,1,4,4],sim=None):
   single_state = []

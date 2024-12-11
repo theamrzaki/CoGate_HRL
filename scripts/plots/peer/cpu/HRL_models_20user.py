@@ -27,17 +27,16 @@ scenarios = [
 
 
 model_names = {
+#"10December1422-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-4Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
+#"10December1555-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom-nocoop":["green","100delay-100single-CNN-utilembedding-deeper"],
+#"10December1728-20agents-4workers-BINARY-NoBids-embedding-noemptycoop-2e8-20000-128batch-2000kreplay-0.41e-3Top__1e-3bottom-nocoop":["teal","2k replay mem"],
+"10December1842-20agents-4workers-BINARY-WITHBids-embedding-noemptycoop-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom-nocoop":["orange","5k replay mem"],
 
-#"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
- #"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop-amend":["green","100delay-100single-CNN-utilembedding-deeper"],
-"DEBUG08December2041-20agents-4workers-withEmpty-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom-nocoop-newcost":["orange","100delay-100single-CNN-utilembedding-deeper"],
 
-
-
-#"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
-###"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom-new":["teal","100delay-100single-CNN-utilembedding-deeper"],
-#"DEBUG08December2041-20agents-4workers-withEmpty-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom":["teal","100delay-100single-CNN-utilembedding-deeper"],
-"DEBUG08December2041-20agents-4workers-withEmpty-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom-newcost2":["lightblue","100delay-100single-CNN-utilembedding-deeper"],
+ #"10December1422-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-4Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+#"10December1555-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom":["red","100delay-100single-CNN-utilembedding-deeper"],
+"10December1728-20agents-4workers-BINARY-NoBids-embedding-noemptycoop-2e8-20000-128batch-2000kreplay-0.41e-3Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+"10December1842-20agents-4workers-BINARY-WITHBids-embedding-noemptycoop-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom":["violet","auction"],
 
 }
 def load_and_process_data(folder, solve_method, model_name=""):
@@ -630,64 +629,61 @@ if __name__ == "__main__":
 
 
 
+
+
+
+
+
+
+
+
+
+"""
+
+#"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
+ #"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop-amend":["green","100delay-100single-CNN-utilembedding-deeper"],
+"DEBUG08December2041-20agents-4workers-withEmpty-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom-nocoop-newcost":["orange","100delay-100single-CNN-utilembedding-deeper"],
+ #"DEBUG08December2301-20agents-4workers-withEmpty-32-16-QMIXCNN-top-16-8-strict100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom-nocoop":["green","100delay-100single-CNN-utilembedding-deeper"],
+"DEBUG09December0014-20agents-4workers-withEmpty-32-16-QMIXCNN-top-16-8-moredetailedlatency-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom-nocoop":["green","100delay-100single-CNN-utilembedding-deeper"],
+
+
+
+
+#"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+###"Test07December1742-20agents-4workers-upperWITHutil-32-16-QMIXCNN-100lowerdelay-100single-2e8-20000-56batch-2000kreplay-0.4-1e-3Top__1e-3bottom-new":["teal","100delay-100single-CNN-utilembedding-deeper"],
+#"DEBUG08December2041-20agents-4workers-withEmpty-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom":["teal","100delay-100single-CNN-utilembedding-deeper"],
+#"DEBUG08December2041-20agents-4workers-withEmpty-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom-newcost2":["lightblue","100delay-100single-CNN-utilembedding-deeper"],
+ #"DEBUG08December2301-20agents-4workers-withEmpty-32-16-QMIXCNN-top-16-8-strict100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+ "DEBUG09December0014-20agents-4workers-withEmpty-32-16-QMIXCNN-top-16-8-moredetailedlatency-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+
+
+
 """
 
 
 
-model_names = {
+"""
 
-#"TEST04December2202-20agents-4workers-rouding-newarch-solidpen-VDN-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["green","200delay"],
-#--> started QMIX
-####"TEST05December1418-20agents-4workers-rouding-newarch-solidpen-QMIX-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["red","100delay"],
-#"TEST05December1607-20agents-4workers-upperWITHutil-QMIX-100lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay"],
-#"TEST05December1749-20agents-4workers-upperWITHutil-QMIX-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single"],
-#"TEST05December1851-20agents-4workers-upperWITHutil-QMIX-200lowerdelay-100single-2e8-40000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["red","100delay-100single-40k"],
-#--> started QMIX-CNN
-"Test05December2144-20agents-4workers-upperWITHutil-QMIXCNN-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["red","100delay-100single-CNN"],
-#"Test05December2333-20agents-4workers-upperWITHutil-QMIXCNN-withBIDEmbedding-200lowerdelay-100single-2e8-80000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-80k"],
-"Test06December0650-20agents-4workers-upperWITHutil-QMIXCNN-withBIDEmbedding-200lowerdelay-100single-2e8-180000-50batch-7000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["green","100delay-100single-CNN-80k"],
-"Test06December1354-20agents-4workers-upperWITHutil-QMIXCNN-withUtilEmbedding-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-80k"],
+#"DEBUG08December2041-20agents-4workers-withEmpty-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom-nocoop-newcost":["orange","100delay-100single-CNN-utilembedding-deeper"],
+#"DEBUG09December0014-20agents-4workers-withEmpty-32-16-QMIXCNN-top-16-8-moredetailedlatency-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom-nocoop":["green","100delay-100single-CNN-utilembedding-deeper"],
+#"TEST09December1723-20agents-4workers-cleanerupperdelay100delay-nopenforyopempty-rounds-intones-upper3216-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["green","100delay-100single-CNN-utilembedding-deeper"],
+#"Test10December0128-20agents-4workers-AVG--withembedding-2e8-20000-56batch-5000kreplay-0.4-128-64-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
+#"DEBUG10December0712-20agents-4workers-BINARY-withemptytoppen-128-64-2e8-20000-128batch-5000kreplay-0.4-128-64-1e-4Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
+#"10December1422-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-4Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
+#"10December1555-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom-nocoop":["green","100delay-100single-CNN-utilembedding-deeper"],
+"10December1728-20agents-4workers-BINARY-NoBids-embedding-noemptycoop-2e8-20000-128batch-2000kreplay-0.41e-3Top__1e-3bottom-nocoop":["teal","100delay-100single-CNN-utilembedding-deeper"],
 
-#"TEST04December2202-20agents-4workers-rouding-newarch-solidpen-VDN-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["violet","1e-4"],
-#"TEST05December1418-20agents-4workers-rouding-newarch-solidpen-QMIX-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay"],
-####"TEST05December1607-20agents-4workers-upperWITHutil-QMIX-100lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["darkblue","100delay"],
-#"TEST05December1749-20agents-4workers-upperWITHutil-QMIX-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["green","100delay-100single"],
-#"TEST05December1851-20agents-4workers-upperWITHutil-QMIX-200lowerdelay-100single-2e8-40000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["violet","100delay-100single-40k"],
-#"Test05December2144-20agents-4workers-upperWITHutil-QMIXCNN-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN"],
-#"Test05December2333-20agents-4workers-upperWITHutil-QMIXCNN-withBIDEmbedding-200lowerdelay-100single-2e8-80000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["violet","100delay-100single-CNN-80k"],
-#"Test06December0650-20agents-4workers-upperWITHutil-QMIXCNN-withBIDEmbedding-200lowerdelay-100single-2e8-180000-50batch-7000kreplay-0.4-1e-3Top__1e-3bottom":["violet","100delay-100single-CNN-80k"],
-#"Test06December1354-20agents-4workers-upperWITHutil-QMIXCNN-withUtilEmbedding-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN-80k"],
+#"DEBUG08December2041-20agents-4workers-withEmpty-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom-newcost2":["lightblue","100delay-100single-CNN-utilembedding-deeper"],
+# "DEBUG09December0014-20agents-4workers-withEmpty-32-16-QMIXCNN-top-16-8-moredetailedlatency-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+#"DEBUG09December0014-20agents-4workers-withEmpty-32-16-QMIXCNN-top-16-8-moredetailedlatency-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom-greedy":["pink","100delay-100single-CNN-utilembedding-deeper"],
+###############"TEST09December1723-20agents-4workers-cleanerupperdelay100delay-nopenforyopempty-rounds-intones-upper3216-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+###############"Test10December0128-20agents-4workers-AVG--withembedding-2e8-20000-56batch-5000kreplay-0.4-128-64-1e-3Top__1e-3bottom":["teal","100delay-100single-CNN-utilembedding-deeper"],
+#"DEBUG10December0307-20agents-4workers-BINARY-2e8-20000-56batch-5000kreplay-0.4-128-64-1e-3Top__1e-3bottom":["orange","100delay-100single-CNN-utilembedding-deeper"],
+#"DEBUG10December0712-20agents-4workers-BINARY-withemptytoppen-128-64-2e8-20000-128batch-5000kreplay-0.4-128-64-1e-4Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+ #"10December1422-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-4Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+#"10December1555-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom":["red","100delay-100single-CNN-utilembedding-deeper"],
+"10December1728-20agents-4workers-BINARY-NoBids-embedding-noemptycoop-2e8-20000-128batch-2000kreplay-0.41e-3Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
 
 
-}
-
-
-#"TEST04December2202-20agents-4workers-rouding-newarch-solidpen-VDN-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["green","200delay"],
-#--> started QMIX
-#"TEST05December1418-20agents-4workers-rouding-newarch-solidpen-QMIX-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["red","100delay"],
-#--> started QMIX-CNN
-#"Test05December2144-20agents-4workers-upperWITHutil-QMIXCNN-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN"],
-#"Test06December1354-20agents-4workers-upperWITHutil-QMIXCNN-withUtilEmbedding-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom-nocoop":["teal","100delay-100single-CNN-utilembedding"],
-#"Test06December1506-20agents-4workers-upperWITHutil-QMIXCNN-withUtilEmbedding-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-4bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-1e-4"],
-"Test06December1626-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-4bottom-nocoop":["teal","100delay-100single-CNN-utilembedding-deeper"],
-#"Test06December2205-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-TOTALRewardTotaldelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom-nocoop":["orange","total"],
-#"Test06December2331-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-withAVGperception-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom-nocoop":["orange","total"],
-#"DEBUG07December1348-20agents-4workers-upperWITHutil-QMIXCNNDeeper-norounds-lowerdeeper-2xwithAVGperception-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom-nocoop":["green","total"],
-#"DEBUG07December1456-20agents-4workers-Normal-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom-nocoop":["red","100delay-100single-CNN-utilembedding-deeper"],
-
-
-#"TEST04December2202-20agents-4workers-rouding-newarch-solidpen-VDN-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["violet","1e-4"],
-#"TEST05December1418-20agents-4workers-rouding-newarch-solidpen-QMIX-200lowerdelay-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay"],
-#"Test05December2144-20agents-4workers-upperWITHutil-QMIXCNN-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN"],
-#"Test06December1354-20agents-4workers-upperWITHutil-QMIXCNN-withUtilEmbedding-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-3bottom":["blue","100delay-100single-CNN-80k"],
-#"Test06December1506-20agents-4workers-upperWITHutil-QMIXCNN-withUtilEmbedding-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-4bottom":["blue","100delay-100single-CNN-utilembedding-1e-4"],
-#"Test06December1626-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-4bottom":["violet","100delay-100single-CNN-utilembedding-deeper"],
-#"Test06December1845-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-TOTALReward-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom":["blue","total"],
-#"Test06December1954-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-TOTALReward-1klowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom":["green","total"],
-#"Test06December2331-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-withAVGperception-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom":["orange","total"],
-#"Test07December0715-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-withAVGperception-100single-2e8-140000-50batch-4000kreplay-0.4-1e-4Top__1e-4bottom":["blue","total"],
-#"DEBUG07December1348-20agents-4workers-upperWITHutil-QMIXCNNDeeper-norounds-lowerdeeper-2xwithAVGperception-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom":["blue","total"],
-#"Test06December1626-20agents-4workers-upperWITHutil-QMIXCNN-lowerdeeper-200lowerdelay-100single-2e8-20000-50batch-2000kreplay-0.4-1e-3Top__1e-4bottom-greedy":["blue","100delay-100single-CNN-utilembedding-deeper"],
-#"DEBUG07December1456-20agents-4workers-Normal-100single-2e8-20000-50batch-2000kreplay-0.4-1e-4Top__1e-4bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
 
 """

@@ -5,7 +5,8 @@ import random, numpy as np, torch
 nn = torch.nn
 F = torch.nn.functional
 optim = torch.optim
-
+from src.decisions.HRL.Delay_Perception_Quality_utility_HRL import num_workers_global
+from src.decisions.HRL.Delay_Perception_Quality_utility_HRL import with_bids
 
 class EpisodeBuffer:
   def __init__(self):
@@ -401,7 +402,9 @@ class AdjacencyEmbedding(nn.Module):
         x = self.adj_fc(x)  # Apply fully connected layer
         
         return x
- 
+
+
+   
 class DuelingLSTMCritic_top(nn.Module):
     def __init__(self, state_dim, action_dim, h=128):
         super().__init__()
@@ -409,90 +412,79 @@ class DuelingLSTMCritic_top(nn.Module):
         if torch.cuda.is_available(): self.device = torch.cuda.current_device()
 
         self.h_dim = h
-        self.act_dim = 204 #need to be manually set when nums_workers is changed
-        num_agents_global = 20
-        self.headdim_input = num_agents_global*num_agents_global
+        self.act_dim = 15 #need to be manually set when nums_workers is changed
+        self.headdim_input = num_workers_global*num_workers_global
         
-        self.worker_cooperation_embedding = nn.Sequential(
-            nn.Linear(state_dim, 64),  # From 16 to hidden dimension
-            nn.ReLU(),
-            nn.Linear(64, 64)  # Hidden to embedding size
-        )
-
-        self.Head = nn.Sequential(nn.Linear(128+20, 128), nn.ReLU())
+        #self.Head = nn.Sequential(nn.Linear(64+16, 128), nn.ReLU())
         self.utility_embedding = nn.Sequential(
-            nn.Linear(num_agents_global*num_agents_global, 128)
-        ) #nn.Sequential(nn.Linear(self.headdim_input, 100), nn.ReLU())
-        # nn with 20 succeed
-        # nn with 256 fail
-        # nn with 128-64 fail
+            nn.Linear( self.headdim_input, 64), nn.ReLU()
+        ) 
+        self.cpu_embedding = nn.Sequential(
+            nn.Linear( 4, 32), nn.ReLU()
+        ) 
+        
+        #
+        ## Advantage and value streams for Dueling DQN
+        #self.A = nn.Sequential(nn.Linear(128, 64), nn.ReLU(), nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, self.act_dim))
+        #self.V = nn.Sequential(nn.Linear(128, 64), nn.ReLU(), nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 1))
 
+        #self.utility_embedding = nn.Sequential(
+        #    nn.Linear(self.headdim_input, 32), 
+        #    nn.ReLU(), 
+        #    nn.Linear(32, 64), 
+        #    nn.ReLU()
+        #)
+        #self.cpu_embedding = nn.Sequential(
+        #    nn.Linear(4, 32), nn.ReLU()
+        #)
+        if with_bids:
+            self.bids_embedding = nn.Sequential(
+                nn.Linear(4, 32), nn.ReLU()
+            )
 
+            
+        if with_bids:
+            self.Head = nn.Sequential(
+                nn.Linear(64 + 32+32, 64), nn.ReLU()
+            )
+        else:
+            self.Head = nn.Sequential(
+                nn.Linear(64 + 32, 64), nn.ReLU()
+            )
 
-        self.cpu_embedding  = nn.Sequential(
-            nn.Linear(4, 10)
+        self.A = nn.Sequential(
+            nn.Linear(64, 32), nn.ReLU(),
+            nn.Linear(32, self.act_dim)
+        )
+        self.V = nn.Sequential(
+            nn.Linear(64, 32), nn.ReLU(),
+            nn.Linear(32, 1)
         )
 
-        #self.cpu_embedding  = nn.Sequential(
-        #    nn.Linear(nums_workers, 20)
-        #)
-
-        # Lower layer action embedding
-        #self.action_embedding = nn.Sequential(
-        #    nn.Linear(num_agents_global, 64)
-        #)
-
-        if False:
-          self.cpu_actions_delay_bids_embedding = nn.Sequential(nn.Linear(num_agents_global, 50), nn.ReLU())
-        else:
-          self.cpu_actions_delay_bids_embedding = nn.Sequential(nn.Linear(num_agents_global, 50), nn.ReLU())
-
-        #self.self_attention = nn.MultiheadAttention(embed_dim=h, num_heads=4, batch_first=True)
-
-        self.V = nn.Sequential(nn.Linear(128, 64), nn.ReLU(),nn.Linear(64, 1))
-        self.A = nn.Sequential(nn.Linear(128, 64), nn.ReLU(), nn.Linear(64, self.act_dim))  ### change ###
-        # Initialize parameters
         self.initialize_parameters()
         self.to(self.device)
 
     def initialize_parameters(self):
-        # Custom initialization for linear layers
-        for module in [self.Head,self.A, self.cpu_actions_delay_bids_embedding]:
+        # Iterate over all modules
+        for module in [self.Head, self.A, self.V]:
             for layer in module:
                 if isinstance(layer, nn.Linear):
-                    init.xavier_normal_(layer.weight)
-                    init.zeros_(layer.bias)
+                    # Use Kaiming initialization for ReLU activations
+                    nn.init.kaiming_normal_(layer.weight, nonlinearity='relu')
+                    nn.init.zeros_(layer.bias)
 
-        # Initialize self-attention layer
-        #if isinstance(self.self_attention, nn.MultiheadAttention):
-        #    init.xavier_normal_(self.self_attention.in_proj_weight)
-        #    init.zeros_(self.self_attention.in_proj_bias)
-        #    init.xavier_normal_(self.self_attention.out_proj.weight)
-        #    init.zeros_(self.self_attention.out_proj.bias)
 
-    """
-    def forward(self, obs, hc=None):
-        b = type(hc) == int
-
-            
-        utility = obs[...,:self.headdim_input]
-        utility_output = self.utility_embedding(utility)
-        cpu_output = self.cpu_embedding(obs[...,self.headdim_input:self.headdim_input+4])
-        x = torch.cat((utility_output , cpu_output), dim=-1)
-        x = self.Head(x)
-          
-        a = self.A(x)
-        prob = torch.softmax(a, dim=-1)
-        
-        return prob if b else (prob, hc)  ### change ###
-    """
     def forward(self, obs, hc=None):
         b = type(hc) == int
 
         utility = obs[...,:self.headdim_input]
-        utility_output = utility
-        cpu_output = obs[...,self.headdim_input:self.headdim_input+4]
-        x = torch.cat((utility_output , cpu_output), dim=-1)
+        utility_output = self.utility_embedding(utility) 
+        cpu_output = self.cpu_embedding(obs[...,self.headdim_input:self.headdim_input+num_workers_global]) 
+        if with_bids:
+            bids = self.bids_embedding(obs[...,self.headdim_input+num_workers_global:self.headdim_input+num_workers_global+num_workers_global]) 
+            x = torch.cat((utility_output , cpu_output,bids), dim=-1)
+        else:
+            x = torch.cat((utility_output , cpu_output), dim=-1)
         x = self.Head(x)
           
         v = self.V(x)
@@ -502,7 +494,7 @@ class DuelingLSTMCritic_top(nn.Module):
 
         q = v + a
         return q if b else (q, hc)  # dim = action dim (i.e. it computes Q(S, A) for all A)
-    
+
     def sample_high_action__(self, obs, hc, epsilon, exploration):
         '''Sample binary actions (0 or 1) based on output logits'''
         output, hc = self(obs, hc)
@@ -534,14 +526,14 @@ class DuelingLSTMCritic_top(nn.Module):
         #    if worker_idx != 4:
         #        x[a, int(worker_idx)] = 1
         output, hc = self(obs, hc)
-        probs = output.squeeze()
+        logits = output.squeeze()
         if exploration and torch.rand(1).item() < epsilon:
             # Generate random binary actions
-            actions = torch.randint(0, self.act_dim, probs.shape[:-1]).float()
+            actions = torch.randint(0, self.act_dim, logits.shape[:-1]).float()
         else:
             # Choose the action with the highest logit value
             #actions = torch.round(torch.sigmoid(logits) * 11).float()#old
-            actions = torch.multinomial(probs, 1)  ### change ###
+            actions = logits.argmax(-1).float() 
         # Ensure the output has size 16
         #actions = self.action_amender(x, actions)
         actions = actions.view(-1, 1)
@@ -602,6 +594,7 @@ class DuelingLSTMCritic_top(nn.Module):
     def init_hidden_state(self, batch_size=1, training=False):
         return None  # No LSTM, so no hidden state needed
   
+    
 
 class SingleAgent:
   ''' Only used after training '''
