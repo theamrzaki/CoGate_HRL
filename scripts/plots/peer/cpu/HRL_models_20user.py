@@ -27,7 +27,7 @@ scenarios = [
 
 
 model_names = {
-#"10December1422-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-4Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
+"10December1422-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-4Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
 #"10December1555-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom-nocoop":["green","100delay-100single-CNN-utilembedding-deeper"],
 #"10December1728-20agents-4workers-BINARY-NoBids-embedding-noemptycoop-2e8-20000-128batch-2000kreplay-0.41e-3Top__1e-3bottom-nocoop":["teal","2k replay mem"],
 "10December1842-20agents-4workers-BINARY-WITHBids-embedding-noemptycoop-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom-nocoop":["orange","5k replay mem"],
@@ -35,9 +35,8 @@ model_names = {
 
  #"10December1422-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-4Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
 #"10December1555-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom":["red","100delay-100single-CNN-utilembedding-deeper"],
-"10December1728-20agents-4workers-BINARY-NoBids-embedding-noemptycoop-2e8-20000-128batch-2000kreplay-0.41e-3Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
-"10December1842-20agents-4workers-BINARY-WITHBids-embedding-noemptycoop-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom":["violet","auction"],
-
+#"10December1728-20agents-4workers-BINARY-NoBids-embedding-noemptycoop-2e8-20000-128batch-2000kreplay-0.41e-3Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+#"10December1842-20agents-4workers-BINARY-WITHBids-embedding-noemptycoop-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom":["violet","auction"],
 }
 def load_and_process_data(folder, solve_method, model_name=""):
 

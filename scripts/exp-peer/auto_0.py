@@ -19,14 +19,13 @@ perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 MODEL_size = 1
-inner_size = 2
-cpu_base = 1
-experiment_name = "7Dec-price-20user-4workers-0.4-2e8"
+inner_size = 20
+cpu_base = 2
+experiment_name = "11Dec-20user-4workers-0.4-2e8"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-     "10December1842-20agents-4workers-BINARY-WITHBids-embedding-noemptycoop-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom-nocoop",
-     "10December1842-20agents-4workers-BINARY-WITHBids-embedding-noemptycoop-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom"]
+     "DEBUG12December0726-20agents-4workers-WithBids-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom"]
 
 
 def delete_folder_except_for_random(folder_path):
