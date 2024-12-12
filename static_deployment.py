@@ -133,7 +133,7 @@ if arguments:
         cpuFreq_static_limit = [c+1*A,c+2*A]
     if args["bid_factor"] is not None:
         bid_factor = float(args["bid_factor"])
-        bids = [a*bid_factor for a in [10,30]]
+        bids = [a*bid_factor for a in [10,11]]
     if args["subsetusers"] is not None:
         subsetusers = int(args["subsetusers"])
         

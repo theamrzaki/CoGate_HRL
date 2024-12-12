@@ -17,7 +17,7 @@ global num_workers_global
 num_workers_global = 4
 
 global with_bids 
-with_bids = True
+with_bids = False
 
 def set_all_seeds(seed):
   random.seed(seed)
@@ -99,6 +99,11 @@ def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[]
   single_state.extend([1 if a != 0 else 0 for a in compute_worker_potential(agents_utilites, actions).flatten()])
   single_state.extend([c*100 for c in capabilities ])
   if with_bids:
+    current_max = max(bids)
+    current_min = min(bids)
+    bids = [30 if x == current_max else x for x in bids]
+    # Replace the minimum value
+    bids = [10 if x == current_min else x for x in bids]
     single_state.extend([b*100 for b in bids ])
     return np.array(single_state).reshape(1,num_workers_global*num_workers_global+num_workers_global+num_workers_global)
   else:
