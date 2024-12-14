@@ -34,11 +34,11 @@ model_names = {
 
 
 "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["violet","CoGate-Upper"],
-"DEBUG12December0726-20agents-4workers-WithBids-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate-Upper-auction"],
+#"DEBUG12December0726-20agents-4workers-WithBids-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate-Upper-auction"],
      #"DEBUG12December1904-20agents-4workers-WithBids-VDN-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["blue","VDN"],
 #     "DEBUG13December0731-20agents-4workers-NoBids-2e8-80000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["black","80k"],
-#"DEBUG13December0144-20agents-4workers-WithBids-2e8-80000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["blue","80kbid"],
-#"DEBUG13December1108-20agents-4workers-NoBids-deeperupperandlower-2e8-80000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["violet","80kbid-deeper"],
+"DEBUG13December0144-20agents-4workers-WithBids-2e8-80000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["blue","80kbid"],
+"DEBUG13December1108-20agents-4workers-NoBids-deeperupperandlower-2e8-80000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","80kbid-deeper"],
 
 }
 

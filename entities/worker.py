@@ -10,7 +10,7 @@ class worker(vehicle):
         self.cpuFreq = cpuFreq
         self.ram = ram
         self.power = power
-        self.vehicle_list = []
+        self.vehicle_list_private = []
         self.vehicle_list_len_history = []
         self.worker_second_offloading_list = []
         self.comm_range = comm_range
@@ -27,14 +27,17 @@ class worker(vehicle):
         self.bid = bid
         
     def add_vehicle(self,vehicle):
-        self.vehicle_list.append(vehicle)
+        self.vehicle_list_private.append(vehicle)
 
     def remove_vehicle(self,vehicle):
-        self.vehicle_list.remove(vehicle)
+        self.vehicle_list_private.remove(vehicle)
 
+    def get_vehicle_list(self):
+        return self.vehicle_list_private
+    
     def getcpuFreq(self):
-        if len(self.vehicle_list)>1:
-            return self.cpuFreq/len(self.vehicle_list)
+        if len(self.get_vehicle_list())>1:
+            return self.cpuFreq/len(self.get_vehicle_list())
         else:
             return self.cpuFreq
 

@@ -68,7 +68,7 @@ upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.4
 peer_limit = 4
 bid_factor = 1
-model_name = "10December1422-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-4Top__1e-3bottom"
+model_name = "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom"
 
 
 

@@ -13,7 +13,7 @@ deadline = 0.4
 users = 120
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY_HRL"]
+Solve_Method_List = ["LOAD_DIST_PRICE_BASELINE","DELAY_PERCEPTION_QUALITY_UTILITY_HRL"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
@@ -21,12 +21,15 @@ quality_memory_list    = [5]
 MODEL_size = 1
 inner_size = 10
 cpu_base = 5
-experiment_name = "13Dec-20user-4workers-0.4-2e8"
+experiment_name = "14Dec-20user-4workers-0.4-2e8"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-    "DEBUG12December0726-20agents-4workers-WithBids-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom"
+    "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom-nocoop",
+    "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom"
 ]
+
+
 def delete_folder_except_for_random(folder_path):
     folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"
     cleanupFiles = glob.glob(folder_path)
@@ -66,7 +69,6 @@ for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "trajectories:"+str(trajectories) , "association_range:" + str(association_range)+"---------------")
     for i in range(100,100+inner_size+1):
         print("---------------" + "[A_" + str(i)+"]"+"---------------")
-
 
 
 

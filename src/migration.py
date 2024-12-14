@@ -76,8 +76,8 @@ def run_offloading_if_needed(users,workers,selected_workers,log,no_offloading=Fa
     log.add_percentage_offloading_satisfaction(users_with_no_worker_percentage)
 
 
-    for w in workers:
-        w.vehicle_list_len_history.append(len(w.vehicle_list))
+    #for w in workers:
+    #    w.vehicle_list_len_history.append(len(w.vehicle_list))
 
 
 
@@ -121,12 +121,12 @@ def log_redundancy_with_perception_intensity(users,workers,selected_peers,sim,no
             if u.worker_associated != -1 and u.start:
                 w = workers[u.worker_associated]
 
-                helper_vehicles = copy.deepcopy(w.vehicle_list)
+                helper_vehicles = copy.deepcopy(w.get_vehicle_list())
                 if selected_peers != None:
                     if selected_peers[u.worker_associated] != -1:
                         helper_vehicles = []
                         for peer_worker in selected_peers[u.worker_associated]:
-                            helper_vehicles.extend(copy.deepcopy(workers[peer_worker].vehicle_list))
+                            helper_vehicles.extend(copy.deepcopy(workers[peer_worker].get_vehicle_list()))
                 if sim.simulation_sec == 10:
                     aaa=2
                 if len(helper_vehicles)>0:

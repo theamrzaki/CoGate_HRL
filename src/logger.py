@@ -193,7 +193,7 @@ class logger():
     def migration(self,user,selected_worker,worker,mig_type):
         sec = self.sim.simulation_sec
         with open(self.sim.sim_folder+'/'+'migrate.csv', 'a') as fd:
-            fd.write('sec:'+str(sec)+' ,user:'+str(user.id)+' ,worker_vehicles:'+str([u.id for u in worker.vehicle_list])+ " ," + str(mig_type) + " ,worker:" + str(selected_worker)+ "\n")
+            fd.write('sec:'+str(sec)+' ,user:'+str(user.id)+' ,worker_vehicles:'+str([u.id for u in worker.get_vehicle_list()])+ " ," + str(mig_type) + " ,worker:" + str(selected_worker)+ "\n")
 
     #def migration_per_user(self):
     #    for u in self.sim.users:
