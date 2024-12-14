@@ -17,7 +17,7 @@ global num_workers_global
 num_workers_global = 4
 
 global with_bids 
-with_bids = False
+with_bids = True
 
 def set_all_seeds(seed):
   random.seed(seed)

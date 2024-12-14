@@ -13,7 +13,7 @@ deadline = 0.4
 users = 120
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["LOAD_DIST_PRICE_BASELINE"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY_HRL"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
@@ -25,7 +25,8 @@ experiment_name = "12Dec-20user-4workers-0.4-2e8"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-     "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom"]
+     "DEBUG13December1618-20agents-4workers-WITHBids-deeperupperandlower-2e8-80000-128batch-5000kreplay-0.41e-4Top__1e-4bottom"
+]
 
 
 def delete_folder_except_for_random(folder_path):

@@ -11,24 +11,25 @@ args_names = ["users","moving_workers","MODEL","Solve_Method","priorities"]
 
 deadline = 0.4
 users = 120
-subsetusers = 9#,11,13,15
+subsetusers= 13
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DELAY_PERCEPTION_QUALITY_UTILITY_HRL"]
+Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY_HRL"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 MODEL_size = 1
-inner_size = 300
-cpu_base = 3
-experiment_name = "29Sept-6workers-VarUsers-3e8-0.4-models-bids1-1.5-20-15"
+inner_size = 5
+cpu_base = 5
+experiment_name = "12Dec-20user-4workers-0.4-2e8-users"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
-
 model_name_list = [
-"25September0646-20agents-6workers-1e4-NoLoad100-NOBid-Withspacedivisionx10-AllCPU-withCPUembeddingwithtop-23000-50batch-2000kreplay-specificbid-0.4-1e-4-4e8",
-"28September2010-20agents-6workers-WithLoad100-NoBid-NOCPTO100-withMAXDelatCost70-23000-50batch-2000kreplay-0.4-1e-4Top__1e-3bottom"]
+     "DEBUG13December1108-20agents-4workers-NoBids-deeperupperandlower-2e8-80000-128batch-5000kreplay-0.41e-4Top__1e-4bottom-nocoop",
+     "DEBUG13December1108-20agents-4workers-NoBids-deeperupperandlower-2e8-80000-128batch-5000kreplay-0.41e-4Top__1e-4bottom"
+]
+
 def delete_folder_except_for_random(folder_path):
     folder_path = "/home/zaki/Desktop/Projects/PlatoonMigrate/"  + "/sims/"+ folder_path + "/*"
     cleanupFiles = glob.glob(folder_path)
@@ -67,14 +68,7 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
 for w in tqdm(Moving_Workers):
     print("---------------" + "user:"+str(users), "trajectories:"+str(trajectories) , "association_range:" + str(association_range)+"---------------")
     for i in range(100,100+inner_size+1):
-        if len(Solve_Method_List) > 1:
-            print("---------------" + "[A_" + str(i)+"]"+"---------------")
-            commadnd_str, folder_name =  prepare_command_foldername(command,users,w,Solve_Method_List[0],"NO_OFFLOADING",priorities_List[0],i,perception_limit_list[0],association_range = association_range, model_name="-")      
-            print("No Offloading")
-            process = subprocess.run(commadnd_str, shell=True)
-            delete_folder_except_for_random("(U_"+str(users)+")"+"(W_"+str(w)+")"\
-                                            + "/" + "[[]A_"+str(i)+"[]]"\
-                                            + "/" + folder_name)
+        print("---------------" + "[A_" + str(i)+"]"+"---------------")
 
 
 

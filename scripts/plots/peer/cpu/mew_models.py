@@ -7,8 +7,8 @@ from tqdm import tqdm
 
 
 users = 20
-cpu_base = [2.0,3.0,4.0,5.0]
-cpu_base_xplot = [2,3,4,5]
+cpu_base = [2.0,3.0,4.0,5.0,6.0]
+cpu_base_xplot = [2,3,4,5,6]
 
 # Define simulation scenarios
 scenarios = [
@@ -18,7 +18,7 @@ scenarios = [
     #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)",
     #"(LOAD_DIST_BASELINE)",
     #"(LOAD_DIST_BASELINE2_old2_old)",
-    "(LOAD_DIST_BASELINE2)",
+    #"(LOAD_DIST_BASELINE2)",
     #"(Random)",
     "(LOAD_DIST_PRICE_BASELINE)"
 ]
@@ -28,9 +28,14 @@ scenarios = [
 
 model_names = {
 "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom-nocoop":["red","CoGate-lower"],
+#"12December1406-20agents-4workers-NoBids-withload-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom-nocoop":["teal","CoGate-lower"],
+#"DEBUG13December1108-20agents-4workers-NoBids-deeperupperandlower-2e8-80000-128batch-5000kreplay-0.41e-4Top__1e-4bottom-nocoop":["red","CoGate-lower"],
 
 "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["violet","CoGate-Upper"],
 "DEBUG12December0726-20agents-4workers-WithBids-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate-Upper-auction"],
+#"12December1406-20agents-4workers-NoBids-withload-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["gray","CoGate-lower"],
+##"DEBUG13December1108-20agents-4workers-NoBids-deeperupperandlower-2e8-80000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["violet","CoGate-lower"],
+##"DEBUG13December1618-20agents-4workers-WITHBids-deeperupperandlower-2e8-80000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate-Upper-auction"]
 }
 def load_and_process_data(folder, solve_method, model_name=""):
 
@@ -241,7 +246,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/12Dec-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13Dec-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
                     avg_acc, avg_cpu_delay,avg_trans_delay,avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario, model
                     )
@@ -374,7 +379,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/12Dec-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/13Dec-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
                     avg_acc,avg_cpu_delay,avg_trans_delay, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario
                     )
@@ -531,7 +536,7 @@ def main():
     x = np.arange(len(cpu_base_xplot))
     fig, ax = plt.subplots(2, 4, figsize=(30, 20))
     fig_dual, ax_dual = plt.subplots(1,2, figsize=(30, 20))
-    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [12Dec-20user-4workers-0.4-2e8]")
+    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [13Dec-20user-4workers-0.4-2e8]")
 
     scheme_data = plot_simulation_scenarios(ax,ax_dual, x, scenarios, width)
 
