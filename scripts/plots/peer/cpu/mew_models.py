@@ -27,12 +27,13 @@ scenarios = [
 
 
 model_names = {
-"DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom-nocoop":["red","CoGate-lower"],
+#"DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom-nocoop":["red","CoGate-lower"],
 
-"DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["violet","CoGate-Upper"],
-#"DEBUG12December0726-20agents-4workers-WithBids-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate-Upper-auction"],
+#"DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["orange","CoGate-W/A"],
+#"15December1854-20agents-4workers-WITHBidsGreedyx3again-deeperupper-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
+#"16December0124-20agents-4workers-WITHBidsGreedyx3again-deeperupper-2e8-40000-128batch-10000kreplay-0.41e-4Top__1e-4bottom":["orange","CoGate"],
 
-
+ "16December2100-20agents-4workers-WithBids-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate-lower"],
 }
 def load_and_process_data(folder, solve_method, model_name=""):
 
@@ -99,16 +100,16 @@ def plot_bar(ax, x, data, width, label, color, aggregation_delay=False):
         except Exception as e:
             print(e)
 
-        try:
-            # Plot the second dataset stacked on top with a lighter color
-            second_bar = ax.bar(x, [d[0] for d in data[1]], width=width,label=label + " (hatch)", color=base_color,
-                                bottom=[d[0] for d in data[0]])
-        except Exception as e:
-            print(e)
+        #try:
+        #    # Plot the second dataset stacked on top with a lighter color
+        #    second_bar = ax.bar(x, [d[0] for d in data[1]], width=width,label=label + " (cpu)", color=base_color,
+        #                        bottom=[d[0] for d in data[0]])
+        #except Exception as e:
+        #    print(e)
         
         try:
             # Plot the third dataset stacked on top of the second with a different light color
-            third_bar = ax.bar(x, [d[0] for d in data[2]], width=width, label=label + " (third)", color=lighter_color,
+            third_bar = ax.bar(x, [d[0] for d in data[2]], width=width,  color=lighter_color,
                             bottom=[d[0]+d[1] for d in zip([d[0] for d in data[0]], [d[0] for d in data[1]])])
         except Exception as e:
             print(e)
@@ -134,20 +135,20 @@ def calculate_utility(quality, latency, w1=1.0, w2=1.0):
 
 def calculate_price_utility(quality, price, w1=1.0, w2=1.0):
     """Utility function combining quality and latency with weights."""
-    return quality/price
+    return quality-0.5*(price)
 
 def plot_utility_and_rejection_rate(ax, x,x_bar, quality_data, latency_data, load_data, scheme_labels, line_colors, dotted_colors, w1=0.5, w2=0.5):
     #ax2 = ax.twinx()  # Create a twin y-axis
     #quality_data = [q[0] for q in quality_data]
     #latency_data = [l[0] for l in latency_data]
     # Plot utility as solid lines for each scheme
-    if "lower" in scheme_labels:
-        return 
+    #if "lower" in scheme_labels:
+    #    return 
     # Compute utility for each scheme
     utility_data = [calculate_price_utility(quality[0], latency[0], w1, w2) for quality, latency in zip(quality_data, latency_data)]
     
     # Plot utility as a solid line (for the current scheme)
-    ax.plot(x, utility_data, label=f"{scheme_labels} - UtilityPRRRICE", color=line_colors, linestyle='-', marker='o')
+    ax.plot(x, utility_data, label=f"{scheme_labels}", color=line_colors, linestyle='-', marker='o',linewidth=1)
 
     # Plot rejection rate as dotted lines for each scheme
         
@@ -206,7 +207,7 @@ scenario_opti = {
     "(LOAD_DIST_BASELINE2_old2_old)":"Loadnocoop",
     "(LOAD_DIST_BASELINE2)":"greedy",
     "(Random)":"random",
-    "(LOAD_DIST_PRICE_BASELINE)":"random-coop"
+    "(LOAD_DIST_PRICE_BASELINE)":"RoGw"
 }
 
 colors = {
@@ -246,7 +247,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width,print=False):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14Dec-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/15Dec-20user-4workers-0.4-2e8-smallerrange/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])({cpu})/"
                     avg_acc, avg_cpu_delay,avg_trans_delay,avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario, model
                     )
@@ -291,7 +292,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width,print=False):
                     np.array(x) + i * width,
                     [avg_delay_list,avg_trans_delay_list,avg_agg_delay_list],
                     width,
-                    scenario_opti[scenario],
+                    model_label,
                     colors_HRL
                 )
                 plot_utility_and_rejection_rate(
@@ -339,15 +340,16 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width,print=False):
                     colors_HRL,
                     colors_HRL
                 )
-                plot_bar(
-                    ax[1][1] if not print else ax[5],
-                    np.array(x) + i * width,
-                    avg_agg_delay_list,
-                    width,
-                    model_label,
-                    colors_HRL,
-                    aggregation_delay=True
-                )
+                if "nocoop" not in model_label: 
+                    plot_bar(
+                        ax[1][1] if not print else ax[5],
+                        np.array(x) + i * width,
+                        avg_agg_delay_list,
+                        width,
+                        model_label,
+                        colors_HRL,
+                        aggregation_delay=True
+                    )
                 plot_bar(
                     ax[1][2] if not print else ax[6],
                     np.array(x) + i * width,
@@ -380,7 +382,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width,print=False):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/14Dec-20user-4workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/15Dec-20user-4workers-0.4-2e8-smallerrange/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])({cpu})/"
                     avg_acc,avg_cpu_delay,avg_trans_delay, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario
                     )
@@ -533,10 +535,11 @@ def compute_differences(data1, data2):
     return differences
 
 def save_plots(plots,plots_dual):
-    font_size = 15
-    font_size_ticklabel = 15
-    font_size_legend = 15
-    
+    width = 0.15
+    font_size = 20
+    font_size_ticklabel = 20
+    font_size_legend = 20
+    x = np.arange(len(cpu_base_xplot))
     plots[0][1].set_ylabel("Average Awareness Level (%)", fontsize=font_size)##small (%)")
     plots[1][1].set_ylabel("Latency (ms)", fontsize=font_size)##large (%)")
     
@@ -563,8 +566,8 @@ def save_plots(plots,plots_dual):
         "Failure"
     ]
     for i,p in enumerate(plots):
-        #p[1].set_xticks(x + width * 2)
-        #p[1].set_xticklabels(budget_base_xplot, fontsize=font_size_ticklabel)
+        p[1].set_xticks(x + width * 2)
+        p[1].set_xticklabels(cpu_base_xplot, fontsize=font_size_ticklabel)
         p[1].set_xlabel("Base CPU (Ghz)", fontsize=font_size)
         p[1].tick_params(axis='y', labelsize=font_size_ticklabel)
         p[1].grid(True, linestyle='--', alpha=0.7)
@@ -587,7 +590,7 @@ def main():
     x = np.arange(len(cpu_base_xplot))
     fig, ax = plt.subplots(2, 4, figsize=(30, 20))
     fig_dual, ax_dual = plt.subplots(1,2, figsize=(30, 20))
-    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [14Dec-20user-4workers-0.4-2e8]")
+    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [15Dec-20user-4workers-0.4-2e8-smallerrange]")
 
     scheme_data = plot_simulation_scenarios(ax,ax_dual, x, scenarios, width)
 
@@ -610,7 +613,7 @@ def main():
     ax[1][2].set_title("Total Cost")
     ax[1][3].set_title("Failure")
 
-    save = True
+    save = False
     if save:
         plots = []
         ax_print_list = []

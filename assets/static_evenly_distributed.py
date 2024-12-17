@@ -51,6 +51,8 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limi
             bid_selected = max(bids)
         else:
             bid_selected = min(bids)
+        greedy_factor = random.choice([0.01,0.08])
+        bid_selected += greedy_factor
         w = worker(id=id,cpuFreq=cpu_selected  ,ram=64,upBw=150,downBw=150,power=power_static,comm_range = CLOUDLET_COVERAGE,Worker_Type_=Worker_Type.static,bid=bid_selected)
         w.update_x_y(h[0],h[1])
         new_workers.append(w)

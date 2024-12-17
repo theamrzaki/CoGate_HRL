@@ -289,6 +289,7 @@ class logger():
             if w == 1:
                 self.workers_bids_required[i] += bids[i]
                 self.workers_payment_given[i] += critical_values[i]
+        self._print_log_bids_payments()
 
     def _print_log_bids_payments(self):
         path = self.sim.sim_folder_results+'/'+'bids_payments.csv'
@@ -299,7 +300,7 @@ class logger():
                  " ,total_payment"+"\n")
 
         with open(path, 'a') as fd:
-            for w_id in range(6):
+            for w_id in range(len(self.workers_bids_required)):
                 fd.write(str(w_id)+" ,"+ str(self.workers_bids_required[w_id])
                             +" ,"+ str(self.workers_payment_given[w_id])+"\n")
     #endregion

@@ -68,7 +68,7 @@ upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.4
 peer_limit = 4
 bid_factor = 1
-model_name = "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom"
+model_name = "14December2225-20agents-4workers-WITHBidsDynamicPriceGreedyx3-deeperupper-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom"
 
 
 
@@ -132,8 +132,8 @@ if arguments:
         c = float(args["cpu_base"])
         cpuFreq_static_limit = [c+1*A,c+2*A]
     if args["bid_factor"] is not None:
-        bid_factor = float(args["bid_factor"])
-        bids = [a*bid_factor for a in [10,11]]
+        bid_factor = c#float(args["bid_factor"])
+        bids = [a*bid_factor for a in [0.1,0.11]]
     if args["subsetusers"] is not None:
         subsetusers = int(args["subsetusers"])
         

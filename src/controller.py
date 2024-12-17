@@ -467,7 +467,7 @@ class simulation:
                     log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=selected_peers,sim=self)
                             
                     #critical_values = critical_val.calculate_critical_values(self.workers,self, Delay_Perception_Quality_utility_HRL.solve)
-                    
+                   
                     #self.log.log_bids_payments(selected_workers,self.workers,critical_values)
                     #critical_val.check_truthfulness(self, Delay_Perception_Quality_utility_HRL.solve)
                     #platoon_score = np.full(shape=(10,10),fill_value=0)

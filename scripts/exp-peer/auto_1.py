@@ -13,20 +13,19 @@ deadline = 0.4
 users = 120
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["LOAD_DIST_PRICE_BASELINE","DELAY_PERCEPTION_QUALITY_UTILITY_HRL"]
+Solve_Method_List = ["LOAD_DIST_PRICE_BASELINE"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 MODEL_size = 1
-inner_size = 10
+inner_size = 50
 cpu_base = 3
-experiment_name = "14Dec-20user-4workers-0.4-2e8"
+experiment_name = "15Dec-20user-4workers-0.4-2e8-smallerrange"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-    "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom-nocoop",
-    "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom"
+    "16December2100-20agents-4workers-WithBids-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom",
 ]
 
 
