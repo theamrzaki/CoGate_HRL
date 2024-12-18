@@ -27,13 +27,10 @@ scenarios = [
 
 
 model_names = {
-#"DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom-nocoop":["red","CoGate-lower"],
+"DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom-nocoop":["red","CoGate-lower"],
 
-#"DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["orange","CoGate-W/A"],
-#"15December1854-20agents-4workers-WITHBidsGreedyx3again-deeperupper-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
-#"16December0124-20agents-4workers-WITHBidsGreedyx3again-deeperupper-2e8-40000-128batch-10000kreplay-0.41e-4Top__1e-4bottom":["orange","CoGate"],
-
- "16December2100-20agents-4workers-WithBids-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate-lower"],
+"DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["orange","CoGate-W/A"],
+"16December2100-20agents-4workers-WithBids-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
 }
 def load_and_process_data(folder, solve_method, model_name=""):
 
@@ -135,7 +132,7 @@ def calculate_utility(quality, latency, w1=1.0, w2=1.0):
 
 def calculate_price_utility(quality, price, w1=1.0, w2=1.0):
     """Utility function combining quality and latency with weights."""
-    return quality-0.5*(price)
+    return quality-price
 
 def plot_utility_and_rejection_rate(ax, x,x_bar, quality_data, latency_data, load_data, scheme_labels, line_colors, dotted_colors, w1=0.5, w2=0.5):
     #ax2 = ax.twinx()  # Create a twin y-axis
@@ -613,7 +610,7 @@ def main():
     ax[1][2].set_title("Total Cost")
     ax[1][3].set_title("Failure")
 
-    save = False
+    save = True
     if save:
         plots = []
         ax_print_list = []
