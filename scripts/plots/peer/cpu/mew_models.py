@@ -30,7 +30,14 @@ model_names = {
 "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom-nocoop":["red","CoGate-lower"],
 
 "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["orange","CoGate-W/A"],
-"16December2100-20agents-4workers-WithBids-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
+#"16December2100-20agents-4workers-WithBids-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
+#"18December0640-20agents-4workers-WithBids-bidsembeddingseparate-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["pink","CoGate"],
+#$$"20December2057-20agents-4workers-WithBids-bidsembeddingseparate-truthfuleSolid100-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["blue","CoGate"],
+#$$"21December1752-20agents-4workers-WithBids-moresensitive-bidsembeddingseparate-truthfuleSolid100-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["pink","CoGate"],
+#"24December1552-20agents-4workers-WithBids-bidsembeddingseparate-multiplemuliticons-truthfuleSolid100-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
+#"24December1900-20agents-4workers-WithBids-bidsembeddingseparate-multiplemuliticons-truthfuleSolid70-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["blue","CoGate"],
+
+"25December2138-20agents-4workers-WithBids-bidsembeddingseparate-multiplemuliticons-truthfuleSolid100-withdeviation-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
 }
 def load_and_process_data(folder, solve_method, model_name=""):
 
@@ -132,7 +139,7 @@ def calculate_utility(quality, latency, w1=1.0, w2=1.0):
 
 def calculate_price_utility(quality, price, w1=1.0, w2=1.0):
     """Utility function combining quality and latency with weights."""
-    return quality-price
+    return quality-0.2*price
 
 def plot_utility_and_rejection_rate(ax, x,x_bar, quality_data, latency_data, load_data, scheme_labels, line_colors, dotted_colors, w1=0.5, w2=0.5):
     #ax2 = ax.twinx()  # Create a twin y-axis
@@ -610,7 +617,7 @@ def main():
     ax[1][2].set_title("Total Cost")
     ax[1][3].set_title("Failure")
 
-    save = True
+    save = False
     if save:
         plots = []
         ax_print_list = []

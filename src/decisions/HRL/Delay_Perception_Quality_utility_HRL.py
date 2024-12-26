@@ -17,7 +17,7 @@ global num_workers_global
 num_workers_global = 4
 
 global with_bids 
-with_bids = False
+with_bids = True
 
 def set_all_seeds(seed):
   random.seed(seed)
@@ -63,7 +63,7 @@ def _append_action_tlow_state(agents_utilites,capabilities,trans_power):
   return np.array(states_appended)
 
 
-def compute_worker_potential(U, actions):
+def compute_worker_potential(U, actions,cpu,bids):
     X = np.zeros((20, num_workers_global), dtype=int)
     for a in range(20):
       worker_idx = actions[a]
@@ -91,12 +91,25 @@ def compute_worker_potential(U, actions):
             P[i, j] = round(total_utility,-2)
             P[j, i] = round(total_utility,-2)
 
-    return P
+    ####untruthful_workers = []
+    ####for i, bid in enumerate(bids):
+    ####    max_expected = 0.2 * cpu[i]
+    ####    if bid > max_expected:
+    ####        untruthful_workers.append(i)  # Store the index of the worker with a wrong bid
+    ####        bids[i] = -110000
+####
+    ####for i in range(n_workers):
+    ####    for j in range(i, n_workers):  # Upper triangle (symmetry)
+    ####        if i in untruthful_workers or j in untruthful_workers:
+    ####            P[i,j] = 0
+    ####            P[j,i] = 0
+    return P,bids
 
 
 def _append_horizontal_state(agents_utilites,capabilities,actions,delays,bids=[],sim=None):
   single_state = []
-  single_state.extend([1 if a != 0 else 0 for a in compute_worker_potential(agents_utilites, actions).flatten()])
+  P , bids = compute_worker_potential(agents_utilites, actions,capabilities,bids)
+  single_state.extend([1 if a != 0 else 0 for a in P.flatten()])
   single_state.extend([c*100 for c in capabilities ])
   if with_bids:
     current_max = max(bids)
@@ -969,21 +982,21 @@ def solve(users:list[user],workers:list[worker],sim):
               selected_workers[i] = -1
         
 
-            if u.budget >0:
-                pass
-            else:
-                selected_workers[i] = -1
+            #if u.budget >0:
+            #    pass
+            #else:
+            #    selected_workers[i] = -1
                 
             selected_workers_dict[u] = selected_workers[i]
 
 
-            if selected_workers[i] != -1:
-                #selected_workers_dist_dict[u] = delays_module.dist_between_2_devices(u,workers[selected_workers[i]]) 
-                u.budget -=1
-                u.queue = max(u.queue +u.init_budget*10 - (u.init_budget*10-u.budget*10),0)
-            else:
-                #selected_workers_dist_dict[u] = -1
-                pass
+            #if selected_workers[i] != -1:
+            #    #selected_workers_dist_dict[u] = delays_module.dist_between_2_devices(u,workers[selected_workers[i]]) 
+            #    ##u.budget -=1
+            #    ##u.queue = max(u.queue +u.init_budget*10 - (u.init_budget*10-u.budget*10),0)
+            #else:
+            #    #selected_workers_dist_dict[u] = -1
+            #    pass
         for u in users:
              if u not in users_out_of_range:
                   selected_workers_dict[u] = -1

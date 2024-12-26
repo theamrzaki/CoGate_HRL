@@ -62,13 +62,14 @@ perception_range = 10
 A = 1
 c = 5
 agg_latency = 2e8
-cpuFreq_static_limit = [2,3]
-bids = [1.5,1,1.5,1]
+c = 3
+cpuFreq_static_limit = [c+1*A,c+2*A]
+bid_factor = c
+bids = [a*bid_factor for a in [0.1,0.11]]#sfd89ua908dfud98gud9f8
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.4
 peer_limit = 4
-bid_factor = 1
-model_name = "14December2225-20agents-4workers-WITHBidsDynamicPriceGreedyx3-deeperupper-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom"
+model_name = "25December2138-20agents-4workers-WithBids-bidsembeddingseparate-multiplemuliticons-truthfuleSolid100-withdeviation-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom"
 
 
 

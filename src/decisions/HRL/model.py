@@ -423,7 +423,7 @@ class DuelingLSTMCritic_top(nn.Module):
             nn.Linear( 4, 32), nn.ReLU()
         ) 
         
-        self.bids_cpu_embedding = nn.Sequential(
+        self.bids = nn.Sequential(
             nn.Linear( 4, 32), nn.ReLU()
         ) 
         #
@@ -484,8 +484,8 @@ class DuelingLSTMCritic_top(nn.Module):
         utility_output = self.utility_embedding(utility) 
         cpu_output = self.cpu_embedding(obs[...,self.headdim_input:self.headdim_input+num_workers_global]) 
         if with_bids:
-            bids_cpu = self.bids_cpu_embedding(obs[...,self.headdim_input:self.headdim_input+num_workers_global+num_workers_global]) 
-            x = torch.cat((utility_output , bids_cpu), dim=-1)
+            bids = self.bids_embedding(obs[...,self.headdim_input+num_workers_global:self.headdim_input+num_workers_global+num_workers_global]) 
+            x = torch.cat((utility_output ,cpu_output, bids), dim=-1)
         else:
             x = torch.cat((utility_output , cpu_output), dim=-1)
         x = self.Head(x)

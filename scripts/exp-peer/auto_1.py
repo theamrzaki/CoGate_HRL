@@ -25,7 +25,7 @@ experiment_name = "15Dec-20user-4workers-0.4-2e8-smallerrange"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-    "17December0404-20agents-4workers-WithBidsx2-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom",
+    "25December2138-20agents-4workers-WithBids-bidsembeddingseparate-multiplemuliticons-truthfuleSolid100-withdeviation-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom",
 ]
 
 
