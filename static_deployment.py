@@ -84,7 +84,7 @@ limit_50percent = False
 limit_10percent = False
 
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     random_scheule_budget  = False

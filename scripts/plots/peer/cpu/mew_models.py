@@ -73,7 +73,7 @@ def load_and_process_data(folder, solve_method, model_name=""):
     return avg_acc, avg_cpu_delay,avg_trans_delay,avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost, exceed, rejection_rate
 import matplotlib.colors as mcolors
 
-def plot_bar(ax, x, data, width, label, color, aggregation_delay=False):
+def plot_bar(ax, x, data, width, label, color, aggregation_delay=False,begin=None):
     # Function to lighten the color
     def lighten_color(color, amount=0.5):
         try:
@@ -121,6 +121,8 @@ def plot_bar(ax, x, data, width, label, color, aggregation_delay=False):
         ax.axhline(y=400, color='r', linestyle='--')
         ax.axhline(y=500, color='b', linestyle='--')
     else:
+        if begin:
+            ax.set_ylim(bottom=begin, top=75)
         # If `data` is a single dataset, plot normally
         if "#" in color:
             ax.bar(x, [d[0] for d in data], width=width, label=label, color=color.split("#")[0], hatch=color.split("#")[1])
@@ -289,7 +291,8 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width,print=False):
                     avg_acc_list,
                     width,
                     model_label,
-                    colors_HRL
+                    colors_HRL,
+                    begin=40
                 )
                 plot_bar(
                     ax[0][1] if not print else ax[1],
@@ -424,7 +427,8 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width,print=False):
                     avg_acc_list,
                     width,
                     scenario_opti[scenario],
-                    colors[scenario]
+                    colors[scenario],
+                    begin=40
                 )
                 plot_bar(
                     ax[0][1] if not print else ax[1],
@@ -617,7 +621,7 @@ def main():
     ax[1][2].set_title("Total Cost")
     ax[1][3].set_title("Failure")
 
-    save = False
+    save = True
     if save:
         plots = []
         ax_print_list = []

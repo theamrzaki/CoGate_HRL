@@ -73,9 +73,7 @@ def plot_truthfulness(sim, allocation_fn, worker_index=3):
     Plot the utility of a worker based on bid deviations to evaluate truthfulness.
     """
     true_bid = sim.workers[worker_index].bid
-    bid_deviations = np.linspace(0.1, 2.5, 10)
     utilities = []
-    dev = [0.01,0.08]
     for deviation in [0.1,0.5,1,1.5,2,2.5,3,2.5,4,4.5,5]:#from 40 --> 8
         temp_workers = copy.deepcopy(sim.workers)
         temp_workers[worker_index].bid = deviation
@@ -86,13 +84,71 @@ def plot_truthfulness(sim, allocation_fn, worker_index=3):
         utilities.append(utility)
         a=1
 
+    font_size = 20
+
     plt.figure(figsize=(10, 6))
-    plt.plot([0.1,0.5,1,1.5,2,2.5,3,3.5,4,4.5,5], utilities, label='Utility')
+    plt.plot([0.1, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5], utilities, label='Utility')
     plt.axvline(true_bid, color='r', linestyle='--', label='True Bid')
-    plt.xlabel('Bid')
-    plt.ylabel('Utility')
-    plt.title('Fig. 6: Performance on Truthfulness')
-    plt.legend()
+
+    # Set font sizes
+    plt.xlabel('Bid', fontsize=font_size)
+    plt.ylabel('Utility', fontsize=font_size)
+    # Uncomment if title is needed
+    # plt.title('Fig. 6: Performance on Truthfulness', fontsize=20)
+    plt.legend(fontsize=font_size)
     plt.grid(True)
+
+    # Adjust tick parameters for larger font size
+    plt.xticks(fontsize=font_size)
+    plt.yticks(fontsize=font_size)
+
+    plt.savefig('sims/Auction_results/Auction/'+"truthfulness"+'.pdf', format='pdf')
     plt.show()
     print()
+
+
+def plot_individual_rationality(sim, allocation_fn):
+    """
+    Plot the bids and payments for workers to evaluate individual rationality.
+    """
+    allocation = allocation_fn(sim.users, sim.workers, sim)
+    critical_values = calculate_critical_values(sim.workers, sim, allocation_fn)
+    bids = [w.bid for w in sim.workers]
+
+    plt.figure(figsize=(10, 6))
+    x = np.arange(len(sim.workers))  # the label locations
+    width = 0.35  # the width of the bars
+    fontsize = 15
+    # Plotting
+    fig, ax = plt.subplots(figsize=(10, 6))  # Adjusted figure size for clarity
+    bars1 = ax.bar(x - width / 2, bids, width, label='Bids', color='orange')
+    bars2 = ax.bar(x + width / 2, critical_values, width, label='Payments', color='blue')
+
+    # Add labels, title, and legend with fontsize
+    ax.set_xlabel('Workers', fontsize=fontsize)
+    ax.set_ylabel('Amount', fontsize=fontsize)
+    # Uncomment if the title is needed
+    # ax.set_title('Fig. 7: Performance on Individual Rationality', fontsize=20)
+    ax.set_xticks(x)
+    ax.set_xticklabels(['Worker 1', 'Worker 2', 'Worker 3', 'Worker 4'], fontsize=fontsize)
+    ax.legend(loc='lower left', fontsize=fontsize)
+
+    # Add value labels on top of bars
+    for bars in [bars1, bars2]:
+        for bar in bars:
+            height = bar.get_height()
+            ax.annotate(f'{height:.2f}',
+                        xy=(bar.get_x() + bar.get_width() / 2, height),
+                        xytext=(0, 3),  # 3 points vertical offset
+                        textcoords="offset points",
+                        ha='center', va='bottom',
+                        fontsize=fontsize)  # Font size for the annotations
+
+    # Adjust tick parameters for larger font size
+    plt.xticks(fontsize=fontsize)
+    plt.yticks(fontsize=fontsize)
+
+    # Adjust layout for better spacing
+    plt.tight_layout()
+    plt.savefig('sims/Auction_results/Auction/'+"individual_rationality"+'.pdf', format='pdf')
+    plt.show()

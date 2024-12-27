@@ -466,33 +466,13 @@ class simulation:
                     
                     log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=selected_peers,sim=self)
                             
-                    #critical_values = critical_val.calculate_critical_values(self.workers,self, Delay_Perception_Quality_utility_HRL.solve)
-                    #if self.simulation_sec == 1:
-                    #    #critical_val.check_truthfulness(self, Delay_Perception_Quality_utility_HRL.solve)
-                    #    critical_val.plot_truthfulness(self, Delay_Perception_Quality_utility_HRL.solve)
-                    #self.log.log_bids_payments(selected_workers,self.workers,critical_values)
-                    #critical_val.check_truthfulness(self, Delay_Perception_Quality_utility_HRL.solve)
-                    #platoon_score = np.full(shape=(10,10),fill_value=0)
-                    #users_need_to_offload = []
-                    #i_a = -1
-                    #for _,u_a in enumerate(self.users):
-                    #    if u_a.current_mask != 0:
-                    #        i_a += 1
-                    #        users_need_to_offload.append(u_a)
-                    #    i_b = -1
-                    #    for _,u_b in enumerate(self.users):
-                    #        if u_b.current_mask != 0:
-                    #            i_b += 1
-                    #        if u_a.current_mask != 0 and u_b.current_mask!= 0:
-                    #            score = u_a.get_utility_user_user(u_b)
-                    #            platoon_score[i_a][i_b]= score
-#
-                    #step_data.append(platoon_score)
-                    #obj_value_list.append(obj_value)    
-                    ##self.log._print_step(None)
+                    if self.simulation_sec == 1:
+                        critical_val.plot_truthfulness(self, Delay_Perception_Quality_utility_HRL.solve)
+                        #critical_val.plot_individual_rationality(self, Delay_Perception_Quality_utility_HRL.solve)
+
+
             self.print_stats()
-            ##saver_loader.save(step_data,"platoon_data.pkl")
-            ##saver_loader.save(obj_value_list,"obj_value_list.pkl")
+            
             
 
     def _one_level_offloading_intersection(self):

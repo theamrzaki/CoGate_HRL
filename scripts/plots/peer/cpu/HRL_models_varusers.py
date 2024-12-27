@@ -7,8 +7,8 @@ from tqdm import tqdm
 
 
 cpu = 3.0
-subset_users = [13,14,15,16,17]
-subset_users_xplot = [13,14,15,16,17]
+subset_users = [13,14,15,16]
+subset_users_xplot = [13,14,15,16]
 
 # Define simulation scenarios
 scenarios = [
@@ -32,7 +32,8 @@ model_names = {
 "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["orange","CoGate-W/A"],
 #"DEBUG12December0726-20agents-4workers-WithBids-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
 #"15December1854-20agents-4workers-WITHBidsGreedyx3again-deeperupper-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
-"16December2100-20agents-4workers-WithBids-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
+#"16December2100-20agents-4workers-WithBids-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
+"25December2138-20agents-4workers-WithBids-bidsembeddingseparate-multiplemuliticons-truthfuleSolid100-withdeviation-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
 
 
 }
@@ -70,7 +71,7 @@ def load_and_process_data(folder, solve_method, model_name=""):
     return avg_acc, avg_cpu_delay,avg_trans_delay,avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost, exceed, rejection_rate
 import matplotlib.colors as mcolors
 
-def plot_bar(ax, x, data, width, label, color, aggregation_delay=False):
+def plot_bar(ax, x, data, width, label, color, aggregation_delay=False,begin=None):
     # Function to lighten the color
     def lighten_color(color, amount=0.5):
         try:
@@ -118,6 +119,8 @@ def plot_bar(ax, x, data, width, label, color, aggregation_delay=False):
         ax.axhline(y=400, color='r', linestyle='--')
         ax.axhline(y=500, color='b', linestyle='--')
     else:
+        if begin:
+            ax.set_ylim(bottom=begin, top=75)
         # If `data` is a single dataset, plot normally
         if "#" in color:
             ax.bar(x, [d[0] for d in data], width=width, label=label, color=color.split("#")[0], hatch=color.split("#")[1])
@@ -287,7 +290,8 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width,print=False):
                     avg_acc_list,
                     width,
                     model_label,
-                    colors_HRL
+                    colors_HRL,
+                    begin=40
                 )
                 plot_bar(
                     ax[0][1] if not print else ax[1],
@@ -422,7 +426,8 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width,print=False):
                     avg_acc_list,
                     width,
                     scenario_opti[scenario],
-                    colors[scenario]
+                    colors[scenario],
+                    begin=40
                 )
                 plot_bar(
                     ax[0][1] if not print else ax[1],
