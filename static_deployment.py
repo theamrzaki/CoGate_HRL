@@ -69,7 +69,7 @@ bids = [a*bid_factor for a in [0.1,0.11]]#sfd89ua908dfud98gud9f8
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.4
 peer_limit = 4
-model_name = "25December2138-20agents-4workers-WithBids-bidsembeddingseparate-multiplemuliticons-truthfuleSolid100-withdeviation-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom"
+model_name = "26December2226-20agents-4workers-VDN-WithBids-bidsembeddingseparate-multiplemuliticons-NotruthfuleSolid100-withdeviation-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom"
 
 
 

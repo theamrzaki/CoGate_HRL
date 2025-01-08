@@ -4,7 +4,7 @@ import statistics
 import matplotlib.pyplot as plt
 import numpy as np, scipy.stats as st
 from tqdm import tqdm
-
+import datetime
 
 users = 20
 cpu_base = [2.0,3.0,4.0,5.0]
@@ -601,7 +601,13 @@ def main():
     plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [15Dec-20user-4workers-0.4-2e8-smallerrange]")
 
     scheme_data = plot_simulation_scenarios(ax,ax_dual, x, scenarios, width)
-
+    now = datetime.datetime.now().strftime("%d%B%H%M")
+    with open("sims/Auction_results/cpu/differences.txt","w")as f:
+        f.write("CPU differences models"+"\n")
+        f.write(str(model_names)+"\n")
+        f.write(str(now)+"\n")
+        f.write("--------------------------------------------------\n")
+        f.write("--------------------------------------------------\n")
     # Compute differences between scenario pairs for each model
     for i, (scheme_label1, data1) in enumerate(scheme_data.items()):
         for j, (scheme_label2, data2) in enumerate(scheme_data.items()):
@@ -610,6 +616,11 @@ def main():
             differences = compute_differences(data1, data2)
             print(f"Differences between {scheme_label1} and {scheme_label2}:")
             pprint(differences)
+            with open("sims/Auction_results/cpu/differences.txt","a") as f:
+                f.write(f"Differences between {scheme_label1} and {scheme_label2}:")
+                f.write("\n")
+                f.write(str(differences))
+                f.write("\n")
 
     # Titles for the plots
     ax[0][0].set_title("Average Awareness Level")
@@ -621,7 +632,7 @@ def main():
     ax[1][2].set_title("Total Cost")
     ax[1][3].set_title("Failure")
 
-    save = True
+    save = False
     if save:
         plots = []
         ax_print_list = []
