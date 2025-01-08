@@ -1,0 +1,12 @@
+30ar 
+    |--> (awarness) no difference between PLTO and CPTO
+    |--> delay dec as cars inc
+
+
+50ar 
+    |--> (awarness) small diff between PLTO & CPTO
+
+multi-obj best 
+    delay then pathloss
+
+one obj better than multiobj

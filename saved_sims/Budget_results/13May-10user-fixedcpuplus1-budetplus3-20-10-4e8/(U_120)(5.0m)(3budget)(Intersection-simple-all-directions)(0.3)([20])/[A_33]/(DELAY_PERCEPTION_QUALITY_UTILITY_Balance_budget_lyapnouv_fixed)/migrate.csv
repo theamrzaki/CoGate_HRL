@@ -1,0 +1,22 @@
+sec:0 ,user:12 ,worker_vehicles:[12] ,offloading ,worker:3
+sec:0 ,user:16 ,worker_vehicles:[12, 16] ,offloading ,worker:3
+sec:0 ,user:17 ,worker_vehicles:[12, 16, 17] ,offloading ,worker:3
+sec:0 ,user:9 ,worker_vehicles:[12, 16, 17, 9] ,offloading ,worker:3
+sec:0 ,user:11 ,worker_vehicles:[11] ,offloading ,worker:0
+sec:0 ,user:2 ,worker_vehicles:[11, 2] ,offloading ,worker:0
+sec:0 ,user:4 ,worker_vehicles:[12, 16, 17, 9, 4] ,offloading ,worker:3
+sec:0 ,user:33 ,worker_vehicles:[11, 2, 33] ,offloading ,worker:0
+sec:0 ,user:38 ,worker_vehicles:[11, 2, 33, 38] ,offloading ,worker:0
+sec:1 ,user:12 ,worker_vehicles:[12] ,migration ,worker:1
+sec:1 ,user:16 ,worker_vehicles:[16] ,migration ,worker:2
+sec:1 ,user:17 ,worker_vehicles:[16, 17] ,migration ,worker:2
+sec:1 ,user:9 ,worker_vehicles:[12, 9] ,migration ,worker:1
+sec:1 ,user:11 ,worker_vehicles:[16, 17, 11] ,migration ,worker:2
+sec:1 ,user:33 ,worker_vehicles:[12, 9, 33] ,migration ,worker:1
+sec:1 ,user:38 ,worker_vehicles:[12, 9, 33, 38] ,migration ,worker:1
+sec:1 ,user:22 ,worker_vehicles:[12, 9, 33, 38, 22] ,offloading ,worker:1
+sec:2 ,user:9 ,worker_vehicles:[9] ,migration ,worker:0
+sec:2 ,user:11 ,worker_vehicles:[9, 11] ,migration ,worker:0
+sec:2 ,user:33 ,worker_vehicles:[9, 11, 33] ,migration ,worker:0
+sec:2 ,user:38 ,worker_vehicles:[9, 11, 33, 38] ,migration ,worker:0
+sec:2 ,user:22 ,worker_vehicles:[9, 11, 33, 38, 22] ,migration ,worker:0

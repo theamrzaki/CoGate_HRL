@@ -1,0 +1,34 @@
+sec:0 ,user:0 ,worker_vehicles:[0] ,offloading ,worker:3
+sec:0 ,user:12 ,worker_vehicles:[12] ,offloading ,worker:1
+sec:0 ,user:2 ,worker_vehicles:[0, 2] ,offloading ,worker:3
+sec:1 ,user:28 ,worker_vehicles:[0, 2, 28] ,offloading ,worker:3
+sec:1 ,user:13 ,worker_vehicles:[0, 2, 28, 13] ,offloading ,worker:3
+sec:1 ,user:30 ,worker_vehicles:[0, 2, 28, 13, 30] ,offloading ,worker:3
+sec:1 ,user:0 ,worker_vehicles:[12, 0] ,migration ,worker:1
+sec:1 ,user:19 ,worker_vehicles:[2, 28, 13, 30, 19] ,offloading ,worker:3
+sec:1 ,user:12 ,worker_vehicles:[2, 28, 13, 30, 19, 12] ,migration ,worker:3
+sec:2 ,user:28 ,worker_vehicles:[0, 28] ,migration ,worker:1
+sec:2 ,user:16 ,worker_vehicles:[13, 30, 19, 12, 16] ,offloading ,worker:3
+sec:3 ,user:28 ,worker_vehicles:[28] ,migration ,worker:0
+sec:3 ,user:22 ,worker_vehicles:[13, 30, 19, 12, 16, 22] ,offloading ,worker:3
+sec:3 ,user:19 ,worker_vehicles:[19] ,migration ,worker:1
+sec:4 ,user:19 ,worker_vehicles:[30, 22, 19] ,migration ,worker:3
+sec:7 ,user:34 ,worker_vehicles:[34] ,offloading ,worker:3
+sec:0 ,user:28 ,worker_vehicles:[28] ,offloading ,worker:1
+sec:0 ,user:13 ,worker_vehicles:[28, 13] ,offloading ,worker:1
+sec:0 ,user:16 ,worker_vehicles:[28, 13, 16] ,offloading ,worker:1
+sec:0 ,user:0 ,worker_vehicles:[0] ,offloading ,worker:3
+sec:0 ,user:19 ,worker_vehicles:[28, 13, 16, 19] ,offloading ,worker:1
+sec:0 ,user:12 ,worker_vehicles:[0, 12] ,offloading ,worker:3
+sec:0 ,user:2 ,worker_vehicles:[28, 13, 16, 19, 2] ,offloading ,worker:1
+sec:1 ,user:28 ,worker_vehicles:[0, 12, 28] ,migration ,worker:3
+sec:1 ,user:13 ,worker_vehicles:[0, 12, 28, 13] ,migration ,worker:3
+sec:1 ,user:30 ,worker_vehicles:[0, 12, 28, 13, 30] ,offloading ,worker:3
+sec:1 ,user:22 ,worker_vehicles:[16, 19, 2, 22] ,offloading ,worker:1
+sec:1 ,user:0 ,worker_vehicles:[16, 19, 2, 22, 0] ,migration ,worker:1
+sec:1 ,user:19 ,worker_vehicles:[12, 28, 13, 30, 19] ,migration ,worker:3
+sec:2 ,user:22 ,worker_vehicles:[12, 13, 30, 19, 22] ,migration ,worker:3
+sec:4 ,user:34 ,worker_vehicles:[34] ,offloading ,worker:1
+sec:4 ,user:22 ,worker_vehicles:[30, 22] ,offloading ,worker:3
+sec:4 ,user:19 ,worker_vehicles:[30, 22, 19] ,offloading ,worker:3
+sec:5 ,user:28 ,worker_vehicles:[34, 28] ,offloading ,worker:1

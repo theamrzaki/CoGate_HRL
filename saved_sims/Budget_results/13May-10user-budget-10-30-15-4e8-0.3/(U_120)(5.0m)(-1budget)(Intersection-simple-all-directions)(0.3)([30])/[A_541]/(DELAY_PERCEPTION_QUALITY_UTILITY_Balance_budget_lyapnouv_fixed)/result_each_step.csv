@@ -1,0 +1,2 @@
+time_step ,avg_awareness_level,worker_vehicles ,avg_delay ,avg_cooperation ,Budgets ,Sum_Budgets
+1,66.82518115942028,{'w0': '[]'/ 'w1': '[]'/ 'w2': '[17/ 19/ 28/ 34/ 13]'/ 'w3': '[22/ 38/ 7]'},214.11365327380952,4.25,[5/ 3/ 4/ 5/ 5/ 4/ 5/ 2/ 5/ 4],42

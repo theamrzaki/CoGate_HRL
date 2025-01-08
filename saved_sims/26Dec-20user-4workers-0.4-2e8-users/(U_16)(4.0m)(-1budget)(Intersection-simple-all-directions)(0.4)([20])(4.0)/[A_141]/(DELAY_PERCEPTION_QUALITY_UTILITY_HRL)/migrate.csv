@@ -1,0 +1,30 @@
+sec:0 ,user:61 ,worker_vehicles:[61] ,offloading ,worker:2
+sec:0 ,user:9 ,worker_vehicles:[9] ,offloading ,worker:3
+sec:0 ,user:58 ,worker_vehicles:[9, 58] ,offloading ,worker:3
+sec:0 ,user:62 ,worker_vehicles:[62] ,offloading ,worker:1
+sec:0 ,user:49 ,worker_vehicles:[62, 49] ,offloading ,worker:1
+sec:0 ,user:56 ,worker_vehicles:[62, 49, 56] ,offloading ,worker:1
+sec:0 ,user:48 ,worker_vehicles:[62, 49, 56, 48] ,offloading ,worker:1
+sec:0 ,user:15 ,worker_vehicles:[9, 58, 15] ,offloading ,worker:3
+sec:0 ,user:7 ,worker_vehicles:[9, 58, 15, 7] ,offloading ,worker:3
+sec:0 ,user:63 ,worker_vehicles:[62, 49, 56, 48, 63] ,offloading ,worker:1
+sec:0 ,user:60 ,worker_vehicles:[9, 58, 15, 7, 60] ,offloading ,worker:3
+sec:0 ,user:72 ,worker_vehicles:[9, 58, 15, 7, 60, 72] ,offloading ,worker:3
+sec:0 ,user:41 ,worker_vehicles:[61, 41] ,offloading ,worker:2
+sec:1 ,user:9 ,worker_vehicles:[62, 49, 56, 48, 63, 9] ,migration ,worker:1
+sec:1 ,user:49 ,worker_vehicles:[61, 41, 49] ,migration ,worker:2
+sec:1 ,user:48 ,worker_vehicles:[61, 41, 49, 48] ,migration ,worker:2
+sec:1 ,user:15 ,worker_vehicles:[61, 41, 49, 48, 15] ,migration ,worker:2
+sec:1 ,user:7 ,worker_vehicles:[61, 41, 49, 48, 15, 7] ,migration ,worker:2
+sec:1 ,user:63 ,worker_vehicles:[61, 41, 49, 48, 15, 7, 63] ,migration ,worker:2
+sec:1 ,user:41 ,worker_vehicles:[58, 60, 72, 41] ,migration ,worker:3
+sec:2 ,user:9 ,worker_vehicles:[58, 60, 72, 41, 9] ,migration ,worker:3
+sec:2 ,user:49 ,worker_vehicles:[58, 60, 72, 41, 9, 49] ,migration ,worker:3
+sec:2 ,user:63 ,worker_vehicles:[58, 60, 72, 41, 9, 49, 63] ,migration ,worker:3
+sec:2 ,user:60 ,worker_vehicles:[61, 48, 15, 7, 60] ,migration ,worker:2
+sec:3 ,user:15 ,worker_vehicles:[72, 41, 9, 49, 63, 15] ,migration ,worker:3
+sec:3 ,user:7 ,worker_vehicles:[72, 41, 9, 49, 63, 15, 7] ,migration ,worker:3
+sec:3 ,user:41 ,worker_vehicles:[61, 41] ,migration ,worker:2
+sec:4 ,user:9 ,worker_vehicles:[41, 9] ,migration ,worker:2
+sec:4 ,user:49 ,worker_vehicles:[41, 9, 49] ,migration ,worker:2
+sec:9 ,user:9 ,worker_vehicles:[72, 63, 15, 7, 9] ,migration ,worker:3
