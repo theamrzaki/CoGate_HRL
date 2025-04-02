@@ -29,7 +29,7 @@ scenarios = [
 model_names = {
 "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom-nocoop":["red","CoGate-lower"],
 
-"DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["orange","CoGate-W/A"],
+"DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["orange","CoGroup"],
 #"16December2100-20agents-4workers-WithBids-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
 #"18December0640-20agents-4workers-WithBids-bidsembeddingseparate-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["pink","CoGate"],
 #$$"20December2057-20agents-4workers-WithBids-bidsembeddingseparate-truthfuleSolid100-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["blue","CoGate"],
@@ -580,7 +580,7 @@ def save_plots(plots,plots_dual):
         p[1].tick_params(axis='y', labelsize=font_size_ticklabel)
         p[1].grid(True, linestyle='--', alpha=0.7)
         p[1].legend(loc='lower right', fontsize=font_size_legend)
-        p[0].savefig('sims/Auction_results/cpu/'+plots_names[i]+'.pdf', format='pdf')  # Save the plots to a PDF file
+        p[0].savefig('sims/Auction_results/cpu_20March/'+plots_names[i]+'.pdf', format='pdf')  # Save the plots to a PDF file
 
 
 
@@ -588,7 +588,7 @@ def save_plots(plots,plots_dual):
     plots_dual[0][1].set_xlabel("Base CPU (Ghz)", fontsize=font_size)##small (%)")
     plots_dual[0][1].grid(True, linestyle='--', alpha=0.7)
     plots_dual[0][1].legend(loc='lower right', fontsize=font_size_legend)
-    plots_dual[0][0].savefig('sims/Auction_results/cpu/'+"Utility"+'.pdf', format='pdf')  # Save the plots to a PDF file
+    plots_dual[0][0].savefig('sims/Auction_results/cpu_20March/'+"Utility"+'.pdf', format='pdf')  # Save the plots to a PDF file
 
 
 
@@ -602,7 +602,7 @@ def main():
 
     scheme_data = plot_simulation_scenarios(ax,ax_dual, x, scenarios, width)
     now = datetime.datetime.now().strftime("%d%B%H%M")
-    with open("sims/Auction_results/cpu/differences.txt","w")as f:
+    with open("sims/Auction_results/cpu_20March/differences.txt","w")as f:
         f.write("CPU differences models"+"\n")
         f.write(str(model_names)+"\n")
         f.write(str(now)+"\n")
@@ -616,7 +616,7 @@ def main():
             differences = compute_differences(data1, data2)
             print(f"Differences between {scheme_label1} and {scheme_label2}:")
             pprint(differences)
-            with open("sims/Auction_results/cpu/differences.txt","a") as f:
+            with open("sims/Auction_results/cpu_20March/differences.txt","a") as f:
                 f.write(f"Differences between {scheme_label1} and {scheme_label2}:")
                 f.write("\n")
                 f.write(str(differences))
@@ -632,7 +632,7 @@ def main():
     ax[1][2].set_title("Total Cost")
     ax[1][3].set_title("Failure")
 
-    save = False
+    save = True
     if save:
         plots = []
         ax_print_list = []

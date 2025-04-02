@@ -16,7 +16,7 @@ import copy
 from collections import defaultdict
 class user(vehicle):
 
-    def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,rssi_required=-1,quality_limit=-4,perception_mask="",car_perception_range=0,budget=0,trans_power_mW=0):
+    def __init__(self,id,upBW_DSRC_limit=150,upBW_LTE_limit=150,downBW=150,minutes=5,perception_required=3,rssi_required=-1,quality_limit=-4,perception_mask="",car_perception_range=0,budget=0,trans_power_mW=0,pay=0):
         super().__init__(id, type.user,upBW_DSRC_limit,upBW_LTE_limit,downBW)
         self.service = ""
         self.visited_nodes = []
@@ -88,6 +88,8 @@ class user(vehicle):
         self.init_budget = copy.deepcopy(budget)
         self.queue = 0
         self.trans_power_mW = trans_power_mW
+
+        self.pay = pay
 
     def set_service(self,service:service):
         self.service = service

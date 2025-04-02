@@ -25,6 +25,7 @@ from entities.type import Worker_Type,SolveMethod,SystemModel
 
 from src.decisions import Delay_Perception,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_fcs,Delay_Perception_Quality_PathLoss_MTHG,Delay_Perception_Quality_utility_mutual_benefit,Delay_Perception_Quality_utility,Perception_only,Perception_only_starting,Delay_Perception_Quality_utility_peer_2_GA
 from src.decisions import Delay_Perception_Quality_utility_budget,Delay_Perception_Quality_utility_peer,Delay_Perception_Quality_utility_peer_2,Random_CPTO,Delay_Perception_Quality_utility_budget_lyapnouv_fixed,LoadBalancer_baseline,LoadBalancer_price_baseline
+from src.decisions import Double_Auction_Offload
 from src.decisions.CriticalValue import critical_val
 from src.migration import run_offloading_if_needed,log_redundancy_with_perception_intensity,log_used_workers
 from src.logger import logger
@@ -236,6 +237,7 @@ class simulation:
         while True:
             if u_id < num_users:
                 req_perception = car_perception_range[u_id%len(car_perception_range)]
+                pay = random.randint(1,10)
                 if required_budget == -1:
                     budget = random.randint(1,10) #random.randint(5,8)#
                 else:
@@ -247,7 +249,7 @@ class simulation:
                          quality_limit = quality_limit[rands[u_id]%len(quality_limit)],
                          perception_mask = perception_mask[u_id%len(perception_mask)],
                          car_perception_range = req_perception,budget=budget,
-                         trans_power_mW = trans_power_mW_list[rands[u_id]%len(trans_power_mW_list)])
+                         trans_power_mW = trans_power_mW_list[rands[u_id]%len(trans_power_mW_list)],pay=pay)
                 u.set_service(services.Image)
                 #if req_perception == 10:
                 u.set_computation_req(3e8)
@@ -444,6 +446,8 @@ class simulation:
                             selected_workers,selected_peers,users_with_no_worker_percentage = LoadBalancer_baseline.solve(self.users,self.workers,self)
                         elif self.Solve_Method == SolveMethod.LOAD_DIST_PRICE_BASELINE:
                             selected_workers,selected_peers,users_with_no_worker_percentage = LoadBalancer_price_baseline.solve(self.users,self.workers,self)
+                        elif self.Solve_Method == SolveMethod.DOUBLE_AUCTION:
+                            selected_workers,selected_peers,users_with_no_worker_percentage = Double_Auction_Offload.solve(self.users,self.workers,self)
 
                     budgets = [u.budget for u in self.users]
                     #except Exception as e:
