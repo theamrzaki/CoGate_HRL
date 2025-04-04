@@ -53,7 +53,7 @@ experiment_name = "test"
 #DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION
 #LOAD_DIST_BASELINE2
 #LOAD_DIST_PRICE_BASELINE
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
+Solve_Method = SolveMethod.DOUBLE_AUCTION
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
@@ -84,7 +84,7 @@ limit_50percent = False
 limit_10percent = False
 
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     random_scheule_budget  = False
@@ -165,6 +165,8 @@ if arguments:
 
     if str(args["Solve_Method"]) == "DELAY_PERCEPTION":
         Solve_Method = SolveMethod.DELAY_PERCEPTION
+    elif str(args["Solve_Method"]) == "DOUBLE_AUCTION":
+        Solve_Method = SolveMethod.DOUBLE_AUCTION
     elif  str(args["Solve_Method"]) == "Random_fixed2":
         Solve_Method = SolveMethod.Random_fixed2
     elif  str(args["Solve_Method"]) == "PERCEPTION_ONLY_FIX":
