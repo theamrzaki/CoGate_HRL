@@ -81,6 +81,10 @@ class logger():
         self.rejection_rates = []
         self.workers_bids_required = [0 for _ in range(6)]
         self.workers_payment_given = [0 for _ in range(6)]
+
+        self.total_user_sat = []
+        self.total_worker_sat= []
+
         path = self.sim.sim_folder+'/'+'result_each_step.csv'
         solve_method = "("+self.sim.Solve_Method.name+")"
         with open(path, 'w') as fd:
@@ -487,6 +491,11 @@ class logger():
             #fd\.write\("total number of migrations:"+str(self.total_number_of_migs) + "\n")
             #fd\.write\("\n")
 
+    
+    def add_user_worker_satisfactions(self,user_sat, worker_sat):
+        self.total_user_sat.append(user_sat)
+        self.total_worker_sat.append(worker_sat)
+
     def _print_out_avg_users_at_workers(self):
         with open(self.sim.sim_folder+'/'+'out.txt', 'a') as fd:
             #fd\.write\("----------------------------------\n")
@@ -531,7 +540,7 @@ class logger():
             delays_all = [u._delays for u in self.sim.users]
             delays_all = list(itertools.chain(*delays_all))
             self.delays_all_thr = [u for u in delays_all if int(u)<=350]
-            self.ECR = len(self.delays_all_thr )/num_of_trans
+            self.ECR = 1#len(self.delays_all_thr )/num_of_trans
             self.real_avg_delay = sum(self.total_avg_delays)/num_of_trans #num users * num of time slots
             #fd\.write\("\n")
             #fd\.write\("total avg delay:"+str(sorters.get_avg_with_no_zero(self.total_avg_delays)) + "\n")
@@ -976,6 +985,10 @@ class logger():
                 " ,worker_bids"+
                 " ,required_agg_cpu"+
 
+                " ,user_sat"+
+                " ,worker_sat"+
+
+
                 " ,avg_awareness_level"+
                 " ,avg_delay"+ 
                 " ,avg_cpu_delay"+ 
@@ -1002,6 +1015,10 @@ class logger():
                         str([w.cpuFreq for w in self.sim.workers]).replace(",","/").replace(" ","")  +","+
                         str([w.bid for w in self.sim.workers]).replace(",","/").replace(" ","")  +","+
                         str(self.sim.agg_latency) +","+
+
+                        str(sorters.get_avg_no_neg_one(self.total_user_sat)) +","+
+                        str(sorters.get_avg_no_neg_one(self.total_worker_sat)) +","+
+
 
                         str(sorters.get_avg_no_neg_one(self.total_avg_awareness_level))         +","+
                         str(self.real_avg_delay)  +","+  

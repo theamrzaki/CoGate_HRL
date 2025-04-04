@@ -1,5 +1,6 @@
 import numpy as np
 from docplex.mp.model import Model
+from typing import List
 
 from entities.type import Worker_Type,Constraints
 from entities.user import user
@@ -9,36 +10,139 @@ from src.decisions import filters
 from assets.helpers import converters,vehicle_in_worker,sorters,budget
 
 
-def user_utility(users,users_shape,workers_shape,x):
-    user_obj = []  
+def calculate_satisfaction_ratios_global(users: List['user'], workers: List['worker'], x):
+    """Calculate utilities with normalized costs"""
+    # Precompute max possible values for normalization
+    max_possible_shared_interest = sum(
+        u.get_utility_user_user(users[k]) 
+        for u in users 
+        for k in range(len(users)) if u != users[k]
+    )
     
-    for ia in range(users_shape):
-        for j in range(workers_shape):
-            quadratic_gain = sum(
-                x[ia, j] * x[ib, j] * users[ia].get_utility_user_user(users[ib])
-                for ib in range(users_shape) if ia != ib
-            )
-            
-            cost_term = x[ia, j] * users[ia].pay
-            
-            user_obj.append(quadratic_gain - cost_term)
-    return sum(user_obj)
+    max_possible_cost = sum(u.pay for u in users)  # Max if all users pay max price
+    
+    # User satisfaction with normalized components
+    user_satisfaction = 0.0
+    for i, u in enumerate(users):
+        # Shared interest term (already normalized 0-1 via NSI)
+        shared_interest = sum(
+            x[i, j] * x[k, j] * u.get_utility_user_user(users[k])
+            for j in range(len(workers))
+            for k in range(len(users)) if i != k
+        )
+        NSI_i = shared_interest / max_possible_shared_interest if max_possible_shared_interest > 0 else 0
+        
+        # Normalized cost term (0-1 range)
+        cost = sum(x[i, j] * u.pay for j in range(len(workers)))
+        norm_cost = cost / max_possible_cost if max_possible_cost > 0 else 0
+        
+        user_satisfaction += NSI_i - norm_cost  # Both terms now in comparable ranges
 
-def worker_utility(workers,users,x):
-    worker_obj = []
-    for j, worker in enumerate(workers):
-        payment_to_worker = 0 
-        for i,u in enumerate(users):
-            payment_to_worker += x[i, j] * u.pay
+    # Worker satisfaction with normalized costs
+    worker_satisfaction = 0.0
+    max_possible_revenue = sum(u.pay for u in users)
+    max_possible_worker_cost = sum(w.bid for w in workers) * len(users)
+    
+    for j, w in enumerate(workers):
+        payment = sum(x[i, j] * users[i].pay for i in range(len(users)))
+        cost = sum(x[i, j] * w.bid for i in range(len(users)))
+        
+        norm_payment = payment / max_possible_revenue if max_possible_revenue > 0 else 0
+        norm_cost = cost / max_possible_worker_cost if max_possible_worker_cost > 0 else 0
+        
+        worker_satisfaction += norm_payment - norm_cost
 
-        cost_of_worker = 0
-        for i,u in enumerate(users):
-            cost_of_worker += x[i, j] * worker.bid
+    return user_satisfaction, worker_satisfaction
 
-        worker_obj.append(payment_to_worker -  cost_of_worker)
-    return sum(worker_obj)
+def calculate_satisfaction_ratios(users: List['user'], workers: List['worker'], x,evaluation=False):
+    """Calculate utilities with per-user normalized shared interest and cost"""
+    max_possible_cost = sum(u.pay for u in users)  # Max if all users pay max price
 
-def optimization_problem(users_out_of_range, workers, total_delay, next_delay_matrix, dec_percentage, first_offloading_done, sim):
+    user_satisfaction = 0.0
+    for i, u in enumerate(users):
+        # Max possible shared interest for this user
+        max_shared_interest_i = sum(
+            u.get_utility_user_user(users[k])
+            for k in range(len(users)) if i != k
+        )
+        
+        # Actual shared interest
+        shared_interest_i = sum(
+            x[i, j] * x[k, j] * u.get_utility_user_user(users[k])
+            for j in range(len(workers))
+            for k in range(len(users)) if i != k
+        )
+        NSI_i = shared_interest_i / max_shared_interest_i if max_shared_interest_i > 0 else 0
+
+        # Normalized cost term (0-1 range)
+        cost = sum(x[i, j] * u.pay for j in range(len(workers)))
+        norm_cost = cost / max_possible_cost if max_possible_cost > 0 else 0
+
+        # Per-user satisfaction
+        user_satisfaction += NSI_i - norm_cost
+    if evaluation:
+        user_satisfaction/= len(users)
+    # Worker satisfaction with normalized costs
+    worker_satisfaction = 0.0
+    max_possible_revenue = sum(u.pay for u in users)
+    max_possible_worker_cost = sum(w.bid for w in workers) * len(users)
+
+    for j, w in enumerate(workers):
+        payment = sum(x[i, j] * users[i].pay for i in range(len(users)))
+        cost = sum(x[i, j] * w.bid for i in range(len(users)))
+
+        norm_payment = payment / max_possible_revenue if max_possible_revenue > 0 else 0
+        norm_cost = cost / max_possible_worker_cost if max_possible_worker_cost > 0 else 0
+
+        worker_satisfaction += norm_payment - norm_cost
+
+    return user_satisfaction, worker_satisfaction
+
+
+def user_satisfaction_worker_satisfaction(model,users_shape,users,workers_shape,workers,x):
+    # User satisfaction threshold (e.g., 70%)
+    user_satisfied = model.binary_var_list(users_shape, name="user_sat")
+    for i, u in enumerate(users):
+        # Calculate NSI components
+        shared_interest = model.sum(
+            x[i,j] * x[k,j] * u.get_utility_user_user(users[k])
+            for j in range(workers_shape)
+            for k in range(users_shape) if k != i
+        )
+        
+        # Cost components
+        cost = model.sum(x[i,j] * u.pay for j in range(workers_shape))
+        
+        # Threshold condition
+        model.add_indicator(
+            user_satisfied[i],
+            (shared_interest >= u.SIC_threshold) & (cost <= u.cost_threshold),
+            active_value=1
+        )
+    
+    # Enforce at least 70% user satisfaction
+    model.add_constraint(
+        model.sum(user_satisfied) >= 0.7 * users_shape
+    )
+    
+    # Worker satisfaction threshold (e.g., 80%) 
+    worker_satisfied = model.binary_var_list(workers_shape, name="worker_sat")
+    for j, w in enumerate(workers):
+        payment = model.sum(x[i,j] * users[i].pay for i in range(users_shape))
+        cost = model.sum(x[i,j] * w.bid for i in range(users_shape))
+        
+        model.add_indicator(
+            worker_satisfied[j],
+            (payment - cost >= w.min_profit) & (cost <= w.max_payment),
+            active_value=1
+        )
+    
+    model.add_constraint(
+        model.sum(worker_satisfied) >= 0.8 * workers_shape
+    )
+    
+
+def optimization_problem(users_out_of_range, workers, total_delay, next_delay_matrix, dec_percentage, sim):
     assignmnet_model = Model('DoubleAuctionAssignment')
 
     users_shape = total_delay.shape[0]
@@ -66,20 +170,20 @@ def optimization_problem(users_out_of_range, workers, total_delay, next_delay_ma
         assignmnet_model.add_constraint(
             assignmnet_model.sum(next_delay_matrix[i, j] * x[i, j] for i, user in enumerate(users_out_of_range)) <= users_out_of_range[0].service.deadline,
             ctname='deadline')
+ 
+    # Objective: Maximize combined satisfactions
+    user_sat, worker_sat = calculate_satisfaction_ratios(users_out_of_range, workers, x)
 
-    # Objective: Maximize combined utility of users and workers
-    alpha = 0.5  # Weight for user utility; 1-alpha for worker utility
-
-    user_obj = user_utility(users_out_of_range,users_shape,workers_shape,x)
-    worker_obj = worker_utility(workers,users_out_of_range,x)
-
-    assignmnet_model.set_objective('max', alpha * user_obj + (1 - alpha) * worker_obj)
+    assignmnet_model.set_objective('max', user_sat + worker_sat)
 
     solution = assignmnet_model.solve()
+    
     print(solution)
     for i in range(users_shape):
         for j in range(workers_shape):
             result[i][j] = x[(i, j)].solution_value
+
+    user_sat, worker_sat = calculate_satisfaction_ratios(users_out_of_range, workers, result,evaluation=True)
 
     for i in range(users_shape):
         try:
@@ -87,7 +191,7 @@ def optimization_problem(users_out_of_range, workers, total_delay, next_delay_ma
         except:  # if not found
             selected_workers[i] = -1
 
-    return selected_workers, solution.objective_value
+    return selected_workers, solution.objective_value, user_sat, worker_sat
 
 def diff_delay(users:list[user],workers:list[worker]):
     total_delay = [ [0.0]*len(workers) for i in users]
@@ -104,7 +208,7 @@ def diff_delay(users:list[user],workers:list[worker]):
             next_delay_matrix[i][j] = next_delay
     return np.array(total_delay), np.array(next_delay_matrix),np.array(dec_percentage)
 
-def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
+def solve(users:list[user],workers:list[worker],sim):
     need_to_optimize = False
     selected_workers = []
     users_out_of_range = [] 
@@ -178,7 +282,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     if need_to_optimize :
         print("len_users: " + str(len(users_out_of_range)))
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
-        selected_workers,obj_value = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim)
+        selected_workers,obj_value, user_sat, worker_sat = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,sim)
         
         for i,u in enumerate(users_out_of_range):
             
@@ -228,4 +332,4 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
 
     #for k,v in workers_to_users.items():
     #    print(len(workers_to_users[v]))
-    return selected_workers_dict,None, users_with_no_worker_percentage,obj_value
+    return selected_workers_dict,None, users_with_no_worker_percentage, user_sat, worker_sat

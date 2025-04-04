@@ -237,7 +237,7 @@ class simulation:
         while True:
             if u_id < num_users:
                 req_perception = car_perception_range[u_id%len(car_perception_range)]
-                pay = random.randint(1,10)
+                pay = 3#random.randint(1,10)
                 if required_budget == -1:
                     budget = random.randint(1,10) #random.randint(5,8)#
                 else:
@@ -302,7 +302,7 @@ class simulation:
             if sec == 0:
                     #skip the first 15 seconds
                     #25 +10ep for the simple scenario
-                    for _ in range(18):
+                    for _ in range(30):
                         for u in self.users:
                             u.update_x_y_dir_speed()
                     delays.cars_within_sensor(self.users,self)         
@@ -421,7 +421,7 @@ class simulation:
                         elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY_FIX:
                             selected_workers,selected_workers_inner,_ = Perception_only.solve(self.users,self.workers,first_offlading,self)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
-                            selected_workers,selected_peers,users_with_no_worker_percentage,obj_value = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
+                            selected_workers,selected_peers,users_with_no_worker_percentage,obj_value,user_sat, worker_sat = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_Balance_budget:
                             selected_workers,selected_peers,users_with_no_worker_percentage,obj_value = Delay_Perception_Quality_utility_budget.solve(self.users,self.workers,first_offlading,self)
                         elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_MUTUAL_BENEFIT:
@@ -447,7 +447,7 @@ class simulation:
                         elif self.Solve_Method == SolveMethod.LOAD_DIST_PRICE_BASELINE:
                             selected_workers,selected_peers,users_with_no_worker_percentage = LoadBalancer_price_baseline.solve(self.users,self.workers,self)
                         elif self.Solve_Method == SolveMethod.DOUBLE_AUCTION:
-                            selected_workers,selected_peers,users_with_no_worker_percentage = Double_Auction_Offload.solve(self.users,self.workers,self)
+                            selected_workers,selected_peers,users_with_no_worker_percentage,user_sat, worker_sat = Double_Auction_Offload.solve(self.users,self.workers,self)
 
                     budgets = [u.budget for u in self.users]
                     #except Exception as e:
@@ -459,6 +459,7 @@ class simulation:
                     self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
                     self.log.load_balancing_index(selected_workers)
                     self.log.add_rejection_rate(users_with_no_worker_percentage)
+                    self.log.add_user_worker_satisfactions(user_sat, worker_sat)
                     print("selected_workers:", [w for _,w in selected_workers.items()])        
                     print("selected_peers:" ,selected_peers)                          
                     run_offloading_if_needed(self.users,self.workers,selected_workers,self.log,-1)
@@ -470,8 +471,8 @@ class simulation:
                     
                     log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=selected_peers,sim=self)
                             
-                    if self.simulation_sec == 1:
-                        critical_val.plot_truthfulness(self, Delay_Perception_Quality_utility_HRL.solve)
+                    #if self.simulation_sec == 1:
+                    #    critical_val.plot_truthfulness(self, Delay_Perception_Quality_utility_HRL.solve)
                         #critical_val.plot_individual_rationality(self, Delay_Perception_Quality_utility_HRL.solve)
 
 

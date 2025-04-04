@@ -7,7 +7,7 @@ from entities.worker import worker
 from assets import delays
 from src.decisions import filters
 from assets.helpers import converters,vehicle_in_worker,sorters,budget
-
+from src.decisions import Double_Auction_Offload
 
 def optimization_problem(users_out_of_range:list[user],workers:list[worker],total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim):
     assignmnet_model = Model('Assignment')
@@ -105,7 +105,9 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     for i in range(users_shape):
         for j in range(workers_shape):
             result[i][j] = x[(i,j)].solution_value
-    
+
+    user_sat, worker_sat = Double_Auction_Offload.calculate_satisfaction_ratios(users_out_of_range, workers, result,evaluation=True)
+
     for i in range(users_shape):
         try:
             selected_workers[i] = np.where(result[i]==1)[0][0]
@@ -130,7 +132,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
     ###                    "selected_workers":selected_workers,
     ###                    "solution_cplex":solution
     ###                }, fp, protocol=pickle.HIGHEST_PROTOCOL)
-    return selected_workers,solution.objective_value
+    return selected_workers,solution.objective_value,user_sat, worker_sat
 
 def diff_delay(users:list[user],workers:list[worker]):
     total_delay = [ [0.0]*len(workers) for i in users]
@@ -221,7 +223,7 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
     if need_to_optimize :
         print("len_users: " + str(len(users_out_of_range)))
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
-        selected_workers,obj_value = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim)
+        selected_workers,obj_value, user_sat, worker_sat  = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,first_offlading_done,sim)
         
         for i,u in enumerate(users_out_of_range):
             
@@ -271,4 +273,4 @@ def solve(users:list[user],workers:list[worker],first_offlading_done,sim):
 
     #for k,v in workers_to_users.items():
     #    print(len(workers_to_users[v]))
-    return selected_workers_dict,None, users_with_no_worker_percentage,obj_value
+    return selected_workers_dict,None, users_with_no_worker_percentage,obj_value, user_sat, worker_sat

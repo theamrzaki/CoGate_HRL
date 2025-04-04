@@ -15,13 +15,13 @@ from src.decisions.MultiAgent.single_agent import SingleAgent
 
 import os
 import sys
-from src.decisions.HRL import model
+#from src.decisions.HRL import model
 #root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '/home/zaki/Desktop/Projects/PlatoonMigrate/src/decisions/HRL/model.py'))
 #sys.path.append(root_dir)
 
-import sys
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), 'src/decisions/HRL')))
-from model import HierarchicalRLModel
+#import sys
+#sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), 'src/decisions/HRL')))
+#from model import HierarchicalRLModel
 
 class DQRN_Hyp():
     batch_size = 100
@@ -53,7 +53,7 @@ experiment_name = "test"
 #DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION
 #LOAD_DIST_BASELINE2
 #LOAD_DIST_PRICE_BASELINE
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_HRL
+Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
@@ -62,7 +62,7 @@ perception_range = 10
 A = 1
 c = 5
 agg_latency = 2e8
-c = 3
+c = 6
 cpuFreq_static_limit = [c+1*A,c+2*A]
 bid_factor = c
 bids = [a*bid_factor for a in [0.1,0.11]]#sfd89ua908dfud98gud9f8
