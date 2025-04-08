@@ -237,7 +237,7 @@ class simulation:
         while True:
             if u_id < num_users:
                 req_perception = car_perception_range[u_id%len(car_perception_range)]
-                pay = random.randint(1,10)
+                pay = 20#random.randint(10,20)
                 if required_budget == -1:
                     budget = random.randint(1,10) #random.randint(5,8)#
                 else:
@@ -302,7 +302,7 @@ class simulation:
             if sec == 0:
                     #skip the first 15 seconds
                     #25 +10ep for the simple scenario
-                    for _ in range(30):
+                    for _ in range(18):
                         for u in self.users:
                             u.update_x_y_dir_speed()
                     delays.cars_within_sensor(self.users,self)         
@@ -311,7 +311,7 @@ class simulation:
             for u in self.users:
                 #move vehicle according to its file
                 u.update_x_y_dir_speed()
-
+            print("len of users: ",len(self.users))
             for w in self.workers:
                 if w.Worker_Type == Worker_Type.Moving:
                     #move moving worker according to its file
@@ -640,7 +640,7 @@ class simulation:
                         ids = [u.id for u in users if u.current_mask != 0]
                         print(ids,"len of ids:",len(ids))
                         #####self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
-                        self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],20))
+                        self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],30))
                         print([u.id for u in self.users])
                         #for _,u_a in enumerate(self.users[:10]):
                         #    step_data_current_lane.append(u_a.state)

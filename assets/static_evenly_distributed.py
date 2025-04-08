@@ -19,60 +19,55 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limi
     coords =   [(482.39,517.26),  
                 (483.21,489.33), 
                 (483.21,489.33),  
+                (483.21,489.33),
+                (483.21,489.33),  
+                (483.21,489.33),  
+                (483.21,489.33),
+                (483.21,489.33),  
+                (483.21,489.33),  
                 (483.21,489.33)]
     id = len(workers)
     low = cpuFreq_limit[0]
     high= cpuFreq_limit[1]
     #cpu_pattern = [low,low,high,high]
 
+    #cpu_patterns = {
+    #    (2, 3): [[2, 2, 2, 3], [2, 2, 3, 3], [2, 3, 3, 3]],
+    #    (3, 4): [[3, 3, 3, 4], [3, 3, 4, 4], [3, 4, 4, 4]],
+    ##    (4, 5): [[4, 4, 4, 5], [4, 4, 5, 5], [4, 5, 5, 5]],
+    ##    (5, 6): [[5, 5, 5, 6], [5, 5, 6, 6], [5, 6, 6, 6]],
+    #    (6, 7): [[6, 6, 6, 7], [6, 6, 7, 7], [6, 7, 7, 7]],
+    #    (7, 8): [[7, 7, 7, 8], [7, 7, 8, 8], [7, 8, 8, 8]]
+    #}
     cpu_patterns = {
-        (2, 3): [[2, 2, 2, 3], [2, 2, 3, 3], [2, 3, 3, 3]],
-        (3, 4): [[3, 3, 3, 4], [3, 3, 4, 4], [3, 4, 4, 4]],
-        (4, 5): [[4, 4, 4, 5], [4, 4, 5, 5], [4, 5, 5, 5]],
-        (5, 6): [[5, 5, 5, 6], [5, 5, 6, 6], [5, 6, 6, 6]],
-        (6, 7): [[6, 6, 6, 7], [6, 6, 7, 7], [6, 7, 7, 7]],
-        (7, 8): [[7, 7, 7, 8], [7, 7, 8, 8], [7, 8, 8, 8]]
-    }
-
-    cpu_patterns = {
+        (1, 2): [
+            [1, 1, 1, 1, 1, 2, 2, 2, 2, 2],
+        ],
         (2, 3): [
-            [2, 2, 2, 2, 2, 2, 2, 3],
-            [2, 2, 2, 2, 2, 2, 3, 3],
-            [2, 2, 2, 2, 2, 3, 3, 3],
-            [2, 2, 2, 2, 3, 3, 3, 3],
+            [2, 2, 2, 2, 2, 3, 3, 3, 3, 3],
         ],
         (3, 4): [
-            [3, 3, 3, 3, 3, 3, 3, 4],
-            [3, 3, 3, 3, 3, 3, 4, 4],
-            [3, 3, 3, 3, 3, 4, 4, 4],
-            [3, 3, 3, 3, 4, 4, 4, 4],
+            [3, 3, 3, 3, 3, 4, 4, 4, 4, 4],
         ],
         (4, 5): [
-            [4, 4, 4, 4, 4, 4, 4, 5],
-            [4, 4, 4, 4, 4, 4, 5, 5],
-            [4, 4, 4, 4, 4, 5, 5, 5],
-            [4, 4, 4, 4, 5, 5, 5, 5],
+            [4, 4, 4, 4, 4, 5, 5, 5, 5, 5],
         ],
         (5, 6): [
-            [5, 5, 5, 5, 5, 5, 5, 6],
-            [5, 5, 5, 5, 5, 5, 6, 6],
-            [5, 5, 5, 5, 5, 6, 6, 6],
-            [5, 5, 5, 5, 6, 6, 6, 6],
+            [5, 5, 5, 5, 5, 6, 6, 6, 6, 6],
         ],
         (6, 7): [
-            [6, 6, 6, 6, 6, 6, 6, 7],
-            [6, 6, 6, 6, 6, 6, 7, 7],
-            [6, 6, 6, 6, 6, 7, 7, 7],
-            [6, 6, 6, 6, 7, 7, 7, 7],
+            [6, 6, 6, 6, 6, 7, 7, 7, 7, 7],
         ],
         (7, 8): [
-            [7, 7, 7, 7, 7, 7, 7, 8],
-            [7, 7, 7, 7, 7, 7, 8, 8],
-            [7, 7, 7, 7, 7, 8, 8, 8],
-            [7, 7, 7, 7, 8, 8, 8, 8],
+            [7, 7, 7, 7, 7, 8, 8, 8, 8, 8],
         ],
+        (8, 9): [
+            [8, 8, 8, 8, 8, 9, 9, 9, 9, 9],
+        ],
+        (9, 10): [
+            [9, 9, 9, 9, 9, 10, 10, 10, 10, 10],
+        ]
     }
-
     cpu_patterns = cpu_patterns[(low, high)]
 
     #cpu_patterns = generate_patterns(low = cpuFreq_limit[0], high= cpuFreq_limit[1], num_workers=len(coords) )
@@ -88,11 +83,11 @@ def add_workers_evenly_distributed(users,workers, CLOUDLET_COVERAGE,cpuFreq_limi
                 then bid -> max 
         """
         if cpu_selected == max(cpuFreq_limit):
-            bid_selected = max(bids)
+            bid_selected = cpu_selected#max(bids)
         else:
-            bid_selected = min(bids)
-        greedy_factor = random.choice([0.01,0.08])
-        bid_selected += greedy_factor
+            bid_selected = cpu_selected #min(bids)
+        #greedy_factor = random.choice([0.01,0.08])
+        #bid_selected += greedy_factor
         w = worker(id=id,cpuFreq=cpu_selected  ,ram=64,upBw=150,downBw=150,power=power_static,comm_range = CLOUDLET_COVERAGE,Worker_Type_=Worker_Type.static,bid=bid_selected)
         w.update_x_y(h[0],h[1])
         new_workers.append(w)

@@ -56,8 +56,9 @@ def calculate_satisfaction_ratios_global(users: List['user'], workers: List['wor
 
 def calculate_satisfaction_ratios(users: List['user'], workers: List['worker'], x,evaluation=False):
     """Calculate utilities with per-user normalized shared interest and cost"""
-    max_possible_cost = sum(u.pay for u in users)  # Max if all users pay max price
+    max_possible_cost = max(workers[j].bid for j in range(len(workers))) # Max if all users pay max price
 
+    user_details = {}
     user_satisfaction = 0.0
     for i, u in enumerate(users):
         # Max possible shared interest for this user
@@ -75,72 +76,41 @@ def calculate_satisfaction_ratios(users: List['user'], workers: List['worker'], 
         NSI_i = shared_interest_i / max_shared_interest_i if max_shared_interest_i > 0 else 0
 
         # Normalized cost term (0-1 range)
-        cost = sum(x[i, j] * u.pay for j in range(len(workers)))
-        norm_cost = cost / max_possible_cost if max_possible_cost > 0 else 0
-
+        cost = sum(x[i, j] * workers[j].bid for j in range(len(workers)))
+        norm_cost = cost / max_possible_cost 
+        user_details[i] = {"NSI":NSI_i,"cost":cost/ max_possible_cost,"user_sat":(NSI_i - norm_cost)}
         # Per-user satisfaction
         user_satisfaction += NSI_i - norm_cost
     if evaluation:
-        user_satisfaction/= len(users)
+        ### as i am more intersted in serving all users
+        positive_sat = 0
+        for ud in user_details.values():
+            if ud["user_sat"]>0:
+                positive_sat+=1
+        user_satisfaction= positive_sat/ len(users)
     # Worker satisfaction with normalized costs
     worker_satisfaction = 0.0
     max_possible_revenue = sum(u.pay for u in users)
-    max_possible_worker_cost = sum(w.bid for w in workers) * len(users)
-
+    worker_details = {}
+    used_workers = []
     for j, w in enumerate(workers):
         payment = sum(x[i, j] * users[i].pay for i in range(len(users)))
         cost = sum(x[i, j] * w.bid for i in range(len(users)))
 
         norm_payment = payment / max_possible_revenue if max_possible_revenue > 0 else 0
-        norm_cost = cost / max_possible_worker_cost if max_possible_worker_cost > 0 else 0
-
+        # Normalized over max that *this* worker could be assigned
+        #max_cost_w = w.bid * len(users)
+        norm_cost = cost / max_possible_revenue if max_possible_revenue > 0 else 0
+        worker_details[j] = {"norm_payment":norm_payment,"norm_cost":norm_cost, "worker_sat":(norm_payment - norm_cost)}
+        if evaluation:
+            ### as i can effiently use 1 worker --> so this should score more 
+            if ( sum(x[i, j] for i in range(len(users))) > 0):
+                used_workers.append((norm_payment - norm_cost))
         worker_satisfaction += norm_payment - norm_cost
-
+    if evaluation:
+        worker_satisfaction= sum(used_workers)/ len(used_workers)
     return user_satisfaction, worker_satisfaction
 
-
-def user_satisfaction_worker_satisfaction(model,users_shape,users,workers_shape,workers,x):
-    # User satisfaction threshold (e.g., 70%)
-    user_satisfied = model.binary_var_list(users_shape, name="user_sat")
-    for i, u in enumerate(users):
-        # Calculate NSI components
-        shared_interest = model.sum(
-            x[i,j] * x[k,j] * u.get_utility_user_user(users[k])
-            for j in range(workers_shape)
-            for k in range(users_shape) if k != i
-        )
-        
-        # Cost components
-        cost = model.sum(x[i,j] * u.pay for j in range(workers_shape))
-        
-        # Threshold condition
-        model.add_indicator(
-            user_satisfied[i],
-            (shared_interest >= u.SIC_threshold) & (cost <= u.cost_threshold),
-            active_value=1
-        )
-    
-    # Enforce at least 70% user satisfaction
-    model.add_constraint(
-        model.sum(user_satisfied) >= 0.7 * users_shape
-    )
-    
-    # Worker satisfaction threshold (e.g., 80%) 
-    worker_satisfied = model.binary_var_list(workers_shape, name="worker_sat")
-    for j, w in enumerate(workers):
-        payment = model.sum(x[i,j] * users[i].pay for i in range(users_shape))
-        cost = model.sum(x[i,j] * w.bid for i in range(users_shape))
-        
-        model.add_indicator(
-            worker_satisfied[j],
-            (payment - cost >= w.min_profit) & (cost <= w.max_payment),
-            active_value=1
-        )
-    
-    model.add_constraint(
-        model.sum(worker_satisfied) >= 0.8 * workers_shape
-    )
-    
 
 def optimization_problem(users_out_of_range, workers, total_delay, next_delay_matrix, dec_percentage, sim):
     assignmnet_model = Model('DoubleAuctionAssignment')
@@ -170,7 +140,6 @@ def optimization_problem(users_out_of_range, workers, total_delay, next_delay_ma
         assignmnet_model.add_constraint(
             assignmnet_model.sum(next_delay_matrix[i, j] * x[i, j] for i, user in enumerate(users_out_of_range)) <= users_out_of_range[0].service.deadline,
             ctname='deadline')
- 
     # Objective: Maximize combined satisfactions
     user_sat, worker_sat = calculate_satisfaction_ratios(users_out_of_range, workers, x)
 

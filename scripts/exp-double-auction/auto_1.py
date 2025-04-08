@@ -19,9 +19,9 @@ perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 MODEL_size = 1
-inner_size = 1
-cpu_base = 2
-experiment_name = "4April-DoubleAuction-20user-4workers-0.4-2e8"
+inner_size = 10
+cpu_base = 1
+experiment_name = "8April-DoubleAuction-20user-6workers-0.4-2e8"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
@@ -58,7 +58,7 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
     command += " --" + "required_budget" + " " + str(-1)
     command += " --" + "model_name" + " " + str(model_name)
     command += " --" + "bid_factor" + " " + str(1)
-    command += " --" + "subsetusers" + " " + str(20)
+    command += " --" + "subsetusers" + " " + str(30)
     folder_name = "("+str(solve_method)+")"+"("+str(priority)+")"
     return command, folder_name
 

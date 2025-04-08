@@ -262,7 +262,7 @@ class logger():
         offloading_decisions = [v for _, v in offloading_decisions.items()]
 
         # Calculate the workload of each worker
-        worker_workloads = [0] * 6
+        worker_workloads = [0] * 10
         for decision in offloading_decisions:
             if decision != -1:
                 worker_workloads[decision] += 1

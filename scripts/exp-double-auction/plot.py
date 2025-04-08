@@ -1,0 +1,575 @@
+import pandas as pd
+from pprint import pprint
+import statistics
+import matplotlib.pyplot as plt
+import numpy as np, scipy.stats as st
+from tqdm import tqdm
+
+
+users = 30
+cpu_base = [1.0,2.0,3.0,4.0,5.0]
+cpu_base_xplot = [1,2,3,4,5]
+
+# Define simulation scenarios
+scenarios = [
+    "(DELAY_PERCEPTION_QUALITY_UTILITY)",
+    "(DOUBLE_AUCTION)"
+    #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)",
+    #"(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)",
+    #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)",
+    #"(LOAD_DIST_BASELINE)",
+    #"(LOAD_DIST_BASELINE2_old2_old)",
+    #"(LOAD_DIST_BASELINE2)",
+    #"(Random)",
+    #"(LOAD_DIST_PRICE_BASELINE)"
+]
+
+
+
+
+model_names = {
+"10December1422-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-4Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
+"10December1842-20agents-4workers-BINARY-WITHBids-embedding-noemptycoop-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom-nocoop":["orange","5k replay mem"],
+
+}
+def load_and_process_data(folder, solve_method, model_name=""):
+
+    df = pd.read_csv(folder + 'results.csv')
+    df_groups = df.groupby("bbbbatch ")
+    keys = [key for key, elems in df_groups]
+    df_filtered = df.loc[df["bbbbatch "].isin(keys)]
+    
+    if solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY)":
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
+    elif solve_method == "(DOUBLE_AUCTION)":
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
+    elif solve_method == "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)":
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method) ]
+    elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)":
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method) & (df_filtered["model_name "] == model_name)]
+    elif solve_method == "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)":
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
+    else:
+        df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
+    
+    user_sat = confidence_level_mean(df_coop["user_sat "])
+    worker_sat = confidence_level_mean(df_coop["worker_sat "])
+    
+    avg_acc = confidence_level_mean(df_coop["avg_awareness_level "])
+    avg_cpu_delay = confidence_level_mean(df_coop["avg_cpu_delay "])
+    avg_trans_delay = confidence_level_mean(df_coop["avg_trans_delay "])
+    avg_delay = confidence_level_mean(df_coop["avg_delay "])
+    avg_agg_delay = confidence_level_mean(df_coop["avg_agg_delay "])
+    avg_delay_and_agg = confidence_level_mean(df_coop["avg_delay_and_agg "])
+    avg_load = confidence_level_mean(df_coop["avg_load "])
+    avg_cooperation = confidence_level_mean(df_coop["avg_cooperation "])
+    avg_cluster_size = confidence_level_mean(df_coop["avg_cluster_size "])
+    avg_cost = confidence_level_mean(df_coop["avg_worker_cost "])
+    total_cost = confidence_level_mean(df_coop["total_system_cost "])
+    exceed = confidence_level_mean(df_coop["exceed"])
+    rejection_rate = confidence_level_mean(df_coop["rejection_rate "])
+
+    return user_sat,worker_sat,avg_acc, avg_cpu_delay,avg_trans_delay,avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost, exceed, rejection_rate
+import matplotlib.colors as mcolors
+
+def plot_bar(ax, x, data, width, label, color):
+    # Function to lighten the color
+    def lighten_color(color, amount=0.5):
+        try:
+            c = mcolors.cnames[color]
+        except:
+            c = color
+        c = mcolors.to_rgb(c)
+        return mcolors.to_hex([min(1, c[0] + amount), min(1, c[1] + amount), min(1, c[2] + amount)])
+    
+    def darken_color(color, amount=0.6):
+        try:
+            c = mcolors.cnames[color]
+        except:
+            c = color
+        c = mcolors.to_rgb(c)
+        return mcolors.to_hex([max(0, c[0] - amount), max(0, c[1] - amount), max(0, c[2] - amount)])
+
+
+    # Check if `data` contains multiple datasets for stacking
+    if isinstance(data[0], list) or isinstance(data[0], np.ndarray):
+        # If `data` is a list of lists (i.e., multiple datasets)
+        base_color = color.split("#")[0]
+        dark_color = base_color#darken_color(base_color, amount=0.35)  # Lighter version of the base color
+        lighter_color = lighten_color(base_color, amount=0.2)  # Even lighter version for the third dataset
+        try:
+            # Plot the first (base) dataset
+            base_bar = ax.bar(x, [d[0] for d in data[0]], width=width,  label=label, color=dark_color)
+        except Exception as e:
+            print(e)
+
+        try:
+            # Plot the second dataset stacked on top with a lighter color
+            second_bar = ax.bar(x, [d[0] for d in data[1]], width=width,label=label + " (hatch)", color=base_color,
+                                bottom=[d[0] for d in data[0]])
+        except Exception as e:
+            print(e)
+        
+        try:
+            # Plot the third dataset stacked on top of the second with a different light color
+            third_bar = ax.bar(x, [d[0] for d in data[2]], width=width, label=label + " (third)", color=lighter_color,
+                            bottom=[d[0]+d[1] for d in zip([d[0] for d in data[0]], [d[0] for d in data[1]])])
+        except Exception as e:
+            print(e)
+
+        ax.axhline(y=400, color='r', linestyle='--')
+    else:
+        # If `data` is a single dataset, plot normally
+        if "#" in color:
+            ax.bar(x, [d[0] for d in data], width=width, label=label, color=color.split("#")[0], hatch=color.split("#")[1])
+        else:
+            try:
+                ax.bar(x, [d[0] for d in data], width=width, label=label, color=color)
+            except:
+                print()
+
+
+
+
+def calculate_utility(quality, latency, w1=1.0, w2=1.0):
+    """Utility function combining quality and latency with weights."""
+    return w1 * quality + w2 * (1/latency)
+
+
+def calculate_price_utility(quality, price, w1=1.0, w2=1.0):
+    """Utility function combining quality and latency with weights."""
+    return quality/price
+
+# Function to plot utility and rejection rate with dual y-axis
+def plot_cluster_and_price(ax, x,x_bar, cluster_size, total_price, scheme_labels, line_colors, dotted_colors, w1=0.5, w2=0.5):
+    ax2 = ax.twinx()  # Create a twin y-axis
+    #quality_data = [q[0] for q in quality_data]
+    #latency_data = [l[0] for l in latency_data]
+    # Plot utility as solid lines for each scheme
+        
+    # Plot utility as a solid line (for the current scheme)
+    ax.plot(x, total_price, label=f"{scheme_labels} - Utility", color=line_colors, linestyle='-', marker='o')
+
+    # Plot rejection rate as dotted lines for each scheme
+        
+    # Plot rejection rate as a dotted line (for the current scheme)
+    #ax2.bar(x, load_data, label=f"{scheme_labels} - Rejection Rate", color=line_colors, linestyle=':', marker='x')
+    ax2.bar(x_bar, [d[0] for d in cluster_size], width=0.15, label=f"{scheme_labels} - ClusterSize", color=line_colors)
+    ax2.set_ylim([0, 20])
+    # Add labels, legends, and titles
+    ax.set_xlabel('Schemes / Time Steps')
+    ax.set_ylabel('Price')
+    ax2.set_ylabel('cluster size')
+    
+
+def extract_mean_mean(data):
+    avg = []
+    for d in data:
+        avg.append(d[0])
+    return np.array(avg)
+
+
+def extract_mean_mean_no_list(data):
+    avg = []
+    for d in data:
+        avg.append(d[0])
+    return np.array(avg)
+
+
+scenario_opti = {
+    "(DELAY_PERCEPTION_QUALITY_UTILITY)": "Single Coop",
+    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)": "Dual Coop",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)": "HRL",
+    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)": "Dual Coop Auction",
+    "(LOAD_DIST_BASELINE)":"Load",
+    "(LOAD_DIST_BASELINE2_old2_old)":"Loadnocoop",
+    "(LOAD_DIST_BASELINE2)":"greedy",
+    "(Random)":"random",
+    "(LOAD_DIST_PRICE_BASELINE)":"random-coop",
+    "(DOUBLE_AUCTION)":"DOUBLE_AUCTION"
+}
+
+colors = {
+    "(DELAY_PERCEPTION_QUALITY_UTILITY)": "red",
+    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)": "blue",
+    "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)": "blue",
+    "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)": "blue",
+    "(LOAD_DIST_BASELINE)":"orange",
+    "(LOAD_DIST_BASELINE2_old2_old)":"orange",
+    "(LOAD_DIST_BASELINE2)":"orange",
+    "(Random)":"blue",
+    "(LOAD_DIST_PRICE_BASELINE)":"navy",
+    "(DOUBLE_AUCTION)":"navy"
+}
+
+
+def plot_simulation_scenarios(ax, x, scenarios, width):
+    i = 0
+    scheme_data = {}
+    
+    for _, scenario in enumerate(scenarios):
+        if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)":
+            for model, vals in model_names.items():
+                model_label = vals[1]
+                colors_HRL = vals[0]
+                user_sat_list = []
+                worker_sat_list = []
+
+                avg_acc_list = []
+                
+                avg_cpu_delay_list = []
+                avg_trans_delay_list = []
+                avg_delay_list = []
+                avg_agg_delay_list = []
+                avg_delay_and_agg_list = []
+                avg_load_list = []
+                avg_cooperation_list = []
+                avg_cluster_size_list = []
+                avg_cost_list = []
+                total_cost_list = []
+                exceed_list = []
+                rejection_rate_list = []
+                for cpu in tqdm(cpu_base):
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/8April-DoubleAuction-20user-6workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
+                    user_sat,worker_sat,avg_acc, avg_cpu_delay,avg_trans_delay,avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
+                        folder, scenario, model
+                    )
+                    user_sat_list.append(user_sat)
+                    worker_sat_list.append(worker_sat)
+                    avg_acc_list.append(avg_acc)
+                    avg_cpu_delay_list.append(avg_cpu_delay)
+                    avg_trans_delay_list.append(avg_trans_delay)
+                    avg_delay_list.append(avg_delay)
+                    avg_agg_delay_list.append(avg_agg_delay)
+                    avg_delay_and_agg_list.append(avg_delay_and_agg)
+                    avg_load_list.append(avg_load)
+                    avg_cooperation_list.append(avg_cooperation)
+                    avg_cluster_size_list.append(avg_cluster_size)
+                    avg_cost_list.append(avg_cost)
+                    total_cost_list.append(total_cost)
+                    exceed_list.append(exceed)
+                    rejection_rate_list.append(rejection_rate)
+                scheme_data[f"{scenario} {model_label}"] = {
+                    "avg_acc_list": extract_mean_mean(avg_acc_list),
+                    "avg_cpu_delay_list": extract_mean_mean(avg_cpu_delay_list),
+                    "avg_trans_delay_list": extract_mean_mean(avg_trans_delay_list),
+                    "avg_delay_list": extract_mean_mean(avg_delay_list),
+                    "avg_agg_delay_list": extract_mean_mean(avg_agg_delay_list),
+                    "avg_delay_and_agg_list": extract_mean_mean(avg_delay_and_agg_list),
+                    "avg_load_list": extract_mean_mean(avg_load_list),
+                    "avg_cooperation_list": extract_mean_mean(avg_cooperation_list),
+                    "avg_cluster_size_list": extract_mean_mean(avg_cluster_size_list),
+                    "avg_cost_list": extract_mean_mean(avg_cost_list),
+                    "total_cost_list": extract_mean_mean(total_cost_list),
+                    "rejection_rate_list": extract_mean_mean(rejection_rate_list),
+                }
+                plot_bar(
+                    ax[0][0],
+                    np.array(x) + i * width,
+                    avg_acc_list,
+                    width,
+                    model_label,
+                    colors_HRL
+                )
+                plot_bar(
+                    ax[0][1],
+                    np.array(x) + i * width,
+                    [avg_cpu_delay_list,avg_trans_delay_list,avg_agg_delay_list],
+                    width,
+                    scenario_opti[scenario],
+                    colors_HRL
+                )
+                
+                plot_bar(
+                    ax[0][2],
+                    np.array(x) + i * width,
+                    avg_load_list,
+                    width,
+                    model_label,
+                    colors_HRL
+                )
+                plot_bar(
+                    ax[0][3],
+                    np.array(x) + i * width,
+                    avg_cooperation_list,
+                    width,
+                    model_label,
+                    colors_HRL
+                )
+                plot_bar(
+                    ax[1][0],
+                    np.array(x) + i * width,
+                    avg_cluster_size_list,
+                    width,
+                    model_label,
+                    colors_HRL
+                )
+                
+                plot_bar(
+                    ax[1][1],
+                    np.array(x) + i * width,
+                    avg_agg_delay_list,
+                    width,
+                    model_label,
+                    colors_HRL
+                )
+                plot_bar(
+                    ax[1][2],
+                    np.array(x) + i * width,
+                    avg_cost_list,
+                    width,
+                    model_label,
+                    colors_HRL
+                )
+                plot_bar(
+                    ax[1][3],
+                    np.array(x) + i * width,
+                    exceed_list,
+                    width,
+                    model_label,
+                    colors_HRL
+                )
+                i += 1
+        else:
+                user_sat_list = []
+                worker_sat_list = []
+                avg_acc_list = []
+                avg_cpu_delay_list = []
+                avg_trans_delay_list = []
+                avg_delay_list = []
+                avg_agg_delay_list = []
+                avg_delay_and_agg_list = []
+                avg_load_list = []
+                avg_cooperation_list = []
+                avg_cluster_size_list = []
+                avg_cost_list = []
+                total_cost_list = []
+                exceed_list = []
+                rejection_rate_list = []
+                for cpu in tqdm(cpu_base):
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/8April-DoubleAuction-20user-6workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])({cpu})/"
+                    user_sat,worker_sat,avg_acc,avg_cpu_delay,avg_trans_delay, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
+                        folder, scenario
+                    )
+
+                    user_sat_list.append(user_sat)
+                    worker_sat_list.append(worker_sat)
+                    avg_acc_list.append(avg_acc)
+                    avg_cpu_delay_list.append(avg_cpu_delay)
+                    avg_trans_delay_list.append(avg_trans_delay)
+                    avg_delay_list.append(avg_delay)
+                    avg_agg_delay_list.append(avg_agg_delay)
+                    avg_delay_and_agg_list.append(avg_delay_and_agg)
+                    avg_load_list.append(avg_load)
+                    avg_cooperation_list.append(avg_cooperation)
+                    avg_cluster_size_list.append(avg_cluster_size)
+                    avg_cost_list.append(avg_cost)
+                    total_cost_list.append(total_cost)
+                    exceed_list.append(exceed)
+                    rejection_rate_list.append(rejection_rate)
+                scheme_data[f"{scenario}"] = {
+                    "user_sat_list":extract_mean_mean(user_sat_list),
+                    "worker_sat_list":extract_mean_mean(worker_sat_list),
+                    "avg_acc_list": extract_mean_mean(avg_acc_list),
+                    "avg_cpu_delay_list": extract_mean_mean(avg_cpu_delay_list),
+                    "avg_trans_delay_list": extract_mean_mean(avg_trans_delay_list),
+                    "avg_delay_list": extract_mean_mean(avg_delay_list),
+                    "avg_agg_delay_list": extract_mean_mean(avg_agg_delay_list),
+                    "avg_delay_and_agg_list": extract_mean_mean(avg_delay_and_agg_list),
+                    "avg_load_list": extract_mean_mean(avg_load_list),
+                    "avg_cooperation_list": extract_mean_mean(avg_cooperation_list),
+                    "avg_cluster_size_list": extract_mean_mean(avg_cluster_size_list),
+                    "avg_cost_list": extract_mean_mean(avg_cost_list),
+                    "total_cost_list": extract_mean_mean(total_cost_list),
+                    "rejection_rate_list": extract_mean_mean(rejection_rate_list),
+                }
+                plot_bar(
+                    ax[0][0],
+                    np.array(x) + i * width,
+                    avg_acc_list,
+                    width,
+                    scenario_opti[scenario],
+                    colors[scenario]
+                )
+                plot_bar(
+                    ax[0][1],
+                    np.array(x) + i * width,
+                    [avg_cpu_delay_list,avg_trans_delay_list,avg_agg_delay_list],
+                    width,
+                    scenario_opti[scenario],
+                    colors[scenario]
+                )
+                
+                plot_bar(
+                    ax[0][2],
+                    np.array(x) + i * width,
+                    avg_load_list,
+                    width,
+                    scenario_opti[scenario],
+                    colors[scenario]
+                )
+
+                plot_bar(
+                    ax[0][3],
+                    np.array(x) + i * width,
+                    avg_cooperation_list,
+                    width,
+                    scenario_opti[scenario],
+                    colors[scenario]
+                )
+                plot_bar(
+                    ax[1][0],
+                    np.array(x) + i * width,
+                    user_sat_list,
+                    width,
+                    scenario_opti[scenario],
+                    colors[scenario]
+                )
+                
+                plot_bar(
+                    ax[1][1],
+                    np.array(x) + i * width,
+                    worker_sat_list,
+                    width,
+                    scenario_opti[scenario],
+                    colors[scenario]
+                )
+                plot_bar(
+                    ax[1][2],
+                    np.array(x) + i * width,
+                    avg_cost_list,
+                    width,
+                    scenario_opti[scenario] ,
+                    colors[scenario]
+                )
+
+                plot_bar(
+                    ax[1][3],
+                    np.array(x) + i * width,
+                    exceed_list,
+                    width,
+                    scenario_opti[scenario] ,
+                    colors[scenario]
+                )
+                
+                i += 1
+        
+
+    return scheme_data
+
+
+def confidence_interval(data):
+    z = st.norm.ppf(0.975)
+    mean_value = statistics.mean(data)
+    margin_error = z * statistics.stdev(data) / len(data) ** 0.5
+    lower_bound = mean_value - margin_error
+    upper_bound = mean_value + margin_error
+    return lower_bound, upper_bound
+
+
+def confidence_level_mean(data):
+    mean_value = statistics.mean(data)
+    interval = 0  # confidence_interval(data)
+    return mean_value, interval
+
+
+def compute_differences(data1, data2):
+    differences = {}
+    for metric, values1 in data1.items():
+        values2 = data2[metric]
+        inner_diff = []
+        for i, v in enumerate(values1):
+            inner_diff.append((abs(v - values2[i]) / max(v, values2[i])) * 100 if values2[i] != 0 else float('inf'))
+        differences[metric] = max(inner_diff)
+    return differences
+
+
+def main():
+    width = 0.15
+    x = np.arange(len(cpu_base_xplot))
+    fig, ax = plt.subplots(2, 4, figsize=(30, 20))
+    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [8April-DoubleAuction-20user-6workers-0.4-2e8]")
+
+    scheme_data = plot_simulation_scenarios(ax, x, scenarios, width)
+
+    # Compute differences between scenario pairs for each model
+    for i, (scheme_label1, data1) in enumerate(scheme_data.items()):
+        for j, (scheme_label2, data2) in enumerate(scheme_data.items()):
+            if i >= j:
+                continue
+            differences = compute_differences(data1, data2)
+            print(f"Differences between {scheme_label1} and {scheme_label2}:")
+            pprint(differences)
+
+    # Titles for the plots
+    ax[0][0].set_title("Average Awareness Level")
+    ax[0][1].set_title("Average Latency")
+    ax[0][2].set_title("Average Load")
+    ax[0][3].set_title("Average Cooperation")
+    ax[1][0].set_title("User Sat")
+    ax[1][1].set_title("Worker Sat")
+    ax[1][2].set_title("Total Cost")
+    ax[1][3].set_title("Failure")
+    # Labels for x and y axes
+    for a in ax.flat:
+        #a.set_xticks(np.array(cpu_base_xplot) + width / 2)
+        # Set tick positions explicitly
+        a.set_xticks(np.arange(len(cpu_base_xplot)))
+        # Set the labels
+        a.set_xticklabels(cpu_base_xplot)
+        #a.set_xlabel("CPU base")
+        #a.set_ylabel("Value")
+
+
+    # Gather all the labels and handles from all axes
+    handles, labels = [], []
+    for ax in ax.flat:
+        for handle, label in zip(*ax.get_legend_handles_labels()):
+            handles.append(handle)
+            labels.append(label)
+        break
+    # Create a single legend for the entire figure
+    fig.legend(handles, labels, loc='lower center', ncol=4)
+    import matplotlib.patches as mpatches
+    import matplotlib.lines as mlines
+
+    # Define the line handles (3 lines: 'no Load red', 'with Load orange', 'Auction navy')
+    line_no_load_red = mlines.Line2D([], [], color='red', marker='o', label='No Load (utility)')
+    line_with_load_orange = mlines.Line2D([], [], color='navy', marker='o', label='With Load (utility)')
+    line_auction_navy = mlines.Line2D([], [], color='orange', marker='o', label='Auction (utility)')
+
+    # Define the bar handles (3 bars: 'no Load red', 'with Load orange', 'Auction navy')
+    bar_no_load_red = mpatches.Patch(color='red',  label='No Load (Avg Load)')
+    bar_with_load_orange = mpatches.Patch(color='navy',label='With Load (Avg Load)')
+    bar_auction_navy = mpatches.Patch(color='orange',  label='Auction (Avg Load)')
+
+    # Combine line and bar handles
+    handles = [line_no_load_red, line_with_load_orange, line_auction_navy, 
+            bar_no_load_red, bar_with_load_orange, bar_auction_navy]
+
+
+    # Define the line handles (3 lines: 'no Load red', 'with Load orange', 'Auction navy')
+    line_no_load_red = mlines.Line2D([], [], color='red', marker='o', label='No Load (Total Price)')
+    line_with_load_orange = mlines.Line2D([], [], color='navy', marker='o', label='With Load (Total Price)')
+    line_auction_navy = mlines.Line2D([], [], color='orange', marker='o', label='Auction (Total Price)')
+
+    # Define the bar handles (3 bars: 'no Load red', 'with Load orange', 'Auction navy')
+    bar_no_load_red = mpatches.Patch(color='red',  label='No Load (Avg Cluster Size)')
+    bar_with_load_orange = mpatches.Patch(color='navy',label='With Load (Avg Cluster Size)')
+    bar_auction_navy = mpatches.Patch(color='orange',  label='Auction (Avg Cluster Size)')
+
+    # Combine line and bar handles
+    handles = [line_no_load_red, line_with_load_orange, line_auction_navy, 
+            bar_no_load_red, bar_with_load_orange, bar_auction_navy]
+
+    #plt.tight_layout(rect=[0, 0.03, 1, 0.95])
+    plt.subplots_adjust(wspace=0.5, hspace=0.5)
+    plt.show()
+
+if __name__ == "__main__":
+    main()
+
+
+
+
+
