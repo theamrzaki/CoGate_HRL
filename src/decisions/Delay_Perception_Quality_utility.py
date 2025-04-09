@@ -106,7 +106,7 @@ def optimization_problem(users_out_of_range:list[user],workers:list[worker],tota
         for j in range(workers_shape):
             result[i][j] = x[(i,j)].solution_value
 
-    user_sat, worker_sat = Double_Auction_Offload.calculate_satisfaction_ratios(users_out_of_range, workers, result,evaluation=True)
+    user_sat, worker_sat,_ = Double_Auction_Offload.calculate_satisfaction_ratios(users_out_of_range, workers, result,evaluation=True)
 
     for i in range(users_shape):
         try:

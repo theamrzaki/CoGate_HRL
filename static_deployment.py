@@ -53,7 +53,7 @@ experiment_name = "test"
 #DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION
 #LOAD_DIST_BASELINE2
 #LOAD_DIST_PRICE_BASELINE
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
+Solve_Method = SolveMethod.DOUBLE_AUCTION
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
@@ -62,7 +62,7 @@ perception_range = 10
 A = 1
 c = 5
 agg_latency = 2e8
-c = 5
+c = 2
 cpuFreq_static_limit = [c+1*A,c+2*A]
 bid_factor = c
 bids = [a*bid_factor for a in [2,4]]#sfd89ua908dfud98gud9f8

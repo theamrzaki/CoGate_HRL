@@ -90,26 +90,35 @@ def calculate_satisfaction_ratios(users: List['user'], workers: List['worker'], 
         user_satisfaction= positive_sat/ len(users)
     # Worker satisfaction with normalized costs
     worker_satisfaction = 0.0
-    max_possible_revenue = sum(u.pay for u in users)
+    worker_satisfaction_list = []
+    worker_with_max_bid = max(w.bid for w in workers)
+    max_possible_payment = sum(u.pay for u in users)
+    max_cost = worker_with_max_bid #*len(users)
     worker_details = {}
-    used_workers = []
+    pos_workers = 0
+    used_workers = 0
     for j, w in enumerate(workers):
-        payment = sum(x[i, j] * users[i].pay for i in range(len(users)))
+        payment = sum(x[i, j] * users[i].pay  for i in range(len(users)))
         cost = sum(x[i, j] * w.bid for i in range(len(users)))
 
-        norm_payment = payment / max_possible_revenue if max_possible_revenue > 0 else 0
+        norm_payment = payment / max_possible_payment
         # Normalized over max that *this* worker could be assigned
         #max_cost_w = w.bid * len(users)
-        norm_cost = cost / max_possible_revenue if max_possible_revenue > 0 else 0
+        norm_cost = cost / worker_with_max_bid
         worker_details[j] = {"norm_payment":norm_payment,"norm_cost":norm_cost, "worker_sat":(norm_payment - norm_cost)}
         if evaluation:
             ### as i can effiently use 1 worker --> so this should score more 
             if ( sum(x[i, j] for i in range(len(users))) > 0):
-                used_workers.append((norm_payment - norm_cost))
+                if (norm_payment - norm_cost) >0:
+                    pos_workers+=1
+                used_workers+=1
         worker_satisfaction += norm_payment - norm_cost
+        worker_satisfaction_list.append(norm_payment - norm_cost)
+        
+    #worker_satisfaction= worker_satisfaction/ worker_with_max_bid
     if evaluation:
-        worker_satisfaction= sum(used_workers)/ len(used_workers)
-    return user_satisfaction, worker_satisfaction
+        worker_satisfaction= worker_satisfaction#/ used_workers# if used_workers >0 else 0
+    return user_satisfaction, worker_satisfaction,worker_satisfaction_list
 
 
 def optimization_problem(users_out_of_range, workers, total_delay, next_delay_matrix, dec_percentage, sim):
@@ -141,7 +150,9 @@ def optimization_problem(users_out_of_range, workers, total_delay, next_delay_ma
             assignmnet_model.sum(next_delay_matrix[i, j] * x[i, j] for i, user in enumerate(users_out_of_range)) <= users_out_of_range[0].service.deadline,
             ctname='deadline')
     # Objective: Maximize combined satisfactions
-    user_sat, worker_sat = calculate_satisfaction_ratios(users_out_of_range, workers, x)
+    user_sat,worker_sat, worker_sat_list = calculate_satisfaction_ratios(users_out_of_range, workers, x)
+    for j in range(len(workers)):
+        assignmnet_model.add_constraint(worker_sat_list[j] >= 0)
 
     assignmnet_model.set_objective('max', user_sat + worker_sat)
 
@@ -152,7 +163,7 @@ def optimization_problem(users_out_of_range, workers, total_delay, next_delay_ma
         for j in range(workers_shape):
             result[i][j] = x[(i, j)].solution_value
 
-    user_sat, worker_sat = calculate_satisfaction_ratios(users_out_of_range, workers, result,evaluation=True)
+    user_sat, worker_sat, _ = calculate_satisfaction_ratios(users_out_of_range, workers, result,evaluation=True)
 
     for i in range(users_shape):
         try:

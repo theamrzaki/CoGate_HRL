@@ -7,8 +7,8 @@ from tqdm import tqdm
 
 
 users = 30
-cpu_base = [1.0,2.0,3.0,4.0,5.0]
-cpu_base_xplot = [1,2,3,4,5]
+cpu_base = [2.0,3.0,4.0,5.0]
+cpu_base_xplot = [2,3,4,5]
 
 # Define simulation scenarios
 scenarios = [
