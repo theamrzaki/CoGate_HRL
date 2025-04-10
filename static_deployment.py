@@ -57,12 +57,12 @@ Solve_Method = SolveMethod.DOUBLE_AUCTION
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [20] 
+car_sensor_range = [1,5,10,15,20,30] 
 perception_range = 10
 A = 1
 c = 5
 agg_latency = 2e8
-c = 2
+c = 3
 cpuFreq_static_limit = [c+1*A,c+2*A]
 bid_factor = c
 bids = [a*bid_factor for a in [2,4]]#sfd89ua908dfud98gud9f8
@@ -84,7 +84,7 @@ limit_50percent = False
 limit_10percent = False
 
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     random_scheule_budget  = False

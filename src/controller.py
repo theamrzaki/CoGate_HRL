@@ -237,7 +237,7 @@ class simulation:
         while True:
             if u_id < num_users:
                 req_perception = car_perception_range[u_id%len(car_perception_range)]
-                pay = random.randint(1,2) #100
+                pay = req_perception*10  #random.randint(1,2) #100
                 if required_budget == -1:
                     budget = random.randint(1,10) #random.randint(5,8)#
                 else:

@@ -7,8 +7,8 @@ from tqdm import tqdm
 
 
 users = 30
-cpu_base = [2.0,3.0,4.0,5.0]
-cpu_base_xplot = [2,3,4,5]
+cpu_base = [1.0,2.0,3.0,4.0,5.0]
+cpu_base_xplot = [1,2,3,4,5]
 
 # Define simulation scenarios
 scenarios = [
@@ -230,7 +230,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/8April-DoubleAuction-20user-6workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(1.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/8April-DoubleAuction-20user-6workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([1, 5, 10, 15, 20, 30])(1.0)/"
                     user_sat,worker_sat,avg_acc, avg_cpu_delay,avg_trans_delay,avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario, model
                     )
@@ -347,7 +347,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/8April-DoubleAuction-20user-6workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])({cpu})/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/8April-DoubleAuction-20user-6workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([1, 5, 10, 15, 20, 30])({cpu})/"
                     user_sat,worker_sat,avg_acc,avg_cpu_delay,avg_trans_delay, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario
                     )
