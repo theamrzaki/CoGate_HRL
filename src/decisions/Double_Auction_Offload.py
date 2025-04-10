@@ -92,10 +92,15 @@ def calculate_satisfaction_ratios(users: List['user'], workers: List['worker'], 
     # Linear worker satisfaction calculation
     worker_satisfaction = 0.0
     worker_satisfaction_list = []
+    
     max_worker_bid = max(w.bid for w in workers) if workers else 1
     max_user_payment = max(u.pay for u in users) *len(users)*max_worker_bid
     if evaluation:
-        aa=1
+        num_users_offloaded = sum(
+            any(x[i, j] == 1 for j in range(len(workers)))
+            for i in range(len(users))
+        )
+        max_user_payment = max(u.pay for u in users) *num_users_offloaded*max_worker_bid
     for j, w in enumerate(workers):
         # Linear terms only
         payment = sum(x[i, j] * users[i].pay * w.bid for i in range(len(users)))
