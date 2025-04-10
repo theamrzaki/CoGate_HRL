@@ -58,7 +58,7 @@ def prepare_command_foldername(command,user,w,solve_method,system_model,priority
     command += " --" + "required_budget" + " " + str(-1)
     command += " --" + "model_name" + " " + str(model_name)
     command += " --" + "bid_factor" + " " + str(1)
-    command += " --" + "subsetusers" + " " + str(30)
+    command += " --" + "subsetusers" + " " + str(20)
     folder_name = "("+str(solve_method)+")"+"("+str(priority)+")"
     return command, folder_name
 

@@ -54,7 +54,7 @@ experiment_name = "test"
 #LOAD_DIST_BASELINE2
 #LOAD_DIST_PRICE_BASELINE
 Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
-System_Model = SystemModel.ONE_LEVEL_OFFLOADING
+System_Model = SystemModel.CREATE_DATA_SET
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
 car_sensor_range = [1,5,10,15,20] 
@@ -84,7 +84,7 @@ limit_50percent = False
 limit_10percent = False
 
 
-arguments= True
+arguments= False
 #region arguments
 if arguments:
     random_scheule_budget  = False

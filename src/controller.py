@@ -587,10 +587,11 @@ class simulation:
 
     def _no_offloading(self):
         episodes = []
-        episodes_current_lane = []
+        episodes_FoV = []
         episodes_dist = []
         episodes_location = []
-        for run in tqdm(range(1000)):
+        file_num = 0
+        for run in tqdm(range(2000)):
             print("--------run-----------"+str(run))
             for ep in range(1):
                 step_data = []
@@ -640,7 +641,7 @@ class simulation:
                         ids = [u.id for u in users if u.current_mask != 0]
                         print(ids,"len of ids:",len(ids))
                         #####self.users = copy.deepcopy([u for u in users if u.current_mask != 0][:10])
-                        self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],30))
+                        self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],20))
                         print([u.id for u in self.users])
                         #for _,u_a in enumerate(self.users[:10]):
                         #    step_data_current_lane.append(u_a.state)
@@ -684,11 +685,10 @@ class simulation:
                     #            user=u
                     #        )
                 episodes.append(step_data)
-                #episodes_dist.append(dist_data)
+                episodes_FoV.append([u.car_perception_range for u in self.users])
                 #episodes_location.append(x_y_location)
-
-        saver_loader.save(episodes,"Intersection_2Dec2024-20user-10timestep-20-10-resolution40_10.pkl")
-        #######saver_loader.save(episodes_dist,"Intersection_14Aug-20user-10timstep_dist_decimal_opti_xy-20-10_6.pkl")
+        saver_loader.save(episodes,"SharedInterest_10April2025-30user-10timestep-varperception-10-resolution40_"+str(file_num)+".pkl")
+        saver_loader.save(episodes_FoV,"PerceptionRange_10April2025-30user-10timestep-varperception-10-resolution40_"+str(file_num)+".pkl")
         #######saver_loader.save(episodes_location,"Intersection_14Aug-20user-10timstep_location_opti_xy-20-10_6.pkl")
         return
 
