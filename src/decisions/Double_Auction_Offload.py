@@ -57,7 +57,8 @@ def calculate_satisfaction_ratios_global(users: List['user'], workers: List['wor
 def calculate_satisfaction_ratios(users: List['user'], workers: List['worker'], x,evaluation=False):
     """Calculate utilities with per-user normalized shared interest and cost"""
     max_possible_cost = max(workers[j].bid for j in range(len(workers))) # Max if all users pay max price
-
+    max_worker_bid = max(w.bid for w in workers) if workers else 1
+    max_user_payment = max(u.pay for u in users) *len(users)*max_worker_bid
     user_details = {}
     user_satisfaction = 0.0
     for i, u in enumerate(users):
@@ -76,25 +77,30 @@ def calculate_satisfaction_ratios(users: List['user'], workers: List['worker'], 
         NSI_i = shared_interest_i / max_shared_interest_i if max_shared_interest_i > 0 else 0
 
         # Normalized cost term (0-1 range)
-        cost = sum(x[i, j] * workers[j].bid for j in range(len(workers)))
-        norm_cost = cost / max_possible_cost 
-        user_details[i] = {"NSI":NSI_i,"cost":cost/ max_possible_cost,"user_sat":(NSI_i - norm_cost)}
+        #cost = sum(x[i, j] * workers[j].bid for j in range(len(workers)))
+        payment = sum(x[i, j] * u.pay * workers[j].bid for j in range(len(workers)))
+        norm_paymen = payment/max_user_payment
+        #norm_cost = cost / max_possible_cost 
+        user_details[i] = {"NSI":NSI_i,"cost":norm_paymen,"user_sat":(NSI_i - norm_paymen)}
         # Per-user satisfaction
-        user_satisfaction += NSI_i - norm_cost
+        user_satisfaction += NSI_i - norm_paymen
     if evaluation:
+        num_users_offloaded = sum(
+            any(x[i, j] == 1 for j in range(len(workers)))
+            for i in range(len(users))
+        )
         ### as i am more intersted in serving all users
         positive_sat = 0
         for ud in user_details.values():
             if ud["user_sat"]>0:
                 positive_sat+=1
-        user_satisfaction= positive_sat/ len(users)
+        user_satisfaction= positive_sat/ num_users_offloaded if num_users_offloaded>0 else 0
 
     # Linear worker satisfaction calculation
     worker_satisfaction = 0.0
     worker_satisfaction_list = []
     
-    max_worker_bid = max(w.bid for w in workers) if workers else 1
-    max_user_payment = max(u.pay for u in users) *len(users)*max_worker_bid
+
     if evaluation:
         num_users_offloaded = sum(
             any(x[i, j] == 1 for j in range(len(workers)))
@@ -153,7 +159,7 @@ def optimization_problem(users_out_of_range, workers, total_delay, next_delay_ma
     for j in range(len(workers)):
         assignmnet_model.add_constraint(worker_sat_list[j] >= 0)
 
-    assignmnet_model.set_objective('max', user_sat + worker_sat)
+    assignmnet_model.set_objective('max', user_sat +worker_sat )
 
     solution = assignmnet_model.solve()
     

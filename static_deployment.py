@@ -57,7 +57,7 @@ Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
-car_sensor_range = [1,5,10,15,20,30] 
+car_sensor_range = [1,5,10,15,20] 
 perception_range = 10
 A = 1
 c = 5
