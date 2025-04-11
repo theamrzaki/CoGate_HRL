@@ -590,7 +590,8 @@ class simulation:
         episodes_FoV = []
         episodes_dist = []
         episodes_location = []
-        file_num = 0
+        file_num = 9
+        print("file num:",file_num)
         for run in tqdm(range(2000)):
             print("--------run-----------"+str(run))
             for ep in range(1):
