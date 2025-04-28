@@ -1,4 +1,3 @@
-from torch.utils.tensorboard import SummaryWriter
 import torch
 import collections
 import random, numpy as np, torch
@@ -130,57 +129,97 @@ class EpisodeMemory():
     return len(self.memory)
 import torch.nn.init as init
 
+
+
 class DuelingLSTMCritic(nn.Module):
-    def __init__(self, state_dim, action_dim, h=256):
-        super().__init__()
-        self.device = 'cpu'
-        if torch.cuda.is_available(): 
-            self.device = torch.cuda.current_device()
+  def __init__(self, state_dim, action_dim, h = 128):
+    super().__init__()
+    self.device = 'cpu'
+    if torch.cuda.is_available(): self.device = torch.cuda.current_device()
 
-        self.h_dim = h
-        self.act_dim = action_dim
+    self.h_dim = h
+    self.act_dim = action_dim
 
-        self.Head = nn.Sequential(nn.Linear(10 + 100+100, h), nn.ReLU())
-        self.utility_embedding = nn.Sequential(nn.Linear(10, 50), nn.ReLU(),nn.Linear(50, 100))
-        self.cpu_embedding = nn.Sequential(nn.Linear(4, 100), nn.ReLU())
+    """
+    (&*&)
+        utility embedding -> underperform
+        cpu embedding -> very bad for the top layer
+    """
+    #self.Head = nn.Sequential(nn.Linear(num_agents_global+32+16 , 128),nn.ReLU())
+    #self.utility_embedding = nn.Sequential(nn.Linear(num_agents_global, 32),nn.ReLU())
+    #self.cpu_embedding = nn.Sequential(nn.Linear(nums_workers, 16), nn.ReLU())
+#
+    #self.V = nn.Sequential(nn.Linear(128, 64), nn.ReLU(),nn.Linear(64, 32), nn.ReLU(),nn.Linear(32, 1))
+    #self.A = nn.Sequential(nn.Linear(128, 64), nn.ReLU(),nn.Linear(64, 32), nn.ReLU(),nn.Linear(32, action_dim))
 
-        self.V = nn.Sequential(nn.Linear(h, 64), nn.ReLU(), nn.Linear(64, 1))
-        self.A = nn.Sequential(nn.Linear(h, 64), nn.ReLU(), nn.Linear(64, action_dim))
+    #self.utility_embedding = nn.Sequential(
+    #    nn.Linear(num_agents_global, 32), 
+    #    nn.ReLU(), 
+    #    nn.Linear(32, 64), 
+    #    nn.ReLU()
+    #)
+    #self.utility_embedding = nn.Sequential(nn.Linear(num_agents_global, 32), nn.ReLU(), nn.LayerNorm(32))
+    #self.cpu_embedding = nn.Sequential(nn.Linear(nums_workers, 8), nn.ReLU(), nn.LayerNorm(8))
+    self.num_agents_global = 20
+    self.nums_workers = 10
+    self.Head = nn.Sequential(nn.Linear(self.num_agents_global + self.num_agents_global+self.num_agents_global + self.nums_workers, 32), nn.ReLU())
+    self.V = nn.Sequential( nn.Linear(32, 16), nn.ReLU(), nn.Linear(16, 1))
+    self.A = nn.Sequential( nn.Linear(32, 16), nn.ReLU(), nn.Linear(16, action_dim))
 
-        self.initialize_parameters()
-        self.to(self.device)
+    # Initialize parameter
+    self.initialize_parameters()
+    self.to(self.device)
 
-    def initialize_parameters(self):
-        for module in [self.Head, self.V, self.A]:
-            for layer in module:
-                if isinstance(layer, nn.Linear):
-                    init.xavier_normal_(layer.weight)
-                    init.zeros_(layer.bias)
+  def initialize_parameters(self):
+      for module in [self.Head, self.V, self.A]:
+          for layer in module:
+              if isinstance(layer, nn.Linear):
+                  nn.init.kaiming_normal_(layer.weight, nonlinearity='relu')
+                  nn.init.zeros_(layer.bias)
 
-    def forward(self, obs, hc=None):
-        obs = obs.squeeze(1)
-        util = obs[:, 20:40]
-        cpu_util = obs[:, -4:]
-        x = torch.cat(( obs[:, :20],util,cpu_util), dim=-1)
-        x = self.Head(x)
-        v = self.V(x)
-        a = self.A(x)
-        a = a - a.mean(dim=-1, keepdim=True)
-        q = v + a
-        return q if isinstance(hc, int) else (q, hc)
+  def forward(self, obs, hc=None):
+    b = type(hc)==int
+    num_agents_global = 20
+    nums_workers = 4
 
-    def sample_action(self, obs, hc, epsilon, exploration):
-        output, hc = self(obs, hc)
-        best = output.argmax(-1).detach().squeeze()
-        if not exploration: 
-            return best.tolist(), hc
-        A = obs.size(0)
-        mask = (torch.rand(A) < epsilon).long()
-        a_s = [random.randint(0, self.act_dim - 1) if mask[i] else best[i].item() for i in range(A)]
-        return a_s, hc
+    obs = obs.squeeze(1)
+    util = obs[:,num_agents_global:num_agents_global*2]#util embedding essential
+    #FoV = obs[:,num_agents_global*2:num_agents_global*2+1]
+    cpu_util = obs[:,-(nums_workers*2):-(nums_workers)]
+    budget = obs[:,-(nums_workers):]
+    x = torch.cat((obs[:,:num_agents_global],util , cpu_util,budget), dim=-1)
+    x = self.Head(x)
+    
+    v = self.V(x)
+    a = self.A(x)
 
-    def init_hidden_state(self, batch_size=1, training=False):
-        return None  # No LSTM, so no hidden state needed
+    # re-center (apx) advantage
+    a = a - a.mean(dim=-1, keepdim=True)
+
+    q = v + a
+    return q if b else (q, hc) # dim = action dim (i.e. it computes Q(S, A) for all A)
+
+  def sample_action(self, obs, hc, epsilon, exploration):
+    ''' episilon greedy, for all agents, the agent dimension is 0 in obs '''
+    output, hc = self(obs, hc)
+    best = output.argmax(-1).detach().squeeze()
+    if not exploration: return best.tolist(), hc
+    A = obs.size(0)
+    mask = (torch.rand(A) < epsilon).long()
+    a_s = [random.randint(0,self.act_dim-1) if mask[i] else best[i].item() for i in range(A)]
+    return a_s, hc
+
+    # rndm = torch.randint(self.act_dim, (A, ))
+    # ac = mask * rndm + (1-mask) * best
+    # return ac.tolist(), hc
+
+  #def init_hidden_state(self, batch_size=1, training=False):
+  #  if training is True:
+  #    return torch.zeros([1, batch_size, self.h_dim]).to(self.device), torch.zeros([1, batch_size, self.h_dim]).to(self.device)
+  #  else:
+  #    return torch.zeros([1, 1, self.h_dim]).to(self.device), torch.zeros([1, 1, self.h_dim]).to(self.device)
+  def init_hidden_state(self, batch_size=1, training=False):
+    return None  # No LSTM, so no hidden state needed
 
 
 class DuelingLSTMCritic_top_normal(nn.Module):

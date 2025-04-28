@@ -13,19 +13,19 @@ deadline = 0.4
 users = 120
 Moving_Workers = [0]
 association_range = 50
-Solve_Method_List = ["DELAY_PERCEPTION_QUALITY_UTILITY","DOUBLE_AUCTION"]
+Solve_Method_List = ["DOUBLE_AUCTION_DRL"]
 priorities_List  = ["perception_first"]
 perception_limit_list = ["[5_6]"]
 quality_limit_list    = ["[1_2]","[2_3]"]
 quality_memory_list    = [5]
 MODEL_size = 1
-inner_size = 10
+inner_size = 30
 cpu_base = 3
-experiment_name = "8April-DoubleAuction-20user-6workers-0.4-2e8"
+experiment_name = "25April-DoubleAuction-20user-4workers-cost0.5"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-    "25December2138-20agents-4workers-WithBids-bidsembeddingseparate-multiplemuliticons-truthfuleSolid100-withdeviation-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom",
+     "27April1920-20agents-4workers-20002-64batch-5000kreplay-0.4-noevalx10--Baseline-"
 ]
 
 def delete_folder_except_for_random(folder_path):
@@ -72,7 +72,7 @@ for w in tqdm(Moving_Workers):
 
 
         for solve_method in Solve_Method_List:
-                if solve_method == "DELAY_PERCEPTION_QUALITY_UTILITY_HRL":
+                if solve_method == "DOUBLE_AUCTION_DRL":
                     for model in model_name_list:
                         commadnd_str, folder_name =  prepare_command_foldername(command,users,w,solve_method,"ONE_LEVEL_OFFLOADING","None",i,association_range = association_range, model_name=model)            
                         print(folder_name,model)

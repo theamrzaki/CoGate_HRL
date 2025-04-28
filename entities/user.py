@@ -378,7 +378,7 @@ class user(vehicle):
     """
 
     #with masks
-    def add_relative_perception_view(self,helper_vehicles,perception_range,add=True,sim=None,calc_utility=False):
+    def add_relative_perception_view(self,helper_vehicles,perception_range,add=True,users=None,calc_utility=False):
             """
             1-  get perceptions of nearby vehicles
                 transltated to origin point (x-50,y-50)
@@ -398,7 +398,7 @@ class user(vehicle):
             total_perception_view_matrix_all = {}
             total_perception_view_matrix_ego = {}
             helper_vehicles_ids = [a.id for a in helper_vehicles]
-            sample_users = [u for u in sim.users if u.current_mask!= 0]
+            sample_users = [u for u in users if u.current_mask!= 0]
             resolution = 40
             for u in sample_users:
                 if u.start == False:

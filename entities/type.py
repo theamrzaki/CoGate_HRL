@@ -55,6 +55,9 @@ class SolveMethod(Enum):
     LOAD_DIST_BASELINE2 = 28
     LOAD_DIST_PRICE_BASELINE = 29
     DOUBLE_AUCTION = 30
+    DOUBLE_AUCTION_DRL = 31
+
+
 class SystemModel(Enum):
     ONE_LEVEL_OFFLOADING = 0
     PEER_OFFLOADING = 1

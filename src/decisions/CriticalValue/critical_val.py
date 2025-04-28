@@ -2,6 +2,9 @@ import numpy as np
 import copy
 import matplotlib.pyplot as plt
 
+from assets import delays
+from src.migration import log_redundancy_with_perception_intensity
+
 def _get_winning_workers(allocation):
     winning_workers = set()  # Use a set to avoid duplicates
     
@@ -9,6 +12,23 @@ def _get_winning_workers(allocation):
         if len(cluster) > 1:  # Check if the cluster has more than one worker
             winning_workers.update(cluster)  # Add all workers in the cluster to the set
     return list(winning_workers)
+
+def _get_winning_workers_normal_offload(allocation):
+    winning_workers = set()  # Use a set to avoid duplicates
+    
+    for worker_id in allocation[0].values():
+        if worker_id != -1:  # Check if the cluster has more than one worker
+            winning_workers.add(worker_id)  # Add all workers in the cluster to the set
+    return list(winning_workers)
+
+def _get_winning_users_normal_offload(allocation):
+    winning_users = set()  # Use a set to avoid duplicates
+    
+    for u,worker_id in allocation[0].items():
+        if worker_id != -1:  # Check if the cluster has more than one worker
+            winning_users.add(u.id)  # Add all workers in the cluster to the set
+    return list(winning_users)
+
 
 
 def check_truthfulness(sim, allocation_fn):
@@ -43,18 +63,18 @@ def calculate_critical_values(workers,sim, allocation_fn):
     bids = [w.bid for w in workers] 
     allocation = allocation_fn(sim.users, workers, sim) 
     critical_values = np.full(num_workers, np.inf)
-    winning_workers = _get_winning_workers(allocation)
+    winning_workers = _get_winning_workers_normal_offload(allocation)
 
     for i in range(len(winning_workers)):
             low = bids[i]  # Initialize low bound to the current bid
             high = 2 * bids[i]  # Initialize high bound to twice the bid
             winning_worker_index =  winning_workers[i]
-            while high - low > 1e-5:  # Precision level
+            while high - low > 1e-1:  # Precision level
                 mid = (low + high) / 2
                 temp_workers = copy.deepcopy(workers)
                 temp_workers[i].bid = mid
                 new_allocation = allocation_fn(sim.users, temp_workers, sim)
-                new_winning_workers = _get_winning_workers(new_allocation)
+                new_winning_workers = _get_winning_workers_normal_offload(new_allocation)
 
                 if winning_worker_index in new_winning_workers:  # Still a winner
                     high = mid
@@ -66,19 +86,17 @@ def calculate_critical_values(workers,sim, allocation_fn):
     return critical_values
 
 
-
-
-def plot_truthfulness(sim, allocation_fn, worker_index=3):
+def plot_truthfulness(sim, allocation_fn, worker_index=1):
     """
     Plot the utility of a worker based on bid deviations to evaluate truthfulness.
     """
     true_bid = sim.workers[worker_index].bid
     utilities = []
-    for deviation in [0.1,0.5,1,1.5,2,2.5,3,2.5,4,4.5,5]:#from 40 --> 8
+    for deviation in [0.5,1,2,5,10]:#from 40 --> 8
         temp_workers = copy.deepcopy(sim.workers)
         temp_workers[worker_index].bid = deviation
         new_allocation = allocation_fn(sim.users, temp_workers, sim)
-        new_critical_values = calculate_critical_values(temp_workers, sim, allocation_fn)
+        new_critical_values = calculate_critical_values(temp_workers,sim, allocation_fn)
         payment = new_critical_values[worker_index]
         utility = payment - true_bid if payment < np.inf else 0
         utilities.append(utility)
@@ -87,7 +105,7 @@ def plot_truthfulness(sim, allocation_fn, worker_index=3):
     font_size = 20
 
     plt.figure(figsize=(10, 6))
-    plt.plot([0.1, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5], utilities, label='Utility')
+    plt.plot([0.5,1,2,5,10], utilities, label='Utility')
     plt.axvline(true_bid, color='r', linestyle='--', label='True Bid')
 
     # Set font sizes
@@ -102,10 +120,102 @@ def plot_truthfulness(sim, allocation_fn, worker_index=3):
     plt.xticks(fontsize=font_size)
     plt.yticks(fontsize=font_size)
 
-    plt.savefig('sims/Auction_results/Auction/'+"truthfulness"+'.pdf', format='pdf')
+    #plt.savefig('sims/Auction_results/Auction/'+"truthfulness"+'.pdf', format='pdf')
     plt.show()
     print()
 
+
+def calculate_user_critical_FoV_values(users, sim, allocation_fn):
+    """
+    For each user, determine the critical value of their gain – 
+    the smallest gain at which they are still selected (assigned to a worker).
+    """
+    num_users = len(users)
+    gains = {u.id:u.car_perception_range for u in users}
+    allocation = allocation_fn(users, sim.workers, sim)
+    critical_values = {}
+    winning_users = _get_winning_users_normal_offload(allocation)
+
+    for i in range(len(winning_users)):
+        user_idx = winning_users[i]
+        low = 0  # User reports almost no gain
+        high = gains[user_idx]  # Start with true gain
+
+        while high - low > 1e-1:  # Precision level
+            mid = (low + high) / 2
+            temp_users = copy.deepcopy(users)
+            for u in temp_users:
+                if u.id==user_idx:
+                    u.car_perception_range = mid
+
+            delays.cars_within_sensor(temp_users,sim)
+            new_allocation = allocation_fn(temp_users, sim.workers, sim)
+            new_winning_users = _get_winning_users_normal_offload(new_allocation)
+
+            if user_idx in new_winning_users:  # Still a winner
+                high = mid
+            else:  # No longer a winner
+                low = mid
+
+        critical_values[user_idx] = high
+
+    return critical_values
+
+
+def plot_user_truthfulness_with_feature(sim, allocation_fn, user_index=23, feature_name="fov_overlap"):
+    """
+    Plot the utility of a user by varying the feature that influences gain (e.g., FoV overlap),
+    to evaluate truthfulness in a system where gain is computed, not reported.
+    """
+    # Store the original feature to restore later
+    feature_values = [1,5,10,15,20] 
+    utilities = []
+
+    for feature_val in feature_values:
+        temp_users = copy.deepcopy(sim.users)
+        for u in temp_users:
+            if u.id == 47:
+                u.car_perception_range = feature_val
+                break
+        # Update the gain matrix based on new feature values
+        delays.cars_within_sensor(temp_users,sim)
+
+        # Run auction and calculate payment
+        allocation = allocation_fn(temp_users, sim.workers, sim)
+        critical_values = calculate_user_critical_FoV_values(temp_users, sim, allocation_fn)
+        if len(critical_values)>0:
+            payment = critical_values[47]*10
+        else:
+            payment = 0
+        max_user_payment = max(u.pay for u in temp_users) 
+        max_shared_interest_i = sum(
+            u.get_utility_user_user(temp_users[k])
+            for k in range(len(temp_users)) if 4 != k
+        )
+        shared_interest_i = sum(
+            allocation[-1][4, j] * allocation[-1][k, j] * u.get_utility_user_user(temp_users[k])
+            for j in range(len(sim.workers))
+            for k in range(len(allocation[-1])) if 4 != k
+        )
+        # Compute utility = gain - payment
+        # dont use the real world gain, ise
+        utility = (shared_interest_i)/max_shared_interest_i - (payment)/max_user_payment if payment < np.inf else 0
+        utilities.append(utility)
+
+    # Plot
+    font_size = 20
+    plt.figure(figsize=(10, 6))
+    plt.plot([1,5,10,15,20] , utilities, marker='o', label='Utility')
+    plt.axhline(0, color='gray', linestyle='--', linewidth=0.8)
+    plt.xlabel('Computed Gain (from varying {})'.format(feature_name), fontsize=font_size)
+    plt.ylabel('Utility (gain - payment)', fontsize=font_size)
+    plt.title('User Truthfulness via Feature-Induced Gain', fontsize=font_size)
+    plt.legend(fontsize=font_size)
+    plt.grid(True)
+    plt.xticks(fontsize=font_size)
+    plt.yticks(fontsize=font_size)
+    plt.show()
+    a=1
 
 def plot_individual_rationality(sim, allocation_fn):
     """

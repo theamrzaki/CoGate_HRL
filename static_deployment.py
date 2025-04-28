@@ -15,13 +15,13 @@ from src.decisions.MultiAgent.single_agent import SingleAgent
 
 import os
 import sys
-#from src.decisions.HRL import model
+from src.decisions.HRL import model
 #root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '/home/zaki/Desktop/Projects/PlatoonMigrate/src/decisions/HRL/model.py'))
 #sys.path.append(root_dir)
 
-#import sys
-#sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), 'src/decisions/HRL')))
-#from model import HierarchicalRLModel
+import sys
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), 'src/decisions/HRL')))
+from model import HierarchicalRLModel
 
 class DQRN_Hyp():
     batch_size = 100
@@ -53,8 +53,8 @@ experiment_name = "test"
 #DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION
 #LOAD_DIST_BASELINE2
 #LOAD_DIST_PRICE_BASELINE
-Solve_Method = SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY
-System_Model = SystemModel.CREATE_DATA_SET
+Solve_Method = SolveMethod.DOUBLE_AUCTION_DRL
+System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"
 car_sensor_range = [1,5,10,15,20] 
@@ -62,14 +62,14 @@ perception_range = 10
 A = 1
 c = 5
 agg_latency = 2e8
-c = 3
+c = 1
 cpuFreq_static_limit = [c+1*A,c+2*A]
 bid_factor = c
 bids = [a*bid_factor for a in [2,4]]#sfd89ua908dfud98gud9f8
 upBW_DSRC_limit = [15,16,17,18]
 deadline = 0.4
 peer_limit = 4
-model_name = "26December2226-20agents-4workers-VDN-WithBids-bidsembeddingseparate-multiplemuliticons-NotruthfuleSolid100-withdeviation-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom"
+model_name = "23April1437-20agents-4workers-60002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-1e4-"
 
 
 
@@ -84,7 +84,7 @@ limit_50percent = False
 limit_10percent = False
 
 
-arguments= False
+arguments= True
 #region arguments
 if arguments:
     random_scheule_budget  = False
@@ -128,7 +128,7 @@ if arguments:
     ##    print(car_sensor_range)
     if "model_name" in args.keys():
         model_name = args["model_name"]
-        print("model_name",model_name)
+        print("aaamodel_name",model_name)
     if args["cpu_base"] is not None:
         c = float(args["cpu_base"])
         cpuFreq_static_limit = [c+1*A,c+2*A]
@@ -218,6 +218,10 @@ if arguments:
         Solve_Method = SolveMethod.LOAD_DIST_PRICE_BASELINE
     elif str(args["Solve_Method"]) == "CREATE_DATA_SET":
         Solve_Method = SystemModel.CREATE_DATA_SET
+
+    elif str(args["Solve_Method"]) == "DOUBLE_AUCTION_DRL":
+        Solve_Method = SolveMethod.DOUBLE_AUCTION_DRL
+        
     #-------------System Model-----------------#
     if str(args["System_Model"]) == "ONE_LEVEL_OFFLOADING":
         System_Model = SystemModel.ONE_LEVEL_OFFLOADING
@@ -339,3 +343,11 @@ sim = simulation(
     subsetusers = subsetusers,
 )
 sim.run_simulation()
+
+
+
+#optimal
+#[3, -1, 3, 2, 2, 3, 1, 3, -1, 1, -1, -1, 2, -1, -1, 2, -1, -1, -1, -1]
+#[3, -1, 3, 0, 2, 3, 2, 3, 0, 2, -1, -1, 2, -1, -1, -1, -1, -1, -1, -1]
+#[2,  3, 0, 0, 1, 0, 0, 3,  0, 0,  3,  2, 3,  2,  2, 3,  3,  2,  3,  3]
+#[3, 2, -1, 2, -1, -1, 3, -1, -1, 0, -1, 3, -1, 3, -1, 3, -1, -1, -1, -1]

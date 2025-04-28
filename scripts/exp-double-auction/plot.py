@@ -12,8 +12,9 @@ cpu_base_xplot = [1,2,3,4,5]
 
 # Define simulation scenarios
 scenarios = [
-    "(DELAY_PERCEPTION_QUALITY_UTILITY)",
-    "(DOUBLE_AUCTION)"
+   # "(DELAY_PERCEPTION_QUALITY_UTILITY)",
+    "(DOUBLE_AUCTION)",
+    "(DOUBLE_AUCTION_DRL)",
     #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)",
     #"(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)",
     #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)",
@@ -28,10 +29,19 @@ scenarios = [
 
 
 model_names = {
-"10December1422-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-4Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
-"10December1842-20agents-4workers-BINARY-WITHBids-embedding-noemptycoop-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom-nocoop":["orange","5k replay mem"],
-
+#"23April1224-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--BaselineDeeper-":["darkorange","cost separated"],
+#"23April1307-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--BaselineDeeperCleardelay-":["blue","cost separated"],
+#"23April0222-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--withWorkerUtil-":["green","cost separated"],
+##"23April1437-20agents-4workers-60002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-1e4-":["darkgreen","cost separated"],
+######"25April2233-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-":["blue","cost separated"],
+"26April1230-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--Baseline-":["darkorange","cost separated"],
+ #"25April2331-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-":["green","cost separated"],
+ #"26April1543-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-withbudget-":["green","cost separated"],
+ "27April1345-20agents-4workers-20002-64batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-withbudget-":["green","cost separated"],
+ "27April1533-20agents-4workers-20002-64batch-2000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-withbudget-":["violet","cost separated"],
 }
+
+
 def load_and_process_data(folder, solve_method, model_name=""):
 
     df = pd.read_csv(folder + 'results.csv')
@@ -45,7 +55,7 @@ def load_and_process_data(folder, solve_method, model_name=""):
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
     elif solve_method == "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)":
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method) ]
-    elif solve_method == "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)":
+    elif solve_method == "(DOUBLE_AUCTION_DRL)":
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method) & (df_filtered["model_name "] == model_name)]
     elif solve_method == "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)":
         df_coop = df_filtered.loc[(df_filtered["solve_method "] == solve_method)]
@@ -179,7 +189,7 @@ def extract_mean_mean_no_list(data):
 scenario_opti = {
     "(DELAY_PERCEPTION_QUALITY_UTILITY)": "Single Coop",
     "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)": "Dual Coop",
-    "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)": "HRL",
+    "(DOUBLE_AUCTION_DRL)": "HRL",
     "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)": "Dual Coop Auction",
     "(LOAD_DIST_BASELINE)":"Load",
     "(LOAD_DIST_BASELINE2_old2_old)":"Loadnocoop",
@@ -192,7 +202,7 @@ scenario_opti = {
 colors = {
     "(DELAY_PERCEPTION_QUALITY_UTILITY)": "red",
     "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)": "blue",
-    "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)": "blue",
+    "(DOUBLE_AUCTION_DRL)": "blue",
     "(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)": "blue",
     "(LOAD_DIST_BASELINE)":"orange",
     "(LOAD_DIST_BASELINE2_old2_old)":"orange",
@@ -208,15 +218,13 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
     scheme_data = {}
     
     for _, scenario in enumerate(scenarios):
-        if scenario == "(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)":
+        if scenario == "(DOUBLE_AUCTION_DRL)":
             for model, vals in model_names.items():
                 model_label = vals[1]
                 colors_HRL = vals[0]
                 user_sat_list = []
                 worker_sat_list = []
-
                 avg_acc_list = []
-                
                 avg_cpu_delay_list = []
                 avg_trans_delay_list = []
                 avg_delay_list = []
@@ -230,10 +238,11 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/8April-DoubleAuction-20user-6workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([1, 5, 10, 15, 20])(1.0)/"
-                    user_sat,worker_sat,avg_acc, avg_cpu_delay,avg_trans_delay,avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
-                        folder, scenario, model
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/25April-DoubleAuction-20user-4workers-cost0.5/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([1, 5, 10, 15, 20])({cpu})/"
+                    user_sat,worker_sat,avg_acc,avg_cpu_delay,avg_trans_delay, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
+                        folder, scenario,model
                     )
+
                     user_sat_list.append(user_sat)
                     worker_sat_list.append(worker_sat)
                     avg_acc_list.append(avg_acc)
@@ -250,6 +259,8 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     exceed_list.append(exceed)
                     rejection_rate_list.append(rejection_rate)
                 scheme_data[f"{scenario} {model_label}"] = {
+                    "user_sat_list":extract_mean_mean(user_sat_list),
+                    "worker_sat_list":extract_mean_mean(worker_sat_list),
                     "avg_acc_list": extract_mean_mean(avg_acc_list),
                     "avg_cpu_delay_list": extract_mean_mean(avg_cpu_delay_list),
                     "avg_trans_delay_list": extract_mean_mean(avg_trans_delay_list),
@@ -288,18 +299,19 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     model_label,
                     colors_HRL
                 )
+
                 plot_bar(
                     ax[0][3],
                     np.array(x) + i * width,
                     avg_cooperation_list,
                     width,
-                    model_label,
+                    scenario_opti[scenario],
                     colors_HRL
                 )
                 plot_bar(
                     ax[1][0],
                     np.array(x) + i * width,
-                    avg_cluster_size_list,
+                    user_sat_list,
                     width,
                     model_label,
                     colors_HRL
@@ -308,7 +320,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 plot_bar(
                     ax[1][1],
                     np.array(x) + i * width,
-                    avg_agg_delay_list,
+                    worker_sat_list,
                     width,
                     model_label,
                     colors_HRL
@@ -321,10 +333,13 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     model_label,
                     colors_HRL
                 )
+                total_satisfaction = []
+                for y,u in enumerate(user_sat_list):
+                    total_satisfaction.append(((u[0]+worker_sat_list[y][0])/2.0,0))
                 plot_bar(
                     ax[1][3],
                     np.array(x) + i * width,
-                    exceed_list,
+                    total_satisfaction,
                     width,
                     model_label,
                     colors_HRL
@@ -347,7 +362,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/8April-DoubleAuction-20user-6workers-0.4-2e8/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([1, 5, 10, 15, 20])({cpu})/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/25April-DoubleAuction-20user-4workers-cost0.5/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([1, 5, 10, 15, 20])({cpu})/"
                     user_sat,worker_sat,avg_acc,avg_cpu_delay,avg_trans_delay, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario
                     )
@@ -442,11 +457,13 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     scenario_opti[scenario] ,
                     colors[scenario]
                 )
-
+                total_satisfaction = []
+                for y,u in enumerate(user_sat_list):
+                    total_satisfaction.append(((u[0]+worker_sat_list[y][0])/2.0,0))
                 plot_bar(
                     ax[1][3],
                     np.array(x) + i * width,
-                    exceed_list,
+                    total_satisfaction,
                     width,
                     scenario_opti[scenario] ,
                     colors[scenario]
@@ -488,7 +505,7 @@ def main():
     width = 0.15
     x = np.arange(len(cpu_base_xplot))
     fig, ax = plt.subplots(2, 4, figsize=(30, 20))
-    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [8April-DoubleAuction-20user-6workers-0.4-2e8]")
+    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [25April-DoubleAuction-20user-4workers-cost0.5]")
 
     scheme_data = plot_simulation_scenarios(ax, x, scenarios, width)
 

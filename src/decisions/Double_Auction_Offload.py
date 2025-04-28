@@ -10,50 +10,6 @@ from src.decisions import filters
 from assets.helpers import converters,vehicle_in_worker,sorters,budget
 
 
-def calculate_satisfaction_ratios_global(users: List['user'], workers: List['worker'], x):
-    """Calculate utilities with normalized costs"""
-    # Precompute max possible values for normalization
-    max_possible_shared_interest = sum(
-        u.get_utility_user_user(users[k]) 
-        for u in users 
-        for k in range(len(users)) if u != users[k]
-    )
-    
-    max_possible_cost = sum(u.pay for u in users)  # Max if all users pay max price
-    
-    # User satisfaction with normalized components
-    user_satisfaction = 0.0
-    for i, u in enumerate(users):
-        # Shared interest term (already normalized 0-1 via NSI)
-        shared_interest = sum(
-            x[i, j] * x[k, j] * u.get_utility_user_user(users[k])
-            for j in range(len(workers))
-            for k in range(len(users)) if i != k
-        )
-        NSI_i = shared_interest / max_possible_shared_interest if max_possible_shared_interest > 0 else 0
-        
-        # Normalized cost term (0-1 range)
-        cost = sum(x[i, j] * u.pay for j in range(len(workers)))
-        norm_cost = cost / max_possible_cost if max_possible_cost > 0 else 0
-        
-        user_satisfaction += NSI_i - norm_cost  # Both terms now in comparable ranges
-
-    # Worker satisfaction with normalized costs
-    worker_satisfaction = 0.0
-    max_possible_revenue = sum(u.pay for u in users)
-    max_possible_worker_cost = sum(w.bid for w in workers) * len(users)
-    
-    for j, w in enumerate(workers):
-        payment = sum(x[i, j] * users[i].pay for i in range(len(users)))
-        cost = sum(x[i, j] * w.bid for i in range(len(users)))
-        
-        norm_payment = payment / max_possible_revenue if max_possible_revenue > 0 else 0
-        norm_cost = cost / max_possible_worker_cost if max_possible_worker_cost > 0 else 0
-        
-        worker_satisfaction += norm_payment - norm_cost
-
-    return user_satisfaction, worker_satisfaction
-
 def calculate_satisfaction_ratios(users: List['user'], workers: List['worker'], x,evaluation=False):
     """Calculate utilities with per-user normalized shared interest and cost"""
     max_possible_cost = max(workers[j].bid for j in range(len(workers))) # Max if all users pay max price
@@ -126,6 +82,61 @@ def calculate_satisfaction_ratios(users: List['user'], workers: List['worker'], 
     return user_satisfaction, worker_satisfaction,worker_satisfaction_list
 
 
+def calculate_satisfaction_ratios_opti(users: List['user'], workers: List['worker'], x,evaluation=False):
+    """Calculate utilities with per-user normalized shared interest and cost"""
+    max_possible_cost = max(workers[j].bid for j in range(len(workers))) # Max if all users pay max price
+    max_worker_bid = max(w.bid for w in workers) if workers else 1
+    max_user_payment = max(u.pay for u in users) *len(users)*max_worker_bid
+    user_details = {}
+    user_satisfaction = 0.0
+    for i, u in enumerate(users):
+        # Max possible shared interest for this user
+        max_shared_interest_i = sum(
+            u.get_utility_user_user(users[k])
+            for k in range(len(users)) if i != k
+        )
+        
+        # Actual shared interest
+        shared_interest_i = sum(
+            x[i, j] * x[k, j] * u.get_utility_user_user(users[k])
+            for j in range(len(workers))
+            for k in range(len(users)) if i != k
+        )
+        NSI_i = shared_interest_i #/ max_shared_interest_i if max_shared_interest_i > 0 else 0
+
+        # Normalized cost term (0-1 range)
+        #cost = sum(x[i, j] * workers[j].bid for j in range(len(workers)))
+        payment = sum(x[i, j] * u.pay * workers[j].bid for j in range(len(workers)))
+        norm_paymen = payment/max_user_payment
+        #norm_cost = cost / max_possible_cost 
+        user_details[i] = {"NSI":NSI_i,"cost":norm_paymen,"user_sat":(NSI_i - norm_paymen)}
+        # Per-user satisfaction
+        user_satisfaction += NSI_i ####- norm_paymen
+
+    # Linear worker satisfaction calculation
+    worker_satisfaction = 0.0
+    worker_satisfaction_list = []
+    
+    for j, w in enumerate(workers):
+        # Linear terms only
+        payment = sum(x[i, j] * users[i].pay * w.bid for i in range(len(users)))
+        cost = sum(x[i, j] * w.bid for i in range(len(users)))
+        
+        # Linear satisfaction metric (payment - cost) normalized by max possible
+        worker_sat_j = (- cost) #/ (max_worker_bid)
+        
+        worker_satisfaction += worker_sat_j
+        worker_satisfaction_list.append(worker_sat_j)
+    
+    # Normalize by number of workers if needed
+    #if len(workers) > 0:
+    if evaluation:
+        worker_satisfaction = sorters.get_avg_with_no_zero(worker_satisfaction_list)
+    #worker_satisfaction= worker_satisfaction/ worker_with_max_bid
+    return user_satisfaction, worker_satisfaction,worker_satisfaction_list
+
+
+
 def optimization_problem(users_out_of_range, workers, total_delay, next_delay_matrix, dec_percentage, sim):
     assignmnet_model = Model('DoubleAuctionAssignment')
 
@@ -155,9 +166,9 @@ def optimization_problem(users_out_of_range, workers, total_delay, next_delay_ma
             assignmnet_model.sum(next_delay_matrix[i, j] * x[i, j] for i, user in enumerate(users_out_of_range)) <= users_out_of_range[0].service.deadline,
             ctname='deadline')
     # Objective: Maximize combined satisfactions
-    user_sat,worker_sat, worker_sat_list = calculate_satisfaction_ratios(users_out_of_range, workers, x)
-    for j in range(len(workers)):
-        assignmnet_model.add_constraint(worker_sat_list[j] >= 0)
+    user_sat,worker_sat, worker_sat_list = calculate_satisfaction_ratios_opti(users_out_of_range, workers, x)
+    #for j in range(len(workers)):
+    #    assignmnet_model.add_constraint(worker_sat_list[j] >= 0)
 
     assignmnet_model.set_objective('max', user_sat +worker_sat )
 
@@ -176,7 +187,7 @@ def optimization_problem(users_out_of_range, workers, total_delay, next_delay_ma
         except:  # if not found
             selected_workers[i] = -1
 
-    return selected_workers, solution.objective_value, user_sat, worker_sat
+    return selected_workers, solution.objective_value, user_sat, worker_sat,result
 
 def diff_delay(users:list[user],workers:list[worker]):
     total_delay = [ [0.0]*len(workers) for i in users]
@@ -267,7 +278,7 @@ def solve(users:list[user],workers:list[worker],sim):
     if need_to_optimize :
         print("len_users: " + str(len(users_out_of_range)))
         total_delay,next_delay_matrix,dec_percentage = diff_delay(users_out_of_range,workers)
-        selected_workers,obj_value, user_sat, worker_sat = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,sim)
+        selected_workers,obj_value, user_sat, worker_sat,result = optimization_problem(users_out_of_range,workers,total_delay,next_delay_matrix,dec_percentage,sim)
         
         for i,u in enumerate(users_out_of_range):
             
@@ -317,4 +328,4 @@ def solve(users:list[user],workers:list[worker],sim):
 
     #for k,v in workers_to_users.items():
     #    print(len(workers_to_users[v]))
-    return selected_workers_dict,None, users_with_no_worker_percentage, user_sat, worker_sat
+    return selected_workers_dict,None, users_with_no_worker_percentage, user_sat, worker_sat, result

@@ -315,7 +315,7 @@ def cars_within_sensor(users,sim):
                     u.predicted_wrong += 1
     
     for u in users:
-        u.add_relative_perception_view([],sim.perception_range,sim=sim,add=False,calc_utility=True)
+        u.add_relative_perception_view([],sim.perception_range,users=users,add=False,calc_utility=True)
 
     return
 

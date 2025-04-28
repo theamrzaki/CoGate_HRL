@@ -286,77 +286,9 @@ class simulation:
     def run_simulation(self):
         if self.System_Model == SystemModel.ONE_LEVEL_OFFLOADING:
             self._one_level_offloading_episodes()
-        elif self.System_Model == SystemModel.PEER_OFFLOADING:
-            self._peer_offloading()
-        elif self.System_Model == SystemModel.NO_OFFLOADING:
-            return
-            self._no_offloading()
         elif self.System_Model == SystemModel.CREATE_DATA_SET:
             self._no_offloading()
-        elif self.System_Model == SystemModel.DQN:
-            self._DLO()
         
-    def _one_level_offloading(self):
-        first_offlading = False
-        for sec in tqdm(range(60), position=0, leave=True): #each second
-            if sec == 0:
-                    #skip the first 15 seconds
-                    #25 +10ep for the simple scenario
-                    for _ in range(18):
-                        for u in self.users:
-                            u.update_x_y_dir_speed()
-                    delays.cars_within_sensor(self.users,self)         
-                    self.users = copy.deepcopy(random.sample([u for u in self.users if u.current_mask != 0],10))
-                    continue
-            for u in self.users:
-                #move vehicle according to its file
-                u.update_x_y_dir_speed()
-            print("len of users: ",len(self.users))
-            for w in self.workers:
-                if w.Worker_Type == Worker_Type.Moving:
-                    #move moving worker according to its file
-                    w.update_x_y_dir_speed()
-            
-            delays.cars_within_sensor(self.users,self)
-            print(sec)
-            start = timer()
-            try:
-                if sec % 1 == 0:
-                    if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
-                        selected_workers,selected_workers_inner = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
-                    elif self.Solve_Method == SolveMethod.Random:
-                        selected_workers = Random_CPTO.solve(self.users,self.workers,first_offlading,self)
-                    elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
-                        selected_workers,selected_workers_inner,_ = Perception_only.solve(self.users,self.workers,first_offlading,self)
-                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
-                        selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
-                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER:
-                        selected_workers = Delay_Perception_Quality_utility_peer.solve(self.users,self.workers,first_offlading,self)
-                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_FCS:
-                        #_,selected_workers_inner = Delay_Perception.solve(self.users,self.workers,first_offlading,self)            
-                        _,selected_workers_inner = Perception_only_starting.solve(self.users,self.workers,first_offlading,self)
-                        selected_workers = Delay_Perception_Quality_utility_fcs.solve(self.users,self.workers,first_offlading,self,selected_workers_inner)
-            
-            except Exception as e:
-                print("failed-" + str(e))
-                self.log.add_failed_optimizations()
-                #if self.log.get_percentage_of_failed_optimizations()*100 >= 10:
-                #    os._exit(1)
-            end = timer()
-            self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
-
-            run_offloading_if_needed(self.users,self.workers,selected_workers,self.log,-1)
-            first_offlading = True #to just run first offloading (for case of no migration)
-
-            #vehicle sends new batch of data (emiiter and reciever)
-            users_send_data(self.users,self.workers,None,self.log,self)
-            self.simulation_sec = sec
-            
-            log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=None,sim=self)
-                       
-            self.log._print_step(None)
-        self.print_stats()
-
     def _one_level_offloading_episodes(self):
  
         if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY_VDN:
@@ -370,6 +302,11 @@ class simulation:
             from src.decisions.HRL import Delay_Perception_Quality_utility_HRL 
             self.VDN_model = Delay_Perception_Quality_utility_HRL.load_model(self.model_name)
                     
+        if self.Solve_Method == SolveMethod.DOUBLE_AUCTION_DRL:
+            from src.decisions.HRL import Double_Auction_DRL 
+            self.VDN_model = Double_Auction_DRL.load_model(self.model_name)
+
+
 
         for ep in range(1):
             self.log = logger(self)
@@ -447,7 +384,9 @@ class simulation:
                         elif self.Solve_Method == SolveMethod.LOAD_DIST_PRICE_BASELINE:
                             selected_workers,selected_peers,users_with_no_worker_percentage = LoadBalancer_price_baseline.solve(self.users,self.workers,self)
                         elif self.Solve_Method == SolveMethod.DOUBLE_AUCTION:
-                            selected_workers,selected_peers,users_with_no_worker_percentage,user_sat, worker_sat = Double_Auction_Offload.solve(self.users,self.workers,self)
+                            selected_workers,selected_peers,users_with_no_worker_percentage,user_sat, worker_sat, result = Double_Auction_Offload.solve(self.users,self.workers,self)
+                        elif self.Solve_Method == SolveMethod.DOUBLE_AUCTION_DRL:
+                            selected_workers,selected_peers,users_with_no_worker_percentage,user_sat, worker_sat, result = Double_Auction_DRL.solve(self.users,self.workers,self)
 
                     budgets = [u.budget for u in self.users]
                     #except Exception as e:
@@ -472,118 +411,15 @@ class simulation:
                     log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=selected_peers,sim=self)
                             
                     #if self.simulation_sec == 1:
-                    #    critical_val.plot_truthfulness(self, Delay_Perception_Quality_utility_HRL.solve)
+                    #    critical_val.plot_truthfulness(self, Double_Auction_Offload.solve)
+
+                        ##critical_val.plot_user_truthfulness_with_feature(self, Double_Auction_DRL.solve)
                         #critical_val.plot_individual_rationality(self, Delay_Perception_Quality_utility_HRL.solve)
 
 
             self.print_stats()
             
             
-
-    def _one_level_offloading_intersection(self):
-        for ep in range(4):
-            self.log = logger(self)
-            users,workers = self._initalize_users_workers(self.trajectories,self.moving_workers,self.num_users,self.num_moving_workers,
-                                            self.comm_range_static,self.comm_range_moving,self.perception_mask,self.car_perception_range,
-                                            self.cpuFreq_static_limit,self.cpuFreq_moving_limit,self.upBW_DSRC_limit,self.upBW_LTE_limit,self.power_static,self.power_moving,self.perception_limit,self.quality_limit,
-                                            self.minutes,
-                                            self.rands)
-
-            self.users:list[user] = users
-            self.workers:list[worker] = workers
-            first_offlading = False
-            for sec in tqdm(range(11), position=0, leave=True): #each m.second
-                if sec == 0:
-                    #skip the first 15 seconds
-                    #25 +10ep for the simple scenario
-                    for _ in range(10+10*ep):
-                        for u in self.users:
-                            u.update_x_y_dir_speed()
-                    delays.cars_within_sensor_2(self.users,self)         
-                    self.users = copy.deepcopy(random.sample([u for u in users if u.current_mask != 0],20))
-                else:
-                    for u in self.users:
-                        u.update_x_y_dir_speed()
-                    delays.cars_within_sensor_2(self.users,self)
-                    start = timer()
-                    try:
-                        if sec % 1 == 0:
-                            if self.Solve_Method == SolveMethod.DELAY_PERCEPTION:
-                                selected_workers,selected_workers_inner = Delay_Perception.solve(self.users,self.workers,first_offlading,self)
-                            elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
-                                selected_workers,selected_workers_inner,_ = Perception_only.solve(self.users,self.workers,first_offlading,self)
-                            elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
-                                selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
-                    except Exception as e:
-                        print("failed-" + str(e))
-                        self.log.add_failed_optimizations()
-                        #if self.log.get_percentage_of_failed_optimizations()*100 >= 10:
-                        #    os._exit(1)
-                    end = timer()
-                    self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
-
-                    run_offloading_if_needed(self.users,self.workers,selected_workers,self.log,-1)
-                    first_offlading = True #to just run first offloading (for case of no migration)
-
-                    #vehicle sends new batch of data (emiiter and reciever)
-                    users_send_data(self.users,self.workers,None,self.log,self)
-                    self.simulation_sec = sec
-                    
-                    log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=None,sim=self)
-                            
-            self.print_stats()
-
-    def _peer_offloading(self):
-        first_offlading = False
-        for sec in tqdm(range(60), position=0, leave=True): #each second
-            for u in self.users:
-                #move vehicle according to its file
-                u.update_x_y_dir_speed()
-
-            for w in self.workers:
-                if w.Worker_Type == Worker_Type.Moving:
-                    #move moving worker according to its file
-                    w.update_x_y_dir_speed()
-            #--test specific timestamp
-            #if sec != 27:
-            #    continue
-            delays.cars_within_sensor_2(self.users,self)
-            print(sec)
-            start = timer()
-            try:
-                if sec % 1 == 0:
-                    if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER_NO_LOAD_DIST:
-                        selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer.solve(self.users,self.workers,first_offlading,self,peer_limit=self.peer_limit)
-                    if self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER:
-                        selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer_2.solve(self.users,self.workers,first_offlading,self,peer_limit=self.peer_limit)
-                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_QUALITY_UTILITY:
-                        selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility.solve(self.users,self.workers,first_offlading,self)
-                        selected_peers = None
-                    elif self.Solve_Method == SolveMethod.DELAY_PERCEPTION_PEER_GA:
-                        selected_workers,selected_peers,users_with_no_worker_percentage = Delay_Perception_Quality_utility_peer_2_GA.solve(self.users,self.workers,first_offlading,self,peer_limit=self.peer_limit)       
-                    elif self.Solve_Method == SolveMethod.PERCEPTION_ONLY:
-                        selected_workers,selected_workers_inner,users_with_no_worker_percentage = Perception_only.solve(self.users,self.workers,first_offlading,self)
-                        selected_peers = None
-            
-            except Exception as e:
-                print("failed-" + str(e))
-                self.log.add_failed_optimizations()
-                #if self.log.get_percentage_of_failed_optimizations()*100 >= 10:
-                #    os._exit(1)
-            end = timer()
-            self.log.add_execution_time(end - start)#https://stackoverflow.com/a/25823885
-            self.simulation_sec = sec
-            
-            run_offloading_if_needed(self.users,self.workers,selected_workers,self.log,users_with_no_worker_percentage=users_with_no_worker_percentage)
-            first_offlading = True #to just run first offloading (for case of no migration)
-
-            #vehicle sends new batch of data (emiiter and reciever)
-            users_send_data(self.users,self.workers,selected_peers,self.log,self)
-            
-            
-            log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=selected_peers,sim=self)
-                       
-            self.log._print_step(selected_peers)
 
     def _no_offloading(self):
         episodes = []
