@@ -21,7 +21,7 @@ def set_all_seeds(seed):
   torch.backends.cudnn.deterministic = True
 
 
-def _append_action_tlow_state(agents_utilites,FoV,capabilities):
+def _append_action_tlow_state(agents_utilites,FoV,capabilities,bids):
   num_agents_global = 20
   states_appended = []
   FoV_20_users = [0 for a in range(20)]
@@ -32,13 +32,13 @@ def _append_action_tlow_state(agents_utilites,FoV,capabilities):
      
     #state = np.append(s,FoV_20_users[i]*10)
     state = np.append(s,[c*100 for c in capabilities ])
-    state = np.append(state,[c*0.1 for c in capabilities ])
+    state = np.append(state,[b for b in bids ])
     states_appended.append(state)
 
   return np.array(states_appended)
 
 
-def rollout_centralised(state_n,FoV,capabilities, agents, train=True, exploration=True):
+def rollout_centralised(state_n,FoV,capabilities,bids, agents, train=True, exploration=True):
 
   state_n = np.array(state_n)
 
@@ -48,17 +48,18 @@ def rollout_centralised(state_n,FoV,capabilities, agents, train=True, exploratio
     act = lambda low_s, _:  agents.act(low_s, False)
 
 
-  state = _append_action_tlow_state(state_n,FoV,capabilities)
+  state = _append_action_tlow_state(state_n,FoV,capabilities,bids)
   
   actions = act(state, exploration)
 
   return  actions
 
 
-def test_only(agents,data_set,FoV,capabilities):
+def test_only(agents,data_set,FoV,capabilities,bids):
     actions = rollout_centralised(state_n=data_set,
                                               FoV = FoV,
                                               capabilities = capabilities,
+                                              bids = bids,
                                               agents=agents,
                                               train=False,
                                               exploration=False)
@@ -70,7 +71,7 @@ class Agents:
     self.act = lambda o: [np.random.randint(0,n_actions) for _ in range(n_agents)]
     
 
-def VDN(agents,users, cpu_caps):
+def VDN(agents,users, cpu_caps,bids):
         platoon_score = np.full(shape=(20,20),fill_value=0)
         users_need_to_offload = []
         
@@ -88,7 +89,7 @@ def VDN(agents,users, cpu_caps):
                     platoon_score[i_a][i_b]= score
 
         FoV = [u.car_perception_range for u in users]
-        actions = test_only(agents,platoon_score,FoV, cpu_caps)
+        actions = test_only(agents,platoon_score,FoV, cpu_caps,bids)
         return actions
 
 
@@ -109,7 +110,8 @@ def solve(users:list[user],workers:list[worker],sim):
     if need_to_optimize :
         print("len_users: " + str(len(users_out_of_range)))
         cpu_caps = [w.cpuFreq for w in workers]
-        selected_workers = VDN(sim.VDN_model,users_out_of_range, cpu_caps)
+        bids = [w.bid for w in workers]
+        selected_workers = VDN(sim.VDN_model,users_out_of_range, cpu_caps,bids)
         result = np.full(shape=(20,num_workers_global),fill_value=-1)
         for i in range(20):
             for j in range(num_workers_global):

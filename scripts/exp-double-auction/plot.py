@@ -13,8 +13,9 @@ cpu_base_xplot = [1,2,3,4,5]
 # Define simulation scenarios
 scenarios = [
    # "(DELAY_PERCEPTION_QUALITY_UTILITY)",
-    "(DOUBLE_AUCTION)",
+    
     "(DOUBLE_AUCTION_DRL)",
+    "(DOUBLE_AUCTION)",
     #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST)",
     #"(DELAY_PERCEPTION_QUALITY_UTILITY_HRL)",
     #"(DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION)",
@@ -34,11 +35,20 @@ model_names = {
 #"23April0222-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--withWorkerUtil-":["green","cost separated"],
 ##"23April1437-20agents-4workers-60002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-1e4-":["darkgreen","cost separated"],
 ######"25April2233-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-":["blue","cost separated"],
-"26April1230-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--Baseline-":["darkorange","cost separated"],
+#"26April1230-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--Baseline-":["darkorange","DI-QCPTO"],
+#"27April2136-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--Baselinenormalpens-":["darkorange","DI-QCPTO"],
+"27April2034-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--Baseline-":["darkorange","cost separated"],
  #"25April2331-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-":["green","cost separated"],
- #"26April1543-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-withbudget-":["green","cost separated"],
- "27April1345-20agents-4workers-20002-64batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-withbudget-":["green","cost separated"],
- "27April1533-20agents-4workers-20002-64batch-2000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-withbudget-":["violet","cost separated"],
+ #"26April1543-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-withbudget-":["green","TQTO-H"],
+ 
+ #"27April1920-20agents-4workers-20002-64batch-5000kreplay-0.4-noevalx10--Baseline-":["darkorange","cost separated"],
+ 
+ #"27April1345-20agents-4workers-20002-64batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-withbudget-":["green","cost separated"],
+ #"27April1533-20agents-4workers-20002-64batch-2000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-withbudget-":["violet","cost separated"],
+
+#"28April1846-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-withbudget-untruthful-":["green","TQTO-H"],
+"28April2108-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-withbudget-untruthful-deeper-":["gray","TQTO-H"],
+"28April2214-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-withbudget-untruthful-deeper-":["green","TQTO-H"],
 }
 
 

@@ -86,13 +86,13 @@ def calculate_critical_values(workers,sim, allocation_fn):
     return critical_values
 
 
-def plot_truthfulness(sim, allocation_fn, worker_index=1):
+def plot_truthfulness(sim, allocation_fn, worker_index=3):
     """
     Plot the utility of a worker based on bid deviations to evaluate truthfulness.
     """
     true_bid = sim.workers[worker_index].bid
     utilities = []
-    for deviation in [0.5,1,2,5,10]:#from 40 --> 8
+    for deviation in [0.5,1,2,5,10,50,100]:#from 40 --> 8
         temp_workers = copy.deepcopy(sim.workers)
         temp_workers[worker_index].bid = deviation
         new_allocation = allocation_fn(sim.users, temp_workers, sim)
@@ -105,7 +105,7 @@ def plot_truthfulness(sim, allocation_fn, worker_index=1):
     font_size = 20
 
     plt.figure(figsize=(10, 6))
-    plt.plot([0.5,1,2,5,10], utilities, label='Utility')
+    plt.plot([0.5,1,2,5,10,50,100], utilities, label='Utility')
     plt.axvline(true_bid, color='r', linestyle='--', label='True Bid')
 
     # Set font sizes
