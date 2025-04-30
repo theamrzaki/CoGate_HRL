@@ -86,13 +86,13 @@ def calculate_critical_values(workers,sim, allocation_fn):
     return critical_values
 
 
-def plot_truthfulness(sim, allocation_fn, worker_index=3):
+def plot_truthfulness(sim, allocation_fn, worker_index=1):
     """
     Plot the utility of a worker based on bid deviations to evaluate truthfulness.
     """
     true_bid = sim.workers[worker_index].bid
     utilities = []
-    for deviation in [0.5,1,2,5,10,50,100]:#from 40 --> 8
+    for deviation in [0.5,1,2,5,10,30,50]:#from 40 --> 8
         temp_workers = copy.deepcopy(sim.workers)
         temp_workers[worker_index].bid = deviation
         new_allocation = allocation_fn(sim.users, temp_workers, sim)
@@ -105,7 +105,7 @@ def plot_truthfulness(sim, allocation_fn, worker_index=3):
     font_size = 20
 
     plt.figure(figsize=(10, 6))
-    plt.plot([0.5,1,2,5,10,50,100], utilities, label='Utility')
+    plt.plot([0.5,1,2,5,10,30,50], utilities, label='Utility')
     plt.axvline(true_bid, color='r', linestyle='--', label='True Bid')
 
     # Set font sizes
@@ -170,11 +170,12 @@ def plot_user_truthfulness_with_feature(sim, allocation_fn, user_index=23, featu
     # Store the original feature to restore later
     feature_values = [1,5,10,15,20] 
     utilities = []
-
+    user_id = 7
+    location_of_user_id_in_allocation = 6
     for feature_val in feature_values:
-        temp_users = copy.deepcopy(sim.users)
+        temp_users = copy.deepcopy(sim.users)        
         for u in temp_users:
-            if u.id == 47:
+            if u.id == user_id:
                 u.car_perception_range = feature_val
                 break
         # Update the gain matrix based on new feature values
@@ -183,19 +184,19 @@ def plot_user_truthfulness_with_feature(sim, allocation_fn, user_index=23, featu
         # Run auction and calculate payment
         allocation = allocation_fn(temp_users, sim.workers, sim)
         critical_values = calculate_user_critical_FoV_values(temp_users, sim, allocation_fn)
-        if len(critical_values)>0:
-            payment = critical_values[47]*10
+        if len(critical_values)>0 and user_id in critical_values.keys():
+            payment = critical_values[user_id]*10
         else:
             payment = 0
         max_user_payment = max(u.pay for u in temp_users) 
         max_shared_interest_i = sum(
             u.get_utility_user_user(temp_users[k])
-            for k in range(len(temp_users)) if 4 != k
+            for k in range(len(temp_users)) if location_of_user_id_in_allocation != k
         )
         shared_interest_i = sum(
-            allocation[-1][4, j] * allocation[-1][k, j] * u.get_utility_user_user(temp_users[k])
+            allocation[-1][location_of_user_id_in_allocation, j] * allocation[-1][k, j] * u.get_utility_user_user(temp_users[k])
             for j in range(len(sim.workers))
-            for k in range(len(allocation[-1])) if 4 != k
+            for k in range(len(allocation[-1])) if location_of_user_id_in_allocation != k
         )
         # Compute utility = gain - payment
         # dont use the real world gain, ise

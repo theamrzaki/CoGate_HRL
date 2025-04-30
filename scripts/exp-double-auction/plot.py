@@ -30,25 +30,10 @@ scenarios = [
 
 
 model_names = {
-#"23April1224-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--BaselineDeeper-":["darkorange","cost separated"],
-#"23April1307-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--BaselineDeeperCleardelay-":["blue","cost separated"],
-#"23April0222-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--withWorkerUtil-":["green","cost separated"],
-##"23April1437-20agents-4workers-60002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-1e4-":["darkgreen","cost separated"],
-######"25April2233-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-":["blue","cost separated"],
-#"26April1230-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--Baseline-":["darkorange","DI-QCPTO"],
-#"27April2136-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--Baselinenormalpens-":["darkorange","DI-QCPTO"],
-"27April2034-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--Baseline-":["darkorange","cost separated"],
- #"25April2331-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-":["green","cost separated"],
- #"26April1543-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-withbudget-":["green","TQTO-H"],
- 
- #"27April1920-20agents-4workers-20002-64batch-5000kreplay-0.4-noevalx10--Baseline-":["darkorange","cost separated"],
- 
- #"27April1345-20agents-4workers-20002-64batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-withbudget-":["green","cost separated"],
- #"27April1533-20agents-4workers-20002-64batch-2000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-lowerpen-withbudget-":["violet","cost separated"],
-
-#"28April1846-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-withbudget-untruthful-":["green","TQTO-H"],
-"28April2108-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-withbudget-untruthful-deeper-":["gray","TQTO-H"],
-"28April2214-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--DoubleAuction-workerutilfixed-withbudget-untruthful-deeper-":["green","TQTO-H"],
+"29April1833-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--baseline-soliddelay-22":["darkorange","cost separated"],
+"30April0147-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--DoubleAuction-betterreward-1e4":["green","TQTO-H"],
+"30April1209-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-betterreward-1e4":["gray","TQTO-H"],
+"30April1306-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--DoubleAuction-betterreward-1e4-smallermalicous-":["red","TQTO-H"],
 }
 
 

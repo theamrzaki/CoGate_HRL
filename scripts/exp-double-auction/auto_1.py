@@ -25,7 +25,7 @@ experiment_name = "25April-DoubleAuction-20user-4workers-cost0.5"
 trajectories = "Intersection-simple-all-directions"
 clust_modifier_list = [2.5]
 model_name_list = [
-     "29April1236-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--baseline-"
+     "30April1306-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--DoubleAuction-betterreward-1e4-smallermalicous-"
 ]
 
 def delete_folder_except_for_random(folder_path):
