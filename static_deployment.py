@@ -53,7 +53,7 @@ experiment_name = "test"
 #DELAY_PERCEPTION_PEER_NO_LOAD_DIST_AUCTION
 #LOAD_DIST_BASELINE2
 #LOAD_DIST_PRICE_BASELINE
-Solve_Method = SolveMethod.DOUBLE_AUCTION_DRL
+Solve_Method = SolveMethod.DOUBLE_AUCTION
 System_Model = SystemModel.ONE_LEVEL_OFFLOADING
 
 trajectories = "/home/zaki/Desktop/Projects/PlatoonMigrate/assets/paths/"#/out"

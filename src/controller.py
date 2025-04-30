@@ -411,7 +411,7 @@ class simulation:
                     log_redundancy_with_perception_intensity(self.users,self.workers,selected_peers=selected_peers,sim=self)
                             
                     if self.simulation_sec == 1:
-                        critical_val.plot_truthfulness(self, Double_Auction_DRL.solve)
+                        critical_val.plot_truthfulness(self, Double_Auction_Offload.solve)
 
                         #critical_val.plot_user_truthfulness_with_feature(self, Double_Auction_Offload.solve)
                         #critical_val.plot_individual_rationality(self, Delay_Perception_Quality_utility_HRL.solve)

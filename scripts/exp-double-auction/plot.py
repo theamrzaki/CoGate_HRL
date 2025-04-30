@@ -189,7 +189,7 @@ scenario_opti = {
     "(LOAD_DIST_BASELINE2)":"greedy",
     "(Random)":"random",
     "(LOAD_DIST_PRICE_BASELINE)":"random-coop",
-    "(DOUBLE_AUCTION)":"DOUBLE_AUCTION"
+    "(DOUBLE_AUCTION)":"TQTO-Optimal"
 }
 
 colors = {
@@ -206,7 +206,7 @@ colors = {
 }
 
 
-def plot_simulation_scenarios(ax, x, scenarios, width):
+def plot_simulation_scenarios(ax, x, scenarios, width,print=False):
     i = 0
     scheme_data = {}
     
@@ -268,7 +268,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     "rejection_rate_list": extract_mean_mean(rejection_rate_list),
                 }
                 plot_bar(
-                    ax[0][0],
+                    ax[0][0] if not print else ax[0],
                     np.array(x) + i * width,
                     avg_acc_list,
                     width,
@@ -276,7 +276,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     colors_HRL
                 )
                 plot_bar(
-                    ax[0][1],
+                    ax[0][1] if not print else ax[1],
                     np.array(x) + i * width,
                     [avg_cpu_delay_list,avg_trans_delay_list,avg_agg_delay_list],
                     width,
@@ -285,7 +285,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 )
                 
                 plot_bar(
-                    ax[0][2],
+                    ax[0][2] if not print else ax[2],
                     np.array(x) + i * width,
                     avg_load_list,
                     width,
@@ -294,7 +294,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 )
 
                 plot_bar(
-                    ax[0][3],
+                    ax[0][3] if not print else ax[3],
                     np.array(x) + i * width,
                     avg_cooperation_list,
                     width,
@@ -302,7 +302,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     colors_HRL
                 )
                 plot_bar(
-                    ax[1][0],
+                    ax[1][0] if not print else ax[4],
                     np.array(x) + i * width,
                     user_sat_list,
                     width,
@@ -311,7 +311,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 )
                 
                 plot_bar(
-                    ax[1][1],
+                    ax[1][1] if not print else ax[5],
                     np.array(x) + i * width,
                     worker_sat_list,
                     width,
@@ -319,7 +319,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     colors_HRL
                 )
                 plot_bar(
-                    ax[1][2],
+                    ax[1][2] if not print else ax[6],
                     np.array(x) + i * width,
                     avg_cost_list,
                     width,
@@ -330,7 +330,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 for y,u in enumerate(user_sat_list):
                     total_satisfaction.append(((u[0]+worker_sat_list[y][0])/2.0,0))
                 plot_bar(
-                    ax[1][3],
+                    ax[1][3] if not print else ax[7],
                     np.array(x) + i * width,
                     total_satisfaction,
                     width,
@@ -392,7 +392,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     "rejection_rate_list": extract_mean_mean(rejection_rate_list),
                 }
                 plot_bar(
-                    ax[0][0],
+                    ax[0][0] if not print else ax[0],
                     np.array(x) + i * width,
                     avg_acc_list,
                     width,
@@ -400,7 +400,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     colors[scenario]
                 )
                 plot_bar(
-                    ax[0][1],
+                    ax[0][1] if not print else ax[1],
                     np.array(x) + i * width,
                     [avg_cpu_delay_list,avg_trans_delay_list,avg_agg_delay_list],
                     width,
@@ -409,7 +409,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 )
                 
                 plot_bar(
-                    ax[0][2],
+                    ax[0][2] if not print else ax[2],
                     np.array(x) + i * width,
                     avg_load_list,
                     width,
@@ -418,7 +418,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 )
 
                 plot_bar(
-                    ax[0][3],
+                    ax[0][3] if not print else ax[3],
                     np.array(x) + i * width,
                     avg_cooperation_list,
                     width,
@@ -426,7 +426,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     colors[scenario]
                 )
                 plot_bar(
-                    ax[1][0],
+                    ax[1][0] if not print else ax[4],
                     np.array(x) + i * width,
                     user_sat_list,
                     width,
@@ -435,7 +435,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 )
                 
                 plot_bar(
-                    ax[1][1],
+                    ax[1][1] if not print else ax[5],
                     np.array(x) + i * width,
                     worker_sat_list,
                     width,
@@ -443,7 +443,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                     colors[scenario]
                 )
                 plot_bar(
-                    ax[1][2],
+                    ax[1][2] if not print else ax[6],
                     np.array(x) + i * width,
                     avg_cost_list,
                     width,
@@ -454,7 +454,7 @@ def plot_simulation_scenarios(ax, x, scenarios, width):
                 for y,u in enumerate(user_sat_list):
                     total_satisfaction.append(((u[0]+worker_sat_list[y][0])/2.0,0))
                 plot_bar(
-                    ax[1][3],
+                    ax[1][3] if not print else ax[7],
                     np.array(x) + i * width,
                     total_satisfaction,
                     width,
@@ -492,6 +492,49 @@ def compute_differences(data1, data2):
             inner_diff.append((abs(v - values2[i]) / max(v, values2[i])) * 100 if values2[i] != 0 else float('inf'))
         differences[metric] = max(inner_diff)
     return differences
+
+
+
+def save_plots(plots):
+    width = 0.15
+    font_size = 20
+    font_size_ticklabel = 20
+    font_size_legend = 20
+    x = np.arange(len(cpu_base))
+    plots[0][1].set_ylabel("Average Awareness Level (%)", fontsize=font_size)##small (%)")
+    plots[1][1].set_ylabel("Latency (ms)", fontsize=font_size)##large (%)")
+    
+    plots[2][1].set_ylabel("Load", fontsize=font_size)##small (%)")
+    plots[3][1].set_ylabel("Number of Cooperating vehicles", fontsize=font_size)##large (%)")
+
+    plots[4][1].set_ylabel("Average Group Size", fontsize=font_size)
+    plots[5][1].set_ylabel("Average Aggregated Delay (ms)", fontsize=font_size)
+
+    plots[6][1].set_ylabel("Total Cost", fontsize=font_size)
+    plots[7][1].set_ylabel("Social Welfare", fontsize=font_size)
+
+    plots_names = [
+        "Average Awareness Level",
+        "Average Latency",
+
+        "Average Load",
+        "Average Cooperation",
+
+        "Average Group Size",
+        "Average Aggregated Delay",
+
+        "Total Cost",
+        "Failure"
+    ]
+    for i,p in enumerate(plots):
+        p[1].set_xticks(x + width * 2)
+
+        p[1].set_xticklabels(cpu_base_xplot, fontsize=font_size_ticklabel)
+        p[1].set_xlabel("CPU base", fontsize=font_size)
+        p[1].tick_params(axis='y', labelsize=font_size_ticklabel)
+        p[1].grid(True, linestyle='--', alpha=0.7)
+        p[1].legend(loc='lower right', fontsize=font_size_legend)
+        p[0].savefig('sims/Double_Auction_results/cpu_30April/'+plots_names[i]+'.pdf', format='pdf')  # Save the plots to a PDF file
 
 
 def main():
@@ -575,6 +618,21 @@ def main():
     #plt.tight_layout(rect=[0, 0.03, 1, 0.95])
     plt.subplots_adjust(wspace=0.5, hspace=0.5)
     plt.show()
+
+
+    save = True
+    if save:
+        plots = []
+        ax_print_list = []
+        for _ in range(8):
+            plot = plt.subplots(1, 1, figsize=(8, 6))
+            ax_print_list.append(plot[1])
+            plots.append(plot)
+        plot_simulation_scenarios(ax_print_list, x,scenarios, width,print=True)
+        save_plots(plots)
+        for p in plots:
+            plt.close(p[0])
+
 
 if __name__ == "__main__":
     main()

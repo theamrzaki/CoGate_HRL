@@ -125,6 +125,61 @@ def plot_truthfulness(sim, allocation_fn, worker_index=1):
     print()
 
 
+
+
+
+
+
+def calculate_what_worker_receives(worker,sim,new_allocation):
+    total_receive = 0
+    for user,worker_id in new_allocation[0].items():
+        if worker_id!=-1 and worker_id == worker.id:
+            total_receive += (user.car_perception_range*10)
+    total_receive *= worker.bid
+    return total_receive
+
+def plot_truthfulness_test(sim, allocation_fn, worker_index=1):
+    """
+    Plot the utility of a worker based on bid deviations to evaluate truthfulness.
+    """
+    max_worker_bid = max(w.bid for w in sim.workers) if sim.workers else 1
+    max_user_payment = max(u.pay for u in sim.users) *len(sim.users)*max_worker_bid
+
+    utilities = []
+    for deviation in [0.1,0.2,0.5,1,2]:#from 40 --> 8
+        temp_workers = copy.deepcopy(sim.workers)
+        temp_workers[worker_index].bid = temp_workers[worker_index].cpuFreq * deviation
+        new_allocation = allocation_fn(sim.users, temp_workers, sim)
+        new_critical_values = calculate_critical_values(temp_workers,sim, allocation_fn)
+        total_receive = calculate_what_worker_receives(temp_workers[worker_index],sim,new_allocation)
+        payment = new_critical_values[worker_index]
+        utility = (payment/max_worker_bid) - (total_receive/max_user_payment) if total_receive < np.inf else 0
+        utilities.append(utility)
+        a=1
+
+    font_size = 20
+
+    plt.figure(figsize=(10, 6))
+    plt.plot([0.1,0.2,0.5,1,2], utilities, label='Utility')
+
+    # Set font sizes
+    plt.xlabel('Bid', fontsize=font_size)
+    plt.ylabel('Utility', fontsize=font_size)
+    # Uncomment if title is needed
+    # plt.title('Fig. 6: Performance on Truthfulness', fontsize=20)
+    plt.legend(fontsize=font_size)
+    plt.grid(True)
+
+    # Adjust tick parameters for larger font size
+    plt.xticks(fontsize=font_size)
+    plt.yticks(fontsize=font_size)
+
+    #plt.savefig('sims/Auction_results/DoubleAuction/'+"truthfulness-worker"+'.pdf', format='pdf')
+    plt.show()
+    print()
+
+
+
 def calculate_user_critical_FoV_values(users, sim, allocation_fn):
     """
     For each user, determine the critical value of their gain – 
