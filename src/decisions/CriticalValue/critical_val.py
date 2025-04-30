@@ -170,8 +170,8 @@ def plot_user_truthfulness_with_feature(sim, allocation_fn, user_index=23, featu
     # Store the original feature to restore later
     feature_values = [1,5,10,15,20] 
     utilities = []
-    user_id = 7
-    location_of_user_id_in_allocation = 6
+    user_id = 47
+    location_of_user_id_in_allocation = 4
     for feature_val in feature_values:
         temp_users = copy.deepcopy(sim.users)        
         for u in temp_users:
