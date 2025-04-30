@@ -120,7 +120,7 @@ def plot_truthfulness(sim, allocation_fn, worker_index=1):
     plt.xticks(fontsize=font_size)
     plt.yticks(fontsize=font_size)
 
-    #plt.savefig('sims/Auction_results/Auction/'+"truthfulness"+'.pdf', format='pdf')
+    plt.savefig('sims/Auction_results/DoubleAuction/'+"truthfulness-worker"+'.pdf', format='pdf')
     plt.show()
     print()
 
@@ -208,13 +208,13 @@ def plot_user_truthfulness_with_feature(sim, allocation_fn, user_index=23, featu
     plt.figure(figsize=(10, 6))
     plt.plot([1,5,10,15,20] , utilities, marker='o', label='Utility')
     plt.axhline(0, color='gray', linestyle='--', linewidth=0.8)
-    plt.xlabel('Computed Gain (from varying {})'.format(feature_name), fontsize=font_size)
-    plt.ylabel('Utility (gain - payment)', fontsize=font_size)
-    plt.title('User Truthfulness via Feature-Induced Gain', fontsize=font_size)
+    plt.xlabel('Field-Of-View (FoV)', fontsize=font_size)
+    plt.ylabel('Utility', fontsize=font_size)
     plt.legend(fontsize=font_size)
     plt.grid(True)
     plt.xticks(fontsize=font_size)
     plt.yticks(fontsize=font_size)
+    plt.savefig('sims/Auction_results/DoubleAuction/'+"truthfulness-user"+'.pdf', format='pdf')
     plt.show()
     a=1
 

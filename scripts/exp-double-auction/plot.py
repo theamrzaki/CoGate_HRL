@@ -30,10 +30,8 @@ scenarios = [
 
 
 model_names = {
-"29April1833-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--baseline-soliddelay-22":["darkorange","cost separated"],
-"30April0147-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--DoubleAuction-betterreward-1e4":["green","TQTO-H"],
-"30April1209-20agents-4workers-20002-128batch-5000kreplay-0.4-noevalx10--DoubleAuction-betterreward-1e4":["gray","TQTO-H"],
-"30April1306-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--DoubleAuction-betterreward-1e4-smallermalicous-":["red","TQTO-H"],
+"29April1833-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--baseline-soliddelay-22":["darkorange","DQ-CPTO"],
+"30April1306-20agents-4workers-20002-256batch-5000kreplay-0.4-noevalx10--DoubleAuction-betterreward-1e4-smallermalicous-":["green","TQTO-H"],
 }
 
 
