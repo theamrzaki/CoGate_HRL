@@ -3,7 +3,7 @@
 **CoGate** is a cooperative task-offloading framework for Vehicular Edge Computing (VEC) that coordinates autonomous vehicles (AVs) and parked vehicles to support cooperative perception (CP). It combines hierarchical reinforcement learning (HRL) with a reverse-auction mechanism to coordinate task allocation, form cooperative worker groups, and incentivize resource contribution.
 
 **Repository:** [https://github.com/theamrzaki/CoGate_HRL](https://github.com/theamrzaki/CoGate_HRL)
-
+ 
 ---
 
 ## Overview
