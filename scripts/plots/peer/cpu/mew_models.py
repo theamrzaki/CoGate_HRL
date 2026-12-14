@@ -2,7 +2,6 @@ import pandas as pd
 from pprint import pprint
 import statistics
 import matplotlib.pyplot as plt
-from matplotlib.ticker import MultipleLocator
 import numpy as np, scipy.stats as st
 from tqdm import tqdm
 import datetime
@@ -30,7 +29,7 @@ scenarios = [
 model_names = {
 "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom-nocoop":["red","CoGate-lower"],
 
-"DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["orange","CoGate-W/A"],
+"DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["orange","CoGroup"],
 #"16December2100-20agents-4workers-WithBids-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
 #"18December0640-20agents-4workers-WithBids-bidsembeddingseparate-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["pink","CoGate"],
 #$$"20December2057-20agents-4workers-WithBids-bidsembeddingseparate-truthfuleSolid100-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["blue","CoGate"],
@@ -121,9 +120,6 @@ def plot_bar(ax, x, data, width, label, color, aggregation_delay=False,begin=Non
 
         ax.axhline(y=400, color='r', linestyle='--')
         ax.axhline(y=500, color='b', linestyle='--')
-        ax.yaxis.set_major_locator(MultipleLocator(100))
-        ymin, ymax = ax.get_ylim()
-        ax.set_ylim(bottom=min(0, ymin), top=max(ymax, 520))
     else:
         if begin:
             ax.set_ylim(bottom=begin, top=75)
@@ -167,9 +163,8 @@ def plot_utility_and_rejection_rate(ax, x,x_bar, quality_data, latency_data, loa
     #ax2.bar(x_bar, [d[0] for d in load_data], width=0.15, label="load", color=line_colors)
     #ax2.set_ylim([0.5, 10])
     # Add labels, legends, and titles
-    ax.set_xlabel('Schemes / Time Steps', fontsize=28)
-    ax.set_ylabel('UtilityPRRICE', fontsize=28)
-    ax.tick_params(axis='both', labelsize=26)
+    ax.set_xlabel('Schemes / Time Steps')
+    ax.set_ylabel('UtilityPRRICE')
     #ax2.set_ylabel('Load')
     
 
@@ -190,11 +185,9 @@ def plot_cluster_and_price(ax, x,x_bar, cluster_size, total_price, scheme_labels
     ax2.bar(x_bar, [d[0] for d in cluster_size], width=0.15, label=f"{scheme_labels} - ClusterSize", color=line_colors)
     ax2.set_ylim([0, 20])
     # Add labels, legends, and titles
-    ax.set_xlabel('Schemes / Time Steps', fontsize=28)
-    ax.set_ylabel('Price', fontsize=28)
-    ax2.set_ylabel('cluster size', fontsize=28)
-    ax.tick_params(axis='both', labelsize=26)
-    ax2.tick_params(axis='both', labelsize=26)
+    ax.set_xlabel('Schemes / Time Steps')
+    ax.set_ylabel('Price')
+    ax2.set_ylabel('cluster size')
     
 
 def extract_mean_mean(data):
@@ -260,7 +253,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width,print=False):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"C:\PostDoc Research\Projects\PlatoonMigrate\saved_sims/15Dec-20user-4workers-0.4-2e8-smallerrange/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])({cpu})/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/15Dec-20user-4workers-0.4-2e8-smallerrange/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])({cpu})/"
                     avg_acc, avg_cpu_delay,avg_trans_delay,avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario, model
                     )
@@ -396,7 +389,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width,print=False):
                 exceed_list = []
                 rejection_rate_list = []
                 for cpu in tqdm(cpu_base):
-                    folder = f"C:\PostDoc Research\Projects\PlatoonMigrate\saved_sims/15Dec-20user-4workers-0.4-2e8-smallerrange/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])({cpu})/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/15Dec-20user-4workers-0.4-2e8-smallerrange/(U_{users})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])({cpu})/"
                     avg_acc,avg_cpu_delay,avg_trans_delay, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario
                     )
@@ -551,8 +544,8 @@ def compute_differences(data1, data2):
 
 def save_plots(plots,plots_dual):
     width = 0.15
-    font_size = 30
-    font_size_ticklabel = 28
+    font_size = 20
+    font_size_ticklabel = 20
     font_size_legend = 20
     x = np.arange(len(cpu_base_xplot))
     plots[0][1].set_ylabel("Average Awareness Level (%)", fontsize=font_size)##small (%)")
@@ -587,16 +580,15 @@ def save_plots(plots,plots_dual):
         p[1].tick_params(axis='y', labelsize=font_size_ticklabel)
         p[1].grid(True, linestyle='--', alpha=0.7)
         p[1].legend(loc='lower right', fontsize=font_size_legend)
-        p[0].savefig('sims/Auction_results/cpu_20March/'+plots_names[i]+'.pdf', format='pdf', bbox_inches='tight')  # Save the plots to a PDF file
+        p[0].savefig('sims/Auction_results/cpu_20March/'+plots_names[i]+'.pdf', format='pdf')  # Save the plots to a PDF file
 
 
 
     plots_dual[0][1].set_ylabel("Utility", fontsize=font_size)##small (%)")
     plots_dual[0][1].set_xlabel("Base CPU (Ghz)", fontsize=font_size)##small (%)")
-    plots_dual[0][1].tick_params(axis='both', labelsize=font_size_ticklabel)
     plots_dual[0][1].grid(True, linestyle='--', alpha=0.7)
     plots_dual[0][1].legend(loc='lower right', fontsize=font_size_legend)
-    plots_dual[0][0].savefig('sims/Auction_results/cpu_20March/'+"Utility"+'.pdf', format='pdf', bbox_inches='tight')  # Save the plots to a PDF file
+    plots_dual[0][0].savefig('sims/Auction_results/cpu_20March/'+"Utility"+'.pdf', format='pdf')  # Save the plots to a PDF file
 
 
 
@@ -606,7 +598,7 @@ def main():
     x = np.arange(len(cpu_base_xplot))
     fig, ax = plt.subplots(2, 4, figsize=(30, 20))
     fig_dual, ax_dual = plt.subplots(1,2, figsize=(30, 20))
-    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [15Dec-20user-4workers-0.4-2e8-smallerrange]", fontsize=30)
+    plt.suptitle("Simulations of scenarios (20 users) over CPU of workers [15Dec-20user-4workers-0.4-2e8-smallerrange]")
 
     scheme_data = plot_simulation_scenarios(ax,ax_dual, x, scenarios, width)
     now = datetime.datetime.now().strftime("%d%B%H%M")
@@ -631,14 +623,14 @@ def main():
                 f.write("\n")
 
     # Titles for the plots
-    ax[0][0].set_title("Average Awareness Level", fontsize=28)
-    ax[0][1].set_title("Average Latency", fontsize=28)
-    ax[0][2].set_title("Average Load", fontsize=28)
-    ax[0][3].set_title("Average Cooperation", fontsize=28)
-    ax[1][0].set_title("Average Cluster Size", fontsize=28)
-    ax[1][1].set_title("Average Aggregated Delay", fontsize=28)
-    ax[1][2].set_title("Total Cost", fontsize=28)
-    ax[1][3].set_title("Failure", fontsize=28)
+    ax[0][0].set_title("Average Awareness Level")
+    ax[0][1].set_title("Average Latency")
+    ax[0][2].set_title("Average Load")
+    ax[0][3].set_title("Average Cooperation")
+    ax[1][0].set_title("Average Cluster Size")
+    ax[1][1].set_title("Average Aggregated Delay")
+    ax[1][2].set_title("Total Cost")
+    ax[1][3].set_title("Failure")
 
     save = True
     if save:
@@ -668,9 +660,8 @@ def main():
         # Set tick positions explicitly
         a.set_xticks(np.arange(len(cpu_base_xplot)))
         # Set the labels
-        a.set_xticklabels(cpu_base_xplot, fontsize=26)
-        a.tick_params(axis='both', labelsize=26)
-        a.set_xlabel("CPU base", fontsize=28)
+        a.set_xticklabels(cpu_base_xplot)
+        a.set_xlabel("CPU base")
         #a.set_ylabel("Value")
  
 
@@ -684,7 +675,7 @@ def main():
             labels.append(label)
         break
     # Create a single legend for the entire figure
-    fig.legend(handles, labels, loc='lower center', ncol=4, fontsize=26)
+    fig.legend(handles, labels, loc='lower center', ncol=4)
     import matplotlib.patches as mpatches
     import matplotlib.lines as mlines
 
@@ -703,7 +694,7 @@ def main():
             bar_no_load_red, bar_with_load_orange, bar_auction_navy]
 
     # Add the legend to the figure with the manual handles and labels
-    fig_dual.legend(handles=handles, loc='lower left', ncol=2, fontsize=26)
+    fig_dual.legend(handles=handles, loc='lower left', ncol=2)
 
 
     # Define the line handles (3 lines: 'no Load red', 'with Load orange', 'Auction navy')
@@ -721,7 +712,7 @@ def main():
             bar_no_load_red, bar_with_load_orange, bar_auction_navy]
 
     # Add the legend to the figure with the manual handles and labels
-    fig_dual.legend(handles=handles, loc='lower right', ncol=2, fontsize=26)
+    fig_dual.legend(handles=handles, loc='lower right', ncol=2)
 
     #plt.tight_layout(rect=[0, 0.03, 1, 0.95])
     plt.subplots_adjust(wspace=0.5, hspace=0.5)
@@ -774,8 +765,8 @@ if __name__ == "__main__":
 #"Test10December0128-20agents-4workers-AVG--withembedding-2e8-20000-56batch-5000kreplay-0.4-128-64-1e-3Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
 #"DEBUG10December0712-20agents-4workers-BINARY-withemptytoppen-128-64-2e8-20000-128batch-5000kreplay-0.4-128-64-1e-4Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
 #"10December1422-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-4Top__1e-3bottom-nocoop":["orange","100delay-100single-CNN-utilembedding-deeper"],
-#"10December1555-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-4Top__1e-3bottom-nocoop":["green","100delay-100single-CNN-utilembedding-deeper"],
-"10December1728-20agents-4workers-BINARY-NoBids-embedding-noemptycoop-2e8-20000-128batch-2000kreplay-0.41e-4Top__1e-3bottom-nocoop":["teal","100delay-100single-CNN-utilembedding-deeper"],
+#"10December1555-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom-nocoop":["green","100delay-100single-CNN-utilembedding-deeper"],
+"10December1728-20agents-4workers-BINARY-NoBids-embedding-noemptycoop-2e8-20000-128batch-2000kreplay-0.41e-3Top__1e-3bottom-nocoop":["teal","100delay-100single-CNN-utilembedding-deeper"],
 
 #"DEBUG08December2041-20agents-4workers-withEmpty-32-16-QMIXCNN-top-32-16-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom-newcost2":["lightblue","100delay-100single-CNN-utilembedding-deeper"],
 # "DEBUG09December0014-20agents-4workers-withEmpty-32-16-QMIXCNN-top-16-8-moredetailedlatency-100lowerdelay-100single-2e8-20000-128batch-5000kreplay-0.4-1e-3Top__1e-4bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
@@ -785,8 +776,8 @@ if __name__ == "__main__":
 #"DEBUG10December0307-20agents-4workers-BINARY-2e8-20000-56batch-5000kreplay-0.4-128-64-1e-3Top__1e-3bottom":["orange","100delay-100single-CNN-utilembedding-deeper"],
 #"DEBUG10December0712-20agents-4workers-BINARY-withemptytoppen-128-64-2e8-20000-128batch-5000kreplay-0.4-128-64-1e-4Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
  #"10December1422-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-4Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
-#"10December1555-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-4Top__1e-3bottom":["red","100delay-100single-CNN-utilembedding-deeper"],
-"10December1728-20agents-4workers-BINARY-NoBids-embedding-noemptycoop-2e8-20000-128batch-2000kreplay-0.41e-4Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
+#"10December1555-20agents-4workers-BINARY-NoBids-embedding-64-32-2e8-20000-128batch-5000kreplay-0.41e-3Top__1e-3bottom":["red","100delay-100single-CNN-utilembedding-deeper"],
+"10December1728-20agents-4workers-BINARY-NoBids-embedding-noemptycoop-2e8-20000-128batch-2000kreplay-0.41e-3Top__1e-3bottom":["blue","100delay-100single-CNN-utilembedding-deeper"],
 
 
 

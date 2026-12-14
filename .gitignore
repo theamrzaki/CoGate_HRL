@@ -5,6 +5,7 @@
 /assets/helpers/__pycache__
 /src/decisions/__pycache__
 /assets/paths/Intersection-rombus
+/sims
 assets/pickles/*
 *.pyc
 exp_results/

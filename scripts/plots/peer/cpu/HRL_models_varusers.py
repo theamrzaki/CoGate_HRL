@@ -5,7 +5,6 @@ import matplotlib.pyplot as plt
 import numpy as np, scipy.stats as st
 from tqdm import tqdm
 import datetime
-from matplotlib.ticker import MultipleLocator, MaxNLocator
 
 cpu = 3.0
 subset_users = [13,14,15,16]
@@ -30,7 +29,7 @@ scenarios = [
 model_names = {
 "DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom-nocoop":["red","CoGate-lower"],
 
-"DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["orange","CoGate-W/A"],
+"DEBUG12December0123-20agents-4workers-NOembedding-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["orange","CoGroup"],
 #"DEBUG12December0726-20agents-4workers-WithBids-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
 #"15December1854-20agents-4workers-WITHBidsGreedyx3again-deeperupper-2e8-40000-128batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
 #"16December2100-20agents-4workers-WithBids-deeperupper-2e8-40000-256batch-5000kreplay-0.41e-4Top__1e-4bottom":["green","CoGate"],
@@ -119,9 +118,6 @@ def plot_bar(ax, x, data, width, label, color, aggregation_delay=False,begin=Non
 
         ax.axhline(y=400, color='r', linestyle='--')
         ax.axhline(y=500, color='b', linestyle='--')
-        ax.yaxis.set_major_locator(MultipleLocator(100))
-        ymin, ymax = ax.get_ylim()
-        ax.set_ylim(bottom=min(0, ymin), top=max(ymax, 520))
     else:
         if begin:
             ax.set_ylim(bottom=begin, top=75)
@@ -166,9 +162,8 @@ def plot_utility_and_rejection_rate(ax, x,x_bar, quality_data, latency_data, loa
     #ax2.bar(x_bar, [d[0] for d in load_data], width=0.15, label="load", color=line_colors)
     #ax2.set_ylim([0.5, 10])
     # Add labels, legends, and titles
-    ax.set_xlabel('Schemes / Time Steps', fontsize=34)
-    ax.set_ylabel('UtilityPRRICE', fontsize=34)
-    ax.tick_params(axis='both', labelsize=32)
+    ax.set_xlabel('Schemes / Time Steps')
+    ax.set_ylabel('UtilityPRRICE')
     #ax2.set_ylabel('Load')
     
 
@@ -189,11 +184,9 @@ def plot_cluster_and_price(ax, x,x_bar, cluster_size, total_price, scheme_labels
     ax2.bar(x_bar, [d[0] for d in cluster_size], width=0.15, label=f"{scheme_labels} - ClusterSize", color=line_colors)
     ax2.set_ylim([0, 20])
     # Add labels, legends, and titles
-    ax.set_xlabel('Schemes / Time Steps', fontsize=34)
-    ax.set_ylabel('Price', fontsize=34)
-    ax2.set_ylabel('cluster size', fontsize=34)
-    ax.tick_params(axis='both', labelsize=32)
-    ax2.tick_params(axis='both', labelsize=32)
+    ax.set_xlabel('Schemes / Time Steps')
+    ax.set_ylabel('Price')
+    ax2.set_ylabel('cluster size')
     
 
 def extract_mean_mean(data):
@@ -259,7 +252,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width,print=False):
                 exceed_list = []
                 rejection_rate_list = []
                 for user in tqdm(subset_users):
-                    folder = f"C:\PostDoc Research\Projects\PlatoonMigrate\saved_sims/17Dec-20user-4workers-0.4-2e8-users/(U_{user})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(3.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17Dec-20user-4workers-0.4-2e8-users/(U_{user})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(3.0)/"
                     avg_acc, avg_cpu_delay,avg_trans_delay,avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario, model
                     )
@@ -395,7 +388,7 @@ def plot_simulation_scenarios(ax,ax_dual, x, scenarios, width,print=False):
                 exceed_list = []
                 rejection_rate_list = []
                 for user in tqdm(subset_users):
-                    folder = f"C:\PostDoc Research\Projects\PlatoonMigrate\saved_sims/17Dec-20user-4workers-0.4-2e8-users/(U_{user})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(3.0)/"
+                    folder = f"/home/zaki/Desktop/Projects/PlatoonMigrate/sims/17Dec-20user-4workers-0.4-2e8-users/(U_{user})({cpu}m)(-1budget)(Intersection-simple-all-directions)(0.4)([20])(3.0)/"
                     avg_acc,avg_cpu_delay,avg_trans_delay, avg_delay, avg_agg_delay, avg_delay_and_agg, avg_load, avg_cooperation, avg_cluster_size, avg_cost, total_cost,exceed,rejection_rate = load_and_process_data(
                         folder, scenario
                     )
@@ -550,22 +543,21 @@ def compute_differences(data1, data2):
 
 def save_plots(plots,plots_dual):
     width = 0.15
-    font_size = 38
-    font_size_ylabel = 40
-    font_size_ticklabel = 34
-    font_size_legend = 26
+    font_size = 20
+    font_size_ticklabel = 20
+    font_size_legend = 20
     x = np.arange(len(subset_users_xplot))
-    plots[0][1].set_ylabel("Average Awareness Level (%)", fontsize=font_size_ylabel)##small (%)")
-    plots[1][1].set_ylabel("Latency (ms)", fontsize=font_size_ylabel)##large (%)")
+    plots[0][1].set_ylabel("Average Awareness Level (%)", fontsize=font_size)##small (%)")
+    plots[1][1].set_ylabel("Latency (ms)", fontsize=font_size)##large (%)")
     
-    plots[2][1].set_ylabel("Load", fontsize=font_size_ylabel)##small (%)")
-    plots[3][1].set_ylabel("Number of Cooperating vehicles", fontsize=font_size_ylabel)##large (%)")
+    plots[2][1].set_ylabel("Load", fontsize=font_size)##small (%)")
+    plots[3][1].set_ylabel("Number of Cooperating vehicles", fontsize=font_size)##large (%)")
 
-    plots[4][1].set_ylabel("Average Group Size", fontsize=font_size_ylabel)
-    plots[5][1].set_ylabel("Average Aggregated Delay (ms)", fontsize=font_size_ylabel)
+    plots[4][1].set_ylabel("Average Group Size", fontsize=font_size)
+    plots[5][1].set_ylabel("Average Aggregated Delay (ms)", fontsize=font_size)
 
-    plots[6][1].set_ylabel("Total Cost", fontsize=font_size_ylabel)
-    plots[7][1].set_ylabel("Failure (%)", fontsize=font_size_ylabel)
+    plots[6][1].set_ylabel("Total Cost", fontsize=font_size)
+    plots[7][1].set_ylabel("Failure (%)", fontsize=font_size)
 
     plots_names = [
         "Average Awareness Level",
@@ -581,32 +573,21 @@ def save_plots(plots,plots_dual):
         "Failure"
     ]
     for i,p in enumerate(plots):
-        if i == 1:
-            p[1].yaxis.set_major_locator(MultipleLocator(100))
-        elif i == 4:
-            p[1].yaxis.set_major_locator(MultipleLocator(1))
-            p[1].set_ylim(bottom=0)
-        else:
-            p[1].yaxis.set_major_locator(MaxNLocator(nbins=4))
         p[1].set_xticks(x + width * 2)
         p[1].set_xticklabels(subset_users_xplot, fontsize=font_size_ticklabel)
         p[1].set_xlabel("Number of Users", fontsize=font_size)
         p[1].tick_params(axis='y', labelsize=font_size_ticklabel)
         p[1].grid(True, linestyle='--', alpha=0.7)
-        p[1].legend(loc='lower right', framealpha=0.85, fontsize=font_size_legend)
-        p[0].tight_layout()
-        p[0].savefig('sims/Auction_results/users_20March/'+plots_names[i]+'.pdf', format='pdf', bbox_inches='tight')  # Save the plots to a PDF file
+        p[1].legend(loc='lower right', fontsize=font_size_legend)
+        p[0].savefig('sims/Auction_results/users_20March/'+plots_names[i]+'.pdf', format='pdf')  # Save the plots to a PDF file
 
 
 
-    plots_dual[0][1].yaxis.set_major_locator(MaxNLocator(nbins=4))
-    plots_dual[0][1].set_ylabel("Utility", fontsize=font_size_ylabel)##small (%)")
-    plots_dual[0][1].set_xlabel("Number of Users", fontsize=font_size_ylabel)##small (%)")
-    plots_dual[0][1].tick_params(axis='both', labelsize=font_size_ticklabel)
+    plots_dual[0][1].set_ylabel("Utility", fontsize=font_size)##small (%)")
+    plots_dual[0][1].set_xlabel("Number of Users", fontsize=font_size)##small (%)")
     plots_dual[0][1].grid(True, linestyle='--', alpha=0.7)
-    plots_dual[0][1].legend(loc='lower right', framealpha=0.85, fontsize=font_size_legend)
-    plots_dual[0][0].tight_layout()
-    plots_dual[0][0].savefig('sims/Auction_results/users_20March/'+"Utility"+'.pdf', format='pdf', bbox_inches='tight')  # Save the plots to a PDF file
+    plots_dual[0][1].legend(loc='lower right', fontsize=font_size_legend)
+    plots_dual[0][0].savefig('sims/Auction_results/users_20March/'+"Utility"+'.pdf', format='pdf')  # Save the plots to a PDF file
 
 
 
@@ -642,28 +623,28 @@ def main():
                 f.write("\n")
 
     # Titles for the plots
-    ax[0][0].set_title("Average Awareness Level", fontsize=34)
-    ax[0][1].set_title("Average Latency", fontsize=34)
-    ax[0][2].set_title("Average Load", fontsize=34)
-    ax[0][3].set_title("Average Cooperation", fontsize=34)
-    ax[1][0].set_title("Average Cluster Size", fontsize=34)
-    ax[1][1].set_title("Average Aggregated Delay", fontsize=34)
-    ax[1][2].set_title("Total Cost", fontsize=34)
-    ax[1][3].set_title("Failure", fontsize=34)
+    ax[0][0].set_title("Average Awareness Level")
+    ax[0][1].set_title("Average Latency")
+    ax[0][2].set_title("Average Load")
+    ax[0][3].set_title("Average Cooperation")
+    ax[1][0].set_title("Average Cluster Size")
+    ax[1][1].set_title("Average Aggregated Delay")
+    ax[1][2].set_title("Total Cost")
+    ax[1][3].set_title("Failure")
 
     save = True
     if save:
         plots = []
         ax_print_list = []
         for _ in range(8):
-            plot = plt.subplots(1, 1, figsize=(11, 8))
+            plot = plt.subplots(1, 1, figsize=(8, 6))
             ax_print_list.append(plot[1])
             plots.append(plot)
 
         ax_dual_print_list = []
         plots_dual = []
         for _ in range(8):
-            plot_dual = plt.subplots(1, 1, figsize=(11, 8))
+            plot_dual = plt.subplots(1, 1, figsize=(8, 6))
             ax_dual_print_list.append(plot_dual[1])
             plots_dual.append(plot_dual)
 
@@ -679,9 +660,8 @@ def main():
         # Set tick positions explicitly
         a.set_xticks(np.arange(len(subset_users_xplot)))
         # Set the labels
-        a.set_xticklabels(subset_users_xplot, fontsize=32)
-        a.tick_params(axis='both', labelsize=32)
-        a.set_xlabel("Number of Users", fontsize=34)
+        a.set_xticklabels(subset_users_xplot)
+        a.set_xlabel("Number of Users")
         #a.set_ylabel("Value")
  
 
@@ -695,7 +675,7 @@ def main():
             labels.append(label)
         break
     # Create a single legend for the entire figure
-    fig.legend(handles, labels, loc='lower center', ncol=4, fontsize=30)
+    fig.legend(handles, labels, loc='lower center', ncol=4)
     import matplotlib.patches as mpatches
     import matplotlib.lines as mlines
 
@@ -714,7 +694,7 @@ def main():
             bar_no_load_red, bar_with_load_orange, bar_auction_navy]
 
     # Add the legend to the figure with the manual handles and labels
-    fig_dual.legend(handles=handles, loc='lower left', ncol=2, fontsize=30)
+    fig_dual.legend(handles=handles, loc='lower left', ncol=2)
 
 
     # Define the line handles (3 lines: 'no Load red', 'with Load orange', 'Auction navy')
@@ -732,7 +712,7 @@ def main():
             bar_no_load_red, bar_with_load_orange, bar_auction_navy]
 
     # Add the legend to the figure with the manual handles and labels
-    fig_dual.legend(handles=handles, loc='lower right', ncol=2, fontsize=30)
+    fig_dual.legend(handles=handles, loc='lower right', ncol=2)
 
     #plt.tight_layout(rect=[0, 0.03, 1, 0.95])
     plt.subplots_adjust(wspace=0.5, hspace=0.5)
@@ -740,3 +720,11 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+
+
+
+
+
